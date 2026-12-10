@@ -46,3 +46,12 @@ Extraction is reorganization of mostly-shared code, not a rewrite. The work/risk
 3. Engine/interface design doc only (no code).
 4. Minimal engine + mock zone prototype in a separate project.
 5. City integration, validate; then Residential, validate; then campaign transition.
+
+## Backup verification (same evening, light pass)
+- Both exported index.html files contain exactly one inline game script (City 427,026 chars; Residential 555,100 chars).
+- Both scripts pass JavaScript syntax checking (node --check) outside Studio.
+- Both reference the same Three.js CDN build (0.158.0) and contain the locked HUD/mutation/population markers.
+- Not yet done: full browser run/playtest of the exported copies outside Studio.
+- Diverged-function sizing: 34 of 66 diverged functions differ by under 200 characters (likely config/small fixes);
+  largest divergences are initThree, buildFurniture, syncAllMeshes, updateTraffic, newGame — these carry
+  Residential's extra environment/traffic systems and need the most careful reconciliation.
