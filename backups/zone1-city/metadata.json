@@ -1,0 +1,6 @@
+{
+  "name": "BioSwarm TEST — Zombie Infection Prototype",
+  "description": "Existing complete single-file 3D zombie infection game (Three.js/WebGL, low-poly, bright daytime).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

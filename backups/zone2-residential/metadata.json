@@ -1,0 +1,8 @@
+{
+  "name": "Patient Zero: Biohazard — Zone 2 Residential",
+  "description": "Zone 2: Residential — 3D low-poly zombie infection game in a sunset neighborhood. Start the outbreak, earn Biomass, throw toxic grenades, and mutate your horde.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

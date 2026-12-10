@@ -1,0 +1,3312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Zombie Infection — 3D Playable Prototype</title>
+<style>
+  :root{
+    --bg:#0b0f0c; --panel:rgba(10,16,12,.86); --line:rgba(140,255,170,.28);
+    --green:#57e389; --red:#ff5a4e; --amber:#ffc857;
+    --text:#eef7f0;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    touch-action:none; overscroll-behavior:none; user-select:none; -webkit-user-select:none;}
+  #wrap{position:fixed;inset:0;}
+  #gl{position:absolute;inset:0;}
+  #gl canvas{display:block;width:100%;height:100%;}
+  #errBox{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:50;display:none;
+    background:#3a0f0c;border:1px solid #ff5a4e;color:#ffe1de;padding:10px 14px;border-radius:8px;
+    font-size:14px;max-width:90vw;text-align:center;}
+
+  #hud{position:absolute;top:0;left:0;right:0;padding:10px 12px;display:flex;gap:14px;align-items:flex-start;pointer-events:none;z-index:5;}
+  .bars{display:flex;flex-direction:column;gap:6px;min-width:min(340px,52vw);}
+  .bar-row{display:flex;align-items:center;gap:8px;}
+  .bar-label{font-size:12px;font-weight:800;letter-spacing:.08em;width:84px;text-shadow:0 1px 3px #000;}
+  .bar-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid var(--line);border-radius:4px;overflow:hidden;}
+  .bar-fill{height:100%;transition:width .25s ease;}
+  #lifeFill{background:linear-gradient(90deg,#c62f24,#ff6a55);width:100%;}
+  #bioFill{background:linear-gradient(90deg,#1f9d55,#7dff9e);width:0%;}
+  .bar-num{font-size:13px;font-weight:700;min-width:64px;text-shadow:0 1px 3px #000;}
+  #stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap;}
+  .chip span{color:var(--green);}
+  #hudBtns{display:flex;gap:8px;pointer-events:auto;}
+  .hbtn{min-width:44px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;}
+  .hbtn:active{transform:scale(.96);}
+  /* Mid-screen info pop-ups removed — all explanations live in the Guide only.
+     Small floating combat text (+Biomass etc.) is rendered in-world, not here. */
+  #toast{display:none !important;}
+  .chip.threat span{color:var(--amber);}
+  .chip.threat[data-lvl="0"] span{color:var(--green);}
+  .chip.threat[data-lvl="1"] span{color:#9fc2ff;}
+  .chip.threat[data-lvl="2"] span{color:var(--amber);}
+  .chip.threat[data-lvl="3"] span{color:#ff9f43;}
+  .chip.threat[data-lvl="4"] span{color:var(--red);}
+
+  #controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;
+    padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none;}
+  #joyBase{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;
+    background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);}
+  #joyBase::before{content:"MOVE";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6);}
+  #joyKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);
+    transform:translate(-50%,-50%);box-shadow:0 4px 10px rgba(0,0,0,.5);}
+  #cluster{pointer-events:none;position:relative;width:230px;height:210px;}
+  .abtn{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);
+    color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);}
+  .abtn:active{transform:scale(.94);}
+  .abtn .cost{font-size:11px;font-weight:800;}
+  .abtn small{font-size:9px;font-weight:700;letter-spacing:.04em;opacity:.9;}
+  #btnInfect{right:4px;bottom:4px;width:96px;height:96px;font-size:16px;
+    background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0;}
+  #btnJump{right:108px;bottom:2px;width:62px;height:62px;font-size:12px;background:radial-gradient(circle at 35% 30%,#5b7fa6,#274b73);}
+  .mut{width:70px;height:70px;font-size:12px;}
+  /* Mutation bubbles hug the main INFECT button in a tight arc */
+  #btnInfector{right:128px;bottom:68px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c);}
+  #btnRunner{right:74px;bottom:112px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12);}
+  #btnBrutal{right:2px;bottom:104px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12);}
+  .mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2);}
+  .mut.locked .cost{color:#ffb3ab;}
+  .mut.ready{border-color:var(--green);box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55);animation:pulse 1.1s infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+  .overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:rgba(4,8,5,.55);padding:16px;overflow:auto;}
+  .card{background:#101a12;border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;
+    padding:22px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.65);margin:auto;}
+  .card h1{margin:0 0 4px;font-size:30px;}
+  .card h1 em{font-style:normal;color:var(--green);}
+  .card p{font-size:16px;line-height:1.55;color:#d7e6da;margin:8px 0;}
+  .card .rule{background:rgba(87,227,137,.1);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:15px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0;font-size:15px;line-height:1.5;}
+  .grid b{color:var(--green);}
+  .bigbtn{display:block;width:100%;min-height:54px;margin-top:14px;border:none;border-radius:10px;cursor:pointer;
+    background:linear-gradient(180deg,#2fbf71,#1c7a44);color:#fff;font-size:19px;font-weight:800;}
+  .bigbtn:active{transform:scale(.98);}
+  /* Clean start screen */
+  .card.start-card{max-width:520px;text-align:center;padding:32px 28px 26px;}
+  .card.start-card h1{font-size:34px;line-height:1.05;letter-spacing:.01em;}
+  .start-tagline{font-size:18px !important;line-height:1.5 !important;color:#eef7f0 !important;margin:14px auto 4px !important;max-width:38ch;}
+  .start-sub{font-size:15px !important;color:#b9cec0 !important;margin:6px auto 6px !important;max-width:42ch;}
+  .guidebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:10px;
+    border-radius:10px;cursor:pointer;background:rgba(87,227,137,.08);border:1px solid var(--line);
+    color:var(--text);font-size:17px;font-weight:800;}
+  .guidebtn:active{transform:scale(.98);}
+  .guidebtn:hover{background:rgba(87,227,137,.16);}
+  .start-hint{font-size:13px;color:#8fa896;margin:14px 0 0;}
+  /* Guide overlay */
+  #guideOverlay{z-index:30;background:rgba(4,8,5,.72);}
+  .card.guide-card{max-width:680px;max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px;}
+  .guide-head h1{font-size:26px;margin:0;}
+  .guide-close{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:8px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--text);font-size:20px;font-weight:800;cursor:pointer;line-height:1;}
+  .guide-close:active{transform:scale(.96);}
+  .guide-card h2{font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin:20px 0 6px;}
+  .guide-card h2:first-of-type{margin-top:12px;}
+  .guide-card .rule{margin:8px 0;}
+  .kbd{background:#1d2b20;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 6px;font-weight:700;font-size:13px;}
+  #overCard h1 em{color:var(--red);}
+  .hidden{display:none !important;}
+  @media (max-width:640px){
+    .grid{grid-template-columns:1fr;}
+    #hud{flex-wrap:wrap;gap:8px;}
+    .bars{flex:1 1 100%;min-width:0;}
+    #stats{margin-left:0;width:100%;justify-content:flex-start;gap:6px;}
+    .chip{padding:4px 7px;font-size:12px;}
+    .hbtn{min-width:40px;min-height:40px;padding:6px 8px;font-size:13px;}
+    #hudBtns{gap:6px;}
+    .bar-label{width:64px;font-size:11px;} .bar-num{min-width:48px;font-size:12px;}
+    #cluster{width:200px;height:196px;transform:scale(.92);transform-origin:bottom right;}
+    #joyBase{width:118px;height:118px;}
+    .card h1{font-size:25px;}
+  }
+  @media (prefers-reduced-motion:reduce){ .mut.ready{animation:none;} }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="gl" aria-label="3D city battlefield"></div>
+  <div id="errBox" role="alert"></div>
+
+  <div id="hud">
+    <div class="bars">
+      <div class="bar-row"><div class="bar-label">❤ LIFE</div><div class="bar-track"><div class="bar-fill" id="lifeFill"></div></div><div class="bar-num" id="lifeNum">100</div></div>
+      <div class="bar-row"><div class="bar-label">☣ BIOMASS</div><div class="bar-track"><div class="bar-fill" id="bioFill"></div></div><div class="bar-num" id="bioNum">0 / 100</div></div>
+    </div>
+    <div id="stats">
+      <div class="chip threat" id="threatChip" data-lvl="0">Threat <span id="threatNum">Calm</span></div>
+      <div class="chip">Humans <span id="humansNum">0</span></div>
+      <div class="chip">Infected <span id="infNum">0</span></div>
+      <div id="hudBtns">
+        <button class="hbtn" id="btnGuideHud" aria-label="Open guide">📖 Guide</button>
+        <button class="hbtn" id="btnView" aria-label="Toggle camera view">🎥 1st Person</button>
+        <button class="hbtn" id="btnSound" aria-label="Toggle sound">🔊</button>
+        <button class="hbtn" id="btnPause">⏸ Pause</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="controls">
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div id="cluster">
+      <button class="abtn mut locked" id="btnBrutal">BRUTAL<small>TANK</small><span class="cost">🔒 60</span></button>
+      <button class="abtn mut locked" id="btnRunner">RUNNER<small>STRIDER · TIRELESS</small><span class="cost">🔒 40</span></button>
+      <button class="abtn mut locked" id="btnInfector">INFECTOR<small>GRENADES</small><span class="cost">🔒 20</span></button>
+      <button class="abtn" id="btnJump">JUMP</button>
+      <button class="abtn" id="btnInfect">INFECT</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="card start-card">
+      <h1>ZOMBIE <em>INFECTION — 3D</em></h1>
+      <p class="start-tagline">It starts as a completely normal day in the city — until you infect your first person.</p>
+      <p class="start-sub">Build your horde, earn Biomass, mutate your zombies, and take the district.</p>
+      <button class="bigbtn" id="btnStart">▶ &nbsp;START — A NORMAL DAY IN THE CITY</button>
+      <button class="guidebtn" id="btnGuide" aria-label="Open the guide">📖 &nbsp;GUIDE — HOW TO PLAY</button>
+      <p class="start-hint">New here? Open the Guide first — controls, Biomass and mutations are all in there.</p>
+      <p class="start-hint" style="margin-top:6px;opacity:.75;">v8</p>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="guideOverlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="card guide-card">
+      <div class="guide-head">
+        <h1 id="guideTitle">📖 <em style="font-style:normal;color:var(--green)">GUIDE</em></h1>
+        <button class="guide-close" id="btnGuideClose" aria-label="Close guide">✕</button>
+      </div>
+      <p>Everything you need to know — how the outbreak starts, the controls, Biomass, and mutations.</p>
+
+      <h2>How it starts</h2>
+      <p><b>It starts as a completely normal day.</b> The sun is out, civilians are walking the streets and sidewalks, cars are driving by, and a few officers are on relaxed patrol. You are just walking along like everyone else — nobody knows what you are. Walk around as long as you like: nothing attacks you, and nobody runs from you.</p>
+      <p class="rule"><b>Then you infect your first person.</b> The moment you do, everyone who sees it <b>freaks out</b> — civilians scream, throw their arms up and run, panic spreads from person to person down the street, and only then do police turn hostile and the outbreak escalation begin. Infect <b>civilians first</b> (+2 Biomass each) to build your horde.</p>
+      <p class="rule"><b>You only control the main character.</b> Your zombies are never controlled directly — infect people, mutate them, and they fight as your autonomous army. Zombies vs. humans.</p>
+      <p>As your horde grows, the people already in the city change role to fight you — citizens become police, then police become soldiers (see Escalation below). Nobody new ever arrives on foot. Keep your Life bar alive and take the district.</p>
+
+      <h2>Controls</h2>
+      <div class="grid">
+        <div>🚶 <b>Move</b> — left joystick (or <span class="kbd">W A S D</span>) — camera follows you</div>
+        <div>🎥 <b>Camera</b> — tap the <b>🎥 button</b> (or <span class="kbd">V</span>) to switch between <b>3rd Person</b> follow view and <b>1st Person</b> through your character's eyes — same controls in both</div>
+        <div>🦠 <b>Infect</b> — big green button (or <span class="kbd">Space</span>) next to a human — or next to a <b>moving car</b> to turn its driver (see below)</div>
+        <div>⬆ <b>Jump / dash</b> — blue bubble (or <span class="kbd">Shift</span>)</div>
+      </div>
+
+      <h2>Biomass</h2>
+      <p>Your meter holds up to <b>100</b>. What an infection pays depends on <b>who lands it</b> — you and your evolved classes (Infector, Runner, Brute) earn the full rate; a regular Standard Zombie earns less:</p>
+      <div class="grid">
+        <div>🧍 Civilian <b>+2</b> Biomass · <b>+1</b> from a Standard Zombie</div>
+        <div>👮 Police <b>+4</b> Biomass · <b>+3</b> from a Standard Zombie</div>
+        <div>🪖 Military <b>+6</b> Biomass · <b>+5</b> from a Standard Zombie</div>
+        <div>🔒 Mutation bubbles stay <b>locked</b> until you can afford them, then light up green</div>
+      </div>
+
+      <h2>Mutations</h2>
+      <div class="grid">
+        <div>🦠 <b>Infector — 20 · 30 health</b> stands upright like the person it was — long claws, glowing Biomass sacs on its back and shoulders, exposed ribs and spine spurs (no tongue, no tail). Its touch <b>infects</b>: anyone it reaches — civilian, officer or soldier — turns into a zombie, never just dies. And it throws Biomass grenades pulled from a back sac: when one detonates, the ring infects every human caught inside it and turns them into zombies</div>
+        <div>🏃 <b>Runner — 40 · THE STRIDER · 30 health</b> the tall distance-runner form: mottled cracked skin webbed with glowing Biomass veins, raw muscle showing through torn patches, bone spikes at the shoulders, elbows, knees and heels, flat grip feet, and glowing lung sacs down its back. Its advantage is <b>TIRELESS CHASE</b> — the longer it stays locked onto one target, the faster it gets (watch the sacs flare), until nobody can outrun it. It still leaps at targets up close — and anyone it catches is <b>infected and turned</b>, never killed</div>
+        <div>👹 <b>Brutal — 60 · 60 health</b> huge <b style="color:#ff8a7a">red</b> tank — pulsing green Biomass veins, one oversized claw arm, a spiked shoulder growth, back spikes, exposed ribs and overgrowth, heavy feet that crack the ground (all grown — no armor plates). It never jumps: it throws <b>both fists overhead</b> and slams them down. <b>Three slams destroy a squad car or a jeep</b> (two never do), anyone it touches is turned, and its burst ring <b>damages people first — then infects them</b> and turns them into zombies</div>
+      </div>
+
+      <h2>Turning drivers — and whole crews</h2>
+      <p class="rule">🚗 <b>Drivers can be turned too.</b> Walk up to a car that's still <b>driving</b> and press <b>INFECT</b>: the car brakes to a stop at the curb, the driver climbs out <b>already turned</b> — a new zombie for your horde — and immediately starts chasing people down. An <b>Infector's Biomass grenade</b> does the same thing: if the detonation catches a moving car, its driver comes out turned. A turned driver pays out as a civilian infection. (Parked cars and cars whose drivers already fled have nobody inside to turn.)</p>
+      <p class="rule">🚓 <b>Response vehicles carry crews — and crews can be turned.</b> Press <b>INFECT</b> beside a <b>squad car</b> or a <b>military jeep</b>, or land an Infector's <b>Biomass grenade</b> on one, and it stops dead where it stands: a squad car puts out <b>TWO officers, both turned</b>; a jeep puts out its <b>driver AND its gunner, both turned</b> — each one a new zombie for your horde, paying the full rate for their kind. The empty vehicle is left sitting in the street.</p>
+
+      <h2>HUD counters &amp; threat</h2>
+      <p class="rule"><b>Humans</b> is a true count of every living person in the city — people on foot, drivers still in their cars, and the crews inside squad cars and jeeps (two per vehicle). It starts at exactly <b>60</b> and counts <b>down</b> by one for every person infected, including a turned driver or a turned crew — when crews climb out (deployed or turned) each person is counted exactly once, never twice. Nobody is ever replaced or added: once someone is turned they are gone for good, and role conversions (below) do not change the count. <b>Infected</b> starts at <b>0</b> and counts <b>up</b> with every infection. <b>Threat</b> is the small indicator next to them: <b>Calm → Moderate → High → Moderately High → Severe</b>, rising as your infected count grows.</p>
+
+      <h2>Escalation — how the city answers</h2>
+      <p>The more people you infect, the harder the city pushes back. Watch the <b>Threat</b> indicator at the top of the screen — it rises through Moderate, High, Moderately High and Severe as your infected count grows. Nobody new spawns at any stage: people already in the city convert to stronger roles where they stand:</p>
+      <div class="grid">
+        <div>😱 <b>Panic (first infection)</b> — civilians scream and scatter, drivers floor it or abandon their cars, and police turn hostile. Tip: keep infecting <b>civilians first</b> to build Biomass and numbers</div>
+        <div>😐 <b>Moderate (15 infected)</b> — <b>6 citizens convert to police officers</b> where they stand and start fighting back (foot police shoot at you and your zombies)</div>
+        <div>👮 <b>High (25 infected)</b> — <b>6 more citizens convert to police</b>, and <b>more squad cars</b> appear — each converted from a regular car plus a person on foot, so nobody new is added. A squad car pulls up, stops, and puts <b>TWO officers out on foot</b></div>
+        <div>🪖 <b>Moderately High (35 infected)</b> — a mixture: <b>4 citizens and 4 police convert to military soldiers</b>, and a <b>few military jeeps</b> appear (converted from regular vehicles the same way), each with a driver and a gunner who shoots at you <b>and</b> your zombies</div>
+        <div>🚨 <b>Severe (45 infected)</b> — <b>EVERY remaining citizen and police officer converts to a military soldier</b>, and more gunner jeeps come out. The full force of the military tries to stop the infection</div>
+      </div>
+      <p class="rule"><b>Fixed population — exactly 60 people.</b> The city starts with exactly <b>60</b> humans and <b>no one new ever spawns</b>. Escalation is conversions only: the same people change role as Threat rises. <b>Winning:</b> when the <b>Humans counter reaches zero</b> — every person turned or gone — the district is yours. If your Life bar empties, the horde scatters — stay behind your army and let it do the fighting.</p>
+
+      <h2>The living city</h2>
+      <div class="grid">
+        <div>🚶 <b>Sidewalks &amp; crosswalks</b> — civilians stroll the sidewalks, wait at corners for the walk signal, and cross the street on the crosswalks</div>
+        <div>🚦 <b>Traffic lights</b> — lights cycle red · yellow · green at the main intersections, and the walk signals follow them</div>
+        <div>🚗 <b>Real traffic</b> — cars drive on the right, stop at red lights and stop signs, queue behind each other with their brake lights on, and blink an indicator before they turn</div>
+        <div>🌳 <b>Street life</b> — parked cars at the curb, trees, benches, street lamps and lit storefront signs (cafe, bakery, pharmacy…)</div>
+        <div>🏞️ <b>Elmwood Park</b> — the district got bigger: new streets run east and south to a real park with grass, crossing paths, a pond, a fountain, a playground, benches and flower beds — and people strolling through it</div>
+      </div>
+      <p class="rule"><b>Then it all breaks down.</b> The moment the outbreak starts, drivers panic — some floor it and run the lights, others abandon their cars at the curb with the hazards blinking — and pedestrians scatter off the sidewalks screaming.</p>
+
+      <h2>Combat numbers</h2>
+      <div class="grid">
+        <div>🔫 <b>Police gunfire — 2 damage</b> per hit</div>
+        <div>🔫 <b>Military gunfire — 4 damage</b> per hit, jeep gunner included</div>
+        <div>🧟 <b>Standard Zombie — 20 health</b> (10 police hits or 5 military hits to drop one)</div>
+        <div>🦠 <b>Infector — 30 health</b> · 🏃 <b>Runner — 30 health</b> · 👹 <b>Brute — 60 health</b></div>
+        <div>🦠 <b>Specials infect, never kill</b> — an Infector, Runner or Brute that touches someone turns them into a zombie</div>
+        <div>💥 <b>Brute vs vehicles</b> — exactly <b>three</b> slams wreck a squad car or a jeep</div>
+      </div>
+
+      <h2>Good to know</h2>
+      <p class="rule"><b>Buildings fade automatically.</b> Walk behind or right in front of a building and it turns see-through, and a green beacon shows above your character — so you can always tell where you are.</p>
+
+      <button class="bigbtn" id="btnGuideDone">✓ &nbsp;GOT IT — CLOSE GUIDE</button>
+      <p style="text-align:center;font-size:13px;color:#8fa896;margin:12px 0 0;">v8</p>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overOverlay">
+    <div class="card" id="overCard">
+      <h1 id="overTitle">YOU <em>FELL</em></h1>
+      <p id="overText"></p>
+      <div class="grid">
+        <div>🧟 Total infected: <b id="finalInf">0</b></div>
+        <div>☣ Biomass earned: <b id="finalBio">0</b></div>
+        <div>👹 Brutals made: <b id="finalBrutal">0</b></div>
+        <div>⏱ Time survived: <b id="finalTime">0:00</b></div>
+      </div>
+      <button class="bigbtn" id="btnRestart">↻ &nbsp;PLAY AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/three.min.js"></script>
+<script>
+"use strict";
+window.addEventListener('error', function(e){
+  var b=document.getElementById('errBox'); if(!b) return;
+  b.style.display='block'; b.textContent='Something hit a snag loading the 3D view: '+(e.message||'error')+'. Try reloading the page.';
+});
+/* ============================================================
+   ZOMBIE INFECTION — 3D playable prototype (Three.js / WebGL)
+   You control ONLY the main character. Zombies are autonomous.
+   Game logic runs in the original 2D world coords (2600 x 1800);
+   rendering maps them into a 3D city the camera follows through.
+   ============================================================ */
+var WORLD = { w: 3240, h: 2360 };
+var SCALE = 0.045;
+function to3X(x){ return (x - WORLD.w/2) * SCALE; }
+function to3Z(y){ return (y - WORLD.h/2) * SCALE; }
+/* ---- Living-city street network (shared by rendering, traffic & pedestrians) ---- */
+var ROAD_XS = [140, 460, 780, 1100, 1420, 1740, 2060, 2380, 2860];
+var ROAD_YS = [140, 440, 740, 1040, 1340, 1640, 2080];
+/* ---- Elmwood Park: one big block in the expanded south-east district,
+   bordered by the roads at x 2380 / 2860 and y 1640 / 2080. No buildings
+   and no through-road inside it — grass, paths, a pond and a fountain. ---- */
+var PARK = { x: 2412, y: 1672, w: 416, h: 376 };
+PARK.cx = PARK.x + PARK.w / 2; PARK.cy = PARK.y + PARK.h / 2;
+var PARK_POND = { x: PARK.cx - 118, y: PARK.cy, rx: 78, ry: 50 };
+var PARK_FOUNTAIN = { x: PARK.cx, y: PARK.cy, r: 34 };
+function isInPark(x, y, pad){
+  pad = pad || 0;
+  return x > PARK.x - pad && x < PARK.x + PARK.w + pad && y > PARK.y - pad && y < PARK.y + PARK.h + pad;
+}
+var ROAD_HALF = 24, LANE_OFF = 11, SW_OFF = 33, SW_W = 16;
+var cityTime = 0;
+var INT = [];
+(function(){
+  for (var c = 0; c < ROAD_XS.length; c++) for (var r = 0; r < ROAD_YS.length; r++){
+    INT.push({ x: ROAD_XS[c], y: ROAD_YS[r], col: c, row: r,
+      type: ((c + r) % 2 === 0 || c === 3) ? 'light' : 'stop',
+      offset: ((c * 3 + r * 5) % 5) * 1.7, key: c + ',' + r, viz: null });
+  }
+})();
+function findInter(x, y){ for (var i = 0; i < INT.length; i++) if (INT[i].x === x && INT[i].y === y) return INT[i]; return null; }
+var LIGHT_CYCLE = 16;
+function lightState(axis, inter){
+  if (!inter || inter.type !== 'light') return 'green';
+  var t = (cityTime + inter.offset) % LIGHT_CYCLE; if (t < 0) t += LIGHT_CYCLE;
+  if (axis === 'NS') return t < 6 ? 'green' : (t < 7.5 ? 'yellow' : 'red');
+  return (t >= 8 && t < 14) ? 'green' : ((t >= 14 && t < 15.5) ? 'yellow' : 'red');
+}
+/* Pedestrians moving north-south cross horizontal roads on the NS phase;
+   pedestrians moving east-west cross vertical roads on the EW phase. */
+function walkAllowed(moveAxis, inter){
+  if (!inter || inter.type !== 'light') return true;
+  return lightState(moveAxis, inter) === 'green';
+}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var buildings = [];
+(function buildCityData(){
+  var rng = mulberry(1337);
+  /* Buildings live INSIDE the city blocks — the rectangles bounded by the
+     road grid — never on a road or a sidewalk. (The old placement grid
+     started its cells almost exactly on the road lines, so buildings
+     landed in the middle of streets.) CLEAR keeps every wall clear of
+     the road surface (ROAD_HALF 24) and the sidewalk band (which reaches
+     SW_OFF + SW_W/2 = 41 out from each road centre). */
+  var CLEAR = 50;
+  function spans(roads, limit){
+    var out = [], prev = 24;
+    for (var i = 0; i < roads.length; i++){ out.push([prev, roads[i] - CLEAR]); prev = roads[i] + CLEAR; }
+    out.push([prev, limit - 24]);
+    return out;
+  }
+  var xSpans = spans(ROAD_XS, WORLD.w), ySpans = spans(ROAD_YS, WORLD.h);
+  for (var xi = 0; xi < xSpans.length; xi++){
+    for (var yi = 0; yi < ySpans.length; yi++){
+      var sx = xSpans[xi], sy = ySpans[yi];
+      var iw = sx[1] - sx[0], ih = sy[1] - sy[0];
+      if (iw < 120 || ih < 110) continue;   /* sliver beside the map edge — leave it open */
+      if (rng() < 0.18) continue;           /* some blocks stay open lots */
+      var bw = Math.min(iw - 16, 165 + rng() * 65);
+      var bh = Math.min(ih - 16, 145 + rng() * 55);
+      var bxp = sx[0] + 8 + rng() * Math.max(1, iw - 16 - bw);
+      var byp = sy[0] + 8 + rng() * Math.max(1, ih - 16 - bh);
+      /* Keep Elmwood Park clear — no buildings in or right up against it */
+      if (bxp < PARK.x + PARK.w + 24 && bxp + bw > PARK.x - 24 && byp < PARK.y + PARK.h + 24 && byp + bh > PARK.y - 24) continue;
+      buildings.push({ x: bxp, y: byp, w: bw, h: bh,
+        tone: 26 + Math.floor(rng()*22), win: rng(), height: 7 + rng()*11, hue: rng() });
+    }
+  }
+})();
+function collide(x, y, r){
+  /* Park pond (ellipse) and fountain (circle) are solid — walk around them */
+  var pdx = x - PARK_POND.x, pdy = y - PARK_POND.y;
+  var prx = PARK_POND.rx + r, pry = PARK_POND.ry + r;
+  var pe = (pdx * pdx) / (prx * prx) + (pdy * pdy) / (pry * pry);
+  if (pe < 1){
+    if (pe < 1e-6) return { x: PARK_POND.x + prx, y: y };
+    var pf = 1 / Math.sqrt(pe);
+    return { x: PARK_POND.x + pdx * pf, y: PARK_POND.y + pdy * pf };
+  }
+  var fdx = x - PARK_FOUNTAIN.x, fdy = y - PARK_FOUNTAIN.y, fr = PARK_FOUNTAIN.r + r;
+  var fd2 = fdx * fdx + fdy * fdy;
+  if (fd2 < fr * fr){
+    var fd = Math.sqrt(fd2);
+    if (fd < 0.01) return { x: PARK_FOUNTAIN.x + fr, y: y };
+    return { x: PARK_FOUNTAIN.x + fdx / fd * fr, y: PARK_FOUNTAIN.y + fdy / fd * fr };
+  }
+  for (var i = 0; i < buildings.length; i++){
+    var b = buildings[i];
+    var nx = Math.max(b.x, Math.min(x, b.x + b.w));
+    var ny = Math.max(b.y, Math.min(y, b.y + b.h));
+    var dx = x - nx, dy = y - ny;
+    if (dx*dx + dy*dy < r*r){
+      if (dx === 0 && dy === 0){ return { x: b.x - r, y: y }; }
+      var d = Math.sqrt(dx*dx + dy*dy) || 1;
+      return { x: nx + dx/d*r, y: ny + dy/d*r };
+    }
+  }
+  return null;
+}
+function clampWorld(e, r){
+  e.x = Math.max(r, Math.min(WORLD.w - r, e.x));
+  e.y = Math.max(r, Math.min(WORLD.h - r, e.y));
+  var c = collide(e.x, e.y, r);
+  if (c){ e.x = c.x; e.y = c.y; }
+}
+function dist(a, b){ var dx = a.x-b.x, dy = a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+
+/* ---------------- Audio ---------------- */
+var AC = null, soundOn = true;
+function beep(f, d, type, g){
+  if (!soundOn) return;
+  try{
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    var o = AC.createOscillator(), gn = AC.createGain();
+    o.type = type || 'square'; o.frequency.value = f;
+    gn.gain.setValueAtTime(g || .05, AC.currentTime);
+    gn.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + (d || .12));
+    o.connect(gn); gn.connect(AC.destination); o.start(); o.stop(AC.currentTime + (d || .12));
+  }catch(e){}
+}
+
+/* ============================================================
+   THREE.JS SCENE
+   ============================================================ */
+var renderer, scene, camera, cityGroup;
+var dayHemi = null, daySun = null;
+var SKY_CALM = null, SKY_OUTBREAK = null; /* set in initThree once THREE is ready */
+var buildingMeshes = [];
+var playerOccluded = false;
+var viewMode = 'third'; /* 'third' = follow camera · 'fp' = first person at the character's eyes */
+var fpYaw = -Math.PI/2;
+function angleLerp(a, b, t){
+  var d = (b - a) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return a + d * t;
+}
+function setViewMode(mode){
+  viewMode = mode;
+  if (S) fpYaw = S.player.dir;
+  if (camera){ camera.fov = viewMode === 'fp' ? 70 : 55; camera.updateProjectionMatrix(); }
+  var btn = document.getElementById('btnView');
+  if (btn) btn.textContent = viewMode === 'fp' ? '🎥 3rd Person' : '🎥 1st Person';
+}
+var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Does the segment (x1,z1)->(x2,z2) cross this rect before reaching the end point? */
+function segHitsRect(x1, z1, x2, z2, minX, maxX, minZ, maxZ){
+  var dx = x2 - x1, dz = z2 - z1, tmin = 0, tmax = 1, i, t1, t2, tmp;
+  if (Math.abs(dx) < 1e-6){ if (x1 < minX || x1 > maxX) return false; }
+  else { t1 = (minX - x1) / dx; t2 = (maxX - x1) / dx; if (t1 > t2){ tmp = t1; t1 = t2; t2 = tmp; } tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2); if (tmin > tmax) return false; }
+  if (Math.abs(dz) < 1e-6){ if (z1 < minZ || z1 > maxZ) return false; }
+  else { t1 = (minZ - z1) / dz; t2 = (maxZ - z1) / dz; if (t1 > t2){ tmp = t1; t1 = t2; t2 = tmp; } tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2); if (tmin > tmax) return false; }
+  /* Only counts if the building is genuinely between camera and target, not past it */
+  return tmin < 0.96;
+}
+function distToBuilding(b, x, y){
+  var dx = Math.max(b.x - x, 0, x - (b.x + b.w));
+  var dy = Math.max(b.y - y, 0, y - (b.y + b.h));
+  return Math.sqrt(dx*dx + dy*dy);
+}
+function applyBuildingOpacity(entry, opacity){
+  entry.opacity = opacity;
+  var faded = opacity < 0.999;
+  for (var i = 0; i < entry.mats.length; i++){
+    var m = entry.mats[i];
+    /* Toggling `transparent` after first render needs needsUpdate, or some
+       WebGL builds keep drawing the material as fully opaque */
+    if (m.transparent !== faded){ m.transparent = faded; m.needsUpdate = true; }
+    m.opacity = opacity; m.depthWrite = !faded;
+  }
+  if (entry.acMat){
+    if (entry.acMat.transparent !== faded){ entry.acMat.transparent = faded; entry.acMat.needsUpdate = true; }
+    entry.acMat.opacity = opacity; entry.acMat.depthWrite = !faded;
+  }
+  entry.mesh.renderOrder = faded ? 5 : 0;
+  entry.mesh.castShadow = !faded;
+  if (entry.acMesh) entry.acMesh.renderOrder = faded ? 5 : 0;
+}
+/* Building transparency — occlusion is decided by a real 3D raycast from the
+   camera to the character, so building HEIGHT counts (the old flat 2D line
+   test missed buildings the sloped camera ray actually hit, and its range
+   gate left mid-distance blockers solid). Any building the ray passes
+   through on its way to the player fades hard; buildings the player stands
+   close to — in front of, beside, or behind — fade too, so the character
+   never blends into a wall. */
+var fadeRay = null, buildingMeshList = [];
+function markOccluders(tx, ty, tz, strength, isPlayer){
+  var dir = new THREE.Vector3(tx, ty, tz).sub(camera.position);
+  var distT = dir.length(); if (distT < 0.001) return;
+  dir.normalize();
+  fadeRay.set(camera.position, dir);
+  fadeRay.far = distT * 0.97;
+  var hits = fadeRay.intersectObjects(buildingMeshList, false);
+  for (var i = 0; i < hits.length; i++){
+    for (var j = 0; j < buildingMeshes.length; j++){
+      if (buildingMeshes[j].mesh === hits[i].object){
+        if (strength < buildingMeshes[j].target) buildingMeshes[j].target = strength;
+        if (isPlayer) playerOccluded = true;
+        break;
+      }
+    }
+  }
+}
+function updateBuildingTransparency(){
+  if (!S || !camera || !buildingMeshes.length) return;
+  if (!fadeRay) fadeRay = new THREE.Raycaster();
+  var p = S.player;
+  var px = to3X(p.x), pz = to3Z(p.y);
+  playerOccluded = false;
+  var i, e, b;
+  for (i = 0; i < buildingMeshes.length; i++) buildingMeshes[i].target = 1;
+  if (viewMode === 'fp'){
+    /* First person: fade whatever you are facing up close, so a facade never fills your whole view */
+    for (var step = 20; step <= 260; step += 20){
+      var fx = p.x + Math.cos(p.dir) * step, fy = p.y + Math.sin(p.dir) * step;
+      var hitAhead = false;
+      for (i = 0; i < buildingMeshes.length; i++){
+        b = buildingMeshes[i].building;
+        if (fx > b.x - 14 && fx < b.x + b.w + 14 && fy > b.y - 14 && fy < b.y + b.h + 14){
+          buildingMeshes[i].target = Math.min(buildingMeshes[i].target, 0.15);
+          playerOccluded = true; hitAhead = true;
+        }
+      }
+      if (hitAhead) break;
+    }
+  } else {
+    /* Third person: raycast at the player's feet and head — if either line
+       passes through a building, that building is hiding him */
+    markOccluders(px, 1.1, pz, 0.10, true);
+    markOccluders(px, 2.1, pz, 0.10, true);
+    /* Also fade buildings hiding the nearest horde members / humans */
+    var others = [];
+    for (i = 0; i < S.zombies.length; i++) if (dist(S.zombies[i], p) < 340) others.push(S.zombies[i]);
+    for (i = 0; i < S.humans.length; i++) if (dist(S.humans[i], p) < 340) others.push(S.humans[i]);
+    others.sort(function(a, b2){ return dist(a, p) - dist(b2, p); });
+    for (i = 0; i < Math.min(5, others.length); i++)
+      markOccluders(to3X(others[i].x), 1.1, to3Z(others[i].y), 0.35, false);
+  }
+  /* Proximity fade + apply: close to a building in ANY direction (in front
+     of it counts — the camera side) the wall ghosts so he stands out */
+  for (i = 0; i < buildingMeshes.length; i++){
+    e = buildingMeshes[i]; b = e.building;
+    var nd = distToBuilding(b, p.x, p.y);
+    if (nd < 45) e.target = Math.min(e.target, 0.20);
+    else if (nd < 115) e.target = Math.min(e.target, 0.42);
+    var cur = (e.opacity === undefined ? 1 : e.opacity);
+    var next = cur + (e.target - cur) * 0.35;
+    if (Math.abs(e.target - next) < 0.01) next = e.target;
+    if (Math.abs(next - cur) > 0.001 || fadedStateChanged(e, next)) applyBuildingOpacity(e, next);
+  }
+  /* Beacon + label over the player: faint normally, bright when a building is in the way */
+  if (S.player.beaconMat) S.player.beaconMat.opacity = playerOccluded ? 0.75 : 0.16;
+  if (S.player.beacon) S.player.beacon.visible = true;
+}
+function fadedStateChanged(e, next){ return (next < 0.999) !== ((e.opacity || 1) < 0.999); }
+/* The game stays in bright daytime from first stroll to full outbreak:
+   once the panic starts the sky only deepens to a slightly richer blue
+   and the light barely changes — it never goes to dusk or night. */
+function updateDayLighting(){
+  if (!scene || !SKY_CALM) return;
+  var prog = 0;
+  if (S && S.outbreakStarted) prog = Math.min(1, Math.max(0, (S.t - S.outbreakT) / 12));
+  scene.background.copy(SKY_CALM).lerp(SKY_OUTBREAK, prog);
+  if (scene.fog) scene.fog.color.copy(scene.background);
+  if (dayHemi) dayHemi.intensity = 1.35 + (1.28 - 1.35) * prog;
+  if (daySun) daySun.intensity = 2.5 + (2.4 - 2.5) * prog;
+  if (renderer) renderer.toneMappingExposure = 1.18 - 0.02 * prog;
+}
+function makeLabelSprite(text, color){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  var g = c.getContext('2d');
+  g.font = '800 30px "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 8;
+  g.fillStyle = color; g.fillText(text, 128, 32);
+  var tex = new THREE.CanvasTexture(c);
+  var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+  var sp = new THREE.Sprite(mat); sp.scale.set(3.4, 0.85, 1);
+  return sp;
+}
+function makeHpBar(w){
+  var grp = new THREE.Group();
+  var bg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x111111, transparent: true, opacity: .75, depthWrite: false }));
+  bg.scale.set(w, 0.22, 1);
+  var fg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x57e389, transparent: true, depthWrite: false }));
+  fg.scale.set(w, 0.14, 1);
+  grp.add(bg); grp.add(fg); grp.userData.fg = fg; grp.userData.w = w;
+  return grp;
+}
+function setHpBar(grp, frac, color){
+  var fg = grp.userData.fg, w = grp.userData.w;
+  fg.scale.x = Math.max(0.01, w * Math.max(0, frac));
+  fg.position.x = -(w - fg.scale.x) / 2;
+  if (color) fg.material.color.set(color);
+  grp.visible = frac < 0.999;
+}
+function groundTexture(){
+  var c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
+  var g = c.getContext('2d');
+  g.fillStyle = '#484f48'; g.fillRect(0,0,1024,1024);
+  // city blocks (sidewalk / lots)
+  g.fillStyle = '#545c54';
+  for (var i=0;i<40;i++){ g.fillRect(Math.random()*1024, Math.random()*1024, 60+Math.random()*120, 60+Math.random()*120); }
+  // speckle
+  g.fillStyle = 'rgba(255,255,255,.05)';
+  for (var j=0;j<2200;j++){ g.fillRect(Math.random()*1024, Math.random()*1024, 2, 2); }
+  g.fillStyle = 'rgba(0,0,0,.14)';
+  for (var k=0;k<1400;k++){ g.fillRect(Math.random()*1024, Math.random()*1024, 3, 3); }
+  var tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(6, 5);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+function buildingTexture(hue){
+  var c = document.createElement('canvas'); c.width = 128; c.height = 256;
+  var g = c.getContext('2d');
+  var base = ['#767c85','#82888f','#6e757d','#878b84','#7d7666'][Math.floor(hue*5)%5];
+  g.fillStyle = base; g.fillRect(0,0,128,256);
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0,0,128,14);
+  for (var y=0;y<7;y++) for (var x=0;x<4;x++){
+    /* Daytime windows: mostly pale sky-reflecting glass; only a few warm-lit */
+    var lit = Math.random() < 0.14;
+    g.fillStyle = lit ? 'rgba(255,224,150,.92)' : 'rgba(168,192,210,.88)';
+    g.fillRect(12 + x*28, 26 + y*32, 18, 20);
+  }
+  var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+function initThree(){
+  var holder = document.getElementById('gl');
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  holder.appendChild(renderer.domElement);
+
+  SKY_CALM = new THREE.Color(0x87bfe0);
+  SKY_OUTBREAK = new THREE.Color(0x6ea3cc); /* still bright daytime — just a deeper blue */
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color().copy(SKY_CALM);
+  scene.fog = new THREE.Fog(SKY_CALM.getHex(), 70, 160);
+
+  camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 400);
+
+  // (No PMREM environment pass: it stalls software-WebGL loads.
+  //  Hemisphere + directional lights carry the materials instead.)
+
+  // Lights: bright calm-day sun to start; they dim toward dusk once the outbreak begins
+  var hemi = new THREE.HemisphereLight(0xd6ecff, 0x4a5a44, 1.35); scene.add(hemi); dayHemi = hemi;
+  var sun = new THREE.DirectionalLight(0xfff2cf, 2.5); daySun = sun;
+  sun.position.set(38, 55, 22); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -45; sun.shadow.camera.right = 45;
+  sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
+  sun.shadow.camera.far = 160; sun.shadow.bias = -0.0004;
+  sun.name = 'sun'; scene.add(sun); scene.add(sun.target);
+  var fill = new THREE.DirectionalLight(0x7fb2ff, 0.4); fill.position.set(-30, 24, -28); scene.add(fill);
+  var glow = new THREE.PointLight(0x57e389, 12, 16, 1.6); glow.name = 'playerGlow'; scene.add(glow);
+
+  cityGroup = new THREE.Group(); scene.add(cityGroup);
+
+  // Ground
+  var ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(WORLD.w*SCALE + 60, WORLD.h*SCALE + 60),
+    new THREE.MeshStandardMaterial({ map: groundTexture(), roughness: .94, metalness: 0 })
+  );
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; cityGroup.add(ground);
+
+  // Roads: dark strips + dashed centre lines along the street grid
+  var roadMat = new THREE.MeshStandardMaterial({ color: 0x23272a, roughness: .9 });
+  var lineMat = new THREE.MeshBasicMaterial({ color: 0xc9b458 });
+  function addRoad(vertical, at){
+    var len = vertical ? WORLD.h*SCALE : WORLD.w*SCALE;
+    var road = new THREE.Mesh(new THREE.PlaneGeometry(vertical?2.1:len, vertical?len:2.1), roadMat);
+    road.rotation.x = -Math.PI/2; road.position.y = 0.02;
+    if (vertical) road.position.x = at; else road.position.z = at;
+    road.receiveShadow = true; cityGroup.add(road);
+    // Centre line as segmented dashes merged into one geometry per road
+    var dashGeos = [];
+    for (var s = -len/2 + 2; s < len/2 - 2; s += 3.2){
+      var dg = new THREE.PlaneGeometry(vertical?0.14:1.4, vertical?1.4:0.14);
+      dg.rotateX(-Math.PI/2);
+      if (vertical) dg.translate(at, 0.04, s); else dg.translate(s, 0.04, at);
+      dashGeos.push(dg);
+    }
+    if (dashGeos.length && THREE.BufferGeometryUtils){
+      var merged = THREE.BufferGeometryUtils.mergeGeometries(dashGeos);
+      cityGroup.add(new THREE.Mesh(merged, lineMat));
+    }
+  }
+  ROAD_XS.forEach(function(gx){ addRoad(true, to3X(gx)); });
+  ROAD_YS.forEach(function(gy){ addRoad(false, to3Z(gy)); });
+  buildSidewalks(); buildCrosswalks(); buildTrafficLights(); buildStopSigns(); buildFurniture(); buildPark();
+
+  /* (No border wireframe: its long green edges read as stray lines
+     slashing across the whole city from the follow camera.) */
+
+  // Buildings: real boxes with height, lit-window facades, roof trim
+  var roofMat = new THREE.MeshStandardMaterial({ color: 0x2e3236, roughness: .85 });
+  var sharedTex = [], sharedMats = [];
+  for (var ti = 0; ti < 5; ti++){
+    sharedTex.push(buildingTexture(ti / 5 + 0.1));
+    sharedMats.push(new THREE.MeshStandardMaterial({ map: sharedTex[ti], roughness: .82, metalness: .05 }));
+  }
+  buildingMeshes = [];
+  buildings.forEach(function(b){
+    var baseSide = sharedMats[Math.floor(b.win * 5) % 5];
+    /* Per-building clones: each building fades on its own when it hides the player */
+    var side = baseSide.clone(); side.transparent = false; side.opacity = 1;
+    var roof = roofMat.clone(); roof.transparent = false; roof.opacity = 1;
+    var mats = [side, side, roof, roof, side, side];
+    var m = new THREE.Mesh(new THREE.BoxGeometry(b.w*SCALE, b.height, b.h*SCALE), mats);
+    m.position.set(to3X(b.x + b.w/2), b.height/2, to3Z(b.y + b.h/2));
+    m.castShadow = true; m.receiveShadow = true; cityGroup.add(m);
+    // rooftop unit (fades together with its building)
+    var acMat = new THREE.MeshStandardMaterial({ color: 0x454b50, roughness: .7, metalness: .3 });
+    var ac = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 1.1), acMat);
+    ac.position.set(m.position.x + (b.win-0.5)*2, b.height + 0.35, m.position.z + 0.6);
+    ac.castShadow = true; cityGroup.add(ac);
+    buildingMeshes.push({ building: b, mesh: m, mats: [side, roof], acMesh: ac, acMat: acMat, opacity: 1, target: 1 });
+  });
+  buildingMeshList = buildingMeshes.map(function(e){ return e.mesh; });
+
+  // Street lamps along main roads (one moving element: they flicker softly)
+  var lampPole = new THREE.CylinderGeometry(0.07, 0.09, 3.4, 6);
+  var lampMat = new THREE.MeshStandardMaterial({ color: 0x30363a, roughness: .5, metalness: .7 });
+  var bulbGeo = new THREE.SphereGeometry(0.22, 10, 8);
+  window.__lampBulbs = [];
+  for (var lx = 140; lx <= WORLD.w; lx += 640){
+    for (var lz = 200; lz <= WORLD.h; lz += 600){
+      var pole = new THREE.Mesh(lampPole, lampMat);
+      pole.position.set(to3X(lx)+1.4, 1.7, to3Z(lz)); pole.castShadow = true; cityGroup.add(pole);
+      var bulbMat = new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffc45e, emissiveIntensity: 1.6 });
+      var bulb = new THREE.Mesh(bulbGeo, bulbMat);
+      bulb.position.set(to3X(lx)+1.4, 3.5, to3Z(lz)); cityGroup.add(bulb);
+      window.__lampBulbs.push(bulbMat);
+    }
+  }
+  // Parked cars: lined up at the curb along the streets, parallel to traffic
+  var carColors = [0x8a2f27, 0x2f4d8a, 0xb8bcc0, 0x3a3f45, 0x7a6a2a, 0x4a6741];
+  var rngC = mulberry(42);
+  for (var ci = 0; ci < 26; ci++){
+    var pcar = makeCar(carColors[Math.floor(rngC() * carColors.length)]);
+    var pside = ci % 3 === 0 ? -1 : 1;
+    var along = 230 + ((ci * 271) % 2100);
+    var crossList = ci % 2 === 0 ? ROAD_YS : ROAD_XS;
+    for (var cj = 0; cj < crossList.length; cj++) if (Math.abs(along - crossList[cj]) < 95) along += 150;
+    if (ci % 2 === 0){
+      var prx = ROAD_XS[(ci * 3 + 1) % ROAD_XS.length];
+      pcar.position.set(to3X(prx + pside * (ROAD_HALF + 12)), 0, to3Z(along));
+      pcar.rotation.y = pside > 0 ? Math.PI / 2 : -Math.PI / 2;
+    } else {
+      var pry = ROAD_YS[(ci * 2 + 1) % ROAD_YS.length];
+      pcar.position.set(to3X(along), 0, to3Z(pry + pside * (ROAD_HALF + 12)));
+      pcar.rotation.y = pside > 0 ? Math.PI : 0;
+    }
+    cityGroup.add(pcar);
+  }
+  window.addEventListener('resize', function(){
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+/* ============================================================
+   STREET BUILDERS — sidewalks with curbs, crosswalks, stop lines,
+   traffic lights with walk signals, stop signs, trees, benches
+   and storefront signs. Static geometry is merged per material
+   so the whole living city costs only a handful of draw calls.
+   ============================================================ */
+function buildSidewalks(){
+  var geos = [], curbGeos = [];
+  function slab(cx, cz, w, d){
+    var g = new THREE.BoxGeometry(w * SCALE, 0.1, d * SCALE); g.translate(to3X(cx), 0.05, to3Z(cz)); geos.push(g);
+    var cg = new THREE.BoxGeometry((w + 3) * SCALE, 0.05, (d + 3) * SCALE); cg.translate(to3X(cx), 0.025, to3Z(cz)); curbGeos.push(cg);
+  }
+  var i, j, side, a, b;
+  var yBounds = [30].concat(ROAD_YS).concat([WORLD.h - 30]);
+  for (i = 0; i < ROAD_XS.length; i++) for (side = -1; side <= 1; side += 2){
+    for (j = 0; j < yBounds.length - 1; j++){
+      a = yBounds[j] + (j === 0 ? 0 : SW_OFF + SW_W / 2);
+      b = yBounds[j + 1] - (j === yBounds.length - 2 ? 0 : SW_OFF + SW_W / 2);
+      if (b - a > 12) slab(ROAD_XS[i] + side * SW_OFF, (a + b) / 2, SW_W, b - a);
+    }
+  }
+  var xBounds = [30].concat(ROAD_XS).concat([WORLD.w - 30]);
+  for (i = 0; i < ROAD_YS.length; i++) for (side = -1; side <= 1; side += 2){
+    for (j = 0; j < xBounds.length - 1; j++){
+      a = xBounds[j] + (j === 0 ? 0 : SW_OFF + SW_W / 2);
+      b = xBounds[j + 1] - (j === xBounds.length - 2 ? 0 : SW_OFF + SW_W / 2);
+      if (b - a > 12) slab((a + b) / 2, ROAD_YS[i] + side * SW_OFF, b - a, SW_W);
+    }
+  }
+  INT.forEach(function(it){
+    for (var sx = -1; sx <= 1; sx += 2) for (var sz = -1; sz <= 1; sz += 2)
+      slab(it.x + sx * SW_OFF, it.y + sz * SW_OFF, SW_W, SW_W);
+  });
+  if (THREE.BufferGeometryUtils){
+    var curb = new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(curbGeos),
+      new THREE.MeshStandardMaterial({ color: 0x596058, roughness: .95 }));
+    curb.receiveShadow = true; cityGroup.add(curb);
+    var walk = new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(geos),
+      new THREE.MeshStandardMaterial({ color: 0x878e86, roughness: .95 }));
+    walk.receiveShadow = true; cityGroup.add(walk);
+  }
+}
+function buildCrosswalks(){
+  var geos = [];
+  function stripe(cx, cz, w, d){
+    var g = new THREE.PlaneGeometry(w * SCALE, d * SCALE);
+    g.rotateX(-Math.PI / 2); g.translate(to3X(cx), 0.045, to3Z(cz)); geos.push(g);
+  }
+  INT.forEach(function(it){
+    var offs = [-19, -9.5, 0, 9.5, 19], k;
+    for (k = 0; k < offs.length; k++){
+      stripe(it.x + offs[k], it.y - SW_OFF, 5.5, SW_W - 3);
+      stripe(it.x + offs[k], it.y + SW_OFF, 5.5, SW_W - 3);
+      stripe(it.x - SW_OFF, it.y + offs[k], SW_W - 3, 5.5);
+      stripe(it.x + SW_OFF, it.y + offs[k], SW_W - 3, 5.5);
+    }
+    stripe(it.x, it.y - ROAD_HALF - 5, ROAD_HALF * 2 - 8, 3);
+    stripe(it.x, it.y + ROAD_HALF + 5, ROAD_HALF * 2 - 8, 3);
+    stripe(it.x - ROAD_HALF - 5, it.y, 3, ROAD_HALF * 2 - 8);
+    stripe(it.x + ROAD_HALF + 5, it.y, 3, ROAD_HALF * 2 - 8);
+  });
+  if (THREE.BufferGeometryUtils){
+    var m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(geos),
+      new THREE.MeshBasicMaterial({ color: 0xe8eee8, transparent: true, opacity: .82 }));
+    m.renderOrder = 1; cityGroup.add(m);
+  }
+}
+function buildTrafficLights(){
+  var poleGeo = new THREE.CylinderGeometry(0.06, 0.09, 4.4, 6);
+  var headGeo = new THREE.BoxGeometry(0.36, 1.0, 0.36);
+  var bulbGeo = new THREE.BoxGeometry(0.17, 0.17, 0.17);
+  var walkGeo = new THREE.BoxGeometry(0.3, 0.3, 0.14);
+  var poleMat = new THREE.MeshStandardMaterial({ color: 0x22262a, roughness: .5, metalness: .6 });
+  var headMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: .6 });
+  function bm(){ return new THREE.MeshBasicMaterial({ color: 0x2a2d2a }); }
+  INT.forEach(function(it){
+    if (it.type !== 'light') return;
+    var viz = { nsR: bm(), nsY: bm(), nsG: bm(), ewR: bm(), ewY: bm(), ewG: bm(), walkNS: bm(), walkEW: bm() };
+    it.viz = viz;
+    var grp = new THREE.Group();
+    grp.position.set(to3X(it.x + SW_OFF), 0, to3Z(it.y + SW_OFF));
+    var pole = new THREE.Mesh(poleGeo, poleMat); pole.position.y = 2.2; pole.castShadow = true; grp.add(pole);
+    [['ns', -0.3, -0.05, viz.nsR, viz.nsY, viz.nsG], ['ew', -0.05, -0.3, viz.ewR, viz.ewY, viz.ewG]].forEach(function(cfg){
+      var head = new THREE.Mesh(headGeo, headMat); head.position.set(cfg[1], 4.15, cfg[2]); grp.add(head);
+      var mats = [cfg[3], cfg[4], cfg[5]];
+      for (var b = 0; b < 3; b++){
+        var bulb = new THREE.Mesh(bulbGeo, mats[b]);
+        bulb.position.set(cfg[1] + (cfg[0] === 'ns' ? -0.13 : 0), 4.43 - b * 0.28, cfg[2] + (cfg[0] === 'ew' ? -0.13 : 0));
+        grp.add(bulb);
+      }
+    });
+    var w1 = new THREE.Mesh(walkGeo, viz.walkNS); w1.position.set(-0.15, 2.5, 0); grp.add(w1);
+    var w2 = new THREE.Mesh(walkGeo, viz.walkEW); w2.position.set(0, 2.5, -0.15); grp.add(w2);
+    cityGroup.add(grp);
+  });
+}
+function setBulb(mat, hex){ if (mat && mat.color.getHex() !== hex) mat.color.setHex(hex); }
+function updateLightVisuals(){
+  for (var i = 0; i < INT.length; i++){
+    var it = INT[i]; if (!it.viz) continue;
+    var ns = lightState('NS', it), ew = lightState('EW', it), v = it.viz;
+    setBulb(v.nsR, ns === 'red' ? 0xff2d20 : 0x401512);
+    setBulb(v.nsY, ns === 'yellow' ? 0xffc21f : 0x40360f);
+    setBulb(v.nsG, ns === 'green' ? 0x2eff6a : 0x0f3a1c);
+    setBulb(v.ewR, ew === 'red' ? 0xff2d20 : 0x401512);
+    setBulb(v.ewY, ew === 'yellow' ? 0xffc21f : 0x40360f);
+    setBulb(v.ewG, ew === 'green' ? 0x2eff6a : 0x0f3a1c);
+    setBulb(v.walkNS, ns === 'green' ? 0x69f0ae : 0xff7043);
+    setBulb(v.walkEW, ew === 'green' ? 0x69f0ae : 0xff7043);
+  }
+}
+function buildStopSigns(){
+  var poleGeo = new THREE.CylinderGeometry(0.05, 0.06, 2.6, 6);
+  var octGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.06, 8);
+  var poleMat = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: .5, metalness: .6 });
+  var signMat = new THREE.MeshStandardMaterial({ color: 0xb3231b, roughness: .45 });
+  INT.forEach(function(it){
+    if (it.type !== 'stop') return;
+    [[1, 1], [-1, -1]].forEach(function(cn){
+      var grp = new THREE.Group();
+      grp.position.set(to3X(it.x + cn[0] * SW_OFF), 0, to3Z(it.y + cn[1] * SW_OFF));
+      var pole = new THREE.Mesh(poleGeo, poleMat); pole.position.y = 1.3; grp.add(pole);
+      var oct = new THREE.Mesh(octGeo, signMat);
+      oct.rotation.x = Math.PI / 2; oct.position.y = 2.75; grp.add(oct);
+      cityGroup.add(grp);
+    });
+  });
+}
+function buildFurniture(){
+  var rng = mulberry(777);
+  var trunkGeos = [], leafGeos = [], spots = [];
+  ROAD_XS.forEach(function(rx){ for (var y = 260; y < WORLD.h - 120; y += 250 + rng() * 90) spots.push({ x: rx + (rng() < .5 ? -1 : 1) * SW_OFF, y: y + (rng() * 40 - 20) }); });
+  ROAD_YS.forEach(function(ry){ for (var x = 300; x < WORLD.w - 120; x += 330 + rng() * 90) spots.push({ x: x + (rng() * 40 - 20), y: ry + (rng() < .5 ? -1 : 1) * SW_OFF }); });
+  spots.forEach(function(sp){
+    for (var i = 0; i < INT.length; i++){ var dx = sp.x - INT[i].x, dy = sp.y - INT[i].y; if (dx * dx + dy * dy < 95 * 95) return; }
+    if (collide(sp.x, sp.y, 22)) return;
+    var sc = 0.85 + rng() * 0.5;
+    var tg = new THREE.CylinderGeometry(0.09 * sc, 0.13 * sc, 1.0 * sc, 5); tg.translate(to3X(sp.x), 0.5 * sc, to3Z(sp.y)); trunkGeos.push(tg);
+    var lg = new THREE.IcosahedronGeometry(0.95 * sc, 1); lg.scale(1, 1.15, 1); lg.translate(to3X(sp.x), 1.8 * sc, to3Z(sp.y)); leafGeos.push(lg);
+  });
+  if (THREE.BufferGeometryUtils && trunkGeos.length){
+    cityGroup.add(new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(trunkGeos),
+      new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: .9 })));
+    var leaves = new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(leafGeos),
+      new THREE.MeshStandardMaterial({ color: 0x47703c, roughness: .85 }));
+    leaves.castShadow = true; cityGroup.add(leaves);
+  }
+  var benchGeos = [];
+  function bench(cx, cz, rotY){
+    var parts = [[1.5, 0.09, 0.45, 0, 0.5, 0], [1.5, 0.5, 0.08, 0, 0.85, -0.22], [0.09, 0.5, 0.4, -0.6, 0.25, 0], [0.09, 0.5, 0.4, 0.6, 0.25, 0]];
+    for (var q = 0; q < parts.length; q++){
+      var pp = parts[q];
+      var g = new THREE.BoxGeometry(pp[0], pp[1], pp[2]);
+      g.translate(pp[3], pp[4], pp[5]); g.rotateY(rotY); g.translate(to3X(cx), 0, to3Z(cz));
+      benchGeos.push(g);
+    }
+  }
+  for (var bi = 0; bi < INT.length; bi += 4){
+    bench(INT[bi].x + SW_OFF, INT[bi].y + SW_OFF + 30, 0);
+    bench(INT[bi].x - SW_OFF - 30, INT[bi].y - SW_OFF, Math.PI / 2);
+  }
+  if (THREE.BufferGeometryUtils && benchGeos.length){
+    var benches = new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(benchGeos),
+      new THREE.MeshStandardMaterial({ color: 0x7a5a38, roughness: .8 }));
+    benches.castShadow = true; cityGroup.add(benches);
+  }
+  var names = ['CAFE', 'BAKERY', 'PHARMACY', 'BOOKS', 'GROCERY', 'DINER', 'BARBER', 'FLORIST', 'DELI', 'GYM', 'PIZZA', 'MARKET', 'TAILOR', 'HOTEL'];
+  var signCols = [0xff8c42, 0x57e389, 0xffc857, 0x7fb2ff, 0xff6b9d, 0xa8ff6b];
+  var placed = 0;
+  for (var si = 0; si < buildings.length && placed < 14; si++){
+    var b = buildings[si], bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+    var bestD = 1e9, bestAxis = null, bestCoord = 0;
+    ROAD_XS.forEach(function(rx){ var d = Math.abs(rx - bcx) - b.w / 2; if (d < bestD){ bestD = d; bestAxis = 'V'; bestCoord = rx; } });
+    ROAD_YS.forEach(function(ry){ var d = Math.abs(ry - bcy) - b.h / 2; if (d < bestD){ bestD = d; bestAxis = 'H'; bestCoord = ry; } });
+    if (bestD > 95) continue;
+    var sy = Math.min(b.height * 0.62, 4.2); if (sy < 2.2) sy = 2.2;
+    var col = signCols[placed % signCols.length];
+    var sign = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.72, 0.16),
+      new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .35, roughness: .5 }));
+    var lbl = makeLabelSprite(names[placed % names.length], '#ffffff'); lbl.scale.set(2.5, 0.62, 1);
+    if (bestAxis === 'V'){
+      var fx = bestCoord < bcx ? b.x : b.x + b.w;
+      sign.position.set(to3X(fx) + (bestCoord < bcx ? -0.12 : 0.12), sy, to3Z(bcy));
+      sign.rotation.y = Math.PI / 2;
+      lbl.position.set(to3X(fx) + (bestCoord < bcx ? -0.35 : 0.35), sy, to3Z(bcy));
+    } else {
+      var fy = bestCoord < bcy ? b.y : b.y + b.h;
+      sign.position.set(to3X(bcx), sy, to3Z(fy) + (bestCoord < bcy ? -0.12 : 0.12));
+      lbl.position.set(to3X(bcx), sy, to3Z(fy) + (bestCoord < bcy ? -0.35 : 0.35));
+    }
+    cityGroup.add(sign); cityGroup.add(lbl);
+    placed++;
+  }
+}
+
+/* ============================================================
+   ELMWOOD PARK — grass block in the expanded south-east district:
+   crossing paths, a pond, a central fountain, trees, benches,
+   flower beds, a small playground and an entrance sign. People
+   stroll in it on a calm day (see parkPedUpdate).
+   ============================================================ */
+function buildPark(){
+  var grass = new THREE.Mesh(new THREE.BoxGeometry(PARK.w * SCALE, 0.09, PARK.h * SCALE),
+    new THREE.MeshStandardMaterial({ color: 0x568544, roughness: .95 }));
+  grass.position.set(to3X(PARK.cx), 0.045, to3Z(PARK.cy)); grass.receiveShadow = true; cityGroup.add(grass);
+  /* Crossing gravel paths through the middle */
+  var pathMat = new THREE.MeshStandardMaterial({ color: 0xb9a888, roughness: .95 });
+  var pathH = new THREE.Mesh(new THREE.BoxGeometry(PARK.w * SCALE, 0.05, 34 * SCALE), pathMat);
+  pathH.position.set(to3X(PARK.cx), 0.1, to3Z(PARK.cy)); pathH.receiveShadow = true; cityGroup.add(pathH);
+  var pathV = new THREE.Mesh(new THREE.BoxGeometry(34 * SCALE, 0.05, PARK.h * SCALE), pathMat);
+  pathV.position.set(to3X(PARK.cx), 0.1, to3Z(PARK.cy)); pathV.receiveShadow = true; cityGroup.add(pathV);
+  /* Pond: stone rim + water (the water is solid to walkers — see collide) */
+  var rim = new THREE.Mesh(new THREE.CircleGeometry(1, 30),
+    new THREE.MeshStandardMaterial({ color: 0x8a7a5c, roughness: .9 }));
+  rim.rotation.x = -Math.PI / 2; rim.scale.set((PARK_POND.rx + 10) * SCALE, (PARK_POND.ry + 10) * SCALE, 1);
+  rim.position.set(to3X(PARK_POND.x), 0.11, to3Z(PARK_POND.y)); cityGroup.add(rim);
+  var water = new THREE.Mesh(new THREE.CircleGeometry(1, 30),
+    new THREE.MeshStandardMaterial({ color: 0x3d7ea6, roughness: .25, metalness: .15, emissive: 0x14384d, emissiveIntensity: .5 }));
+  water.rotation.x = -Math.PI / 2; water.scale.set(PARK_POND.rx * SCALE, PARK_POND.ry * SCALE, 1);
+  water.position.set(to3X(PARK_POND.x), 0.12, to3Z(PARK_POND.y)); cityGroup.add(water);
+  /* Fountain at the path crossing */
+  var stoneMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a2, roughness: .7 });
+  var fBase = new THREE.Mesh(new THREE.CylinderGeometry(PARK_FOUNTAIN.r * SCALE, PARK_FOUNTAIN.r * SCALE + 0.18, 0.34, 20), stoneMat);
+  fBase.position.set(to3X(PARK_FOUNTAIN.x), 0.26, to3Z(PARK_FOUNTAIN.y)); fBase.castShadow = true; cityGroup.add(fBase);
+  var fWater = new THREE.Mesh(new THREE.CircleGeometry(PARK_FOUNTAIN.r * SCALE - 0.18, 20),
+    new THREE.MeshStandardMaterial({ color: 0x4d90b8, roughness: .2, emissive: 0x14384d, emissiveIntensity: .5 }));
+  fWater.rotation.x = -Math.PI / 2; fWater.position.set(to3X(PARK_FOUNTAIN.x), 0.42, to3Z(PARK_FOUNTAIN.y)); cityGroup.add(fWater);
+  var fPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 1.0, 8), stoneMat);
+  fPillar.position.set(to3X(PARK_FOUNTAIN.x), 0.9, to3Z(PARK_FOUNTAIN.y)); cityGroup.add(fPillar);
+  var fTop = new THREE.Mesh(new THREE.SphereGeometry(0.27, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0x7fb8dd, roughness: .15, emissive: 0x1d4a66, emissiveIntensity: .6 }));
+  fTop.position.set(to3X(PARK_FOUNTAIN.x), 1.5, to3Z(PARK_FOUNTAIN.y)); cityGroup.add(fTop);
+  /* Park trees — denser and darker than the street trees, kept off the
+     paths, the pond, the fountain and the playground corner */
+  var rng = mulberry(2024);
+  var trunkGeos = [], leafGeos = [], planted = 0, guard = 0;
+  while (planted < 16 && guard++ < 90){
+    var tx = PARK.x + 30 + rng() * (PARK.w - 60), ty = PARK.y + 30 + rng() * (PARK.h - 60);
+    if (Math.abs(tx - PARK.cx) < 32 || Math.abs(ty - PARK.cy) < 32) continue;
+    var pdx = tx - PARK_POND.x, pdy = ty - PARK_POND.y;
+    if ((pdx * pdx) / 11000 + (pdy * pdy) / 5200 < 1) continue;
+    var fdx = tx - PARK_FOUNTAIN.x, fdy = ty - PARK_FOUNTAIN.y;
+    if (fdx * fdx + fdy * fdy < 62 * 62) continue;
+    if (tx > PARK.cx + 62 && ty < PARK.cy - 48) continue;
+    var sc = 0.95 + rng() * 0.55;
+    var tg = new THREE.CylinderGeometry(0.1 * sc, 0.15 * sc, 1.1 * sc, 5); tg.translate(to3X(tx), 0.55 * sc, to3Z(ty)); trunkGeos.push(tg);
+    var lg = new THREE.IcosahedronGeometry(1.05 * sc, 1); lg.scale(1, 1.18, 1); lg.translate(to3X(tx), 2.0 * sc, to3Z(ty)); leafGeos.push(lg);
+    planted++;
+  }
+  if (THREE.BufferGeometryUtils && trunkGeos.length){
+    cityGroup.add(new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(trunkGeos),
+      new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: .9 })));
+    var leaves = new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(leafGeos),
+      new THREE.MeshStandardMaterial({ color: 0x3f7031, roughness: .85 }));
+    leaves.castShadow = true; cityGroup.add(leaves);
+  }
+  /* Benches facing the fountain and the pond */
+  var benchMat = new THREE.MeshStandardMaterial({ color: 0x7a5a38, roughness: .8 });
+  [[PARK.cx - 62, PARK.cy, Math.PI / 2], [PARK.cx + 62, PARK.cy, -Math.PI / 2],
+   [PARK_POND.x + 30, PARK_POND.y - 84, 0], [PARK.cx - 40, PARK.cy + 74, Math.PI]].forEach(function(bp){
+    var bg = new THREE.Group();
+    var seat = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.45), benchMat); seat.position.y = 0.5; bg.add(seat);
+    var back = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 0.08), benchMat); back.position.set(0, 0.85, -0.22); bg.add(back);
+    [-0.6, 0.6].forEach(function(lx){ var leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.5, 0.4), benchMat); leg.position.set(lx, 0.25, 0); bg.add(leg); });
+    bg.position.set(to3X(bp[0]), 0.09, to3Z(bp[1])); bg.rotation.y = bp[2]; bg.castShadow = true;
+    cityGroup.add(bg);
+  });
+  /* Flower beds in the four corners */
+  var bedCols = [0xd94f6a, 0xffc857, 0xff8c42, 0xc77dff];
+  [[PARK.x + 48, PARK.y + 48], [PARK.x + PARK.w - 48, PARK.y + 48],
+   [PARK.x + 48, PARK.y + PARK.h - 48], [PARK.x + PARK.w - 48, PARK.y + PARK.h - 48]].forEach(function(fp, fi){
+    var bed = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.2, 1.1),
+      new THREE.MeshStandardMaterial({ color: bedCols[fi % 4], roughness: .8, emissive: bedCols[fi % 4], emissiveIntensity: .22 }));
+    bed.position.set(to3X(fp[0]), 0.18, to3Z(fp[1])); cityGroup.add(bed);
+  });
+  /* Playground, north-east corner: platform, slide and play blocks */
+  var pgx = PARK.cx + 118, pgy = PARK.cy - 92;
+  var plat = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 1.4),
+    new THREE.MeshStandardMaterial({ color: 0xd96c2c, roughness: .6 }));
+  plat.position.set(to3X(pgx), 0.54, to3Z(pgy)); plat.castShadow = true; cityGroup.add(plat);
+  var slide = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.09, 2.1),
+    new THREE.MeshStandardMaterial({ color: 0xffc857, roughness: .4 }));
+  slide.position.set(to3X(pgx), 0.5, to3Z(pgy + 52)); slide.rotation.x = 0.48; cityGroup.add(slide);
+  [[-46, 30, 0x57e389], [38, 44, 0x7fb2ff]].forEach(function(pb){
+    var blk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7),
+      new THREE.MeshStandardMaterial({ color: pb[2], roughness: .6 }));
+    blk.position.set(to3X(pgx + pb[0]), 0.44, to3Z(pgy + pb[1])); blk.castShadow = true; cityGroup.add(blk);
+  });
+  /* Entrance sign just inside the south end of the park path (kept off
+     the road at y 2080 so traffic never clips through its posts) */
+  var postMat = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: .5, metalness: .6 });
+  [-52, 52].forEach(function(off){
+    var post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 6), postMat);
+    post.position.set(to3X(PARK.cx + off), 1.2, to3Z(PARK.y + PARK.h - 26)); cityGroup.add(post);
+  });
+  var signLbl = makeLabelSprite('🌳 ELMWOOD PARK', '#d2ffb8');
+  signLbl.scale.set(5.4, 1.35, 1);
+  signLbl.position.set(to3X(PARK.cx), 2.7, to3Z(PARK.y + PARK.h - 26));
+  cityGroup.add(signLbl);
+}
+
+function freeNear(x, y, r){
+  if (!collide(x, y, r || 18)) return { x: x, y: y };
+  for (var rad = 30; rad <= 420; rad += 30){
+    for (var a = 0; a < Math.PI * 2; a += Math.PI / 6){
+      var nx = x + Math.cos(a) * rad, ny = y + Math.sin(a) * rad;
+      if (nx > 40 && nx < WORLD.w - 40 && ny > 40 && ny < WORLD.h - 40 && !collide(nx, ny, r || 18))
+        return { x: nx, y: ny };
+    }
+  }
+  return randPos();
+}
+function randPosFree(){
+  for (var k = 0; k < 20; k++){
+    var x = 60 + Math.random()*(WORLD.w-120), y = 60 + Math.random()*(WORLD.h-120);
+    if (!collide(x, y, 26)) return { x: x, y: y };
+  }
+  return { x: 200, y: 200 };
+}
+function makeCar(color){
+  var grp = new THREE.Group();
+  var paint = new THREE.MeshStandardMaterial({ color: color, roughness: .35, metalness: .6 });
+  var body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.55, 1.1), paint);
+  body.position.y = 0.48; body.castShadow = true; grp.add(body);
+  var cab = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.5, 0.98),
+    new THREE.MeshStandardMaterial({ color: 0x1c2733, roughness: .15, metalness: .4 }));
+  cab.position.set(-0.1, 0.95, 0); cab.castShadow = true; grp.add(cab);
+  var wheelGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.18, 16);
+  var wheelMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: .9 });
+  [[-0.8,-0.55],[0.8,-0.55],[-0.8,0.55],[0.8,0.55]].forEach(function(p){
+    var w = new THREE.Mesh(wheelGeo, wheelMat);
+    w.rotation.x = Math.PI/2; w.position.set(p[0], 0.26, p[1]); grp.add(w);
+  });
+  // Headlights, brake lights and indicators (traffic cars light these up;
+  // local -z is always the car's left, +z its right, forward is local +x)
+  var headMat = new THREE.MeshBasicMaterial({ color: 0xffe9a8 });
+  var brakeMat = new THREE.MeshBasicMaterial({ color: 0x5a1210 });
+  var indLMat = new THREE.MeshBasicMaterial({ color: 0x4a2c08 });
+  var indRMat = new THREE.MeshBasicMaterial({ color: 0x4a2c08 });
+  var lightGeo = new THREE.BoxGeometry(0.08, 0.14, 0.3);
+  [[-0.34],[0.34]].forEach(function(zp){
+    var hl = new THREE.Mesh(lightGeo, headMat); hl.position.set(1.17, 0.52, zp[0]); grp.add(hl);
+    var bl = new THREE.Mesh(lightGeo, brakeMat); bl.position.set(-1.17, 0.56, zp[0]); grp.add(bl);
+  });
+  var indGeo = new THREE.BoxGeometry(0.08, 0.12, 0.16);
+  var iL = new THREE.Mesh(indGeo, indLMat); iL.position.set(-1.17, 0.56, -0.52); grp.add(iL);
+  var iR = new THREE.Mesh(indGeo, indRMat); iR.position.set(-1.17, 0.56, 0.52); grp.add(iR);
+  grp.userData.brakeMat = brakeMat; grp.userData.headMat = headMat;
+  grp.userData.indLMat = indLMat; grp.userData.indRMat = indRMat;
+  return grp;
+}
+/* ---- Character builders (low-poly people with torso, head, arms, legs) ---- */
+function limb(w, h, d, mat){
+  var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.castShadow = true; return m;
+}
+/* Rounded limb: a capsule reads as an arm or a leg, not a plank. Segment
+   counts stay moderate — dozens of people share the screen at once. */
+function capsuleLimb(r, len, mat){
+  var m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 10), mat);
+  m.castShadow = true; return m;
+}
+function makePerson(opts){
+  // opts: body, skin, scale, hood, cap, helmet, gun, skirt
+  var grp = new THREE.Group();
+  var s = opts.scale || 1;
+  var bodyMat = new THREE.MeshStandardMaterial({ color: opts.body, roughness: .75 });
+  var skinMat = new THREE.MeshStandardMaterial({ color: opts.skin || 0xe8b98a, roughness: .6 });
+  var legMat = new THREE.MeshStandardMaterial({ color: opts.legs || 0x2c3138, roughness: .85 });
+  var inner = new THREE.Group(); grp.add(inner); grp.userData.inner = inner;
+  /* Rounded, higher-poly body: a capsule torso (squashed front-to-back so
+     it reads as a chest, not a tube), capsule arms and legs, and a finer
+     head sphere — people look like people now, not crates. */
+  var torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.30*s, 0.20*s, 5, 14), bodyMat);
+  torso.scale.set(1.03, 1, 0.62); torso.position.y = 1.02*s; torso.castShadow = true; inner.add(torso);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.27*s, 20, 16), skinMat);
+  head.position.y = 1.68*s; head.castShadow = true; inner.add(head);
+  var armL = capsuleLimb(0.085*s, 0.49*s, bodyMat); armL.position.set(-0.42*s, 1.05*s, 0); inner.add(armL);
+  var armR = capsuleLimb(0.085*s, 0.49*s, bodyMat); armR.position.set(0.42*s, 1.05*s, 0); inner.add(armR);
+  var legL = capsuleLimb(0.105*s, 0.41*s, legMat); legL.position.set(-0.17*s, 0.31*s, 0); inner.add(legL);
+  var legR = capsuleLimb(0.105*s, 0.41*s, legMat); legR.position.set(0.17*s, 0.31*s, 0); inner.add(legR);
+  grp.userData.parts = { armL: armL, armR: armR, legL: legL, legR: legR, head: head, torso: torso };
+  if (opts.cap){
+    var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.29*s, 0.3*s, 0.14*s, 18),
+      new THREE.MeshStandardMaterial({ color: 0x16264f, roughness: .7 }));
+    cap.position.y = 1.86*s; inner.add(cap);
+    var badge = new THREE.Mesh(new THREE.BoxGeometry(0.12*s, 0.12*s, 0.03),
+      new THREE.MeshStandardMaterial({ color: 0xffd94d, emissive: 0x8a6d1a, emissiveIntensity: .5 }));
+    badge.position.set(0, 1.08*s, 0.2*s); inner.add(badge);
+  }
+  if (opts.helmet){
+    var helm = new THREE.Mesh(new THREE.SphereGeometry(0.31*s, 20, 14, 0, Math.PI*2, 0, Math.PI*0.55),
+      new THREE.MeshStandardMaterial({ color: 0x41482f, roughness: .6 }));
+    helm.position.y = 1.72*s; inner.add(helm);
+  }
+  if (opts.gun){
+    var gun = limb(0.08, 0.08, 0.7, new THREE.MeshStandardMaterial({ color: 0x191919, roughness: .4, metalness: .6 }));
+    gun.position.set(0.42*s, 1.12*s, 0.42); inner.add(gun);
+    grp.userData.parts.gun = gun;
+  }
+  if (opts.hood){
+    var hood = new THREE.Mesh(new THREE.SphereGeometry(0.34*s, 20, 14, 0, Math.PI*2, 0, Math.PI*0.62),
+      new THREE.MeshStandardMaterial({ color: 0x0f1a10, roughness: .8 }));
+    hood.position.y = 1.7*s; inner.add(hood);
+    var eyeMat = new THREE.MeshBasicMaterial({ color: 0x7dff9e });
+    var eL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat); eL.position.set(-0.1*s, 1.66*s, 0.23*s); inner.add(eL);
+    var eR = eL.clone(); eR.position.x = 0.1*s; inner.add(eR);
+  }
+  if (opts.eyes){
+    var eyeMat2 = new THREE.MeshBasicMaterial({ color: opts.eyes });
+    var a = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), eyeMat2); a.position.set(-0.1*s, 1.7*s, 0.24*s); inner.add(a);
+    var b2 = a.clone(); b2.position.x = 0.1*s; inner.add(b2);
+  }
+  return grp;
+}
+/* ---- Part helpers for the two viewer-approved mutation models ---- */
+function partSph(r, mat, x, y, z, sx, sy, sz, parent){
+  var m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat);
+  m.position.set(x, y, z); m.scale.set(sx || 1, sy || 1, sz || 1); m.castShadow = true;
+  if (parent) parent.add(m);
+  return m;
+}
+function partCone(r, h, mat, x, y, z, parent){
+  var m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), mat);
+  m.position.set(x, y, z); m.castShadow = true;
+  if (parent) parent.add(m);
+  return m;
+}
+function partTube(pts, r, mat, parent){
+  var m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, r, 6, false), mat);
+  m.castShadow = true;
+  if (parent) parent.add(m);
+  return m;
+}
+function V3(x, y, z){ return new THREE.Vector3(x, y, z); }
+function makeCrackTexture(){
+  var c = document.createElement('canvas'); c.width = c.height = 256;
+  var g = c.getContext('2d');
+  g.strokeStyle = 'rgba(14,9,6,0.92)'; g.lineCap = 'round';
+  for (var i = 0; i < 9; i++){
+    var a = (i / 9) * Math.PI * 2 + 0.3, x = 128, y = 128, len = 62 + ((i * 37) % 42);
+    g.lineWidth = 4; g.beginPath(); g.moveTo(x, y);
+    for (var s = 1; s <= 3; s++){
+      x += Math.cos(a + (s - 2) * 0.16) * len * 0.36;
+      y += Math.sin(a + (s - 2) * 0.16) * len * 0.36;
+      g.lineTo(x, y); g.lineWidth = Math.max(1, 4 - s * 1.2);
+    }
+    g.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+/* ============================================================
+   INFECTOR — the approved upright redesign, ported from its
+   model viewer. It stands and walks on two legs like the person
+   it used to be: long rending claws, 7 glowing Biomass sacs on
+   its BACK and SHOULDERS only, exposed ribs, spine spurs on the
+   mid-to-upper back only, glowing eyes. NO tongue. NO tail —
+   nothing at all hangs off the rear pelvis.
+   Arms/legs are joint pivots so the walk cycle, the grenade
+   throw wind-up and the claw lunge can all pose it.
+   ============================================================ */
+function makeInfectorMesh(){
+  var grp = new THREE.Group();
+  var inner = new THREE.Group(); grp.add(inner); grp.userData.inner = inner;
+  var skin = new THREE.MeshStandardMaterial({ color: 0x626f4a, roughness: .62 });
+  var dark = new THREE.MeshStandardMaterial({ color: 0x39442f, roughness: .74 });
+  var muscle = new THREE.MeshStandardMaterial({ color: 0x7e2f27, roughness: .52 });
+  var bone = new THREE.MeshStandardMaterial({ color: 0xd9d2ba, roughness: .82 });
+  var clawMat = new THREE.MeshStandardMaterial({ color: 0x2b2620, roughness: .28, metalness: .35 });
+  var sacMat = new THREE.MeshStandardMaterial({ color: 0x7ed321, roughness: .32, emissive: 0x46b814, emissiveIntensity: .85 });
+  var HIP = 1.02;
+  function leg(side){
+    var g = new THREE.Group(); g.position.set(0.17 * side, HIP, 0); inner.add(g);
+    var thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 0.5, 12), skin);
+    thigh.position.y = -0.25; thigh.castShadow = true; g.add(thigh);
+    var shin = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.44, 12), dark);
+    shin.position.set(0.02 * side, -0.72, 0.01); shin.castShadow = true; g.add(shin);
+    partSph(0.07, skin, 0.02 * side, -0.97, 0.07, 1.05, 0.5, 1.7, g);
+    for (var ci = 0; ci < 3; ci++){
+      var fc = partCone(0.022, 0.24, clawMat, -0.045 + ci * 0.045, -1.0, 0.2, g);
+      fc.rotation.x = Math.PI / 2 + 0.3;
+    }
+    return g;
+  }
+  var legL = leg(-1), legR = leg(1);
+  var upper = new THREE.Group(); upper.position.y = HIP; inner.add(upper);
+  partSph(0.30, dark, 0, 0.02, 0, 1.15, 0.82, 0.9, upper);            // pelvis
+  partSph(0.27, skin, 0, 0.27, 0.01, 1.05, 0.95, 0.85, upper);       // abdomen
+  partSph(0.33, skin, 0, 0.52, 0.02, 1.28, 1.0, 0.92, upper);        // chest
+  partSph(0.17, muscle, -0.16, 0.52, 0.24, 1, 0.85, 0.7, upper);     // torn pec L
+  partSph(0.16, muscle, 0.17, 0.54, 0.23, 1, 0.85, 0.7, upper);      // torn pec R
+  [0.38, 0.5, 0.62].forEach(function(y, i){                          // exposed ribs
+    var rib = new THREE.Mesh(new THREE.TorusGeometry(0.30 - i * 0.015, 0.028, 8, 24), bone);
+    rib.position.set(0, y, 0.01); rib.rotation.x = Math.PI / 2; rib.scale.set(1.15, 0.9, 1);
+    rib.castShadow = true; upper.add(rib);
+  });
+  /* Spine ridge: mid-to-upper back ONLY — stops well above the pelvis,
+     so the rear silhouette stays clean (this is what read as a tail) */
+  partTube([V3(0, 0.30, -0.24), V3(0, 0.46, -0.26), V3(0, 0.60, -0.24)], 0.06, dark, upper);
+  for (var spi = 0; spi < 5; spi++){                                 // spine spurs, upper/mid back only
+    var tt = spi / 4;
+    var spur = partCone(0.05 - tt * 0.01, 0.26 - tt * 0.04, bone, 0, 0.34 + tt * 0.34, -0.27 - tt * 0.02, upper);
+    spur.rotation.x = -Math.PI / 2 + 0.3;
+  }
+  var sacs = [];                                                     // 7 sacs — back & shoulders only
+  [[-0.26, 0.58, -0.24, 0.17], [0.26, 0.58, -0.24, 0.16], [-0.30, 0.38, -0.26, 0.14],
+   [0.30, 0.38, -0.26, 0.15], [0, 0.68, -0.22, 0.13], [-0.40, 0.50, -0.10, 0.11],
+   [0.40, 0.50, -0.10, 0.12]].forEach(function(s){
+    var pod = partSph(s[3], sacMat, s[0], s[1], s[2], 1, 0.95, 1, upper);
+    pod.userData.baseScale = pod.scale.clone();
+    sacs.push(pod);
+  });
+  var headG = new THREE.Group(); headG.position.set(0, 0.68, 0.01); upper.add(headG);
+  var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.16, 12), skin);
+  neck.castShadow = true; headG.add(neck);
+  partSph(0.185, skin, 0, 0.24, 0.02, 0.92, 1.08, 0.98, headG);      // skull
+  partSph(0.11, muscle, -0.05, 0.40, 0, 1, 0.6, 1.1, headG);         // exposed brain
+  partSph(0.095, muscle, 0.07, 0.41, -0.03, 1, 0.58, 1, headG);
+  partSph(0.12, dark, 0, 0.06, 0.06, 1.15, 0.6, 1.1, headG);         // jaw
+  var eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2a1a });    // glowing eyes
+  [-0.07, 0.07].forEach(function(x){
+    var e = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), eyeMat);
+    e.position.set(x, 0.26, 0.185); headG.add(e);
+  });
+  for (var ti = 0; ti < 5; ti++){
+    var tooth = partCone(0.013, 0.06, bone, -0.08 + ti * 0.04, 0.13, 0.19, headG);
+    tooth.rotation.x = Math.PI;
+  }
+  function arm(side){
+    var g = new THREE.Group(); g.position.set(0.40 * side, 0.56, 0); upper.add(g);
+    var up = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.085, 0.40, 12), skin);
+    up.position.set(0.05 * side, -0.20, 0.015); up.castShadow = true; g.add(up);
+    var fo = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.062, 0.38, 12), dark);
+    fo.position.set(0.09 * side, -0.59, 0.05); fo.castShadow = true; g.add(fo);
+    var espur = partCone(0.035, 0.2, bone, 0.02 * side, -0.36, -0.07, g);
+    espur.rotation.z = 0.6 * side; espur.rotation.x = -0.6;
+    partSph(0.065, skin, 0.11 * side, -0.80, 0.07, 1.1, 0.8, 1.3, g); // hand
+    for (var ci = 0; ci < 4; ci++){                                   // rending claws
+      var cl = partCone(0.026, 0.4, clawMat, 0.11 * side - 0.055 + ci * 0.037, -1.02, 0.12, g);
+      cl.rotation.z = Math.PI + (ci - 1.5) * 0.1; cl.rotation.x = 0.22;
+    }
+    return g;
+  }
+  var armL = arm(-1), armR = arm(1);
+  grp.userData.parts = { armL: armL, armR: armR, legL: legL, legR: legR, head: headG, torso: upper };
+  grp.userData.upper = upper; grp.userData.hipY = HIP;
+  grp.userData.sacs = sacs; grp.userData.sacMat = sacMat;
+  return grp;
+}
+/* ============================================================
+   BRUTAL / BRUTE — the approved red redesign, ported from its
+   model viewer. Huge and RED (0xb91c1c), pulsing green Biomass
+   veins, ONE oversized claw arm (right), a spiked shoulder
+   growth (left), back spikes, exposed ribs, overgrowth lumps,
+   heavy feet over ground cracks — and NO thick armor plates:
+   everything on this body is grown flesh, vein, bone or spike.
+   ============================================================ */
+function makeBrutalMesh(){
+  var grp = new THREE.Group();
+  var inner = new THREE.Group(); grp.add(inner); grp.userData.inner = inner;
+  var skin = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: .58 });
+  var dark = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: .72 });
+  var muscle = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: .48 });
+  var bone = new THREE.MeshStandardMaterial({ color: 0xd9cdb4, roughness: .82 });
+  var clawMat = new THREE.MeshStandardMaterial({ color: 0x2b201c, roughness: .26, metalness: .3 });
+  var veinMat = new THREE.MeshStandardMaterial({ color: 0x69b81e, roughness: .3, emissive: 0x46b814, emissiveIntensity: .9 });
+  var HIP = 1.25;
+  function leg(side){
+    var g = new THREE.Group(); g.position.set(0.26 * side, HIP, 0); inner.add(g);
+    var thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.58, 12), skin);
+    thigh.position.y = -0.29; thigh.castShadow = true; g.add(thigh);
+    var shin = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.5, 12), dark);
+    shin.position.set(0.03 * side, -0.83, 0.02); shin.castShadow = true; g.add(shin);
+    partSph(0.13, dark, 0.11 * side, -0.58, -0.06, 1, 1, 1, g);      // knee overgrowth lump
+    partSph(0.11, skin, 0.03 * side, -1.13, 0.10, 1.25, 0.55, 2.0, g); // heavy foot
+    for (var ci = 0; ci < 3; ci++){
+      var fc = partCone(0.03, 0.3, clawMat, -0.06 + ci * 0.06, -1.16, 0.28, g);
+      fc.rotation.x = Math.PI / 2 + 0.25;
+    }
+    return g;
+  }
+  var legL = leg(-1), legR = leg(1);
+  var upper = new THREE.Group(); upper.position.y = HIP; inner.add(upper);
+  partSph(0.42, dark, 0, 0.02, 0, 1.2, 0.85, 0.95, upper);           // pelvis
+  partSph(0.40, skin, 0, 0.34, 0.01, 1.15, 0.95, 0.9, upper);        // abdomen
+  partSph(0.50, skin, 0, 0.68, 0.02, 1.35, 1.05, 0.95, upper);       // chest
+  partSph(0.24, muscle, -0.22, 0.68, 0.32, 1, 0.85, 0.65, upper);    // torn pecs
+  partSph(0.23, muscle, 0.24, 0.70, 0.31, 1, 0.85, 0.65, upper);
+  [[-0.3, 0.55, -0.38, 0.16], [0.28, 0.78, -0.36, 0.13], [-0.12, 0.9, -0.34, 0.11],
+   [0.36, 0.35, -0.3, 0.12]].forEach(function(s){                    // back overgrowth lumps
+    partSph(s[3], dark, s[0], s[1], s[2], 1, 0.9, 1, upper);
+  });
+  [0.52, 0.66, 0.80].forEach(function(y, i){                         // exposed ribs
+    var rib = new THREE.Mesh(new THREE.TorusGeometry(0.44 - i * 0.02, 0.04, 8, 24), bone);
+    rib.position.set(0, y, 0.02); rib.rotation.x = Math.PI / 2; rib.scale.set(1.2, 0.92, 1);
+    rib.castShadow = true; upper.add(rib);
+  });
+  for (var spi = 0; spi < 6; spi++){                                 // back spine spikes
+    var tt = spi / 5;
+    var spur = partCone(0.085 - tt * 0.02, 0.44 - tt * 0.08, bone, 0, 0.30 + tt * 0.62, -0.40 - tt * 0.03, upper);
+    spur.rotation.x = -Math.PI / 2 - 0.3;
+  }
+  var veinGroup = new THREE.Group(); upper.add(veinGroup);          // pulsing Biomass veins
+  partTube([V3(-0.34, 0.86, 0.36), V3(-0.42, 0.6, 0.28), V3(-0.3, 0.34, 0.3)], 0.035, veinMat, veinGroup);
+  partTube([V3(0.36, 0.88, 0.35), V3(0.44, 0.62, 0.27), V3(0.28, 0.36, 0.3)], 0.035, veinMat, veinGroup);
+  partTube([V3(-0.1, 0.95, 0.34), V3(0, 0.7, 0.42), V3(0.08, 0.42, 0.34)], 0.03, veinMat, veinGroup);
+  partTube([V3(-0.44, 0.72, 0.1), V3(-0.46, 0.72, -0.2), V3(-0.3, 0.8, -0.36)], 0.028, veinMat, veinGroup);
+  partTube([V3(0.44, 0.74, 0.1), V3(0.46, 0.74, -0.2), V3(0.3, 0.82, -0.36)], 0.028, veinMat, veinGroup);
+  var headG = new THREE.Group(); headG.position.set(0, 1.03, 0.02); upper.add(headG);
+  var neckB = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.2, 12), skin);
+  neckB.castShadow = true; headG.add(neckB);
+  partSph(0.24, skin, 0, 0.28, 0.02, 0.95, 1.05, 1.0, headG);        // skull
+  partSph(0.13, muscle, -0.06, 0.46, 0, 1, 0.6, 1.1, headG);         // exposed crown
+  partSph(0.16, dark, 0, 0.08, 0.07, 1.2, 0.62, 1.1, headG);         // jaw
+  var eyeMatB = new THREE.MeshBasicMaterial({ color: 0xffc21a });    // amber glowing eyes
+  [-0.085, 0.085].forEach(function(x){
+    var e = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), eyeMatB);
+    e.position.set(x, 0.30, 0.225); headG.add(e);
+  });
+  for (var ti = 0; ti < 5; ti++){
+    var tooth = partCone(0.016, 0.08, bone, -0.09 + ti * 0.045, 0.15, 0.23, headG);
+    tooth.rotation.x = Math.PI;
+  }
+  [-0.12, 0, 0.12].forEach(function(x){                              // brow spikes
+    var bs = partCone(0.03, 0.16, bone, x, 0.44, 0.16, headG);
+    bs.rotation.x = 0.5;
+  });
+  partTube([V3(-0.1, 0.05, 0.05), V3(-0.14, 0.22, 0.14), V3(-0.08, 0.36, 0.1)], 0.025, veinMat, headG);
+  var shG = new THREE.Group(); shG.position.set(-0.58, 0.77, 0); upper.add(shG); // spiked shoulder growth (left)
+  partSph(0.30, skin, 0, 0, 0, 1.15, 0.95, 1.1, shG);
+  partSph(0.20, dark, -0.1, 0.12, -0.05, 1, 1, 1, shG);
+  partSph(0.15, muscle, 0.08, -0.05, 0.1, 1, 1, 1, shG);
+  [[-0.18, 0.22, 0, 0.34], [0, 0.3, -0.08, 0.42], [0.16, 0.2, 0.05, 0.3],
+   [-0.05, 0.26, 0.16, 0.26], [0.1, 0.28, -0.18, 0.28]].forEach(function(s){
+    var spike = partCone(0.06, s[3], bone, s[0], s[1], s[2], shG);
+    spike.rotation.z = s[0] * -1.2; spike.rotation.x = s[2] * 1.2;
+  });
+  partTube([V3(-0.2, 0, 0.18), V3(0, 0.14, 0.24), V3(0.18, 0.02, 0.16)], 0.03, veinMat, shG);
+  function arm(side, oversized){
+    var g = new THREE.Group(); g.position.set(0.56 * side, 0.73, 0); upper.add(g);
+    var thick = oversized ? 0.20 : 0.13;
+    var up = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.8, thick, 0.52, 12), skin);
+    up.position.set(0.08 * side, -0.26, 0.02); up.castShadow = true; g.add(up);
+    var fo = new THREE.Mesh(new THREE.CylinderGeometry(oversized ? 0.13 : 0.08, oversized ? 0.17 : 0.10, 0.5, 12), dark);
+    fo.position.set(0.14 * side, -0.77, 0.06); fo.castShadow = true; g.add(fo);
+    var espur = partCone(0.05, 0.28, bone, 0.03 * side, -0.47, -0.1, g);
+    espur.rotation.z = 0.6 * side; espur.rotation.x = -0.6;
+    partTube([V3(0, 0, thick * 0.7), V3(0.08 * side, -0.3, 0.1), V3(0.13 * side, -0.55, 0.12)], 0.026, veinMat, g);
+    partSph(oversized ? 0.13 : 0.09, skin, 0.17 * side, -1.05, 0.09, 1.1, 0.85, 1.3, g); // hand
+    var n = oversized ? 3 : 4, clen = oversized ? 0.85 : 0.38;
+    for (var ci = 0; ci < n; ci++){
+      var cl = partCone(oversized ? 0.055 : 0.032, clen, clawMat,
+        0.17 * side - 0.07 + ci * (oversized ? 0.07 : 0.045), -1.05 - clen / 2 - 0.04, 0.15, g);
+      cl.rotation.z = Math.PI + (ci - (n - 1) / 2) * 0.14; cl.rotation.x = 0.2;
+    }
+    return g;
+  }
+  var armL = arm(-1, false);       // normal-large arm
+  var armR = arm(1, true);         // ONE oversized claw arm
+  var crackMat = new THREE.MeshBasicMaterial({ map: makeCrackTexture(), transparent: true, opacity: .35, depthWrite: false });
+  var crack = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 3.0), crackMat);
+  crack.rotation.x = -Math.PI / 2; crack.position.y = 0.03; crack.renderOrder = 2; grp.add(crack);
+  grp.userData.parts = { armL: armL, armR: armR, legL: legL, legR: legR, head: headG, torso: upper };
+  grp.userData.upper = upper; grp.userData.hipY = HIP;
+  grp.userData.veinMat = veinMat; grp.userData.veinGroup = veinGroup; grp.userData.crackMat = crackMat;
+  return grp;
+}
+/* ============================================================
+   STRIDER — the Runner design picked in the Runner Model Viewer,
+   ported from that viewer: a tall distance-runner with fully
+   jointed limbs (solid balls bridge neck, shoulders, elbows,
+   wrists, hips, knees and ankles — nothing floats), flat feet
+   exactly on the ground, mottled cracked skin from a canvas
+   texture, a glowing Biomass vein web, raw muscle showing
+   through torn patches, torn skin flaps, bone spikes at the
+   shoulders / elbows / knees / heels, small skull horns, spine
+   spurs, and glowing lung sacs down its back — the engine of
+   its TIRELESS CHASE advantage (the speed itself is applied in
+   updateZombies; the sacs swell and brighten with the chase in
+   syncAllMeshes). Limbs are joint pivots so the sprint cycle
+   can bend knees, elbows and ankles, not just swing straight.
+   ============================================================ */
+var striderSkinTex = null;
+function getStriderSkinTexture(){
+  if (striderSkinTex) return striderSkinTex;
+  var c = document.createElement('canvas'); c.width = c.height = 256;
+  var g = c.getContext('2d');
+  g.fillStyle = '#e9e9e2'; g.fillRect(0, 0, 256, 256);
+  var i, x, y, r, gr, tone;
+  for (i = 0; i < 420; i++){ /* pale mottling */
+    x = Math.random()*256; y = Math.random()*256; r = 3 + Math.random()*20;
+    tone = 165 + Math.floor(Math.random()*70);
+    gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(' + tone + ',' + tone + ',' + (tone-8) + ',0.35)');
+    gr.addColorStop(1, 'rgba(' + tone + ',' + tone + ',' + (tone-8) + ',0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  for (i = 0; i < 70; i++){ /* dark bruised patches */
+    x = Math.random()*256; y = Math.random()*256; r = 4 + Math.random()*16;
+    gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(88,74,64,0.4)'); gr.addColorStop(1, 'rgba(88,74,64,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  g.strokeStyle = 'rgba(70,58,50,0.55)'; g.lineWidth = 1; /* cracks */
+  for (i = 0; i < 46; i++){
+    x = Math.random()*256; y = Math.random()*256;
+    g.beginPath(); g.moveTo(x, y);
+    var seg = 2 + Math.floor(Math.random()*3);
+    for (var s2 = 0; s2 < seg; s2++){ x += (Math.random()-0.5)*22; y += (Math.random()-0.5)*22; g.lineTo(x, y); }
+    g.stroke();
+  }
+  var t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2);
+  if ('colorSpace' in t && THREE.SRGBColorSpace !== undefined) t.colorSpace = THREE.SRGBColorSpace;
+  striderSkinTex = t;
+  return t;
+}
+function makeStriderMesh(){
+  var grp = new THREE.Group();
+  var inner = new THREE.Group(); inner.scale.set(1.08, 1.08, 1.08); grp.add(inner); grp.userData.inner = inner;
+  var tex = getStriderSkinTexture();
+  var skin = new THREE.MeshStandardMaterial({ color: 0x86917c, roughness: .62, map: tex });
+  var dark = new THREE.MeshStandardMaterial({ color: 0x59634e, roughness: .8, map: tex });
+  var bone = new THREE.MeshStandardMaterial({ color: 0xd9d2bd, roughness: .55 });
+  var muscle = new THREE.MeshStandardMaterial({ color: 0x74302a, roughness: .5 });
+  var sacMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: .35, emissive: 0x39e75f, emissiveIntensity: 1.5 });
+  var veinMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: .4, emissive: 0x39e75f, emissiveIntensity: 1.35 });
+  var clawMat = new THREE.MeshStandardMaterial({ color: 0xe8e2cf, roughness: .4 });
+  var sacs = [];
+  function sacBall(r, x, y, z, parent){
+    var s = partSph(r, sacMat, x, y, z, 1, 1, 1, parent); s.castShadow = false;
+    s.userData.baseScale = s.scale.clone(); sacs.push(s); return s;
+  }
+  function cap(r, len, mat, x, y, z, parent){
+    var m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 10), mat);
+    m.position.set(x, y, z); m.castShadow = true; if (parent) parent.add(m); return m;
+  }
+  function spike(parent, x, y, z, h, r, rx, rz){
+    var s = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), bone);
+    s.position.set(x, y, z); s.rotation.x = rx || 0; s.rotation.z = rz || 0; s.castShadow = true;
+    parent.add(s); return s;
+  }
+  function vein(parent, x, y, z, len, r, rx, rz){
+    var v = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 3, 8), veinMat);
+    v.position.set(x, y, z); v.rotation.x = rx || 0; v.rotation.z = rz || 0; v.castShadow = false;
+    parent.add(v); return v;
+  }
+  function claw(parent, x, y, z, r, h){
+    var cl = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), clawMat);
+    cl.position.set(x, y, z); cl.rotation.x = Math.PI * 0.62; cl.castShadow = true;
+    parent.add(cl); return cl;
+  }
+  var HIPY = 0.99;
+  var hips = new THREE.Group(); hips.position.y = HIPY; inner.add(hips);
+  partSph(0.155, dark, 0, 0, 0, 1.15, 0.8, 0.92, hips);              // pelvis
+  var torso = new THREE.Group(); torso.position.y = 0.05; hips.add(torso);
+  cap(0.115, 0.16, dark, 0, 0.08, 0, torso);                          // belly
+  var chest = cap(0.15, 0.3, skin, 0, 0.32, 0, torso); chest.scale.set(1.14, 1, 0.84);
+  for (var ri2 = 0; ri2 < 4; ri2++){                                  // exposed ribs
+    var rib = new THREE.Mesh(new THREE.TorusGeometry(0.16 - ri2 * 0.012, 0.013, 6, 14, Math.PI * 1.25), bone);
+    rib.position.set(0, 0.44 - ri2 * 0.075, 0.012);
+    rib.rotation.set(0.25, Math.PI * 0.88, Math.PI * 0.5 + 0.35);
+    rib.scale.set(1, 1, 0.72); torso.add(rib);
+  }
+  for (var spi = 0; spi < 4; spi++){                                  // spine spurs, mid-to-upper back
+    var spur = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.09, 7), bone);
+    spur.position.set(0, 0.16 + spi * 0.11, -0.14); spur.rotation.x = -0.7; spur.castShadow = true; torso.add(spur);
+  }
+  sacBall(0.05, -0.085, 0.47, -0.13, torso);                          // lung sacs — the Tireless Chase engine
+  sacBall(0.05, 0.085, 0.47, -0.13, torso);
+  sacBall(0.05, 0, 0.35, -0.13, torso);
+  sacBall(0.04, 0, 0.16, -0.112, torso);                              // extra sac row down the back
+  sacBall(0.033, -0.07, 0.23, -0.105, torso);
+  sacBall(0.033, 0.07, 0.23, -0.105, torso);
+  /* neck + head — thick neck column bridged into the skull, nothing floats */
+  var neck = new THREE.Group(); neck.position.y = 0.55; torso.add(neck);
+  cap(0.054, 0.1, skin, 0, 0.03, 0, neck);
+  partSph(0.062, skin, 0, 0, 0, 1, 1, 1, neck);                       // base-of-neck joint ball
+  var headG = new THREE.Group(); headG.position.y = 0.15; neck.add(headG);
+  partSph(0.115, skin, 0, 0, 0, 0.92, 1.08, 0.98, headG);             // skull
+  var jaw = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.071, 0.121), dark);
+  jaw.position.set(0, -0.071, 0.025); jaw.castShadow = true; headG.add(jaw);
+  var eyeMat = new THREE.MeshBasicMaterial({ color: 0x39e75f });      // glowing eyes
+  [-1, 1].forEach(function(sd){
+    var e = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), eyeMat);
+    e.position.set(sd * 0.041, 0.014, 0.094); headG.add(e);
+    var brow = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.015, 0.023), dark);
+    brow.position.set(sd * 0.041, 0.048, 0.092); brow.rotation.z = -sd * 0.35; headG.add(brow);
+  });
+  for (var ti = 0; ti < 4; ti++){
+    var tooth = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.045, 0.012), bone);
+    tooth.position.set(-0.045 + ti * 0.03, -0.048, 0.083); headG.add(tooth);
+  }
+  spike(headG, -0.065, 0.085, -0.02, 0.07, 0.016, 0, 0.55);           // skull horns
+  spike(headG, 0.065, 0.085, -0.02, 0.07, 0.016, 0, -0.55);
+  /* arms — shoulder / elbow / wrist pivots, every joint bridged by a ball */
+  function arm(side){
+    var sh = new THREE.Group(); sh.position.set(0.2 * side, 0.47, 0); torso.add(sh);
+    partSph(0.068, skin, 0, 0, 0, 1, 1, 1, sh);                       // shoulder ball
+    cap(0.047, 0.264, skin, 0, -0.16, 0, sh);                         // upper arm
+    var el = new THREE.Group(); el.position.y = -0.32; sh.add(el);
+    partSph(0.058, skin, 0, 0, 0, 1, 1, 1, el);                       // elbow ball
+    cap(0.04, 0.252, skin, 0, -0.15, 0, el);                          // forearm
+    var wrist = new THREE.Group(); wrist.position.y = -0.3; el.add(wrist);
+    partSph(0.052, dark, 0, 0, 0, 1, 1, 1, wrist);                    // wrist ball
+    partSph(0.05, dark, 0, -0.025, 0, 0.9, 1.15, 0.95, wrist);        // hand
+    for (var ci = 0; ci < 3; ci++) claw(wrist, (ci - 1) * 0.032, -0.048, 0.03, 0.016, 0.11);
+    sh.rotation.z = side * 0.12;
+    spike(sh, side * 0.02, 0.045, -0.01, 0.09, 0.02, 0, -side * 0.45); // shoulder spike
+    spike(el, 0, 0, -0.048, 0.075, 0.016, -Math.PI / 2, 0);           // elbow spike
+    vein(el, side * 0.008, -0.15, 0.042, 0.16, 0.006, 0, side * 0.15); // forearm vein
+    partSph(0.038, muscle, 0, -0.1, 0.032, 0.9, 1.5, 0.5, el);        // exposed forearm muscle
+    return { sh: sh, el: el, wrist: wrist };
+  }
+  var armL = arm(-1), armR = arm(1);
+  /* legs — hip / knee / ankle pivots; the flat foot's bottom lands on y=0 */
+  function leg(side){
+    var hip = new THREE.Group(); hip.position.set(0.1 * side, -0.02, 0); hips.add(hip);
+    partSph(0.083, dark, 0, 0, 0, 1, 1, 1, hip);                      // hip ball
+    cap(0.064, 0.383, skin, 0, -0.23, 0, hip);                        // thigh
+    var knee = new THREE.Group(); knee.position.y = -0.46; hip.add(knee);
+    partSph(0.07, skin, 0, 0, 0, 1, 1, 1, knee);                      // knee ball
+    cap(0.047, 0.404, dark, 0, -0.23, 0, knee);                       // shin
+    partSph(0.0635, skin, 0, -0.129, -0.035, 0.85, 1.7, 0.85, knee);  // calf muscle
+    var ankle = new THREE.Group(); ankle.position.y = -0.46; knee.add(ankle);
+    partSph(0.045, dark, 0, 0, 0, 1, 1, 1, ankle);                    // ankle ball
+    var foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.23), dark);
+    foot.position.set(0, -0.025, 0.046); foot.castShadow = true; ankle.add(foot);
+    for (var ci = 0; ci < 3; ci++) claw(ankle, (ci - 1) * 0.032, -0.012, 0.156, 0.0136, 0.094); // toe claws
+    sacBall(0.036, 0, -0.18, -0.06, knee);                            // calf sac
+    partSph(0.05, muscle, 0.01, -0.2, 0.062, 1, 1.5, 0.45, hip);      // exposed thigh muscle
+    vein(hip, -0.025, -0.22, 0.068, 0.2, 0.007, 0, 0.1);               // thigh vein
+    spike(knee, 0, 0, 0.05, 0.075, 0.017, Math.PI / 2, 0);            // knee spike
+    vein(knee, 0.015, -0.2, 0.052, 0.18, 0.006, 0, -0.08);            // shin vein
+    spike(ankle, 0, -0.005, -0.045, 0.065, 0.014, -Math.PI / 2, 0);   // heel spur
+    return { hip: hip, knee: knee, ankle: ankle };
+  }
+  var legL = leg(-1), legR = leg(1);
+  /* glowing vein web + torn muscle + skin flaps across the torso and neck */
+  vein(torso, -0.055, 0.38, 0.122, 0.13, 0.008, 0.15, 0.5);
+  vein(torso, 0.06, 0.34, 0.125, 0.15, 0.008, -0.1, -0.45);
+  vein(torso, 0.005, 0.29, 0.126, 0.1, 0.007, 0.05, 0.12);
+  vein(torso, -0.03, 0.1, 0.11, 0.1, 0.007, 0.1, -0.3);
+  vein(neck, 0.042, 0.03, 0.038, 0.07, 0.006, 0.2, 0.3);
+  vein(neck, -0.042, 0.03, 0.038, 0.07, 0.006, 0.2, -0.3);
+  partSph(0.055, muscle, 0.085, 0.27, 0.1, 1.1, 1.3, 0.45, torso);    // muscle through torn chest
+  partSph(0.04, muscle, -0.07, 0.13, 0.098, 1.2, 0.9, 0.4, torso);    // muscle through torn belly
+  [-1, 1].forEach(function(sd){                                      // torn skin flaps at the ribs
+    var flap = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.085, 0.01), muscle);
+    flap.position.set(sd * 0.115, 0.21, 0.1); flap.rotation.set(0.2, 0, sd * 0.15); torso.add(flap);
+  });
+  torso.rotation.x = 0.08;
+  grp.userData.parts = { armL: armL.sh, armR: armR.sh, legL: legL.hip, legR: legR.hip, head: headG, torso: torso };
+  grp.userData.upper = torso; grp.userData.hipsG = hips; grp.userData.hipY = HIPY;
+  grp.userData.baseTorsoX = 0.08;
+  grp.userData.sub = { elbowL: armL.el, elbowR: armR.el, wristL: armL.wrist, wristR: armR.wrist,
+    kneeL: legL.knee, kneeR: legR.knee, ankleL: legL.ankle, ankleR: legR.ankle, neck: neck };
+  grp.userData.sacs = sacs; grp.userData.sacMat = sacMat; grp.userData.veinMat = veinMat;
+  return grp;
+}
+function animatePerson(mesh, walk, speedFactor){
+  var p = mesh.userData.parts; if (!p || !p.armL) return;
+  var sw = Math.sin(walk) * 0.55 * (speedFactor || 1);
+  p.armL.rotation.x = sw; p.armR.rotation.x = -sw;
+  p.legL.rotation.x = -sw; p.legR.rotation.x = sw;
+}
+function faceDir(mesh, dir){ mesh.rotation.y = Math.atan2(Math.cos(dir), Math.sin(dir)); }
+
+/* ============================================================
+   GAME STATE (same rules as the 2D prototype)
+   ============================================================ */
+var S = null;
+var CIV_COLORS = [0xd9a441,0x7fb069,0x5b8e7d,0xbc4b51,0x8e6cc8,0x4f86c6,0xc97b2d,0xa3a380];
+var COSTS = { infector: 20, runner: 40, brutal: 60 };
+var BIO_MAX = 100; /* the Biomass meter tops out at 100 */
+function newGame(){
+  // clear old meshes
+  if (S){
+    S.humans.forEach(function(h){ if (h.mesh) scene.remove(h.mesh); });
+    S.zombies.forEach(function(z){ if (z.mesh) scene.remove(z.mesh); });
+    S.vehicles.forEach(function(v){ if (v.mesh) scene.remove(v.mesh); });
+    (S.husks || []).forEach(function(m){ scene.remove(m); });
+    S.shots.forEach(function(s){ if (s.mesh) scene.remove(s.mesh); });
+    S.grenades.forEach(function(g){ if (g.mesh) scene.remove(g.mesh); if (g.ring) scene.remove(g.ring); });
+    (S.smashes || []).forEach(function(sm){ if (sm.mesh) scene.remove(sm.mesh); if (sm.mesh2) scene.remove(sm.mesh2); if (sm.fill) scene.remove(sm.fill); if (sm.disc) scene.remove(sm.disc); });
+    S.parts.forEach(function(q){ if (q.mesh) scene.remove(q.mesh); });
+    S.floats.forEach(function(f){ if (f.mesh) scene.remove(f.mesh); });
+    (S.traffic || []).forEach(function(c){ if (c.mesh) scene.remove(c.mesh); });
+    if (S.player.mesh) scene.remove(S.player.mesh);
+    if (S.player.ring) scene.remove(S.player.ring);
+  }
+  /* Player starts on the sidewalk beside the vertical road at x=1100, mid-district,
+     so the opening reads as an in-game street scene, not an empty field
+     (nudged to the nearest open spot if a building sits on that corner) */
+  var startPt = freeNear(1152, 920, 18);
+  var startX = startPt.x, startY = startPt.y;
+  S = {
+    running: false, over: false, paused: false, t: 0,
+    biomass: 0, bioEarned: 0, infected: 0, brutalsMade: 0,
+    threat: 0, spawnTimer: 0, shake: 0, humanShots: 0, humanHits: 0,
+    outbreakStarted: false, outbreakT: 0,
+    player: { x: startX, y: startY, r: 16, hp: 100, maxhp: 100, speed: 235,
+              face: 1, dir: -Math.PI/2, jumpT: 0, infectCd: 0, walk: 0, mesh: null, ring: null },
+    humans: [], zombies: [], vehicles: [], husks: [], parts: [], floats: [], shots: [], grenades: [], traffic: [], smashes: [], parkToast: false,
+    camX: to3X(startX), camZ: to3Z(startY)
+  };
+  // player mesh: distinct hooded infector
+  var pm = makePerson({ body: 0x1d2b1f, skin: 0xc9a183, legs: 0x141a15, hood: true, scale: 1.08 });
+  scene.add(pm); S.player.mesh = pm;
+  /* Beacon pillar: drawn through buildings (depthTest off) so the player can
+     always be located, brightening whenever a building is hiding him */
+  var beaconMat = new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false, depthTest: false });
+  var beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, 8.5, 8, 1, true), beaconMat);
+  beacon.position.y = 4.25; beacon.renderOrder = 998; pm.add(beacon);
+  var beaconTip = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.7, 4),
+    new THREE.MeshBasicMaterial({ color: 0x7dff9e, transparent: true, opacity: .9, depthWrite: false, depthTest: false }));
+  beaconTip.rotation.x = Math.PI; beaconTip.position.y = 8.7; beaconTip.renderOrder = 999; pm.add(beaconTip);
+  S.player.beacon = beacon; S.player.beaconMat = beaconMat; S.player.beaconTip = beaconTip;
+  var lbl = makeLabelSprite('YOU · INFECTOR', '#7dff9e'); lbl.position.y = 2.6;
+  lbl.material.depthTest = false; lbl.renderOrder = 999; pm.add(lbl);
+  var hb = makeHpBar(1.5); hb.position.y = 2.25;
+  hb.children.forEach(function(sp){ sp.material.depthTest = false; sp.renderOrder = 999; });
+  pm.add(hb); S.player.hpBar = hb;
+  var ring = new THREE.Mesh(new THREE.RingGeometry(58*SCALE*0.92, 58*SCALE, 40),
+    new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false, depthTest: false }));
+  ring.rotation.x = -Math.PI/2; ring.position.y = 0.05; ring.renderOrder = 997; scene.add(ring); S.player.ring = ring;
+  /* FIXED POPULATION — exactly 60 people in the world at start, and
+     nobody new ever spawns: 48 on foot here (26 scattered civilians +
+     12 on the player's street + 6 in the park + 4 police) plus the 12
+     drivers in the traffic cars spawned below = 60 total. The Humans
+     counter (totalHumans) counts all of them. */
+  for (var i = 0; i < 26; i++) spawnHuman('civ');
+  /* A busy, normal street around the player at spawn: civilians strolling the
+     same sidewalk and crossing the same road, close enough to walk among —
+     and to infect first when the player chooses to start the outbreak */
+  var streetSpots = [
+    [1108, 830],[1196, 858],[1088, 985],[1210, 1010],[1152, 760],[1240, 920],
+    [1064, 900],[1180, 1080],[1100, 1120],[1270, 800],[1030, 1040],[1225, 700]
+  ];
+  streetSpots.forEach(function(sp){ spawnHuman('civ', { x: sp[0], y: sp[1] }); });
+  /* Elmwood Park starts busy too — strollers around the pond and paths */
+  var parkSpots = [[2545, 1752],[2700, 1960],[2560, 1996],[2760, 1890],[2660, 1745],[2485, 1985]];
+  parkSpots.forEach(function(sp){ spawnHuman('civ', { x: sp[0], y: sp[1], park: true }); });
+  for (var j = 0; j < 4; j++) spawnHuman('police');
+  spawnTraffic();
+  updateDayLighting();
+  syncAllMeshes(0);
+  updateHUD(); refreshMutationButtons();
+}
+/* ============================================================
+   LIVING TRAFFIC — cars drive on the right, follow the road grid,
+   stop at red lights and stop signs, yield to pedestrians on the
+   crosswalks, queue behind each other with brake lights on, and
+   blink an indicator before turning at intersections.
+   dir: 0=E, 1=S, 2=W, 3=N in the world x/y plane.
+   When the outbreak starts, each driver decides once: floor it and
+   flee (running the lights, honking) or abandon the car at the
+   curb with the hazards blinking.
+   ============================================================ */
+function dirAngle(d){ return [0, Math.PI / 2, Math.PI, -Math.PI / 2][d]; }
+function dirSign(d){ return (d === 0 || d === 1) ? 1 : -1; }
+/* Right-hand traffic: E runs on the south lane (+y), W on the north (-y),
+   S on the west lane (-x), N on the east (+x). */
+function laneOffsetFor(d){ return (d === 0 || d === 3) ? LANE_OFF : -LANE_OFF; }
+function carLaneXY(c){
+  var pull = c.pull || 0, pullSign = (c.dir === 0 || c.dir === 3) ? 1 : -1;
+  if (c.dir === 0 || c.dir === 2) return { x: c.pos, y: ROAD_YS[c.roadIdx] + laneOffsetFor(c.dir) + pullSign * pull };
+  return { x: ROAD_XS[c.roadIdx] + laneOffsetFor(c.dir) + pullSign * pull, y: c.pos };
+}
+function nextInterAhead(c){
+  var list = (c.dir === 0 || c.dir === 2) ? ROAD_XS : ROAD_YS;
+  var best = null, bd = 1e9;
+  for (var i = 0; i < list.length; i++){
+    var delta = (list[i] - c.pos) * dirSign(c.dir);
+    if (delta > -ROAD_HALF - 6 && delta < bd){ bd = delta; best = { coord: list[i], idx: i, delta: delta }; }
+  }
+  if (!best) return null;
+  best.inter = (c.dir === 0 || c.dir === 2) ? findInter(best.coord, ROAD_YS[c.roadIdx]) : findInter(ROAD_XS[c.roadIdx], best.coord);
+  return best;
+}
+function spawnTraffic(){
+  if (!S) return;
+  var colors = [0x8a2f27, 0x2f4d8a, 0xd8dade, 0x3a3f45, 0xc9a227, 0x4a6741, 0xd96c2c, 0x5b8e7d, 0x7a4a8a, 0xb8bcc0];
+  for (var i = 0; i < 12; i++){
+    var dir = i % 4;
+    var car = { dir: dir, mesh: makeCar(colors[i % colors.length]),
+      roadIdx: (dir === 0 || dir === 2) ? (i * 2 + 1) % ROAD_YS.length : (i * 3 + 2) % ROAD_XS.length,
+      pos: 240 + ((i * 397) % 2500), speed: 40, baseSpeed: 82 + Math.random() * 34,
+      angle: dirAngle(dir), x: 0, y: 0, planKey: null, planDir: null, clearedKey: null, passedKey: null,
+      stopWait: 0, turn: null, pull: 0, state: 'drive', flee: null, brake: false, honkCd: 2 + Math.random() * 5 };
+    var xy = carLaneXY(car); car.x = xy.x; car.y = xy.y;
+    scene.add(car.mesh);
+    S.traffic.push(car);
+  }
+}
+function startCarTurn(c, ahead){
+  var inter = ahead.inter, nd = c.planDir;
+  var from = carLaneXY(c);
+  var newRoad, newPos;
+  if (nd === 0 || nd === 2){ newRoad = inter.row; newPos = inter.x + dirSign(nd) * (ROAD_HALF + 18); }
+  else { newRoad = inter.col; newPos = inter.y + dirSign(nd) * (ROAD_HALF + 18); }
+  var end = carLaneXY({ dir: nd, roadIdx: newRoad, pos: newPos, pull: 0 });
+  var pivot = (c.dir === 0 || c.dir === 2) ? { x: end.x, y: from.y } : { x: from.x, y: end.y };
+  c.turn = { t: 0, dur: 0.62, x0: from.x, y0: from.y, px: pivot.x, py: pivot.y, x1: end.x, y1: end.y,
+             newDir: nd, newRoad: newRoad, newPos: newPos, key: inter.key, speed: Math.max(26, c.speed * 0.55) };
+}
+function setCarLights(c, braking, planDir, hazard){
+  var ud = c.mesh.userData; if (!ud.brakeMat) return;
+  ud.brakeMat.color.setHex(braking ? 0xff2418 : 0x5a1210);
+  var blinkOn = (cityTime * 2.2) % 1 < 0.55, lOn = false, rOn = false;
+  if (c.turn){ lOn = c.turn.newDir === (c.dir + 3) % 4 && blinkOn; rOn = c.turn.newDir === (c.dir + 1) % 4 && blinkOn; }
+  else if (hazard){ lOn = blinkOn; rOn = blinkOn; }
+  else if (planDir !== null && planDir !== undefined){
+    lOn = planDir === (c.dir + 3) % 4 && blinkOn;
+    rOn = planDir === (c.dir + 1) % 4 && blinkOn;
+  }
+  ud.indLMat.color.setHex(lOn ? 0xffa726 : 0x4a2c08);
+  ud.indRMat.color.setHex(rOn ? 0xffa726 : 0x4a2c08);
+}
+function updateTraffic(dt){
+  if (!S || !S.traffic) return;
+  var outbreak = S.outbreakStarted;
+  for (var i = 0; i < S.traffic.length; i++){
+    var c = S.traffic[i];
+    var ahead = null;
+    if (outbreak && c.flee === null && !c.turn){
+      c.flee = Math.random() < 0.55;
+      if (c.flee) c.baseSpeed = Math.min(235, c.baseSpeed * 2.15);
+      else c.state = 'abandoning';
+    }
+    if (c.turn){
+      var tn = c.turn; tn.t += dt / tn.dur;
+      var k = Math.min(1, tn.t), u = 1 - k;
+      c.x = u * u * tn.x0 + 2 * u * k * tn.px + k * k * tn.x1;
+      c.y = u * u * tn.y0 + 2 * u * k * tn.py + k * k * tn.y1;
+      var tdx = 2 * u * (tn.px - tn.x0) + 2 * k * (tn.x1 - tn.px);
+      var tdy = 2 * u * (tn.py - tn.y0) + 2 * k * (tn.y1 - tn.py);
+      if (tdx || tdy) c.angle = Math.atan2(tdy, tdx);
+      c.speed = tn.speed;
+      setCarLights(c, false, null, false);
+      if (k >= 1){
+        c.dir = tn.newDir; c.roadIdx = tn.newRoad; c.pos = tn.newPos; c.pull = 0;
+        c.clearedKey = tn.key; c.passedKey = tn.key; c.planKey = null; c.planDir = null; c.turn = null;
+        var xy2 = carLaneXY(c); c.x = xy2.x; c.y = xy2.y; c.angle = dirAngle(c.dir);
+      }
+      continue;
+    }
+    var desired = c.baseSpeed, stopAt = null;
+    if (c.state === 'abandoning' || c.state === 'abandoned'){
+      desired = 0;
+      c.pull = Math.min(24, (c.pull || 0) + dt * 14);
+      if (c.state === 'abandoning' && c.speed < 3 && c.pull >= 23){
+        c.state = 'abandoned';
+        /* Driver gets out and flees on foot — the hidden driver becomes
+           a foot civilian, so the person count does not change. */
+        if (!c.driverGone){
+          c.driverGone = true;
+          var dxy = carLaneXY(c);
+          spawnHuman('civ', { x: dxy.x + 28, y: dxy.y + 18 });
+          var nh = S.humans[S.humans.length - 1];
+          if (nh) nh.panicT = 4;
+        }
+      }
+    } else {
+      var fleeing = outbreak && c.flee;
+      ahead = nextInterAhead(c);
+      if (ahead && ahead.inter){
+        var inter = ahead.inter;
+        if (ahead.delta < 170 && c.planKey !== inter.key){
+          c.planKey = inter.key;
+          var rr = Math.random();
+          c.planDir = rr < 0.55 ? c.dir : (rr < 0.775 ? (c.dir + 3) % 4 : (c.dir + 1) % 4);
+        }
+        if (!fleeing && ahead.delta > 4){
+          var axis = (c.dir === 0 || c.dir === 2) ? 'EW' : 'NS';
+          var stopDist = ahead.delta - (ROAD_HALF + 9);
+          if (inter.type === 'light'){
+            var ls = lightState(axis, inter);
+            if (ls === 'red' || (ls === 'yellow' && stopDist > 20)) stopAt = stopDist;
+          } else if (c.clearedKey !== inter.key) stopAt = stopDist;
+        }
+        if (!fleeing){
+          for (var pi = 0; pi < S.humans.length; pi++){
+            var ph = S.humans[pi];
+            if (!ph.crossing) continue;
+            var along = (c.dir === 0 || c.dir === 2) ? ph.x : ph.y;
+            var lat = (c.dir === 0 || c.dir === 2) ? ph.y : ph.x;
+            var myLat = (c.dir === 0 || c.dir === 2) ? c.y : c.x;
+            var pd = (along - c.pos) * dirSign(c.dir);
+            if (pd > 2 && pd < 62 && Math.abs(lat - myLat) < ROAD_HALF + 8)
+              stopAt = Math.min(stopAt === null ? 1e9 : stopAt, pd - 26);
+          }
+        }
+        if (ahead.delta <= 2 && c.passedKey !== inter.key){
+          c.passedKey = inter.key;
+          if (c.planKey === inter.key && c.planDir !== null && c.planDir !== c.dir && c.speed > 5) startCarTurn(c, ahead);
+          else c.clearedKey = inter.key;
+          if (c.turn) continue;
+        }
+      }
+      for (var oi = 0; oi < S.traffic.length; oi++){
+        if (oi === i) continue;
+        var o = S.traffic[oi];
+        if (o.turn || o.dir !== c.dir || o.roadIdx !== c.roadIdx) continue;
+        if (o.state === 'abandoned' && (o.pull || 0) > 15) continue;
+        var gap = (o.pos - c.pos) * dirSign(c.dir);
+        if (gap > 0 && gap < 60){
+          if (gap < 36) desired = 0; else desired = Math.min(desired, o.speed * 0.8);
+          if (stopAt === null && gap < 48) stopAt = gap - 30;
+        }
+      }
+      if (stopAt !== null){
+        if (stopAt <= 2) desired = 0;
+        else desired = Math.min(desired, Math.max(0, stopAt * 1.6));
+      }
+    }
+    if (c.state === 'drive' && desired === 0 && stopAt !== null && stopAt <= 3 && !(outbreak && c.flee)){
+      var ah2 = nextInterAhead(c);
+      if (ah2 && ah2.inter && ah2.inter.type === 'stop' && c.clearedKey !== ah2.inter.key){
+        c.stopWait += dt;
+        if (c.stopWait > 0.85){ c.clearedKey = ah2.inter.key; c.stopWait = 0; }
+      }
+    } else if (desired > 0) c.stopWait = 0;
+    var rate = desired < c.speed ? 150 : 55;
+    c.speed += Math.max(-rate * dt, Math.min(rate * dt, desired - c.speed));
+    if (c.speed < 0.5 && desired === 0) c.speed = 0;
+    c.brake = desired < c.speed - 3 || (desired === 0 && c.speed > 2);
+    var step = c.speed * dt;
+    if (stopAt !== null && desired === 0 && step > Math.max(0, stopAt)) step = Math.max(0, stopAt);
+    c.pos += dirSign(c.dir) * step;
+    var lim = (c.dir === 0 || c.dir === 2) ? WORLD.w : WORLD.h;
+    if (c.pos > lim - 30){ c.pos = 36; c.planKey = null; c.passedKey = null; c.clearedKey = null; }
+    if (c.pos < 30){ c.pos = lim - 36; c.planKey = null; c.passedKey = null; c.clearedKey = null; }
+    var xy3 = carLaneXY(c); c.x = xy3.x; c.y = xy3.y;
+    c.angle = dirAngle(c.dir);
+    setCarLights(c, c.brake,
+      (ahead && ahead.inter && c.planKey === ahead.inter.key && ahead.delta < 150) ? c.planDir : null,
+      c.state === 'abandoned');
+    if (outbreak && c.flee && c.state === 'drive'){
+      c.honkCd -= dt;
+      if (c.honkCd <= 0){ c.honkCd = 2.5 + Math.random() * 4; if (dist(c, S.player) < 380) beep(330 + Math.random() * 50, .09, 'square', .016); }
+    }
+  }
+}
+
+function randPos(){
+  for (var k = 0; k < 20; k++){
+    var x = 60 + Math.random()*(WORLD.w-120), y = 60 + Math.random()*(WORLD.h-120);
+    if (!collide(x, y, 20)) return { x: x, y: y };
+  }
+  return { x: 200, y: 200 };
+}
+function spawnHuman(kind, atPos){
+  var p = atPos ? freeNear(atPos.x, atPos.y, 18) : randPos();
+  var base = { x: p.x, y: p.y, kind: kind, dir: Math.random()*Math.PI*2, wt: Math.random()*2,
+    walk: Math.random()*6, shotCd: 1 + Math.random()*1.5, meleeCd: 0, mesh: null,
+    panicT: 0, screamCd: 0, sawPanic: false };
+  if (kind === 'civ'){ base.r = 13; base.hp = 20; base.maxhp = 20; base.speed = 62; base.color = CIV_COLORS[Math.floor(Math.random()*CIV_COLORS.length)];
+    base.mesh = makePerson({ body: base.color, skin: 0xe8b98a }); }
+  if (kind === 'police'){ base.r = 14; base.hp = 45; base.maxhp = 45; base.speed = 96; base.color = 0x2b50aa;
+    base.mesh = makePerson({ body: 0x2b50aa, skin: 0xe8b98a, cap: true, gun: true }); }
+  if (kind === 'mil'){ base.r = 15; base.hp = 85; base.maxhp = 85; base.speed = 104; base.color = 0x5a6248;
+    base.mesh = makePerson({ body: 0x5a6248, skin: 0xd9a878, legs: 0x41482f, helmet: true, gun: true }); }
+  if (atPos && atPos.park){ base.inPark = true; base.parkTx = base.x; base.parkTy = base.y; base.parkWt = 0; }
+  else if ((kind === 'civ' || kind === 'police') && !(atPos && atPos.foot)) initPed(base);
+  var hb = makeHpBar(1.2); hb.position.y = 2.15; base.mesh.add(hb); base.hpBar = hb;
+  scene.add(base.mesh);
+  S.humans.push(base);
+}
+/* ============================================================
+   SIDEWALK PEDESTRIANS — on a calm day civilians and patrol
+   officers walk the sidewalks block to block. At each corner they
+   go straight (across the crosswalk, only on a walk signal),
+   turn the corner, or turn back. The instant the outbreak starts
+   this is abandoned and they scatter (see updateHumans).
+   ============================================================ */
+function initPed(h){
+  var bi = 0, bd = 1e9, bj = 0, hd = 1e9, i, d;
+  for (i = 0; i < ROAD_XS.length; i++){ d = Math.abs(h.x - ROAD_XS[i]); if (d < bd){ bd = d; bi = i; } }
+  for (i = 0; i < ROAD_YS.length; i++){ d = Math.abs(h.y - ROAD_YS[i]); if (d < hd){ hd = d; bj = i; } }
+  if (bd < hd){ h.pAxis = 'V'; h.pRoad = bi; h.pSide = h.x >= ROAD_XS[bi] ? 1 : -1; h.pPos = h.y; }
+  else { h.pAxis = 'H'; h.pRoad = bj; h.pSide = h.y >= ROAD_YS[bj] ? 1 : -1; h.pPos = h.x; }
+  h.pDir = Math.random() < .5 ? 1 : -1;
+  h.pPlan = null; h.pAction = null; h.waitT = 0; h.crossing = false;
+  snapPed(h);
+}
+function snapPed(h){
+  if (h.pAxis === 'V'){ h.x = ROAD_XS[h.pRoad] + h.pSide * SW_OFF; h.y = h.pPos; h.dir = h.pDir > 0 ? Math.PI / 2 : -Math.PI / 2; }
+  else { h.y = ROAD_YS[h.pRoad] + h.pSide * SW_OFF; h.x = h.pPos; h.dir = h.pDir > 0 ? 0 : Math.PI; }
+}
+/* Park strollers: on a calm day they wander between spots inside
+   Elmwood Park — paths, pond side, playground — instead of using the
+   sidewalks. freeNear keeps their targets out of the pond/fountain. */
+function parkPedUpdate(h, dt){
+  h.parkWt -= dt;
+  var dx = h.parkTx - h.x, dy = h.parkTy - h.y, d = Math.sqrt(dx * dx + dy * dy);
+  if (d < 14 || h.parkWt <= 0){
+    var np = freeNear(PARK.x + 36 + Math.random() * (PARK.w - 72), PARK.y + 36 + Math.random() * (PARK.h - 72), 16);
+    h.parkTx = np.x; h.parkTy = np.y; h.parkWt = 7 + Math.random() * 6;
+    return;
+  }
+  moveEntity(h, h.parkTx, h.parkTy, h.speed * 0.55, dt);
+}
+function calmPedUpdate(h, dt){
+  if (h.waitT > 0){ h.waitT -= dt; snapPed(h); return; }
+  if (Math.random() < dt * 0.012){ h.waitT = 1 + Math.random() * 1.8; return; }
+  var speed = h.kind === 'police' ? 41 : 33;
+  var list = h.pAxis === 'V' ? ROAD_YS : ROAD_XS;
+  var lim = h.pAxis === 'V' ? WORLD.h : WORLD.w;
+  var best = null, bd = 1e9, bi = -1;
+  for (var i = 0; i < list.length; i++){
+    var delta = (list[i] - h.pPos) * h.pDir;
+    if (delta > -SW_OFF - 12 && delta < bd){ bd = delta; best = list[i]; bi = i; }
+  }
+  var inter = best !== null ? (h.pAxis === 'V' ? findInter(ROAD_XS[h.pRoad], best) : findInter(best, ROAD_YS[h.pRoad])) : null;
+  if (inter){
+    if (bd < 120 && bd > -6 && h.pPlan !== inter.key){
+      h.pPlan = inter.key;
+      var r = Math.random();
+      h.pAction = r < 0.58 ? 'straight' : (r < 0.88 ? 'turn' : 'reverse');
+      if (inter.type === 'stop' && h.pAction === 'straight') h.waitT = Math.max(h.waitT, 0.45);
+    }
+    if (h.pAction === 'turn' && bd <= SW_OFF && bd >= -2){
+      var oldRoadCoord = h.pAxis === 'V' ? ROAD_XS[h.pRoad] : ROAD_YS[h.pRoad];
+      var newPos = oldRoadCoord + h.pSide * SW_OFF;
+      var newSide = -h.pDir;
+      h.pRoad = bi; h.pAxis = h.pAxis === 'V' ? 'H' : 'V';
+      h.pSide = newSide; h.pPos = newPos; h.pDir = Math.random() < .5 ? 1 : -1;
+      h.pAction = null; snapPed(h); return;
+    }
+    if (h.pAction === 'reverse' && bd <= SW_OFF + 4 && bd >= -2){
+      h.pDir *= -1; h.pAction = null; snapPed(h); return;
+    }
+    if (h.pAction === 'straight'){
+      var enter = ROAD_HALF + 7;
+      if (!h.crossing && bd <= enter && bd >= -2){
+        if (walkAllowed(h.pAxis === 'V' ? 'NS' : 'EW', inter)) h.crossing = true;
+        else { h.pPos = best - h.pDir * enter; snapPed(h); return; }
+      }
+      if (h.crossing && bd < -enter){ h.crossing = false; h.pAction = null; }
+    }
+  }
+  h.pPos += h.pDir * speed * dt;
+  h.walk += dt * 7.5;
+  if (h.pPos < 70){ h.pPos = 70; h.pDir = 1; }
+  if (h.pPos > lim - 70){ h.pPos = lim - 70; h.pDir = -1; }
+  snapPed(h);
+}
+
+/* ============================================================
+   RESPONSE VEHICLES — the challenge escalates with the threat
+   level. Threat 1 (police responding): police SQUAD CARS roll
+   in, pull up to the horde (or the player), stop, and put TWO
+   OFFICERS out on foot to fight — they never shoot from the car.
+   Threat 2: military JEEPS join in — open-top, with a standing
+   GUNNER in the back who shoots at the player character AND the
+   zombies. Threat 3 (severe): more jeeps and squad cars.
+   There are NO tanks in this game.
+   Both vehicle types carry a crew that can be TURNED: press
+   INFECT beside one, or land an Infector's Biomass grenade on
+   one, and it stops dead while its whole crew climbs out as
+   zombies — two officers from a squad car, the driver AND the
+   gunner from a jeep (see infectVehicleCrew).
+   ============================================================ */
+function makeSquadCarMesh(){
+  var grp = makeCar(0x1d2a4a);
+  /* White door panels so it reads as a police car, not a civilian one */
+  var doorMat = new THREE.MeshStandardMaterial({ color: 0xdfe5ea, roughness: .4, metalness: .3 });
+  [-0.57, 0.57].forEach(function(z){
+    var door = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.34, 0.03), doorMat);
+    door.position.set(-0.05, 0.5, z); grp.add(door);
+  });
+  /* Red/blue light bar on the cab roof — flashed in syncAllMeshes */
+  var barBase = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.07, 0.3),
+    new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: .6 }));
+  barBase.position.set(-0.1, 1.24, 0); grp.add(barBase);
+  var redMat = new THREE.MeshBasicMaterial({ color: 0xff2d20 });
+  var blueMat = new THREE.MeshBasicMaterial({ color: 0x2d6bff });
+  var rl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.13, 0.26), redMat);
+  rl.position.set(-0.1, 1.34, -0.14); grp.add(rl);
+  var bl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.13, 0.26), blueMat);
+  bl.position.set(-0.1, 1.34, 0.14); grp.add(bl);
+  grp.userData.barMats = [redMat, blueMat];
+  return grp;
+}
+function makeJeepMesh(){
+  var grp = new THREE.Group();
+  var olive = new THREE.MeshStandardMaterial({ color: 0x4c5540, roughness: .6, metalness: .25 });
+  var dark = new THREE.MeshStandardMaterial({ color: 0x333a2c, roughness: .8 });
+  var body = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.5, 1.2), olive);
+  body.position.y = 0.55; body.castShadow = true; grp.add(body);
+  var hood = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.28, 1.1), olive);
+  hood.position.set(1.0, 0.9, 0); hood.castShadow = true; grp.add(hood);
+  var bed = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 1.1), dark);
+  bed.position.set(-0.65, 0.85, 0); grp.add(bed);
+  var shield = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 1.1),
+    new THREE.MeshStandardMaterial({ color: 0x9fb4bd, roughness: .2, metalness: .3, transparent: true, opacity: .55 }));
+  shield.position.set(0.42, 1.05, 0); shield.rotation.z = -0.18; grp.add(shield);
+  var barMatJ = new THREE.MeshStandardMaterial({ color: 0x2c3324, roughness: .5, metalness: .5 });
+  [-0.5, 0.5].forEach(function(z){
+    var post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.75, 8), barMatJ);
+    post.position.set(-0.15, 1.15, z); grp.add(post);
+  });
+  var topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.05, 8), barMatJ);
+  topBar.rotation.x = Math.PI / 2; topBar.position.set(-0.15, 1.52, 0); grp.add(topBar);
+  var wheelGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 16);
+  var wheelMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: .9 });
+  [[-0.85,-0.62],[0.85,-0.62],[-0.85,0.62],[0.85,0.62]].forEach(function(p){
+    var w = new THREE.Mesh(wheelGeo, wheelMat);
+    w.rotation.x = Math.PI/2; w.position.set(p[0], 0.3, p[1]); grp.add(w);
+  });
+  /* The gunner: a soldier standing in the open back, rifle up.
+     He faces the jeep's nose (local +x); his shots use the
+     vehicle's target angle, so he engages the player and the
+     zombies alike (see updateVehicles / updateProjectiles). */
+  var gunner = makePerson({ body: 0x5a6248, skin: 0xd9a878, legs: 0x41482f, helmet: true, gun: true, scale: .95 });
+  gunner.position.set(-0.68, 0.92, 0); gunner.rotation.y = Math.PI / 2;
+  grp.add(gunner);
+  grp.userData.gunner = gunner;
+  return grp;
+}
+var VEH_STATS = {
+  /* Vehicle health vs the Brute (item 9): the Brute's slam deals 130, so
+     health sits in the band where TWO slams leave the vehicle alive and
+     exactly THREE destroy it — squad 300 (130 left after 2), jeep 390
+     (dead on the 3rd, at exactly 0). */
+  squad: { hp: 300, r: 30, speed: 118, range: 178, dmg: 2,  cd: 1.3,  big: false, label: 'SQUAD CAR',   color: '#9fc2ff', barW: 1.9, barY: 2.1, lblY: 2.45 },
+  jeep:  { hp: 390, r: 30, speed: 106, range: 198, dmg: 4,  cd: 0.85, big: false, label: 'JEEP · GUNNER', color: '#ffd9a0', barW: 2.0, barY: 2.3, lblY: 2.7 }
+};
+function countVehicles(kind){
+  var n = 0;
+  for (var i = 0; i < S.vehicles.length; i++) if (S.vehicles[i].kind === kind) n++;
+  return n;
+}
+function spawnVehicle(kind, atPos){
+  kind = kind || 'squad';
+  var st = VEH_STATS[kind];
+  var edge = Math.floor(Math.random()*4);
+  var v = { r: st.r, hp: st.hp, maxhp: st.hp, speed: st.speed, angle: 0, shotCd: 2, kind: kind, mesh: null };
+  if (atPos){ v.x = atPos.x; v.y = atPos.y; }
+  else if (edge === 0){ v.x = 80; v.y = Math.random()*WORLD.h; }
+  else if (edge === 1){ v.x = WORLD.w-80; v.y = Math.random()*WORLD.h; }
+  else if (edge === 2){ v.x = Math.random()*WORLD.w; v.y = 80; }
+  else { v.x = Math.random()*WORLD.w; v.y = WORLD.h-80; }
+  v.mesh = kind === 'squad' ? makeSquadCarMesh() : makeJeepMesh();
+  scene.add(v.mesh);
+  var lbl = makeLabelSprite(st.label, st.color); lbl.position.y = st.lblY; v.mesh.add(lbl);
+  var hb = makeHpBar(st.barW); hb.position.y = st.barY; v.mesh.add(hb); v.hpBar = hb;
+  S.vehicles.push(v);
+  if (kind === 'squad'){ beep(520, .12, 'square', .04); setTimeout(function(){ beep(392, .12, 'square', .04); }, 140); }
+  else { beep(140, .3, 'sawtooth', .06); }
+}
+function makeZombieMeshFor(cls){
+  if (cls === 'brutal'){ var b = makeBrutalMesh();
+    var l1 = makeLabelSprite('BRUTAL', '#ff8a7a'); l1.position.y = 3.55; b.add(l1); return b; }
+  if (cls === 'infector'){ var l = makeInfectorMesh();
+    var l2 = makeLabelSprite('INFECTOR', '#a8ff6b'); l2.position.y = 2.55; l2.scale.set(2.6, .65, 1); l.add(l2); return l; }
+  if (cls === 'runner'){ var r = makeStriderMesh();
+    var l3 = makeLabelSprite('STRIDER', '#ffe27a'); l3.position.y = 2.42; l3.scale.set(2.4, .6, 1); r.add(l3); return r; }
+  return makePerson({ body: 0x5d8151, skin: 0x79a866, legs: 0x3c5535, eyes: 0xd8ffd0 });
+}
+function makeZombie(cls, x, y){
+  var z = { cls: cls, x: x, y: y, dir: Math.random()*Math.PI*2, wt: 0, walk: Math.random()*6,
+    atkCd: 0, grenadeCd: 2 + Math.random()*2, leapT: 0, target: null, mesh: null };
+  /* Health by class (Aaron's numbers): Standard 20 · Infector 30 ·
+     Runner 30 · Brute 60. Police gunfire deals 2 and military 4, so a
+     Standard Zombie survives 10 police hits or 5 military hits. */
+  if (cls === 'standard'){ z.r = 14; z.hp = 20; z.maxhp = 20; z.speed = 78; z.dmg = 9; }
+  if (cls === 'infector'){ z.r = 15; z.hp = 30; z.maxhp = 30; z.speed = 92; z.dmg = 8;
+    z.throwAnimT = 0; z.lungeAnimT = 0; }
+  if (cls === 'runner'){ z.r = 13; z.hp = 30; z.maxhp = 30; z.speed = 178; z.dmg = 11;
+    z.chaseT = 0; z.chaseTarget = null; z.chaseMaxed = false; /* Tireless Chase build-up */ }
+  if (cls === 'brutal'){ z.r = 30; z.hp = 60; z.maxhp = 60; z.speed = 74; z.dmg = 34;
+    z.smashCd = 1.1; z.smashRadius = 118; z.smashAnimT = 0; z.smashPending = false; }
+  z.mesh = makeZombieMeshFor(cls); scene.add(z.mesh);
+  var hb = makeHpBar(cls === 'brutal' ? 2.4 : 1.2);
+  hb.position.y = cls === 'brutal' ? 3.2 : cls === 'infector' ? 2.35 : cls === 'runner' ? 2.2 : 2.1;
+  z.mesh.add(hb); z.hpBar = hb;
+  return z;
+}
+function removeMesh(e){ if (e && e.mesh){ scene.remove(e.mesh); e.mesh = null; } }
+
+/* ---------------- Infection & Biomass ---------------- */
+function gainBiomass(n, x, y){
+  S.biomass = Math.min(BIO_MAX, S.biomass + n); S.bioEarned += n;
+  addFloat(x, y, '+' + n + ' Biomass', '#7dff9e');
+  refreshMutationButtons(); updateHUD();
+}
+/* Panic spreads through nearby civilians: they scream, throw their arms up
+   (handled in the mesh sync) and run. Panicked civilians panic others they pass. */
+function panicNearby(x, y, radius, dur){
+  if (!S) return;
+  for (var i = 0; i < S.humans.length; i++){
+    var h = S.humans[i];
+    if (h.kind !== 'civ') continue;
+    var dx = h.x - x, dy = h.y - y, d = Math.sqrt(dx*dx + dy*dy);
+    if (d < radius){
+      var fresh = h.panicT <= 0;
+      h.panicT = Math.max(h.panicT, (dur || 4) + Math.random() * 2);
+      if (fresh && Math.random() < .55) addFloat(h.x, h.y, '😱!', '#ffd166');
+      if (fresh) h.screamCd = 1 + Math.random() * 3;
+    }
+  }
+}
+/* The turning point the player asked for: the day stops being normal.
+   First infection -> witnesses freak out, traffic flees or is abandoned,
+   and law enforcement turns hostile. (The sky stays bright daytime.) */
+function triggerOutbreak(x, y){
+  if (!S || S.outbreakStarted) return;
+  S.outbreakStarted = true; S.outbreakT = S.t;
+  panicNearby(x, y, 460, 6);
+  beep(880, .18, 'square', .06);
+  setTimeout(function(){ beep(660, .22, 'square', .05); }, 160);
+  setTimeout(function(){ beep(440, .3, 'sawtooth', .05); }, 340);
+}
+/* Biomass awards — what an infection pays depends on WHO lands it.
+   The player and the evolved classes (Infector, Runner, Brute) earn the
+   full rate; a regular Standard Zombie earns the lower rate. */
+function bioValue(kind, elite){
+  if (kind === 'civ') return elite ? 2 : 1;
+  if (kind === 'police') return elite ? 4 : 3;
+  return elite ? 6 : 5; /* military */
+}
+function infectHuman(h, byPlayer, elite){
+  var idx = S.humans.indexOf(h); if (idx < 0) return;
+  var hx = h.x, hy = h.y;
+  S.humans.splice(idx, 1); removeMesh(h);
+  S.zombies.push(makeZombie('standard', hx, hy));
+  S.infected++;
+  gainBiomass(bioValue(h.kind, elite), hx, hy);
+  burst(hx, hy, 0x57e389, 10);
+  if (byPlayer) beep(160, .18, 'sawtooth', .06);
+  if (!S.outbreakStarted) triggerOutbreak(hx, hy);
+  else panicNearby(hx, hy, 240, 3.5);
+  checkThreat(); updateHUD();
+}
+/* ============================================================
+   DRIVER INFECTION — a moving traffic car has a driver, and the
+   driver can be turned. Walk up to a driving car and press
+   INFECT, or land an Infector's Biomass grenade on one: the car
+   brakes to a stop at the curb, the driver climbs out already
+   turned — a new Standard Zombie — and immediately hunts the
+   nearest people like any other zombie. The driver counts as a
+   civilian infection at the attacker's rate.
+   ============================================================ */
+function infectDriver(c, byPlayer){
+  if (!c || c.state !== 'drive') return false;
+  c.flee = false; c.turn = null; c.state = 'abandoned'; c.driverGone = true; /* driver counted hidden until now — turning him drops Humans by exactly 1 */
+  var px = Math.cos(c.angle + Math.PI / 2), py = Math.sin(c.angle + Math.PI / 2);
+  var door = freeNear(c.x + px * 30, c.y + py * 30, 14);
+  S.zombies.push(makeZombie('standard', door.x, door.y));
+  S.infected++;
+  gainBiomass(bioValue('civ', true), door.x, door.y);
+  burst(door.x, door.y, 0x57e389, 12);
+  burst(c.x, c.y, 0xffc857, 6);
+  if (byPlayer) beep(160, .18, 'sawtooth', .06);
+  if (!S.outbreakStarted) triggerOutbreak(door.x, door.y);
+  else panicNearby(door.x, door.y, 260, 3.5);
+  checkThreat(); updateHUD();
+  return true;
+}
+/* ============================================================
+   RESPONSE-VEHICLE CREWS — a squad car or a jeep is only as good
+   as the people inside it, and those people can be TURNED.
+   leaveHusk() stops the vehicle dead where it stands: it leaves
+   S.vehicles (so nothing hunts it, shoots from it, or syncs it
+   any more) and its mesh stays in the street as an empty shell —
+   label and HP bar hidden, and a jeep's gunner gone (he climbed
+   out). deployOfficers() is the squad car's normal move: pull
+   up, stop, and put TWO live officers out on foot to fight.
+   infectVehicleCrew() is the infection version: the whole crew
+   climbs out already TURNED — two officers from a squad car,
+   the driver AND the gunner from a jeep — each paying out at
+   the full (elite) rate for their kind.
+   ============================================================ */
+function leaveHusk(v){
+  if (v.mesh){
+    v.mesh.traverse(function(o){ if (o.isSprite) o.visible = false; });
+    if (v.mesh.userData.gunner) v.mesh.userData.gunner.visible = false;
+    S.husks.push(v.mesh);
+    v.mesh = null;
+  }
+  v.hpBar = null;
+}
+function crewDoors(v){
+  var a = (v.angle !== undefined ? v.angle : 0) + Math.PI / 2;
+  var px = Math.cos(a), py = Math.sin(a), out = [];
+  for (var s = -1; s <= 1; s += 2) out.push(freeNear(v.x + px * s * 36, v.y + py * s * 36, 14));
+  return out;
+}
+function deployOfficers(v){
+  var idx = S.vehicles.indexOf(v); if (idx < 0) return;
+  S.vehicles.splice(idx, 1);
+  leaveHusk(v);
+  var doors = crewDoors(v);
+  spawnHuman('police', { x: doors[0].x, y: doors[0].y, foot: true });
+  spawnHuman('police', { x: doors[1].x, y: doors[1].y, foot: true });
+  burst(v.x, v.y, 0x9fc2ff, 8);
+  beep(520, .1, 'square', .04);
+}
+function infectVehicleCrew(v, byPlayer){
+  var idx = S.vehicles.indexOf(v); if (idx < 0) return false;
+  S.vehicles.splice(idx, 1);
+  leaveHusk(v);
+  var isSquad = v.kind === 'squad';
+  var kind = isSquad ? 'police' : 'mil';
+  var doors = crewDoors(v);
+  for (var i = 0; i < doors.length; i++){
+    S.zombies.push(makeZombie('standard', doors[i].x, doors[i].y));
+    S.infected++;
+    gainBiomass(bioValue(kind, true), doors[i].x, doors[i].y);
+    burst(doors[i].x, doors[i].y, 0x57e389, 12);
+  }
+  burst(v.x, v.y, 0xffc857, 8);
+  if (byPlayer) beep(160, .18, 'sawtooth', .06);
+  if (!S.outbreakStarted) triggerOutbreak(v.x, v.y);
+  else panicNearby(v.x, v.y, 260, 3.5);
+  checkThreat(); updateHUD();
+  return true;
+}
+/* ============================================================
+   ROLE CONVERSIONS + RESPONSE VEHICLES FROM THE FIXED POPULATION
+   Nobody new ever spawns. When threat rises, existing people change
+   role where they stand, and response vehicles are CONVERTED from
+   regular traffic: a response vehicle takes one driving traffic car
+   (its driver becomes the vehicle driver) plus one person on foot
+   (who becomes the second crew member — second officer / gunner).
+   Accounting is exact: traffic driver (-1 hidden) + foot person
+   (-1 foot) + vehicle crew (+2 hidden) = 0 change in totalHumans.
+   Conversion rules (deterministic, tunable):
+     Moderate (15):        6 civilians -> police
+     High (25):            6 more civilians -> police, 2 squad cars
+     Moderately High (35): 4 civilians -> military, 4 police -> military, 2 jeeps
+     Severe (45):          ALL remaining civilians + police -> military, 2 more jeeps
+   ============================================================ */
+function makeHumanMeshFor(kind){
+  if (kind === 'police') return makePerson({ body: 0x2b50aa, skin: 0xe8b98a, cap: true, gun: true });
+  if (kind === 'mil') return makePerson({ body: 0x5a6248, skin: 0xd9a878, legs: 0x41482f, helmet: true, gun: true });
+  return makePerson({ body: 0xd9a441, skin: 0xe8b98a });
+}
+function convertHumanRole(h, newKind){
+  if (!h || h.kind === newKind) return false;
+  removeMesh(h);
+  h.kind = newKind; h.pAxis = null; h.pPlan = null; h.pAction = null; h.inPark = false; h.crossing = false; h.panicT = 0;
+  if (newKind === 'police'){ h.r = 14; h.hp = 45; h.maxhp = 45; h.speed = 96; h.color = 0x2b50aa; }
+  if (newKind === 'mil'){ h.r = 15; h.hp = 85; h.maxhp = 85; h.speed = 104; h.color = 0x5a6248; }
+  h.mesh = makeHumanMeshFor(newKind); scene.add(h.mesh);
+  var hb = makeHpBar(1.2); hb.position.y = 2.15; h.mesh.add(hb); h.hpBar = hb;
+  h.shotCd = 0.8 + Math.random();
+  burst(h.x, h.y, newKind === 'mil' ? 0xffd9a0 : 0x9fc2ff, 8);
+  return true;
+}
+function convertSome(fromKind, toKind, count){
+  var done = 0, list = S.humans.slice();
+  for (var i = 0; i < list.length && done < count; i++)
+    if (list[i].kind === fromKind && convertHumanRole(list[i], toKind)) done++;
+  return done;
+}
+function spawnVehicleByConversion(kind){
+  if (!S || !S.traffic) return false;
+  var carIdx = -1, i;
+  for (i = 0; i < S.traffic.length; i++) if (S.traffic[i].state === 'drive' && !S.traffic[i].turn){ carIdx = i; break; }
+  if (carIdx < 0) return false;
+  var footIdx = -1;
+  /* Second crew member: prefer a police officer for a squad car, then anyone */
+  for (i = 0; i < S.humans.length && footIdx < 0; i++) if (kind === 'squad' && S.humans[i].kind === 'police') footIdx = i;
+  for (i = 0; i < S.humans.length && footIdx < 0; i++) if (S.humans[i].kind !== 'civ' || kind === 'jeep') footIdx = i;
+  for (i = 0; i < S.humans.length && footIdx < 0; i++) footIdx = i;
+  if (footIdx < 0) return false;
+  var car = S.traffic[carIdx], pos = { x: car.x, y: car.y };
+  removeMesh(car); S.traffic.splice(carIdx, 1);
+  var foot = S.humans[footIdx]; removeMesh(foot); S.humans.splice(footIdx, 1);
+  spawnVehicle(kind, pos);
+  return true;
+}
+function applyThreatStage(lvl){
+  if (lvl === 1){ convertSome('civ', 'police', 6); }
+  if (lvl === 2){ convertSome('civ', 'police', 6); spawnVehicleByConversion('squad'); spawnVehicleByConversion('squad'); }
+  if (lvl === 3){ convertSome('civ', 'mil', 4); convertSome('police', 'mil', 4); spawnVehicleByConversion('jeep'); spawnVehicleByConversion('jeep'); }
+  if (lvl === 4){
+    var list = S.humans.slice();
+    for (var i = 0; i < list.length; i++) if (list[i].kind === 'civ' || list[i].kind === 'police') convertHumanRole(list[i], 'mil');
+    spawnVehicleByConversion('jeep'); spawnVehicleByConversion('jeep');
+  }
+}
+function checkThreat(){
+  var n = S.infected;
+  var lvl = n >= 45 ? 4 : n >= 35 ? 3 : n >= 25 ? 2 : n >= 15 ? 1 : 0;
+  while (lvl > S.threat){
+    S.threat++;
+    applyThreatStage(S.threat);
+    beep(220, .3, 'square', .06);
+  }
+  updateHUD();
+}
+/* ============================================================
+   BRUTAL GROUND SMASH — the approved overhead slam. The Brutal
+   does NOT jump: it throws BOTH fists up overhead (veins flaring
+   — the telegraph), holds a beat, then slams them down in front
+   with its feet planted. startBrutalSmash begins the wind-up;
+   doBrutalSmash fires at the impact moment (see updateZombies
+   and the pose code in syncAllMeshes). The burst ring does two
+   things: vehicles caught in it take heavy damage, and humans
+   caught in it are DAMAGED FIRST (staggered, knocked back) and
+   only then — a short delay later — infected and turned.
+   ============================================================ */
+var SMASH_TOTAL = 1.15, SMASH_IMPACT_AT = 0.43; /* anim length · time-left when fists land */
+function startBrutalSmash(z){
+  z.smashAnimT = SMASH_TOTAL; z.smashPending = true;
+  beep(70, .25, 'sawtooth', .05);
+}
+function doBrutalSmash(z){
+  z.smashCd = 2.7 + Math.random() * 0.5;
+  S.shake = Math.max(S.shake, 11);
+  beep(52, .35, 'sawtooth', .09);
+  beep(36, .3, 'square', .06);
+  burst(z.x, z.y, 0xff5a3c, 22);
+  burst(z.x, z.y, 0x8a7a5f, 14);
+  burst(z.x, z.y, 0xd9cdb4, 8);
+  addFloat(z.x, z.y, '💥 GROUND SMASH!', '#ff8a7a');
+  var R = z.smashRadius;
+  var ring = new THREE.Mesh(new THREE.RingGeometry(R * SCALE * 0.88, R * SCALE, 44),
+    new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(to3X(z.x), 0.14, to3Z(z.y)); ring.renderOrder = 3; scene.add(ring);
+  var ring2 = new THREE.Mesh(new THREE.RingGeometry(R * SCALE * 0.8, R * SCALE * 0.92, 44),
+    new THREE.MeshBasicMaterial({ color: 0x8ee63f, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false }));
+  ring2.rotation.x = -Math.PI / 2; ring2.position.set(to3X(z.x), 0.15, to3Z(z.y)); ring2.renderOrder = 3; scene.add(ring2);
+  var fill = new THREE.Mesh(new THREE.CircleGeometry(R * SCALE * 0.88, 40),
+    new THREE.MeshBasicMaterial({ color: 0xff5a3c, transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false }));
+  fill.rotation.x = -Math.PI / 2; fill.position.set(to3X(z.x), 0.12, to3Z(z.y)); fill.renderOrder = 3; scene.add(fill);
+  var disc = new THREE.Mesh(new THREE.CircleGeometry(R * SCALE * 0.45, 28),
+    new THREE.MeshBasicMaterial({ color: 0x1a0c08, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false }));
+  disc.rotation.x = -Math.PI / 2; disc.position.set(to3X(z.x), 0.13, to3Z(z.y)); disc.renderOrder = 3; scene.add(disc);
+  S.smashes.push({ x: z.x, y: z.y, t: 0, dur: .6, mesh: ring, mesh2: ring2, fill: fill, disc: disc });
+  /* Vehicles in the ring take heavy slam damage — this same slam wrecks them */
+  var veh = S.vehicles.slice();
+  for (var vi = 0; vi < veh.length; vi++){
+    var v = veh[vi];
+    if (dist(z, v) <= z.smashRadius + v.r){
+      v.hp -= 130; burst(v.x, v.y, 0xffc857, 10);
+      if (v.hp <= 0){ burst(v.x, v.y, 0xff8c42, 30); S.shake = 12;
+        removeMesh(v); S.vehicles.splice(S.vehicles.indexOf(v), 1); gainBiomass(10, v.x, v.y); }
+    }
+  }
+  /* Humans in the ring: DAMAGE first (stagger + knockback, flashed pale),
+     then they turn — the turn itself lands in updateHumans via h.turnT */
+  var victims = S.humans.slice(), caught = 0;
+  for (var hi = 0; hi < victims.length; hi++){
+    var h = victims[hi];
+    if (dist(z, h) <= z.smashRadius + h.r){
+      caught++;
+      h.hp -= 34;
+      var dx = h.x - z.x, dy = h.y - z.y, dd = Math.sqrt(dx * dx + dy * dy) || 1;
+      h.x += dx / dd * 30; h.y += dy / dd * 30; clampWorld(h, h.r);
+      burst(h.x, h.y, 0xe8dcc8, 5);
+      h.turnT = 0.35;
+      h.panicT = Math.max(h.panicT || 0, 3);
+    }
+  }
+  panicNearby(z.x, z.y, z.smashRadius + 170, 3.5);
+}
+function updateSmashes(dt){
+  if (!S || !S.smashes) return;
+  for (var i = S.smashes.length - 1; i >= 0; i--){
+    var sm = S.smashes[i]; sm.t += dt;
+    var k = Math.min(1, sm.t / sm.dur), sc = 0.18 + 0.82 * k;
+    if (sm.mesh){ sm.mesh.scale.set(sc, sc, 1); sm.mesh.material.opacity = 0.9 * (1 - k); }
+    if (sm.mesh2){ sm.mesh2.scale.set(sc * 0.92, sc * 0.92, 1); sm.mesh2.material.opacity = 0.8 * (1 - k); }
+    if (sm.fill){ sm.fill.scale.set(sc, sc, 1); sm.fill.material.opacity = 0.22 * (1 - k); }
+    if (sm.disc){ sm.disc.material.opacity = 0.5 * Math.max(0, 1 - k * 1.7); }
+    if (k >= 1){ if (sm.mesh) scene.remove(sm.mesh); if (sm.mesh2) scene.remove(sm.mesh2);
+      if (sm.fill) scene.remove(sm.fill); if (sm.disc) scene.remove(sm.disc); S.smashes.splice(i, 1); }
+  }
+}
+function tryMutate(cls){
+  if (!S || !S.running || S.paused || S.over) return;
+  var cost = COSTS[cls];
+  if (S.biomass < cost){ beep(110, .15, 'square', .05); return; }
+  var best = null, bd = 1e9;
+  for (var i = 0; i < S.zombies.length; i++){
+    var z = S.zombies[i];
+    if (z.cls !== 'standard') continue;
+    var d = dist(z, S.player);
+    if (d < bd){ bd = d; best = z; }
+  }
+  if (!best){ return; }
+  S.biomass -= cost;
+  var pos = { x: best.x, y: best.y };
+  removeMesh(best);
+  var nz = makeZombie(cls, pos.x, pos.y);
+  S.zombies[S.zombies.indexOf(best)] = nz;
+  if (cls === 'brutal'){ S.brutalsMade++; S.shake = 8; }
+  burst(pos.x, pos.y, 0xc77dff, 22);
+  addFloat(pos.x, pos.y, cls.toUpperCase() + '!', '#e0aaff');
+  beep(cls === 'brutal' ? 70 : 300, .3, 'sawtooth', .07);
+  refreshMutationButtons(); updateHUD();
+}
+function refreshMutationButtons(){
+  if (!S) return;
+  [['btnInfector','infector'],['btnRunner','runner'],['btnBrutal','brutal']].forEach(function(pair){
+    var el = document.getElementById(pair[0]); if (!el) return;
+    var cost = COSTS[pair[1]], ready = S.biomass >= cost;
+    el.classList.toggle('locked', !ready);
+    el.classList.toggle('ready', ready);
+    el.querySelector('.cost').textContent = (ready ? '● ' : '🔒 ') + cost;
+  });
+}
+
+/* ---------------- FX ---------------- */
+var partGeo = new THREE.SphereGeometry(0.11, 6, 5);
+function burst(x, y, color, n){
+  var mat = new THREE.MeshBasicMaterial({ color: color });
+  for (var i = 0; i < n; i++){
+    var a = Math.random()*Math.PI*2, sp = 40 + Math.random()*130;
+    var m = new THREE.Mesh(partGeo, mat);
+    m.position.set(to3X(x), 1 + Math.random()*0.6, to3Z(y)); scene.add(m);
+    S.parts.push({ x: x, y: y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, vz: 2.2 + Math.random()*2.5,
+      life: .5 + Math.random()*.4, mesh: m });
+  }
+}
+function addFloat(x, y, text, color){
+  var sp = makeLabelSprite(text, color); sp.scale.set(3, .75, 1);
+  sp.position.set(to3X(x), 2.6, to3Z(y)); scene.add(sp);
+  S.floats.push({ x: x, y: y, life: 1.1, mesh: sp });
+}
+/* Pop-up announcements removed entirely: every announcement toast()
+   call has been deleted from the source, so no mid-screen information
+   box ever appears during play and no announcement text survives in
+   the code. Mutation, vehicle-arrival and escalation info lives in
+   the Guide only. In-world floating combat text (+Biomass) is
+   separate feedback and stays. toast() remains only as an inert
+   stub in case any legacy reference is ever reintroduced. */
+function toast(msg){ /* no-op — announcements live in the Guide only */ }
+var hudEls = {};
+function hudEl(id){ return hudEls[id] || (hudEls[id] = document.getElementById(id)); }
+/* HUD: bars + Threat indicator + exactly two counters.
+   Humans = living humans in the whole city (S.humans.length) — starts
+   at the full population and counts DOWN as people are infected.
+   Infected = S.infected — starts at 0 and counts UP per infection.
+   All explanations live in the Guide. */
+var THREAT_LABELS = ['Calm', 'Moderate', 'High', 'Moderately High', 'Severe'];
+/* True person count of the world: foot humans + drivers still in
+   driving/pulling-over traffic cars (1 each) + crews inside active
+   response vehicles (2 each: squad = 2 officers, jeep = driver+gunner).
+   Deploying a crew moves them hidden->foot (net 0); infecting a driver
+   or a crew moves them hidden->zombie (Humans -1 per person, Infected
+   +1 per person) — no double-counting, no phantom people. */
+function hiddenPeopleCount(){
+  if (!S) return 0;
+  var n = 0, i;
+  if (S.traffic) for (i = 0; i < S.traffic.length; i++){
+    var c = S.traffic[i];
+    if (!c.driverGone && (c.state === 'drive' || c.state === 'abandoning')) n++;
+  }
+  if (S.vehicles) n += S.vehicles.length * 2;
+  return n;
+}
+function totalHumans(){ if (!S) return 0; return S.humans.length + hiddenPeopleCount(); }
+function updateHUD(){
+  if (!S) return;
+  var p = S.player;
+  hudEl('lifeFill').style.width = Math.max(0, p.hp / p.maxhp * 100) + '%';
+  hudEl('lifeNum').textContent = Math.max(0, Math.ceil(p.hp));
+  hudEl('bioFill').style.width = Math.min(100, S.biomass / BIO_MAX * 100) + '%';
+  hudEl('bioNum').textContent = S.biomass + ' / ' + BIO_MAX;
+  hudEl('humansNum').textContent = totalHumans();
+  hudEl('infNum').textContent = S.infected;
+  var lvl = S.threat || 0;
+  hudEl('threatNum').textContent = THREAT_LABELS[lvl] || 'Calm';
+  var chip = hudEl('threatChip'); if (chip) chip.setAttribute('data-lvl', String(lvl));
+}
+
+/* ---------------- Input ---------------- */
+var keys = {}, joy = { active: false, id: null, dx: 0, dy: 0 };
+window.addEventListener('keydown', function(e){
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === ' '){ e.preventDefault(); doInfect(); }
+  if (e.key === 'Shift') doJump();
+  if (e.key.toLowerCase() === 'v' || e.key.toLowerCase() === 'c') setViewMode(viewMode === 'fp' ? 'third' : 'fp');
+  if (e.key === '1') tryMutate('infector');
+  if (e.key === '2') tryMutate('runner');
+  if (e.key === '3') tryMutate('brutal');
+});
+window.addEventListener('keyup', function(e){ keys[e.key.toLowerCase()] = false; });
+var joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
+function joyMove(t){
+  var r = joyBase.getBoundingClientRect();
+  var cx = r.left + r.width/2, cy = r.top + r.height/2;
+  var dx = t.clientX - cx, dy = t.clientY - cy;
+  var d = Math.sqrt(dx*dx + dy*dy), max = r.width/2 - 8;
+  if (d > max){ dx = dx/d*max; dy = dy/d*max; }
+  joy.dx = dx / max; joy.dy = dy / max;
+  joyKnob.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
+}
+joyBase.addEventListener('pointerdown', function(e){ joy.active = true; joy.id = e.pointerId; joyBase.setPointerCapture(e.pointerId); joyMove(e); });
+joyBase.addEventListener('pointermove', function(e){ if (joy.active && e.pointerId === joy.id) joyMove(e); });
+function joyEnd(e){ if (e.pointerId === joy.id){ joy.active = false; joy.dx = 0; joy.dy = 0; joyKnob.style.transform = 'translate(-50%,-50%)'; } }
+joyBase.addEventListener('pointerup', joyEnd); joyBase.addEventListener('pointercancel', joyEnd);
+function bindBtn(id, fn){
+  var el = document.getElementById(id);
+  el.addEventListener('pointerdown', function(e){ e.preventDefault(); fn(); });
+}
+bindBtn('btnInfect', doInfect);
+bindBtn('btnJump', doJump);
+bindBtn('btnInfector', function(){ tryMutate('infector'); });
+bindBtn('btnRunner', function(){ tryMutate('runner'); });
+bindBtn('btnBrutal', function(){ tryMutate('brutal'); });
+function doInfect(){
+  if (!S || !S.running || S.paused || S.over) return;
+  var p = S.player;
+  if (p.infectCd > 0) return;
+  p.infectCd = .38;
+  burst(p.x + Math.cos(p.dir)*18, p.y + Math.sin(p.dir)*18, 0x57e389, 5);
+  beep(320, .07, 'square', .04);
+  var best = null, bd = 58;
+  for (var i = 0; i < S.humans.length; i++){
+    var d = dist(p, S.humans[i]);
+    if (d < bd + S.humans[i].r){ bd = d; best = S.humans[i]; }
+  }
+  if (best){ infectHuman(best, true, true); return; } /* the player earns the full rate */
+  /* No person in reach — but a RESPONSE VEHICLE is: turn its whole crew.
+     The squad car / jeep stops dead and everyone inside climbs out
+     already turned (two officers · driver + gunner). */
+  var bv = null, bvd = 92;
+  for (var vi = 0; vi < S.vehicles.length; vi++){
+    var vd = dist(p, S.vehicles[vi]);
+    if (vd < bvd){ bvd = vd; bv = S.vehicles[vi]; }
+  }
+  if (bv){ infectVehicleCrew(bv, true); return; }
+  /* No person in reach — but a DRIVING car is: turn its driver. The car
+     brakes to the curb and the driver steps out as a zombie. */
+  var bc = null, bcd = 92;
+  for (var ci = 0; ci < S.traffic.length; ci++){
+    var car = S.traffic[ci];
+    if (car.state !== 'drive') continue;
+    var cd = dist(p, car);
+    if (cd < bcd){ bcd = cd; bc = car; }
+  }
+  if (bc) infectDriver(bc, true);
+}
+function doJump(){
+  if (!S || !S.running || S.paused || S.over) return;
+  if (S.player.jumpT <= 0){ S.player.jumpT = .45; beep(520, .08, 'sine', .04); }
+}
+
+/* ---------------- AI (unchanged rules) ---------------- */
+/* ============================================================
+   PATHING (item 10) — corner-waypoint steering. When the straight
+   line to the target is blocked by a building, the mover commits
+   to the best padded CORNER of that building as a temporary
+   waypoint (shortest corner route: mover->corner + corner->target),
+   walks to it, and only then resumes the straight chase. The
+   commitment matters: bend-only steering wedges head-on at a
+   wall's midpoint (both sides look equal forever), while a chosen
+   corner is a fixed goal the mover actually reaches. An axis-slide
+   fallback in moveEntity covers the pond/fountain and any residual
+   contact, so nothing grinds against a wall.
+   ============================================================ */
+function blockingBuilding(e, ux, uy){
+  var probe = e.r + 34;
+  var px = e.x + ux * probe, py = e.y + uy * probe;
+  for (var i = 0; i < buildings.length; i++){
+    var b = buildings[i];
+    if (px > b.x - e.r && px < b.x + b.w + e.r && py > b.y - e.r && py < b.y + b.h + e.r) return b;
+  }
+  return null;
+}
+function pickCorner(e, b, tx, ty){
+  var pad = e.r + 16;
+  var corners = [
+    { x: b.x - pad, y: b.y - pad }, { x: b.x + b.w + pad, y: b.y - pad },
+    { x: b.x - pad, y: b.y + b.h + pad }, { x: b.x + b.w + pad, y: b.y + b.h + pad }
+  ];
+  var best = null, bestScore = 1e18;
+  for (var i = 0; i < corners.length; i++){
+    var c = corners[i];
+    var score = Math.sqrt((c.x - e.x) * (c.x - e.x) + (c.y - e.y) * (c.y - e.y))
+              + Math.sqrt((tx - c.x) * (tx - c.x) + (ty - c.y) * (ty - c.y));
+    if (collide(c.x, c.y, e.r)) score += 400; /* corner buried in another building — last resort */
+    /* Never re-pick the corner we are already standing on: its route
+       score ties with the far corner's, and re-picking it loops forever
+       (waypoint reached -> dropped -> blocked -> same corner again) */
+    var dc = Math.sqrt((c.x - e.x) * (c.x - e.x) + (c.y - e.y) * (c.y - e.y));
+    if (dc < 44) score += 500;
+    if (score < bestScore){ bestScore = score; best = c; }
+  }
+  return best;
+}
+function moveEntity(e, tx, ty, speed, dt){
+  var dx = tx - e.x, dy = ty - e.y, d = Math.sqrt(dx*dx + dy*dy);
+  if (d < 4){ e.wpX = null; return; }
+  var ux = dx / d, uy = dy / d;
+  var blk = blockingBuilding(e, ux, uy);
+  /* Waypoint lifecycle: drop it once reached, or once the straight
+     line to the real target is clear again */
+  if (e.wpX !== undefined && e.wpX !== null){
+    var wd = Math.sqrt((e.x - e.wpX) * (e.x - e.wpX) + (e.y - e.wpY) * (e.y - e.wpY));
+    if (wd < 24 || !blk) e.wpX = null;
+  }
+  if (blk && (e.wpX === undefined || e.wpX === null)){
+    var c = pickCorner(e, blk, tx, ty);
+    if (c){ e.wpX = c.x; e.wpY = c.y; }
+  }
+  var gx = tx, gy = ty;
+  if (e.wpX !== undefined && e.wpX !== null){ gx = e.wpX; gy = e.wpY; }
+  var gdx = gx - e.x, gdy = gy - e.y, gd = Math.sqrt(gdx * gdx + gdy * gdy) || 1;
+  ux = gdx / gd; uy = gdy / gd;
+  var step = speed * dt;
+  var nx = e.x + ux * step, ny = e.y + uy * step;
+  if (!collide(nx, ny, e.r)){ e.x = nx; e.y = ny; }
+  else if (!collide(nx, e.y, e.r)){ e.x = nx; }        /* slide along the wall */
+  else if (!collide(e.x, ny, e.r)){ e.y = ny; }        /* slide the other axis */
+  else { /* Corner trap: at a building's corner both axis slides collide
+            too (the corner's clearance circle blocks every forward step).
+            Escape by taking collide()'s push-out of the intended step —
+            it lands exactly on the clearance boundary, from where the
+            tangential slide works again next frame. */
+    var cc = collide(nx, ny, e.r);
+    if (cc){ e.x = cc.x; e.y = cc.y; }
+    else { var c0 = collide(e.x, e.y, e.r); if (c0){ e.x = c0.x; e.y = c0.y; } }
+  }
+  e.dir = Math.atan2(uy, ux); e.walk += dt * 9;
+  clampWorld(e, e.r);
+}
+function nearest(list, from, filter){
+  var best = null, bd = 1e12;
+  for (var i = 0; i < list.length; i++){
+    if (filter && !filter(list[i])) continue;
+    var d = dist(from, list[i]); if (d < bd){ bd = d; best = list[i]; }
+  }
+  return best;
+}
+function spawnShot(x, y, dir, dmg, from, big){
+  if (S && from === 'human') S.humanShots = (S.humanShots || 0) + 1;
+  var m = new THREE.Mesh(new THREE.SphereGeometry(big ? 0.28 : 0.15, 8, 6),
+    new THREE.MeshBasicMaterial({ color: big ? 0xffb347 : 0xffe27a }));
+  m.position.set(to3X(x), 1.15, to3Z(y)); scene.add(m);
+  S.shots.push({ x: x, y: y, vx: Math.cos(dir)* (big?380:430), vy: Math.sin(dir)*(big?380:430), dmg: dmg, life: big?1.1:.9, from: from, big: big, mesh: m });
+}
+function updateHumans(dt){
+  for (var i = S.humans.length - 1; i >= 0; i--){
+    var h = S.humans[i];
+    h.panicT = Math.max(0, (h.panicT || 0) - dt);
+    h.screamCd = Math.max(0, (h.screamCd || 0) - dt);
+    /* Brutal slam victims: damaged first, THEN they turn (viewer order) */
+    if (h.turnT){ h.turnT -= dt; if (h.turnT <= 0){ h.turnT = 0; infectHuman(h, false, true); continue; } } /* turned by a Brute slam — full rate */
+    /* ---- CALM DAY: before the first infection nobody is a threat and
+       nobody is threatened. Civilians stroll, officers patrol slowly,
+       nobody flees the player and nobody shoots. ---- */
+    if (!S.outbreakStarted){
+      /* Calm day: everybody uses the sidewalks — stroll block to block,
+         wait at corners for the walk signal, cross on the crosswalks.
+         Officers patrol the sidewalks too. Nobody wanders in the street. */
+      if (h.inPark) parkPedUpdate(h, dt);
+      else if (h.pAxis) calmPedUpdate(h, dt);
+      else { h.wt -= dt; if (h.wt <= 0){ h.wt = 2 + Math.random()*3; h.dir = Math.random()*Math.PI*2; }
+        moveEntity(h, h.x + Math.cos(h.dir)*55, h.y + Math.sin(h.dir)*55, h.speed * .5, dt); }
+      h.meleeCd -= dt;
+      continue;
+    }
+    h.crossing = false;
+    var threat = nearest(S.zombies, h); var tp = S.player;
+    var td = threat ? dist(h, threat) : 1e9, pd = dist(h, tp);
+    var fleeFrom = null;
+    if (td < 150) fleeFrom = threat; else if (pd < 120 && h.kind === 'civ') fleeFrom = tp;
+    /* Witnessing a zombie, the player attacking, or a panicking neighbour
+       sets a civilian off — panic chains down the street */
+    if (h.kind === 'civ' && fleeFrom && h.panicT <= 0){
+      h.panicT = 3.5 + Math.random()*1.5;
+      if (Math.random() < .5) addFloat(h.x, h.y, '😱!', '#ffd166');
+      panicNearby(h.x, h.y, 120, 2.5);
+    }
+    if (h.kind === 'civ'){
+      if (fleeFrom){
+        var panicked = h.panicT > 0;
+        if (panicked && h.screamCd <= 0){ h.screamCd = 3 + Math.random()*3; if (Math.random() < .4) addFloat(h.x, h.y, '😱!', '#ffd166'); }
+        moveEntity(h, h.x + (h.x - fleeFrom.x), h.y + (h.y - fleeFrom.y), h.speed * (panicked ? 2.35 : 1.7), dt);
+      }
+      else { h.wt -= dt; if (h.wt <= 0){ h.wt = 1.5 + Math.random()*2.5; h.dir = Math.random()*Math.PI*2; }
+        moveEntity(h, h.x + Math.cos(h.dir)*40, h.y + Math.sin(h.dir)*40, h.speed * (h.panicT > 0 ? 1.1 : .5), dt); }
+    } else {
+      /* Police & military ON FOOT shoot — at the NEAREST enemy, whether
+         that is the player or a zombie. (The old logic locked onto the
+         player whenever he was within 420, so an officer standing next
+         to a zombie walked straight past it without firing at it —
+         deployed squad officers and foot soldiers now engage whoever
+         is closest, as they should.) Only after the outbreak: the calm
+         branch above guarantees no firing before the first infection. */
+      var target = null, bestD = 1e9;
+      if (pd < bestD){ target = tp; bestD = pd; }
+      var nz = nearest(S.zombies, h);
+      if (nz){ var zd = dist(h, nz); if (zd < bestD){ target = nz; bestD = zd; } }
+      if (target && bestD > 460) target = null;
+      if (target){
+        var d = bestD;
+        var fireRange = h.kind === 'mil' ? 195 : 180;
+        if (d > fireRange) moveEntity(h, target.x, target.y, h.speed, dt);
+        else { h.dir = Math.atan2(target.y - h.y, target.x - h.x);
+          h.shotCd -= dt;
+          if (h.shotCd <= 0){ h.shotCd = h.kind === 'mil' ? .8 : 1.25;
+            /* Gun damage (Aaron's numbers): police 2 per hit, military 4 per hit */
+            spawnShot(h.x, h.y, h.dir, h.kind === 'mil' ? 4 : 2, 'human', false);
+            beep(760, .05, 'square', .015); }
+        }
+      } else { h.wt -= dt; if (h.wt <= 0){ h.wt = 2 + Math.random()*2; h.dir = Math.random()*Math.PI*2; }
+        moveEntity(h, h.x + Math.cos(h.dir)*50, h.y + Math.sin(h.dir)*50, h.speed * .45, dt); }
+    }
+    h.meleeCd -= dt;
+  }
+}
+function damageZombie(z, dmg){
+  z.hp -= dmg;
+  if (z.hp <= 0){ burst(z.x, z.y, 0x3f7a3a, 12); removeMesh(z); S.zombies.splice(S.zombies.indexOf(z), 1); }
+}
+function updateZombies(dt){
+  for (var i = S.zombies.length - 1; i >= 0; i--){
+    var z = S.zombies[i];
+    var target = null, isVehicle = false;
+    if (z.cls === 'brutal'){
+      /* The Brutal hunts with intent now instead of wandering: it picks
+         whichever is the better target — a vehicle when one is close or
+         the people are far, otherwise the nearest person — charges at
+         range, and when anyone is inside its ring it winds up the
+         two-fisted OVERHEAD SLAM (no jump — feet stay planted) */
+      z.smashCd -= dt;
+      if (z.smashAnimT > 0){
+        z.smashAnimT -= dt;
+        if (z.smashPending && z.smashAnimT <= SMASH_IMPACT_AT){ z.smashPending = false; doBrutalSmash(z); }
+        continue;
+      }
+      var bh = nearest(S.humans, z), bv = nearest(S.vehicles, z);
+      var bhd = bh ? dist(z, bh) : 1e9, bvd = bv ? dist(z, bv) : 1e9;
+      if (bv && (bvd < bhd * 1.35 || bhd > 340)){ target = bv; isVehicle = true; }
+      else if (bh){ target = bh; }
+      else if (bv){ target = bv; isVehicle = true; }
+      if (z.smashCd <= 0){
+        var anyone = false, si, sj;
+        for (si = 0; si < S.humans.length && !anyone; si++) if (dist(z, S.humans[si]) <= z.smashRadius + S.humans[si].r) anyone = true;
+        if (!anyone) for (sj = 0; sj < S.vehicles.length && !anyone; sj++) if (dist(z, S.vehicles[sj]) <= z.smashRadius + S.vehicles[sj].r) anyone = true;
+        if (anyone){ startBrutalSmash(z); continue; }
+      }
+    } else {
+      target = nearest(S.humans, z);
+      if (!target && S.vehicles.length){ target = nearest(S.vehicles, z); isVehicle = !!target; }
+    }
+    if (!target){
+      if (dist(z, S.player) > 120) moveEntity(z, S.player.x, S.player.y, z.speed * .8, dt);
+      continue;
+    }
+    var d = dist(z, target), reach = z.r + target.r + 4;
+    if (z.cls === 'infector'){
+      if (z.throwAnimT > 0) z.throwAnimT -= dt;
+      if (z.lungeAnimT > 0) z.lungeAnimT -= dt;
+      z.grenadeCd -= dt;
+      if (!isVehicle && d < 260 && d > 60 && z.grenadeCd <= 0){
+        z.grenadeCd = 3.2;
+        z.throwAnimT = 0.55; /* wind-up + hurl pose, posed in syncAllMeshes */
+        var gm = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8),
+          new THREE.MeshBasicMaterial({ color: 0xa8ff6b }));
+        scene.add(gm);
+        var ring = new THREE.Mesh(new THREE.RingGeometry(92*SCALE*0.9, 92*SCALE, 32),
+          new THREE.MeshBasicMaterial({ color: 0xa8ff6b, transparent: true, opacity: .55, side: THREE.DoubleSide }));
+        ring.rotation.x = -Math.PI/2; ring.position.set(to3X(target.x), 0.06, to3Z(target.y)); scene.add(ring);
+        S.grenades.push({ x: z.x, y: z.y, tx: target.x, ty: target.y, t: 0, dur: .75, mesh: gm, ring: ring });
+      }
+    }
+    if (z.cls === 'runner'){
+      /* STRIDER — TIRELESS CHASE: locked onto one person, it builds
+         speed the longer the chase runs (capped at +55%); switching
+         targets resets the build-up. Vehicles don't count. */
+      if (!isVehicle && target){
+        if (z.chaseTarget === target) z.chaseT = Math.min(12, z.chaseT + dt);
+        else { z.chaseTarget = target; z.chaseT = 0; z.chaseMaxed = false; }
+        if (z.chaseT >= 6 && !z.chaseMaxed){ z.chaseMaxed = true; addFloat(z.x, z.y, '💨 TIRELESS CHASE — full speed!', '#ffe27a'); }
+      } else { z.chaseTarget = null; z.chaseT = 0; }
+    }
+    var sp = z.speed;
+    if (z.cls === 'runner' && z.chaseT > 0) sp = z.speed * (1 + Math.min(0.55, z.chaseT * 0.07));
+    if (z.cls === 'brutal'){ if (d > 210) sp = 128; else if (d > 90) sp = 96; }
+    if (z.cls === 'runner' && d < 130 && z.leapT <= 0){ z.leapT = .5; }
+    if (z.leapT > 0){ z.leapT -= dt; sp = 430; }
+    if (d > reach) moveEntity(z, target.x, target.y, sp, dt);
+    else {
+      z.atkCd -= dt;
+      if (z.atkCd <= 0){
+        z.atkCd = z.cls === 'brutal' ? .55 : .8;
+        if (isVehicle){
+          target.hp -= z.dmg; burst(target.x, target.y, 0xffc857, 6);
+          if (z.cls === 'brutal') S.shake = Math.max(S.shake, 4);
+          if (target.hp <= 0){ burst(target.x, target.y, 0xff8c42, 30); S.shake = 10;
+            removeMesh(target); S.vehicles.splice(S.vehicles.indexOf(target), 1); gainBiomass(10, target.x, target.y); }
+        } else if (z.cls !== 'standard'){
+          /* SPECIALS INFECT ON TOUCH — NEVER KILL (item 11): the whole
+             point of the game is to spread the infection, so an Infector,
+             a Runner/Strider or a Brute that makes contact with a human,
+             police officer or soldier TURNS them into a zombie on the
+             spot. No slashing them dead, no corpse, no random chance.
+             (The Brute's slam ring keeps its approved damage-first-then-
+             turn behaviour — see doBrutalSmash / h.turnT.) */
+          if (z.cls === 'infector') z.lungeAnimT = 0.35; /* claw lunge pose */
+          panicNearby(target.x, target.y, 190, 3);
+          infectHuman(target, false, true); /* specials earn the full rate */
+        } else {
+          /* Standard Zombie: claws wear the victim down, and the blow
+             that would finish them TURNS them instead — nobody a zombie
+             brings down stays dead, they join the horde. */
+          target.hp -= z.dmg; burst(target.x, target.y, 0xc0392b, 3);
+          panicNearby(target.x, target.y, 190, 3);
+          if (target.hp <= 0) infectHuman(target, false, false);
+        }
+      }
+    }
+  }
+}
+function updateVehicles(dt){
+  for (var i = S.vehicles.length - 1; i >= 0; i--){
+    var v = S.vehicles[i];
+    var st = VEH_STATS[v.kind] || VEH_STATS.squad;
+    /* Both kinds hunt the same target: nearest zombie, else the player */
+    var t = nearest(S.zombies, v) || S.player;
+    var d = dist(v, t);
+    v.angle = Math.atan2(t.y - v.y, t.x - v.x);
+    if (v.kind === 'squad'){
+      /* SQUAD CAR: it does NOT drive around shooting. It pulls up to
+         the horde (or the player), stops, and puts TWO OFFICERS out
+         on foot — they do the fighting from there. */
+      v.shooting = false;
+      if (d <= 165){ deployOfficers(v); continue; }
+      moveEntity(v, t.x, t.y, v.speed, dt);
+      continue;
+    }
+    /* JEEP: the gunner standing in the back engages the character AND
+       the horde — the jeep stops at range and he opens fire */
+    v.shooting = d <= st.range;
+    if (d > st.range) moveEntity(v, t.x, t.y, v.speed, dt);
+    else {
+      v.shotCd -= dt;
+      if (v.shotCd <= 0){ v.shotCd = st.cd;
+        spawnShot(v.x, v.y, v.angle, st.dmg, v.kind, st.big);
+        beep(760, .05, 'square', .015); }
+    }
+  }
+}
+function updateProjectiles(dt){
+  for (var i = S.shots.length - 1; i >= 0; i--){
+    var s = S.shots[i];
+    s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+    var hit = s.life <= 0;
+    if (!hit && dist(s, S.player) < S.player.r + 4 && S.player.jumpT <= 0){ if (s.from === 'human') S.humanHits = (S.humanHits || 0) + 1; hurtPlayer(s.dmg); hit = true; }
+    if (!hit){ for (var j = 0; j < S.zombies.length; j++){ if (dist(s, S.zombies[j]) < S.zombies[j].r + 4){ if (s.from === 'human') S.humanHits = (S.humanHits || 0) + 1; damageZombie(S.zombies[j], s.dmg); hit = true; break; } } }
+    if (hit){ removeMesh(s); S.shots.splice(i, 1); }
+    else if (s.mesh) s.mesh.position.set(to3X(s.x), 1.15, to3Z(s.y));
+  }
+  for (var g = S.grenades.length - 1; g >= 0; g--){
+    var gr = S.grenades[g]; gr.t += dt;
+    var pr = Math.min(1, gr.t / gr.dur);
+    if (gr.mesh) gr.mesh.position.set(
+      to3X(gr.x + (gr.tx - gr.x) * pr),
+      0.6 + Math.sin(pr * Math.PI) * 3.2,
+      to3Z(gr.y + (gr.ty - gr.y) * pr));
+    if (gr.t >= gr.dur){
+      /* Detonation: splat + an expanding ground ring — every human the
+         ring reaches (true circular radius) is infected and turns */
+      burst(gr.tx, gr.ty, 0xa8ff6b, 20);
+      burst(gr.tx, gr.ty, 0x8ee63f, 12);
+      beep(200, .15, 'sine', .05);
+      var dring = new THREE.Mesh(new THREE.RingGeometry(96*SCALE*0.9, 96*SCALE, 36),
+        new THREE.MeshBasicMaterial({ color: 0x8ee63f, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false }));
+      dring.rotation.x = -Math.PI/2; dring.position.set(to3X(gr.tx), 0.13, to3Z(gr.ty)); dring.renderOrder = 3; scene.add(dring);
+      var dfill = new THREE.Mesh(new THREE.CircleGeometry(96*SCALE*0.9, 32),
+        new THREE.MeshBasicMaterial({ color: 0x8ee63f, transparent: true, opacity: .2, side: THREE.DoubleSide, depthWrite: false }));
+      dfill.rotation.x = -Math.PI/2; dfill.position.set(to3X(gr.tx), 0.11, to3Z(gr.ty)); dfill.renderOrder = 3; scene.add(dfill);
+      S.smashes.push({ x: gr.tx, y: gr.ty, t: 0, dur: .5, mesh: dring, fill: dfill });
+      var victims = S.humans.slice();
+      for (var k = 0; k < victims.length; k++){
+        var vdx = victims[k].x - gr.tx, vdy = victims[k].y - gr.ty;
+        if (Math.sqrt(vdx * vdx + vdy * vdy) <= 96) infectHuman(victims[k], false, true); /* Infector grenade — full rate */
+      }
+      /* A grenade that lands on a MOVING car turns its driver too: the
+         car stops and the driver climbs out as a zombie */
+      var tcars = S.traffic.slice();
+      for (var tk = 0; tk < tcars.length; tk++){
+        var tc = tcars[tk];
+        if (tc.state !== 'drive') continue;
+        var tdx = tc.x - gr.tx, tdy = tc.y - gr.ty;
+        if (Math.sqrt(tdx * tdx + tdy * tdy) <= 96 + 26) infectDriver(tc, false);
+      }
+      /* A grenade that lands on a SQUAD CAR or a JEEP turns its WHOLE
+         crew: the vehicle stops dead and everyone inside climbs out
+         turned — two officers, or the driver and the gunner */
+      var rvehs = S.vehicles.slice();
+      for (var rk = 0; rk < rvehs.length; rk++){
+        var rv = rvehs[rk];
+        var rdx = rv.x - gr.tx, rdy = rv.y - gr.ty;
+        if (Math.sqrt(rdx * rdx + rdy * rdy) <= 96 + rv.r) infectVehicleCrew(rv, false);
+      }
+      removeMesh(gr); if (gr.ring) scene.remove(gr.ring);
+      S.grenades.splice(g, 1);
+    }
+  }
+}
+function hurtPlayer(dmg){
+  var p = S.player;
+  p.hp -= dmg; burst(p.x, p.y, 0xff5a4e, 4); updateHUD();
+  if (p.hp <= 0 && !S.over) gameOver(false);
+}
+function gameOver(won){
+  S.over = true; S.running = false;
+  document.getElementById('overTitle').innerHTML = won ? 'DISTRICT <em style="color:var(--green)">TAKEN</em>' : 'YOU <em>FELL</em>';
+  document.getElementById('overText').textContent = won
+    ? 'Your horde owns this district. The infection wins — this time.'
+    : 'The main character went down, and the horde scattered. Infect civilians first, mutate early, and let your army do the fighting.';
+  document.getElementById('finalInf').textContent = S.infected;
+  document.getElementById('finalBio').textContent = S.bioEarned;
+  document.getElementById('finalBrutal').textContent = S.brutalsMade;
+  var m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
+  document.getElementById('finalTime').textContent = m + ':' + (s < 10 ? '0' : '') + s;
+  document.getElementById('overOverlay').classList.remove('hidden');
+}
+
+/* ---------------- Update ---------------- */
+function update(dt){
+  var p = S.player; S.t += dt;
+  p.infectCd = Math.max(0, p.infectCd - dt);
+  if (p.jumpT > 0) p.jumpT -= dt;
+  var mx = joy.dx, my = joy.dy;
+  if (keys['a'] || keys['arrowleft']) mx -= 1;
+  if (keys['d'] || keys['arrowright']) mx += 1;
+  if (keys['w'] || keys['arrowup']) my -= 1;
+  if (keys['s'] || keys['arrowdown']) my += 1;
+  var ml = Math.sqrt(mx*mx + my*my);
+  if (ml > 0.12){
+    if (ml > 1){ mx /= ml; my /= ml; }
+    var sp = p.speed * (p.jumpT > 0 ? 1.9 : 1);
+    p.x += mx * sp * dt; p.y += my * sp * dt;
+    p.dir = Math.atan2(my, mx);
+    if (Math.abs(mx) > .1) p.face = mx > 0 ? 1 : -1;
+    p.walk += dt * 10; clampWorld(p, p.r);
+  }
+  if (p.hp < p.maxhp && S.t > 5) { p.hp = Math.min(p.maxhp, p.hp + dt * 1.1); }
+  if (!S.parkToast && isInPark(p.x, p.y, 0)){ S.parkToast = true; }
+  updateHumans(dt); updateZombies(dt); updateVehicles(dt); updateProjectiles(dt); updateSmashes(dt); updateTraffic(dt);
+  S.spawnTimer -= dt;
+  if (S.spawnTimer <= 0){
+    S.spawnTimer = 2.4;
+    /* FIXED POPULATION: no human ever spawns after start — no top-up,
+       no reinforcements. Response vehicles are converted from regular
+       traffic + a person on foot (net zero people), keeping pressure
+       on as threat climbs without adding anyone new. */
+    if (S.threat >= 2 && countVehicles('squad') < 2 && Math.random() < .45) spawnVehicleByConversion('squad');
+    if (S.threat >= 3 && countVehicles('jeep') < (S.threat - 2) && Math.random() < .4) spawnVehicleByConversion('jeep');
+  }
+  /* Win: no humans left anywhere — on foot, driving, or crewing a vehicle */
+  if (!S.over && totalHumans() <= 0) gameOver(true);
+  for (var i = S.parts.length - 1; i >= 0; i--){ var q = S.parts[i];
+    q.x += q.vx*dt; q.y += q.vy*dt; q.vz -= dt * 6;
+    if (q.mesh){ q.mesh.position.x += q.vx * SCALE * dt; q.mesh.position.z += q.vy * SCALE * dt; q.mesh.position.y = Math.max(0.15, q.mesh.position.y + q.vz * dt); }
+    q.life -= dt; if (q.life <= 0){ removeMesh(q); S.parts.splice(i, 1); } }
+  for (var f = S.floats.length - 1; f >= 0; f--){ var fl = S.floats[f];
+    if (fl.mesh){ fl.mesh.position.y += dt * 1.1; fl.mesh.material.opacity = Math.min(1, fl.life); }
+    fl.life -= dt; if (fl.life <= 0){ removeMesh(fl); S.floats.splice(f, 1); } }
+  S.shake = Math.max(0, S.shake - dt * 22);
+  updateHUD();
+}
+
+/* ---------------- 3D sync + camera ---------------- */
+function syncEntity(e, liftY, animSpeed){
+  if (!e.mesh) return;
+  var bob = Math.sin(e.walk || 0) * 0.06;
+  e.mesh.position.set(to3X(e.x), (liftY || 0) + Math.max(0, bob), to3Z(e.y));
+  if (e.dir !== undefined) faceDir(e.mesh, e.dir);
+  animatePerson(e.mesh, e.walk || 0, animSpeed || 1);
+  if (e.hpBar && e.maxhp) setHpBar(e.hpBar, e.hp / e.maxhp, e.hp / e.maxhp < .3 ? 0xff5a4e : 0x57e389);
+}
+function syncAllMeshes(t){
+  if (!S) return;
+  var p = S.player;
+  var jumpLift = p.jumpT > 0 ? Math.sin((0.45 - p.jumpT) / 0.45 * Math.PI) * 1.15 : 0;
+  syncEntity(p, jumpLift, 1);
+  if (p.mesh) p.mesh.position.y = jumpLift + Math.abs(Math.sin(p.walk)) * 0.05;
+  if (p.hpBar) setHpBar(p.hpBar, p.hp / p.maxhp, 0x57e389);
+  if (p.ring){ p.ring.position.set(to3X(p.x), 0.05, to3Z(p.y)); p.ring.visible = p.infectCd <= 0; }
+  S.humans.forEach(function(h){
+    syncEntity(h, 0, h.panicT > 0 ? 2.1 : 1);
+    /* Panicking civilians throw both arms up while they run */
+    if (h.mesh && h.panicT > 0){
+      var pp = h.mesh.userData.parts;
+      if (pp && pp.armL){ pp.armL.rotation.z = 2.6; pp.armR.rotation.z = -2.6; pp.armL.rotation.x = 0; pp.armR.rotation.x = 0; }
+    } else if (h.mesh){
+      var pq = h.mesh.userData.parts;
+      if (pq && pq.armL){ pq.armL.rotation.z = 0; pq.armR.rotation.z = 0; }
+    }
+  });
+  (S.traffic || []).forEach(function(c){
+    if (!c.mesh) return;
+    c.mesh.position.set(to3X(c.x), 0, to3Z(c.y));
+    /* Car length runs along its local +x, so rotate directly from its
+       travel angle (not faceDir, which is tuned for the people models) */
+    c.mesh.rotation.y = -(c.angle || 0);
+  });
+  updateLightVisuals();
+  updateDayLighting();
+  S.zombies.forEach(function(z){
+    var lift = (z.cls === 'runner' && z.leapT > 0) ? 0.9 : 0;
+    /* NOTE: the Brutal gets NO lift here — its slam keeps its feet planted */
+    syncEntity(z, lift, z.cls === 'runner' ? 1.7 : z.cls === 'brutal' ? 1.15 : 0.8);
+    if (!z.mesh) return;
+    var ud = z.mesh.userData, pp = ud.parts;
+    if (z.cls === 'infector'){
+      /* Biomass sacs pulse on the back/shoulders */
+      if (ud.sacs) for (var si2 = 0; si2 < ud.sacs.length; si2++){
+        var bs = ud.sacs[si2].userData.baseScale, sc2 = 1 + Math.sin(t * 3.2 + si2 * 1.7) * 0.10;
+        ud.sacs[si2].scale.set(bs.x * sc2, bs.y * sc2, bs.z * sc2);
+      }
+      if (pp){
+        /* Grenade throw: arm swings back (wind-up), then hurls forward overhead */
+        if (z.throwAnimT > 0){
+          var tp = 1 - z.throwAnimT / 0.55, armRot;
+          if (tp < 0.4) armRot = 0.85 * (tp / 0.4);
+          else if (tp < 0.65){ var tq = (tp - 0.4) / 0.25; armRot = 0.85 - 2.95 * (1 - Math.pow(1 - tq, 3)); }
+          else armRot = -2.1 * (1 - (tp - 0.65) / 0.35);
+          pp.armR.rotation.x = armRot;
+        }
+        /* Claw lunge: upper body pitches in, both arms strike */
+        if (ud.upper){
+          var lp = z.lungeAnimT > 0 ? Math.sin((1 - z.lungeAnimT / 0.35) * Math.PI) : 0;
+          ud.upper.rotation.x = 0.24 * lp;
+          if (lp > 0){ pp.armR.rotation.x = -1.9 * lp; pp.armL.rotation.x = -1.1 * lp; }
+        }
+      }
+    }
+    if (z.cls === 'runner'){
+      /* STRIDER pose: animatePerson already swings the shoulders and
+         hips — here the jointed limbs finish the sprint: knees drive
+         and fold, elbows pump bent, ankles push off, the torso leans
+         in, and the lung sacs swell and brighten as Tireless Chase
+         builds. Mid-leap the legs tuck instead. */
+      var sub = ud.sub, ph = z.walk || 0;
+      var s1 = Math.sin(ph), s2 = Math.sin(ph + Math.PI);
+      var chaseK = Math.min(1, (z.chaseT || 0) / 8);
+      var pulseRate = 3 + chaseK * 5;
+      if (ud.sacMat) ud.sacMat.emissiveIntensity = 1.1 + chaseK * 1.6 + Math.sin(t * pulseRate) * 0.25;
+      if (ud.sacs) for (var rj = 0; rj < ud.sacs.length; rj++){
+        var rb = ud.sacs[rj].userData.baseScale, rp2 = 1 + chaseK * 0.18 + Math.sin(t * pulseRate + rj * 1.7) * (0.08 + chaseK * 0.10);
+        ud.sacs[rj].scale.set(rb.x * rp2, rb.y * rp2, rb.z * rp2);
+      }
+      if (sub){
+        if (z.leapT > 0){
+          sub.kneeL.rotation.x = 1.25; sub.kneeR.rotation.x = 1.1;
+          sub.ankleL.rotation.x = -0.5; sub.ankleR.rotation.x = -0.5;
+          sub.elbowL.rotation.x = -0.5; sub.elbowR.rotation.x = -0.5;
+        } else {
+          sub.kneeL.rotation.x = Math.max(0, -s1) * 1.15 + 0.15;
+          sub.kneeR.rotation.x = Math.max(0, -s2) * 1.15 + 0.15;
+          sub.ankleL.rotation.x = Math.max(0, s1) * 0.5;
+          sub.ankleR.rotation.x = Math.max(0, s2) * 0.5;
+          sub.elbowL.rotation.x = -0.9 - Math.max(0, s2) * 0.4;
+          sub.elbowR.rotation.x = -0.9 - Math.max(0, s1) * 0.4;
+        }
+        if (ud.upper) ud.upper.rotation.x = (ud.baseTorsoX || 0.08) + 0.14 + chaseK * 0.08 + (z.leapT > 0 ? -0.1 : 0);
+      }
+    }
+    if (z.cls === 'brutal'){
+      var pulse = 0.5 + 0.5 * Math.sin(t * 2.6 + z.x * 0.05);
+      var elapsed = z.smashAnimT > 0 ? SMASH_TOTAL - z.smashAnimT : -1;
+      /* Veins pulse always — and FLARE while the fists are rising/held */
+      if (ud.veinMat) ud.veinMat.emissiveIntensity = (elapsed >= 0 && elapsed < 0.72) ? 2.3 : 0.9 + pulse * 0.6;
+      if (ud.veinGroup){ var vs = 1 + pulse * 0.10; ud.veinGroup.scale.set(vs, 1, vs); }
+      if (ud.crackMat) ud.crackMat.opacity = (elapsed >= 0.72) ? 0.85 : 0.32 + Math.abs(Math.sin(z.walk || 0)) * 0.15;
+      if (pp && ud.upper){
+        if (elapsed >= 0){
+          /* Overhead slam pose — the mesh NEVER leaves the ground:
+             raise both fists overhead → trembling hold → drive down
+             in front as the upper body pitches into a deep crouch */
+          var armRot2, pitch, drop, splay;
+          if (elapsed < 0.45){ var k1 = elapsed / 0.45, es = k1 * k1 * (3 - 2 * k1);
+            armRot2 = -2.6 * es; pitch = -0.12 * es; drop = 0.10 * es; splay = 0.35 * es; }
+          else if (elapsed < 0.60){ armRot2 = -2.6 + Math.sin(t * 40) * 0.03; pitch = -0.12; drop = 0.10; splay = 0.35; }
+          else if (elapsed < 0.72){ var k2 = (elapsed - 0.60) / 0.12, e2 = k2 * k2;
+            armRot2 = -2.6 + 2.05 * e2; pitch = -0.12 + 0.50 * e2; drop = 0.10 + 0.24 * e2; splay = 0.35 * (1 - e2); }
+          else { var ha = elapsed < 0.90 ? 1 : Math.max(0, 1 - (elapsed - 0.90) / 0.25);
+            armRot2 = -0.55 * ha; pitch = 0.38 * ha; drop = 0.34 * ha; splay = 0; }
+          pp.armL.rotation.x = armRot2; pp.armR.rotation.x = armRot2;
+          pp.armL.rotation.z = -splay; pp.armR.rotation.z = splay;
+          ud.upper.rotation.x = pitch;
+          ud.upper.position.y = ud.hipY - drop;
+        } else {
+          ud.upper.rotation.x = 0; ud.upper.position.y = ud.hipY;
+          pp.armL.rotation.z = 0; pp.armR.rotation.z = 0;
+        }
+      }
+    }
+  });
+  S.vehicles.forEach(function(v){
+    if (!v.mesh) return;
+    v.mesh.position.set(to3X(v.x), 0, to3Z(v.y));
+    /* Squad cars and jeeps are modelled nose-along-+x (like the traffic
+       cars): face the way they drive, and swing the nose — and with it
+       the jeep's standing gunner — onto the target when shooting */
+    var faceA = v.shooting ? v.angle : (v.dir !== undefined ? v.dir : v.angle);
+    v.mesh.rotation.y = -(faceA || 0);
+    /* Squad light bar strobes red/blue */
+    var bm = v.mesh.userData.barMats;
+    if (bm){
+      var ph = Math.floor(t * 5) % 2;
+      bm[0].color.setHex(ph ? 0xff2d20 : 0x57120d);
+      bm[1].color.setHex(ph ? 0x12275c : 0x2d6bff);
+    }
+    if (v.hpBar) setHpBar(v.hpBar, v.hp / v.maxhp, 0x9fc2ff);
+  });
+  // Camera: third-person follow OR first person at the character's eyes
+  var tx = to3X(p.x), tz = to3Z(p.y);
+  var shx = (!REDUCED && S.shake) ? (Math.random()-.5) * S.shake * 0.06 : 0;
+  var shz = (!REDUCED && S.shake) ? (Math.random()-.5) * S.shake * 0.06 : 0;
+  if (viewMode === 'fp'){
+    S.camX = tx; S.camZ = tz;
+    /* Turn the view smoothly toward the way the character is moving/facing */
+    fpYaw = angleLerp(fpYaw, p.dir, 0.16);
+    var eyeY = 1.78 + jumpLift + Math.abs(Math.sin(p.walk)) * 0.04;
+    camera.position.set(tx + shx * 0.3, eyeY, tz + shz * 0.3);
+    camera.lookAt(tx + Math.cos(fpYaw) * 10, eyeY - 0.35, tz + Math.sin(fpYaw) * 10);
+    /* Hide the character's own model (and his ring/beacon) so it never blocks the view */
+    if (p.mesh) p.mesh.visible = false;
+    if (p.ring) p.ring.visible = false;
+  } else {
+    S.camX += (tx - S.camX) * 0.08; S.camZ += (tz - S.camZ) * 0.08;
+    var portrait = window.innerHeight > window.innerWidth;
+    var camDist = portrait ? 30 : 24, camH = portrait ? 30 : 25;
+    camera.position.set(S.camX + shx, camH, S.camZ + camDist + shz);
+    camera.lookAt(S.camX, 0.6, S.camZ - 2.5);
+    if (p.mesh) p.mesh.visible = true;
+    if (p.ring) p.ring.visible = p.infectCd <= 0;
+  }
+  // Fade any building between this camera and the characters it would hide
+  updateBuildingTransparency();
+  if (p.beaconTip) p.beaconTip.position.y = 8.7 + Math.sin(t * 2.4) * 0.22;
+  // Sun + glow follow the action so shadows stay crisp near the player
+  var sun = scene.getObjectByName('sun');
+  if (sun){ sun.position.set(S.camX + 38, 55, S.camZ + 22); sun.target.position.set(S.camX, 0, S.camZ); }
+  var glow = scene.getObjectByName('playerGlow');
+  if (glow) glow.position.set(tx, 2.2, tz);
+  // Lamp flicker (subtle living-city motion)
+  if (window.__lampBulbs && !REDUCED){
+    for (var li = 0; li < window.__lampBulbs.length; li++)
+      window.__lampBulbs[li].emissiveIntensity = 1.45 + Math.sin(t * 2.1 + li * 1.7) * 0.25;
+  }
+}
+
+/* ---------------- Loop ---------------- */
+var last = 0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  try{
+    if (!S) return;
+    var dt = Math.min(.033, (ts - last) / 1000 || .016); last = ts;
+    if (!S.paused) cityTime += dt;
+    if (S.running && !S.paused && !S.over) update(dt);
+    else if (!S.over && !S.paused){ updateTraffic(dt); updateHumans(dt); }
+    syncAllMeshes(ts / 1000);
+    renderer.render(scene, camera);
+  }catch(err){
+    var b = document.getElementById('errBox');
+    if (b && b.style.display !== 'block'){ b.style.display = 'block'; b.textContent = '3D view hit a snag: ' + err.message; }
+  }
+}
+
+/* ---------------- UI buttons ---------------- */
+/* DOUBLE-START FIX: boot already builds the world once (newGame at the
+   bottom) for the live city behind the start card. The old START handler
+   called newGame() AGAIN, so the city visibly reset a second time on the
+   first tap. Now START reuses the boot world — a single tap starts,
+   first time, every time. A guard also ignores any duplicate tap. */
+var startPressed = false;
+document.getElementById('btnStart').addEventListener('click', function(){
+  if (startPressed) return;
+  startPressed = true;
+  document.getElementById('startOverlay').classList.add('hidden');
+  if (S && !S.over && !S.outbreakStarted && S.infected === 0 && S.t === 0){
+    S.running = true; /* reuse the boot world — no second reset */
+  } else {
+    newGame(); S.running = true;
+  }
+  beep(440, .12, 'sine', .05);
+});
+/* ---------------- Guide ---------------- */
+var guideOpenedDuringPlay = false, guideWasPaused = false;
+function openGuide(){
+  var startHidden = document.getElementById('startOverlay').classList.contains('hidden');
+  var inPlay = !!(S && S.running && !S.over && startHidden);
+  guideOpenedDuringPlay = inPlay;
+  if (inPlay){
+    guideWasPaused = !!S.paused;
+    if (!S.paused){
+      S.paused = true;
+      document.getElementById('btnPause').textContent = '▶ Resume';
+    }
+  }
+  document.getElementById('guideOverlay').classList.remove('hidden');
+  beep(500, .07, 'sine', .04);
+}
+function closeGuide(){
+  document.getElementById('guideOverlay').classList.add('hidden');
+  if (guideOpenedDuringPlay && S && !guideWasPaused && !S.over){
+    S.paused = false;
+    document.getElementById('btnPause').textContent = '⏸ Pause';
+  }
+  guideOpenedDuringPlay = false;
+}
+document.getElementById('btnGuide').addEventListener('click', openGuide);
+document.getElementById('btnGuideHud').addEventListener('click', openGuide);
+document.getElementById('btnGuideClose').addEventListener('click', closeGuide);
+document.getElementById('btnGuideDone').addEventListener('click', closeGuide);
+document.getElementById('guideOverlay').addEventListener('click', function(e){
+  if (e.target === this) closeGuide();
+});
+window.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && !document.getElementById('guideOverlay').classList.contains('hidden')) closeGuide();
+});
+document.getElementById('btnRestart').addEventListener('click', function(){
+  document.getElementById('overOverlay').classList.add('hidden');
+  startPressed = true;
+  newGame(); S.running = true; /* restart after game over: exactly one fresh world */
+});
+document.getElementById('btnPause').addEventListener('click', function(){
+  if (!S || S.over) return;
+  S.paused = !S.paused;
+  this.textContent = S.paused ? '▶ Resume' : '⏸ Pause';
+});
+document.getElementById('btnSound').addEventListener('click', function(){
+  soundOn = !soundOn; this.textContent = soundOn ? '🔊' : '🔇';
+});
+document.getElementById('btnView').addEventListener('click', function(){
+  setViewMode(viewMode === 'fp' ? 'third' : 'fp');
+  beep(500, .07, 'sine', .04);
+});
+
+/* ---------------- Boot ---------------- */
+initThree();
+newGame(); // live 3D city behind the start card
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
