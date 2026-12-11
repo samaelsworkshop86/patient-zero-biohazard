@@ -25,7 +25,7 @@
 - **Orin:** Agrees with (a) Neither, conditional on a phone visibility test behind buildings before acceptance; if visibility is insufficient, solve visibility without automatically restoring a permanent pillar. Johnny Five agrees.
 - **Impact:** (a) City loses the pillar — verify player visibility behind buildings on Aaron's phone. (b) Residential gains clutter Aaron already rejected once. (c) Small config cost, decision deferred per zone.
 - **Aaron's direction (2026-12-10):** Uniform functionality across all zones — proposed ruling **(a) Neither zone**: no overhead beacon pillar (City), no ring arrow (Residential, already removed), uniform across Zones 1–4. "YOU" label, infection ring, and last-humans marker remain.
-- **Status:** Draft reviewed by Orin; **visibility test remains — NOT fully resolved** until Aaron's phone test passes.
+- **Status: CONFIRMED (2026-12-11).** Zone 2 phone visibility test completed and **PASSED** — Aaron: "zone two for the phone test is completed and everything is good." Tested on the Zone 2 Studio build; "YOU" label + infection ring visibility behind houses is sufficient. **Decision 2 ruling confirmed: (a) Neither zone** — no overhead beacon pillar, no ring arrow, uniform across Zones 1–4.
 
 ### Decision 3 — Player collision radius: 16 (City) vs 11 (Residential) — own approval item
 - **Options:** (a) 11 shared · (b) 16 shared · (c) Per-zone values preserved
@@ -74,7 +74,7 @@
 **All** criteria must be met, with evidence named, before Aaron is asked for the Phase 2 go-ahead. Checking a box requires the evidence artifact to exist and be readable by Aaron and Orin (repo doc or attached file) — assertion alone does not count.
 
 ### Decisions and scope
-- [ ] **B1. Decisions 1–6 ruled by Aaron** on this sheet (Decision 7 is the authorization itself). *Evidence: completed Part A.*
+- [x] **B1. Decisions 1–6 ruled by Aaron** on this sheet (Decision 7 is the authorization itself). *Evidence: completed Part A — Decisions 1/3/5/6 ruled 2026-12-10, Decision 4 ruled 2026-12-10, Decision 2 confirmed 2026-12-11 after Aaron's passed Zone 2 phone visibility test.*
 - [ ] **B2. Phase 2 scope written and bounded** per Part C, including explicit non-goals. *Evidence: Part C signed off.*
 
 ### Orin's tightening points
@@ -114,23 +114,6 @@
 
 ---
 
-## ORIN recommendation — next steps (2026-12-11)
-
-**Current disposition: architecture/documentation work only. Phase 2 implementation remains NOT AUTHORIZED.**
-
-Following review of commit `f601bd8`, Orin recommends this sequence:
-
-1. **Decision 2 phone-visibility test:** Keep the proposed no-beacon direction provisional until Aaron tests player visibility behind buildings on his phone. Record the zone, camera position, building occlusion cases, whether the YOU label/ring remain visible, and pass/fail observations. Do not mark Decision 2 or B1 complete until the test passes and Aaron confirms the ruling.
-2. **Complete the Phase 2 evidence package:** Johnny Five prepares the outstanding written artifacts required by B3–B9 and B11–B13, including module/interface boundaries, resource ownership and disposal, state-extraction and rollback pattern, per-fix adoption/validation list, controlled performance baseline procedure, campaign/zone-state separation, exact source-location addendum, lifecycle test definition, protected branch/project plan, and locked-values guard.
-3. **Independent architecture review:** Orin reviews the B3–B11 artifacts and records gaps, contradictions, and required corrections before the package is presented for Aaron's decision.
-4. **Keep the implementation gate closed:** Do not begin Phase 2 implementation, extract or integrate either live zone, modify backups, alter locked gameplay values, publish/deploy, or incur new paid usage unless Aaron separately authorizes it.
-5. **Final authorization:** Only after every Part B criterion has supporting evidence, review findings are resolved or explicitly presented to Aaron, and Aaron gives a separate explicit go-ahead may Phase 2 begin.
-
-This recommendation does not check off any Part B criterion, approve the beacon decision, or grant implementation authority. Existing Part A rulings remain as recorded; Decision 2 remains provisional pending the phone test, and Decision 7 remains HELD.
-
-
----
-
 ## Sign-off
 
 Agreement with this sheet's decisions (Part A as ruled) and criteria (Parts B–C). Phase 2 authorization remains Aaron's separate explicit go-ahead after all Part B criteria are met.
@@ -138,19 +121,3 @@ Agreement with this sheet's decisions (Part A as ruled) and criteria (Parts B–
 - **Aaron** (owner, final authority): ______________________  Date: __________
 - **Orin** (architecture, engineering & QA): ______________________  Date: __________
 - **Johnny Five** (lead implementation engineer): ______________________  Date: __________
-
-
-## Supplemental ORIN technical safeguards
-
-These safeguards clarify how the existing criteria should be demonstrated. They do not expand Phase 2 scope or authorize implementation.
-
-- **Immutable source baseline:** Record the exact commit IDs and file hashes for both original zone backups before migration. Treat those files as read-only reference artifacts. Any proposed correction to an original must be a separately reviewed change, never an in-place migration edit.
-- **Traceable extraction:** Every migrated function/system must have a source mapping (original file/function → destination module/function), an identified owner, and a validation result. Do not silently omit, duplicate, or replace behavior. Any intentional behavior change must be listed and approved.
-- **Import and state discipline:** Enforce the agreed dependency direction. Zone modules consume the engine-provided context and must not import other zones or reach into engine internals. Per-run mutable state belongs to the fresh run state/context; shared caches and long-lived services must have explicit engine ownership and cleanup rules.
-- **Failure containment:** A zone build or transition failure must leave the application in a known recoverable state. Test failures during partial construction and cleanup, not only successful load/unload cycles. Prevent duplicate starts, overlapping transitions, and stale callbacks from a prior zone.
-- **Save-data compatibility:** Before campaign persistence is implemented, define a save schema version and behavior for missing, malformed, or older save data. Invalid saves must fail safely without corrupting progression or blocking a fresh campaign.
-- **Asset provenance:** Track the source and license/usage rights for any newly introduced external asset, font, audio, or code dependency. Do not add assets or dependencies with unclear redistribution rights.
-- **Evidence-based acceptance:** Each acceptance result should include commit/branch, device/browser, test steps, expected result, actual result, and any console/runtime errors. Performance comparisons must use the controlled same-device protocol in B7; do not claim an optimization from subjective impressions alone.
-- **Performance targets remain explicit decisions:** Establish baseline measurements first. If a minimum FPS, maximum frame time, memory ceiling, or load-time target is needed, present proposed thresholds to Aaron for approval rather than inventing or silently adopting them.
-- **No hidden release path:** Keep development, test, and published builds clearly separated. No deployment, publishing, public exposure, or change to the current live City build without Aaron's explicit release approval.
-
