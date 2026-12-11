@@ -87,7 +87,7 @@
 
 ### Orin's clarifications
 - [ ] **B9. Matrix source-location addendum.** The 66-function reconciliation matrix re-issued or addended with exact source locations (file + line ranges in each backup) for every diverged function, every `update` occurrence accounted for individually (3 per file: two rig helpers + top-level `update(dt)`). *Evidence: addendum doc; spot-checkable against backups.*
-- [ ] **B10. Player radius as own approval item.** Satisfied by Decision 3 ruled separately — not bundled into `newGame` config. *Evidence: Part A, Decision 3.*
+- [x] **B10. Player radius as own approval item.** Satisfied by Decision 3 ruled separately (radius 11, 2026-12-10) — not bundled into `newGame` config. *Evidence: Part A, Decision 3. Note: City radius-11 phone movement validation still pending during migration.*
 - [ ] **B11. Lifecycle proof test defined.** Written test definition, to be executed as Phase 2 acceptance: **10 consecutive zone load→unload cycles** (mock zone A → mock zone B alternating, minimum), after which **all** of the following return to pre-load baseline: DOM/touch/key listener count, `renderer.info` geometries and textures, scene child count, audio nodes/ambient beds (exactly one), entity attachment count; plus forced build-error returns to menu with counts at baseline; plus input verified working after final reload. Pass/fail is numeric, not visual. *Evidence: test definition in Phase 2 plan; results recorded at Phase 2 exit.*
 
 ### Safety rails
