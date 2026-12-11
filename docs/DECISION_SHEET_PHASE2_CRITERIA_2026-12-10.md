@@ -2,6 +2,7 @@
 **Date:** 2026-12-10 · **Owner/final authority:** Aaron · **Lead implementation:** Johnny Five · **Architecture/QA review:** Orin
 **Status:** Phase 1 (architecture direction) **ACCEPTED** by Aaron, 2026-12-10. Phase 2 **HELD** — not authorized. This document is the gate: Phase 2 begins only when every criterion in Part B is met **and** Aaron gives an explicit go-ahead.
 **Basis:** `ARCHITECTURE_REVIEW_2026-12-10.md` (GitHub commit `4811897`), Orin's review of that commit.
+**Reconciled 2026-12-10** per Orin's review: this sheet is the ONE authoritative decision record, consistent with the Decision 2 draft (`85bb62f`) and the updated Decision 4 draft (`27faa05`).
 
 **How to use this sheet:** Part A — Aaron rules on each of the 7 decisions (write the choice on the "Aaron's decision" line; recommendations are Johnny Five's, Orin's position noted where stated). Part B — objective criteria that must all be checked off before Phase 2 authorization; each names its evidence. Part C — what Phase 2 is and is not. Sign-off at the end records agreement; signing this sheet does **not** by itself authorize Phase 2 — Aaron's explicit go-ahead does.
 
@@ -21,9 +22,10 @@
 - **Options:** (a) Neither zone · (b) Both zones · (c) Per-zone config flag
 - **Evidence:** Review §3 #8 (`buildPlayerVisual`, class E) + #57: City has an overhead beacon pillar + tip (kept in the Dec 10 cleanup); Residential has none — its ring arrow was removed at Aaron's order for clutter. "YOU" label + infect ring + last-humans marker exist in both.
 - **Johnny Five recommendation:** (a) Neither — YOU + ring already mark the player; (c) acceptable if Aaron wants the option preserved.
-- **Orin:** Listed as awaiting Aaron ("both, neither, or configurable"); no stated preference.
+- **Orin:** Agrees with (a) Neither, conditional on a phone visibility test behind buildings before acceptance; if visibility is insufficient, solve visibility without automatically restoring a permanent pillar. Johnny Five agrees.
 - **Impact:** (a) City loses the pillar — verify player visibility behind buildings on Aaron's phone. (b) Residential gains clutter Aaron already rejected once. (c) Small config cost, decision deferred per zone.
-- **Aaron's decision:** ______________________
+- **Aaron's direction (2026-12-10):** Uniform functionality across all zones — proposed ruling **(a) Neither zone**: no overhead beacon pillar (City), no ring arrow (Residential, already removed), uniform across Zones 1–4. "YOU" label, infection ring, and last-humans marker remain.
+- **Status:** Draft reviewed by Orin; **visibility test remains — NOT fully resolved** until Aaron's phone test passes.
 
 ### Decision 3 — Player collision radius: 16 (City) vs 11 (Residential) — own approval item
 - **Options:** (a) 11 shared · (b) 16 shared · (c) Per-zone values preserved
@@ -37,9 +39,9 @@
 - **Options:** (a) Adopt during migration, each change validated · (b) City behavior-frozen to published v1.0
 - **Evidence:** Review §1/§3: 37 class-B genuine improvements, concentrated in combat fairness (building LOS `updateProjectiles` #61, police warning `triggerOutbreak` #55, damage direction `hurtPlayer` #27), movement/collision (slide #38, prop grids #3/#15), traffic robustness (unstuck #62), performance (chunking, Lambert, `dist2`). Adopting deliberately changes City behavior; regression testing then has two tracks (identical vs adopted). Risk R2 (High).
 - **Johnny Five recommendation:** (a) Adopt, with the explicit per-fix list and Aaron's phone as verdict; freezing is legitimate if Aaron prefers v1.0 preserved exactly.
-- **Orin:** "Do not automatically assume every improvement belongs in City. Validate each behavior change." — adoption only per-item, validated.
+- **Orin:** Direction accepted (reviewed draft `15c8d09`, updated `27faa05`); adoption per-item, validated — "Do not automatically assume every improvement belongs in City. Validate each behavior change."
 - **Impact:** (a) One engine behaving one way; City gets fairer gunfire + perf; each adopted fix needs its named manual check (review matrix Verification column). (b) Engine carries two behavior paths or City stays a separate build; drift the unification exists to eliminate persists.
-- **Aaron's decision:** ______________________
+- **Aaron's ruling (2026-12-10, his words):** "It's going to be the same for every single zone. So one, two, and three is going to have the same functionality and same play as every single one of them." (Zones 1–4.) **Decision 4 = (a) Adopt** Residential improvements into the shared core during migration so City (and Zones 3–4) get them; City does **not** stay frozen. Conditions: per-fix validation on Aaron's phone before acceptance; locked gameplay values preserved; originals/backups untouched; adoption during migration phases, not a standalone City edit now. Shared functionality = gameplay systems, controls, combat, mutations, HUD capabilities, core behaviors identical every zone; zone configuration = intentional per-map differences (population distribution, panic radii, vehicle distances, lighting, world dimensions), ruled under Decision 6 — no contradiction.
 
 ### Decision 5 — Module format, build environment, publishing target
 - **Options:** (a) Plain JS modules, no build step · (b) ES modules with bundler · (c) TypeScript conversion. Build host: Studio / Replit / local. Publish: one unified URL vs per-zone URLs.
@@ -63,7 +65,7 @@
 - **Johnny Five recommendation:** (a) Hold — criteria first. Aaron already held Phase 2 on 2026-12-10.
 - **Orin:** Against authorizing yet (above).
 - **Impact:** (a) Phase 2 starts with interfaces, registry design, baselines, and decisions settled. (b) Starts against both reviewers' advice; rework risk lands in the highest-risk area (state/lifecycle).
-- **Aaron's decision:** ______________________
+- **Aaron's decision:** **HELD** (2026-12-10) — Phase 2 explicitly **not authorized** until Part B criteria are met and Aaron gives an explicit go-ahead.
 
 ---
 
@@ -80,7 +82,7 @@
 - [ ] **B4. Resource registry design distinguishing shared vs disposable.** Written design: engine-owned shared resources (renderer, audio ctx/ambient bed, asset/material caches, listeners) vs zone-disposable resources (meshes, geometries, materials, textures, entity attachments); registration API; disposal order; entity-attachment registration generalizing `removeMesh`. *Evidence: registry design section in interface spec.*
 - [ ] **B5. State-extraction pattern + rollback checkpoints.** Repeatable mechanical pattern for globals → `ctx.state`, system by system, no behavior change per step; named rollback checkpoint after each system (branch/commit), each independently revertible; Phase 2.5 spike (collision system) defined with its exit measure. *Evidence: migration pattern doc.*
 - [ ] **B6. Per-improvement validation plan.** If Decision 4 = adopt: the explicit B-fix adoption list (from the 37 class-B items), each with its named manual/automated check (review matrix Verification column) and Aaron-phone gate; per-fix config revert switches during Phase 3. If Decision 4 = freeze: written statement of how dual behavior is contained. *Evidence: adoption list doc.*
-- [ ] **B7. Performance baseline measurement plan.** Concrete metrics measured on Aaron's phone (or named equivalent) for both original zones **before** any improvement claim: FPS (calm / outbreak / Severe), frame-time worst case, draw calls, geometry/texture counts (`renderer.info`), JS heap after load and after 10 min, zone load time. Method + capture procedure written so Phase 3/4/6 numbers are comparable. *Evidence: baseline plan; baseline numbers recorded before Phase 3.*
+- [ ] **B7. Performance baseline measurement procedure (prerequisite, not a system).** Baselines are a prerequisite gate, not an improvement system: recorded **before** any adoption so improvement is proven, not assumed. Controlled procedure: same phone, same browser, same zone, same population, same conditions (calm / outbreak / Severe) before and after; report **average FPS + worst-case frame time**, plus draw calls, geometry/texture counts (`renderer.info`), JS heap after load and after 10 min, and zone load time, for both original zones. Memory/resource cleanup is proven via the B11 10-cycle lifecycle test: geometry, textures, scene objects, listeners, and audio all return to baseline. Method + capture procedure written so Phase 3/4/6 numbers are comparable. *Evidence: baseline plan; baseline numbers recorded before Phase 3.*
 - [ ] **B8. Campaign/zone-state separation design.** Campaign module owns progression/save (completed zones, campaign-complete flag, current zone; versioned localStorage schema, validate-on-load); zone runtime state created fresh per run and discarded on unload; Biomass refresh rule; zone-select hidden until campaign complete; loader state machine (idle/loading/running/unloading) preventing duplicate init; failed-load recovery to menu with campaign intact. *Evidence: campaign design section.*
 
 ### Orin's clarifications
