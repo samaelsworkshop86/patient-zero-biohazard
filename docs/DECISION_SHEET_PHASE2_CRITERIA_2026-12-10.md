@@ -114,6 +114,23 @@
 
 ---
 
+## ORIN recommendation — next steps (2026-12-11)
+
+**Current disposition: architecture/documentation work only. Phase 2 implementation remains NOT AUTHORIZED.**
+
+Following review of commit `f601bd8`, Orin recommends this sequence:
+
+1. **Decision 2 phone-visibility test:** Keep the proposed no-beacon direction provisional until Aaron tests player visibility behind buildings on his phone. Record the zone, camera position, building occlusion cases, whether the YOU label/ring remain visible, and pass/fail observations. Do not mark Decision 2 or B1 complete until the test passes and Aaron confirms the ruling.
+2. **Complete the Phase 2 evidence package:** Johnny Five prepares the outstanding written artifacts required by B3–B9 and B11–B13, including module/interface boundaries, resource ownership and disposal, state-extraction and rollback pattern, per-fix adoption/validation list, controlled performance baseline procedure, campaign/zone-state separation, exact source-location addendum, lifecycle test definition, protected branch/project plan, and locked-values guard.
+3. **Independent architecture review:** Orin reviews the B3–B11 artifacts and records gaps, contradictions, and required corrections before the package is presented for Aaron's decision.
+4. **Keep the implementation gate closed:** Do not begin Phase 2 implementation, extract or integrate either live zone, modify backups, alter locked gameplay values, publish/deploy, or incur new paid usage unless Aaron separately authorizes it.
+5. **Final authorization:** Only after every Part B criterion has supporting evidence, review findings are resolved or explicitly presented to Aaron, and Aaron gives a separate explicit go-ahead may Phase 2 begin.
+
+This recommendation does not check off any Part B criterion, approve the beacon decision, or grant implementation authority. Existing Part A rulings remain as recorded; Decision 2 remains provisional pending the phone test, and Decision 7 remains HELD.
+
+
+---
+
 ## Sign-off
 
 Agreement with this sheet's decisions (Part A as ruled) and criteria (Parts B–C). Phase 2 authorization remains Aaron's separate explicit go-ahead after all Part B criteria are met.
