@@ -1,0 +1,462 @@
+# Patient Zero: Biohazard — Phase 2 Evidence Package
+**Date:** 2026-12-11 · **Author:** Johnny Five (Lead Implementation Engineer) · **Architecture/QA review:** Orin · **Owner/final authority:** Aaron
+**Status:** DOCUMENTATION ONLY. Phase 1 accepted; **Phase 2 HELD — not authorized.** No engine code written, no extraction begun, no backups modified, no gameplay/locked-value changes, nothing published, nothing pushed to GitHub by this document. This package supplies the written artifacts for Part B criteria B3–B9 and B11–B13 of `DECISION_SHEET_PHASE2_CRITERIA_2026-12-10.md`, incorporating Orin's next-step sequence and supplemental safeguards (GitHub commits `9e4f45e`, `7155df5`). It does **not** check off any criterion that requires a phone test, recorded measurements, or Orin's review — see the honest status table in §1.
+
+**Basis:** `ARCHITECTURE_REVIEW_2026-12-10.md` (commit `4811897`), decision sheet as reconciled (`ad703bf`) with Decisions 1/3/5/6 ruled (`f601bd8`), Decision 2 draft (`85bb62f`), Decision 4 draft as strengthened (`27faa05`).
+
+**Rulings in force:** D1 labels BRUTE/RUNNER · D2 neither-zone beacon **provisional** pending Aaron's phone visibility test · D3 player radius 11 · D4 uniform functionality/play in all zones, Residential improvements adopted via shared core during migration, per-fix phone validation · D5 plain JS modules, no build step, publish target decided Phase 5 · D6 panic/pull-over values per-zone configuration · D7 Phase 2 held. Locked values unchanged throughout: population 150/150, Biomass cap 100, costs 20/40/50/60, threat 10/20/30/40, gun damage 3 @ 0.50 s / 4 / 5 / 6, `INFECT_RANGE` 72, Three.js pinned 0.158.0.
+
+---
+
+## 1. Criterion status — honest summary
+
+| Criterion | Artifact in this package | Status after this document |
+|---|---|---|
+| B1 Decisions 1–6 ruled | — (decision sheet) | **Open.** D1/D3/D4/D5/D6 ruled; D2 provisional pending Aaron's phone visibility test. Not completable by documentation. |
+| B2 Phase 2 scope bounded | Decision sheet Part C (existing) | Written; sign-off still required. |
+| B3 Module boundaries + interfaces | §2 | **Artifact supplied** — awaiting Orin review (B14). |
+| B4 Resource registry design | §3 | **Artifact supplied** — awaiting Orin review. |
+| B5 State-extraction + rollback pattern | §4 | **Artifact supplied** — awaiting Orin review; spike itself is Phase 2.5 work, not done. |
+| B6 Per-improvement validation plan | §5 | **Artifact supplied** — adoption list + per-fix checks; execution is Phase 3/4 phone work. |
+| B7 Performance baseline procedure | §6 | **Procedure supplied. Baseline numbers NOT recorded** — recording requires Aaron's phone under controlled conditions before Phase 3. |
+| B8 Campaign/zone-state separation | §7 | **Design supplied** — awaiting Orin review; no implementation. |
+| B9 Matrix source-location addendum | §8 (scripted, exhaustive) | **Artifact supplied** — spot-checkable against backups; awaiting Orin verification. |
+| B10 Radius own approval item | Decision 3 ruling | Satisfied by ruling (per sheet). |
+| B11 Lifecycle proof test defined | §9 | **Test defined. Not executed** — execution is Phase 2 acceptance. |
+| B12 Originals protection | §10 (branch/project plan + immutable baseline record with hashes) | **Plan + baseline supplied** — branch/project creation is Phase 2 setup, not done. |
+| B13 Locked-values guard | §11 (spec + assertion table) | **Spec supplied. Script not written/run** — writing it is Phase 2 setup. |
+| B14 Orin review of B3–B11 | — | **Open.** This package is the input to that review. |
+
+Nothing in this package authorizes implementation. Phase 2 begins only when every Part B criterion is met with evidence **and** Aaron gives an explicit go-ahead (Decision 7).
+
+**How Orin can verify this package:** every source claim cites file + line ranges in the two backup `index.html` files (§8, §10); hashes in §10 let him confirm he is reading the same bytes; design sections (§2–§7, §9, §11) are checkable against the review matrix and the safeguards list in §12.
+
+---
+
+## 2. B3 — Module boundaries, dependency rules, concrete interfaces
+
+### 2.1 Modules (6–8, plain JS, no build step per Decision 5)
+
+| Module | Responsibility | May import | Must never import |
+|---|---|---|---|
+| `engine` | Boot, renderer/scene/camera, game loop (`frame`), input (all listeners, registered once), HUD shell/DOM, audio service, perf profile, chunk/culling service, resource registry, zone loader state machine | `campaign` (transition requests only), `systems` (tick entry points) | Any zone module directly (zones register into engine); zone internals |
+| `systems` | Player, infection/mutations/Biomass, zombies+Mutator, human AI core, traffic+response vehicles, combat/projectiles+LOS, threat, collision grids/queries, minimap dots, demo AI, labels/health bars | `engine` services **only via `ctx`** (audio, HUD, collision, registry) | Zones; DOM directly; `campaign` |
+| `campaign` | Progression, save/restore, zone-select unlock, transition sequencing requests | `engine` loader API | Systems internals; zone runtime state |
+| `zones/city`, `zones/residential`, (future `zones/military`, `zones/bio-corporation`) | Config + environment builders + lighting/intro + zone role behaviors registered as hooks | The `ctx` contract only | Other zones; systems; engine internals |
+| `assets` (engine-owned caches) | Shared geometry/material/label caches | `engine` | Zones/systems directly (access via `ctx.assets`) |
+| `tests` | Locked-values guard, lifecycle test harness, syntax checks | Built output only | Game internals beyond public ctx |
+
+**Layering rule (Orin safeguard — import/state discipline):** `engine → systems → (ctx) ← zones`. Zones consume the engine-provided context and must not import other zones or reach into engine internals. Cross-system calls (zombies→infection→threat→HUD) stay direct calls **within** the systems layer, as today; no event bus. Any import that violates the table is a review-blocking defect; the check is mechanical (grep import/require lines per module against the table) and is part of B14 review and every phase exit.
+
+### 2.2 The context object (`ctx`) — the only shared surface
+
+```js
+ctx = {
+  state,        // fresh GameState per zone run (see §4); per-run mutable state lives here only
+  config,       // validated zone config (frozen after validation)
+  registry,     // resource registration/disposal (§3)
+  assets,       // engine-owned shared caches
+  audio,        // play* service; ambient bed owned by engine, exactly one
+  hud,          // updateHUD, damage arc, counters; no transient HUD text (Aaron's rule)
+  collision,    // grids/queries: collide(), blockingBuilding(), hasBuildingLOS()
+  rng,          // seeded-able random source (testability)
+  campaign,     // read-only view: currentZone, completedZones; completion callback only
+}
+```
+
+Rules: per-run mutable state belongs to `ctx.state` (fresh each run, discarded on unload); shared caches and long-lived services are engine-owned with explicit cleanup rules (§3); no module-level mutable globals for per-run data; `window.__*` helpers (34 references City / 166 Residential in the backups) are eliminated during extraction, each mapped to a `ctx` service or registry entry in the traceability map (§12).
+
+### 2.3 Zone contract
+
+```js
+ZoneModule = {
+  id,                    // 'city' | 'residential' | ...
+  config,                // data only, schema in §2.4
+  build(ctx),            // register meshes/colliders/spawns/roles/hooks into ctx.registry; may return Promise
+  update(dt, ctx),       // zone-only behaviors; shared systems ticked by engine, fixed order (§4.3)
+  cleanup(ctx)           // normally empty — engine disposes everything registered (§3)
+}
+```
+
+Engine guarantees to zones: validated frozen config; empty scene/grid/state at `build`; input listeners already registered (zones never add listeners); disposal of everything registered, in reverse registration order, even if `build` throws partway (§9 failure containment). Zone obligations: register **everything** it creates (mesh, geometry, material, texture, attachment, timer); no globals; no listeners; no direct DOM; completion reported only via `ctx.campaign.completeZone()`.
+
+### 2.4 Zone config schema + validation (fail loudly, never start broken)
+
+Required fields: `id`, `world {w,h}`, `roadGrid {xs,ys}`, `closedSegments[]`, `edgeBound`, `lighting` (hemi/sun/exposure profile), `groundArt`, `population` (role counts), `spawns` (player spawn points, role spawn descriptors), `fleet` (vehicle kinds/counts), `roadblocks[]`, `panic {infectRadius,infectTime,outbreakRadius,zombieRadius,zombieTime}` (Decision 6 values), `pullOverDistance`, `intro` (menu/intro strings), `minimapPainter` (landmark data).
+
+Validation at load, before `build`:
+1. Population role counts **sum to exactly 150** (locked). City composition 122/13/15 as the reference instance.
+2. All spawns/roadblocks inside world bounds; player spawns not inside a building footprint or closed segment.
+3. Locked values **not present** in zone config — they live in one engine constant table (§11); a config attempting to override a locked value fails validation.
+4. Road grid coordinates strictly increasing and inside bounds; closed segments reference existing grid spans.
+5. Lighting/panic/pull-over values finite and positive.
+6. Unknown fields rejected (typos fail loudly, not silently ignored).
+
+On validation failure: load aborts, error surfaced with field name, engine returns to menu, campaign state untouched (§7, §9).
+
+
+---
+
+## 3. B4 — Resource registry design (shared vs disposable)
+
+### 3.1 Ownership split
+
+| Class | Examples | Owner | Lifetime |
+|---|---|---|---|
+| **Shared engine resources** | Renderer, scene, camera; audio context + noise buffers + ambient bed (exactly one); input listeners (22 in each backup, 0 removals — consolidated to engine-once); HUD DOM; asset/material/label caches (`_carShared`, `_rigGeoCache`, `_labelMatCache`, `_hpBgMat` equivalents); chunk/culling service; perf profile | Engine | Boot → page close. Never disposed on zone switch; caches invalidated only on version change. |
+| **Disposable zone resources** | Zone meshes, geometries, materials, textures (ground, building, minimap background); colliders/prop grids; entity meshes + attachments (dog, leash, mutate highlight, hp bar, label sprite); projectiles/particles; zone timers | Zone run (via registry) | `build` → unload. All disposed on unload, reverse order. |
+| **Per-run state** | `ctx.state` (today's `S` formalized), entity arrays, spatial grids | Engine, per run | Fresh at zone start; discarded whole on unload — never carried into the next zone. |
+
+The distinction Orin required is enforced by API, not convention: shared resources are created only by engine boot code and have no registry entry; disposable resources can only be created through registration (below), so anything a zone/system creates is disposable by construction.
+
+### 3.2 Registration API
+
+```js
+ctx.registry.add(obj, disposeFn)        // returns obj; disposeFn called once on unload
+ctx.registry.mesh(mesh)                 // scene.add + geometry/material disposal (shared-cache materials excluded by flag)
+ctx.registry.attachment(entity, obj, disposeFn)  // generalizes Residential removeMesh:
+                                        // entity removal disposes its attachments; zone unload disposes all
+ctx.registry.timer(id)                  // tracked so stale callbacks from a prior zone cannot fire (§9)
+ctx.registry.counts()                   // {entries, geometries, textures, sceneChildren, listeners, audioNodes, attachments}
+```
+
+Disposal order on unload: timers/callbacks cancelled first → entity attachments → entity meshes → zone environment meshes → geometries → materials (non-cached) → textures → grids/state discarded. Each `disposeFn` runs exactly once (registry marks entries disposed; double-dispose is a logged defect, not a crash). Materials/geometries from engine caches are reference-counted by the cache and **not** disposed by zone unload — the registry entry for a cached asset records use, not ownership.
+
+### 3.3 Acceptance evidence
+
+B11 lifecycle test (§9): `registry.counts()` plus `renderer.info` geometries/textures return to pre-load baseline after each of 10 cycles. Any count that grows cycle-over-cycle is a leak by definition, regardless of visual correctness.
+
+---
+
+## 4. B5 — State-extraction pattern, rollback checkpoints, Phase 2.5 spike
+
+### 4.1 The repeatable pattern (one system at a time, no behavior change per step)
+
+For each system, in this order, as separate commits on the protected branch (§10):
+1. **Map:** list every global the system reads/writes (from the traceability map, §12); classify each as per-run state (`ctx.state`), engine service, shared cache, or zone config.
+2. **Introduce:** add the `ctx` fields/services alongside the globals; globals become aliases of `ctx.state` fields so behavior is byte-for-byte the same path.
+3. **Migrate reads/writes:** replace global references inside the system only; no logic edits in the same commit.
+4. **Verify:** syntax check + locked-values guard (§11) + the system's named regression check (review matrix Verification column) + zero console errors.
+5. **Checkpoint:** commit = rollback point. Reverting this one commit restores the prior system exactly; no other system depends on the alias step.
+6. **Remove alias** only after the next system migrates cleanly (aliases are the safety net, removed last, in their own commit).
+
+Hard rules: one system per checkpoint; no behavior change and no B-fix adoption in an extraction commit (adoption is its own commit with its own phone check, §5); if a step cannot be made behavior-neutral, stop and flag for Orin/Aaron rather than improvising.
+
+### 4.2 Rollback checkpoints
+
+Named checkpoints: `ckpt/phase2-foundation`, `ckpt/extract-collision` (2.5 spike), then one per system in Phase 3 (`ckpt/extract-<system>`), `ckpt/city-integrated`, `ckpt/residential-integrated`, `ckpt/campaign`. Each checkpoint must: build/load with zero console errors, pass the locked-values guard, and be independently revertible. The published City v1.0 and the Zone 2 draft are never rollback targets because Phase 2–4 work never touches them (§10); ultimate rollback at any point = delete the branch/project.
+
+### 4.3 Fixed tick order (documented so extraction cannot reorder behavior silently)
+
+Engine loop per frame: input → demo AI (if menu) → zone `update` hooks → shared systems in fixed order (player, zombies, humans, traffic/vehicles, projectiles, threat, collision resolution, mesh sync, minimap, HUD) → render. The current top-level `update(dt)` (City lines 8946–8998; Residential 11480–11536, §8 #66) is the reference for existing order; any order change is an intentional behavior change requiring listing + approval (§12).
+
+### 4.4 Phase 2.5 spike definition
+
+**Scope:** extract the collision system only (`collide`, `blockingBuilding`, `moveWithSlide`, `clampWorld`, `clampWorldBounds`, prop grids — matrix #3/#13/#14/#15/#38) into `ctx.collision` inside the Phase 2 mock-zone project, following §4.1 exactly. **Exit measure:** pattern completed without behavior change in the mock harness; globals touched counted; effort recorded; surprises listed. **Decision output:** confirm or revise the pattern and re-price Phases 3–4 before Aaron is asked to authorize them. The spike is Phase 2.5 work — defined here, **not executed** by this document.
+
+---
+
+## 5. B6 — Per-fix adoption / validation list (Decision 4 = adopt)
+
+Adoption happens during migration (Phases 3–4), never as a standalone edit to the live City. Each item: adopt into shared core, expected City behavior change, validation. Aaron's phone is the verdict for every gameplay-feel item; per-fix config revert switches exist during Phase 3 so any single adoption can be backed out without unwinding the migration. Locked values are never part of an adoption (§11).
+
+### 5.1 Combat fairness
+| Fix (matrix #) | Expected City change | Validation |
+|---|---|---|
+| Building LOS for gunfire — `updateProjectiles` #61, `hasBuildingLOS` (Res-only → shared) | Shots blocked by buildings; no more through-house kills | Manual: shooter behind building both zones; damage numbers 3/4/5/6 unchanged (guard + observed HP deltas) |
+| Police warning delay — `triggerOutbreak` #55 (`policeWarnT=2.6s`) | No lethal fire during warning after first infection | Manual: first infection, time to first lethal shot; panic radius stays per-zone config (460 City / 480 Res, D6) |
+| Damage-direction arc — `hurtPlayer` #27, `spawnShot` #49, `update` timers #66 | City gains red arc pointing at shooter | Manual: take fire from 4 directions |
+| Response-vehicle LOS — `updateVehicles` #63 | Squad/jeep fire only with LOS | Manual: pursuit around building corner |
+| Human firing LOS/warning awareness — part of `updateHumans` #59 (split out from zone roles) | Police/SWAT/military respect LOS + warning | Full threat ladder run; fire interval 0.50 s police verified |
+
+### 5.2 Movement / collision
+| Fix | Expected change | Validation |
+|---|---|---|
+| Tangential slide — `moveWithSlide` #38 + radius 11 (D3) | Less wedging on poles/signs/vehicles; tighter gaps passable | Phone: slide around poles/signs/vehicles both zones; City movement-feel sign-off |
+| Prop collision grids — `blockingBuilding` #3, `collide` #15, `buildTrafficLights` #11 | Props/fences/ponds solid in City too | Collision sweep both zones; frame time during outbreak (§6) |
+| Overlap resolution — `resolveCharVehicleOverlaps` #43 | No embedding in vehicles | Stand in traffic; no clipping |
+| Ped routing/detour — `calmPedUpdate` #12, `snapPed` #46 | Peds detour around props, closed-span aware | Calm-phase watch; no stuck peds |
+| Kid protection — `convertSome` #17, `spawnVehicleByConversion` #51 | No kid conversions first pass (harmless in City: no kids) | Threat-stage conversion counts exact; population accounting = 150 |
+| Patrol Biomass — `infectDriver` #28, `wreckVehicleByBrute` #65 | Patrol driver pays police Biomass; pull-over stays per-zone (28 City / 16 Res) | Infect/wreck drivers both zones; Biomass deltas |
+
+### 5.3 Traffic robustness
+| Fix | Expected change | Validation |
+|---|---|---|
+| Vehicle unstuck/blocked core — `updateTraffic` #62 (special vehicles stay zone behaviors) | Deadlocks resolve; ped nudge | Staged deadlock scenario; abandon/driver accounting |
+| Defensive lights — `setCarLights` #44 | No null-mesh faults on any vehicle kind | Spawn every kind each zone |
+
+### 5.4 Feedback (no HUD text — Aaron's rule)
+| Fix | Expected change | Validation |
+|---|---|---|
+| Infect whiff/hit feedback — `doInfect` #18 | Ring-miss pulse + red burst | Whiff + hit infect |
+| Mutation denied/highlight — `tryMutate` #56, `updateZombies` highlight #64 | Button flash + mutate highlight; paused feedback without text | Denied/paused/success paths; costs exact 20/40/50/60 |
+| Labels BRUTE/RUNNER (D1) — `makeZombieMeshFor` #37, `getLabelMat` #24, `makeLabelSprite` #34 | City labels renamed; long labels unclipped | Screenshot all specials |
+| Minimap batching — `updateMinimap` #60 | Identical output, cheaper | Minimap screenshot compare |
+
+### 5.5 Performance systems (measured per §6 — baselines first)
+| System (matrix #) | Expected benefit | Measurement |
+|---|---|---|
+| Chunked static geometry — `slab` #45, `addRoadSegment` #1, `stripe` #53 | Fewer draw calls, culling | Draw calls + FPS at full population, before/after |
+| Lazy fade materials — `applyBuildingOpacity` #2, `updateBuildingTransparency` #57 | Lower memory; beacon handling follows D2 outcome | Heap + material count; walk-behind-building fade check |
+| Lambert materials — `getCarShared` #22, `getCivAssets` #23, `getRigDefaultMats` #25, `makeStandardZombieMesh` #35 | Cheaper shading on mobile | Side-by-side screenshots (visual sign-off) + FPS |
+| `dist2` squared-distance checks — `updateZombies` #64 | Less per-frame math | Frame time during Severe |
+| Shadow throttling + perf profile — `frame` #20, `initThree` #31 (lighting stays zone config) | Stable mobile FPS | FPS + shadow lag on Aaron's phone |
+| Entity disposal registry — `removeMesh` #42 generalized (§3) | No orphan meshes/attachments | B11 lifecycle counts; restart/switch memory |
+
+**Not adopted as-is:** Residential-only life systems (kids/dogs/bikes/mail/anglers/guard/joggers/basketball/school/dog park) and both zones' park/furniture builders stay zone modules registering hooks (matrix class C); class-A items become zone config (§2.4); class-D comment drift takes either version. Intentional behavior changes beyond this list require listing + Aaron approval (§12).
+
+---
+
+## 6. B7 — Controlled performance baseline procedure
+
+Baselines are a **prerequisite gate, not a performance system** (Orin refinement): recorded **before** any adoption, so improvement is proven, not assumed. No performance claim may be made from subjective impression (Orin safeguard — evidence-based acceptance). Performance **targets** (minimum FPS, maximum frame time, memory ceiling, load-time budget) are Aaron's explicit decisions after baselines exist; this package proposes no thresholds.
+
+### 6.1 Controlled conditions (identical for every capture)
+- **Device/browser:** Aaron's phone, same browser, same orientation, plugged-in state and battery band recorded; no other heavy apps; screen brightness fixed.
+- **Build:** exact commit/branch recorded per capture; original zones measured from the published City / Zone 2 draft as-is for the pre-migration baseline.
+- **Zone/population:** each zone separately; fresh start, population exactly 150; same spawn procedure (record spawn point if random spawn lands differently — repeat capture if spawn class differs).
+- **Conditions (three scripted states per zone):**
+  1. **Calm:** 60 s from start, no infection, player stationary then walking a fixed route.
+  2. **Outbreak:** infect to Threat High (20), 60 s of active spread, player moving.
+  3. **Severe:** Threat Severe (40+) with response vehicles active, 60 s.
+- **Repetition:** 3 captures per condition; report median and worst.
+
+### 6.2 Metrics recorded per capture
+| Metric | Source |
+|---|---|
+| Average FPS | Frame timestamps over the 60 s window |
+| Worst-case frame time (max + 99th percentile) | Same timestamps |
+| Draw calls | `renderer.info.render.calls` sampled mid-window |
+| Geometry / texture counts | `renderer.info.memory` |
+| JS heap | `performance.memory.usedJSHeapSize` where available (else recorded as unavailable, never estimated) — after load and after 10 min |
+| Zone load time | Navigation/start tap → first interactive frame |
+| Console/runtime errors | Count + text; any error fails the capture |
+
+### 6.3 Record format (evidence-based acceptance)
+Each baseline/acceptance record contains: commit/branch, device + browser + version, zone, condition, test steps, expected result, actual result, metrics table above, console errors. Before/after comparisons are valid only under §6.1 identical conditions; a comparison that changes device, browser, zone, population, or condition is recorded as non-comparable, not averaged away.
+
+**Status:** procedure defined here. **Baseline numbers are not recorded in this package** — recording requires Aaron's phone and is a pre-Phase-3 gate. B7 therefore remains open until numbers exist.
+
+---
+
+## 7. B8 — Campaign / zone-state separation design
+
+### 7.1 Ownership
+| State | Owner | Lifetime |
+|---|---|---|
+| Campaign progression: current zone, completed zones, campaign-complete flag | `campaign` module | Persisted (versioned save, §7.3); survives zone unload and page reload |
+| Zone runtime state: entities, Biomass, Life, threat, timers, grids | Engine `ctx.state` | One run; created fresh at zone start, discarded whole on unload |
+| Zone config | Zone module (validated, frozen) | Static data |
+| Shared caches/services | Engine | Boot → page close (§3) |
+
+Campaign code never reads zone runtime internals; zones never read or write campaign state except the single completion callback `ctx.campaign.completeZone()`. Shared win check (`humansLeft() <= 0`) fires the callback; lose path returns to menu/campaign without marking completion.
+
+### 7.2 Rules carried from Aaron's design
+- Campaign order: City → Residential → (future) Military → Bio Corporation.
+- **Biomass refreshes per zone** (fresh `ctx.state` each run; no carry-over).
+- **Zone-select hidden until campaign complete**; unlock is a campaign flag, checked by menu UI, not by zones.
+- Intro card per zone from zone config strings; transition sequence: freeze input → intro/fade → unload old → validate + build new → fresh state → resume.
+- Loader state machine `idle → loading → running → unloading → idle`; re-entry/duplicate-init rejected; overlapping transitions impossible by construction (Orin failure containment).
+- **Failed load recovery:** validation or `build` failure disposes partial registrations (§3), returns to menu, campaign state intact and unchanged; retry starts from `idle`.
+
+### 7.3 Save schema + safe failure (Orin safeguard)
+```json
+{ "schemaVersion": 1, "currentZone": "city", "completedZones": [], "campaignComplete": false }
+```
+- Validate on load: unknown/missing fields, wrong types, unknown zone ids, or `schemaVersion` newer than supported → **fail safely**: ignore the save, start fresh campaign, never corrupt progression or block play; log the rejection reason.
+- Older schema versions migrate through explicit per-version migrators; no silent field guessing.
+- Save written only at transition/completion points (never mid-frame), single write of the whole object.
+- Publish target (single origin vs per-zone URLs, Decision 5 → Phase 5) determines storage origin; schema is origin-agnostic so the decision does not change this design.
+
+**Status:** design supplied; no campaign code exists or is authorized by this package (Phase 5).
+
+---
+
+## 8. B9 — Source-location addendum: the 66 diverged functions
+
+Scripted extraction (brace-matched `function` declarations, strings/comments/template literals skipped) from the immutable backups (§10): City `backups/zone1-city/index.html` (454,230 bytes, 9,594 lines), Residential `backups/zone2-residential/index.html` (583,856 bytes, 12,341 lines). Reproduction check: City 274 unique named functions, Residential 329, shared names 267, city-only 7, residential-only 62, **201 identical / 66 diverged by name** (body-hash multiset per name) — exactly the review baseline. Line ranges below are 1-based, declaration line through closing-brace line, in review-matrix order (# = review §3 row). Orin can spot-check any row by opening the backup at the cited lines.
+
+| # | Function | Class | City lines | Residential lines |
+|---|---|---|---|---|
+| 1 | `addRoadSegment` | B | 1897–1912 | 2583–2602 |
+| 2 | `applyBuildingOpacity` | B | 1541–1570 | 2041–2092 |
+| 3 | `blockingBuilding` | B | 7458–7557 | 9819–9951 |
+| 4 | `buildCrosswalks` | A | 2080–2108 | 3098–3135 |
+| 5 | `buildFurniture` | C | 2191–2299 | 3329–3730 |
+| 6 | `buildPark` | C | 2308–2414 | 3812–3930 |
+| 7 | `buildPark2` | C | 2422–2530 | 3938–4076 |
+| 8 | `buildPlayerVisual` | E | 5200–5215 | 7032–7038 |
+| 9 | `buildSidewalks` | C | 2040–2079 | 3006–3097 |
+| 10 | `buildStopSigns` | C | 2171–2190 | 3197–3222 |
+| 11 | `buildTrafficLights` | B | 2109–2147 | 3136–3173 |
+| 12 | `calmPedUpdate` | B | 5746–5799 | 7996–8089 |
+| 13 | `clampWorld` | A | 690–700 | 1119–1130 |
+| 14 | `clampWorldBounds` | A | 682–689 | 1110–1118 |
+| 15 | `collide` | B | 431–574 | 810–983 |
+| 16 | `convertHumanRole` | C | 6278–6292 | 8583–8600 |
+| 17 | `convertSome` | B | 6293–6298 | 8601–8608 |
+| 18 | `doInfect` | B | 7384–7442 | 9745–9803 |
+| 19 | `ensureMinimapBg` | C | 9390–9432 | 12108–12167 |
+| 20 | `frame` | B | 9494–9520 | 12240–12267 |
+| 21 | `gameOver` | A | 8589–8604 | 11123–11138 |
+| 22 | `getCarShared` | B | 2561–2592 | 4110–4141 |
+| 23 | `getCivAssets` | B | 3164–3203 | 4933–4972 |
+| 24 | `getLabelMat` | B | 1696–1711 | 2219–2238 |
+| 25 | `getRigDefaultMats` | B | 2821–2829 | 4590–4598 |
+| 26 | `groundTexture` | A | 1752–1768 | 2281–2298 |
+| 27 | `hurtPlayer` | B | 8577–8588 | 11108–11122 |
+| 28 | `infectDriver` | B | 6122–6145 | 8427–8450 |
+| 29 | `infectHuman` | A | 6097–6112 | 8402–8417 |
+| 30 | `initPed` | A | 5717–5726 | 7915–7936 |
+| 31 | `initThree` | A | 1805–2033 | 2439–3000 |
+| 32 | `isCarDirAllowedAtInter` | A | 5406–5411 | 7313–7320 |
+| 33 | `makeBuildingBoxGeo` | D | 1939–1954 | 2707–2721 |
+| 34 | `makeLabelSprite` | B | 1712–1716 | 2239–2245 |
+| 35 | `makeStandardZombieMesh` | B | 3481–3508 | 5312–5339 |
+| 36 | `makeTrafficVehicleMesh` | A | 2766–2771 | 4443–4450 |
+| 37 | `makeZombieMeshFor` | E | 6011–6022 | 8301–8312 |
+| 38 | `moveWithSlide` | B | 701–718 | 1131–1170 |
+| 39 | `newGame` | A | 5216–5381 | 7039–7294 |
+| 40 | `parkPedUpdate` | C | 5735–5745 | 7977–7988 |
+| 41 | `randPos` | A | 5683–5689 | 7836–7842 |
+| 42 | `removeMesh` | B | 6049–6056 | 8339–8361 |
+| 43 | `resolveCharVehicleOverlaps` | B | 664–681 | 1083–1108 |
+| 44 | `setCarLights` | B | 5486–5498 | 7419–7431 |
+| 45 | `slab` | B | 2042–2045 | 3008–3013 |
+| 46 | `snapPed` | B | 5727–5730 | 7937–7941 |
+| 47 | `spawnHuman` | C | 5690–5709 | 7844–7910 |
+| 48 | `spawnRoadblocks` | A | 6375–6428 | 8696–8749 |
+| 49 | `spawnShot` | B | 7690–7703 | 10084–10097 |
+| 50 | `spawnTraffic` | C | 5423–5446 | 7343–7380 |
+| 51 | `spawnVehicleByConversion` | B | 6299–6334 | 8609–8655 |
+| 52 | `startCarTurn` | D | 5447–5485 | 7381–7418 |
+| 53 | `stripe` | B | 2082–2085 | 3100–3105 |
+| 54 | `syncAllMeshes` | B | 9009–9375 | 11547–12093 |
+| 55 | `triggerOutbreak` | B | 6082–6087 | 8386–8392 |
+| 56 | `tryMutate` | B | 7124–7146 | 9470–9507 |
+| 57 | `updateBuildingTransparency` | B | 1591–1678 | 2113–2203 |
+| 58 | `updateDayLighting` | A | 1683–1694 | 2206–2217 |
+| 59 | `updateHumans` | C | 7704–7804 | 10098–10269 |
+| 60 | `updateMinimap` | B | 9433–9492 | 12168–12238 |
+| 61 | `updateProjectiles` | B | 8519–8576 | 11041–11107 |
+| 62 | `updateTraffic` | B | 5500–5681 | 7555–7834 |
+| 63 | `updateVehicles` | B | 8418–8518 | 10938–11040 |
+| 64 | `updateZombies` | B | 8106–8413 | 10571–10879 |
+| 65 | `wreckVehicleByBrute` | B | 6968–7017 | 9289–9338 |
+| 66 | `update` | B | 4617–4689; 5050–5114; 8946–8998 | 6448–6520; 6881–6945; 11480–11536 |
+
+**Every `update` occurrence accounted for (row 66):** three declarations per file. Occurrences 1–2 are nested rig helpers, **byte-identical** across zones (body hashes match): City 4617–4689 = Residential 6448–6520; City 5050–5114 = Residential 6881–6945. Occurrence 3 is the top-level per-frame `update(dt)`, **diverged** (Residential adds ring-miss/police-warning/damage-direction timers): City 8946–8998 vs Residential 11480–11536. This is the sole name collision behind the inventory's 201/66 vs 202/65 counting difference; counting occurrences, 66 diverged functions is exact.
+
+**Other duplicate names (all identical across zones, not diverged):** `makeLeg` ×2, `makeArm` ×2, `leg` ×3, `arm` ×3, `dispose` ×2 per file — body-hash multisets match between zones for each name, verified by the same script. No other name occurs more than once in either file. Total declarations: City 283, Residential 338.
+
+**City-only (7):** `bench`, `buildCityData`, `buildingTexture`, `getBoxTruckShared`, `makeBoxTruckMesh`, `spans`, `tryAddBench`. **Residential-only:** 62 names (review §3). Neither set is part of the 66; both are covered by the traceability map requirement (§12) during extraction.
+
+---
+
+## 9. B11 — Lifecycle proof test definition
+
+Executed as **Phase 2 acceptance** (mock zones); defined here, **not executed**. Pass/fail is numeric, not visual.
+
+### 9.1 Procedure
+1. Boot engine; record baseline counts **before any zone load**: DOM/touch/key listener count, `renderer.info` geometries + textures, scene child count, audio nodes + ambient beds, registry entries + attachment count, JS heap.
+2. Alternate mock zone A → B → A … for **10 consecutive load→unload cycles** (minimum; each mock registers meshes, geometries, materials, a texture, attachments, and a timer, so disposal is genuinely exercised).
+3. After **each** unload, record the same counts. After the final load, verify input (joystick/buttons/keys) works and the loop runs with zero console errors.
+
+### 9.2 Pass criteria (all required)
+- Listener count = baseline after every unload (engine-once registration; zones add none).
+- `renderer.info` geometries and textures = baseline after every unload (shared-cache assets excluded by design, §3 — cache counts recorded separately and must also be stable, not growing).
+- Scene child count = baseline; registry entries = 0 zone entries; attachment count = 0.
+- Audio: exactly one ambient bed at all times; audio node count = baseline after unload.
+- Heap: no monotonic growth across cycles 5→10 (GC noise tolerated; trend, not single sample).
+- Input verified working after final reload; zero console errors throughout.
+
+### 9.3 Failure-containment cases (Orin safeguard — test failures, not only success)
+- **Forced build error:** mock zone throws mid-`build` after registering resources → engine disposes partial registrations, returns to menu, all counts at baseline, campaign state unchanged, retry succeeds.
+- **Cleanup error:** a dispose function throws → remaining disposals still run, error logged with registry entry id, counts still reach baseline or the leak is named exactly.
+- **Duplicate start:** second load request during `loading`/`running` is rejected by the loader state machine; no double scene/listeners.
+- **Overlapping transition:** unload requested during load (and vice versa) is serialized or rejected, never interleaved.
+- **Stale callbacks:** timers/animation callbacks registered by an unloaded zone never fire into the next zone (registry timer cancellation, §3.2); verified by a mock timer that would mutate state if it survived.
+- **Invalid save:** malformed/older/newer save data (§7.3) → fresh campaign, no crash, progression uncorrupted. (Exercised when campaign exists, Phase 5; definition recorded now.)
+
+Each run produces an evidence record per §6.3 format (commit/branch, device/browser, steps, expected, actual, errors).
+
+---
+
+## 10. B12 — Originals protection: protected branch/project plan + immutable baseline
+
+### 10.1 Immutable source baseline (Orin safeguard)
+Originals are read-only reference artifacts. Any proposed correction to an original is a separately reviewed change, never an in-place migration edit.
+
+| Artifact | Bytes | Lines | SHA-256 |
+|---|---|---|---|
+| `backups/zone1-city/index.html` | 454,230 | 9,594 | `180b9c48679ef8a975500f543e0fa7baff4ad4905e841f0b39bcc6feef718e6b` |
+| `backups/zone2-residential/index.html` | 583,856 | 12,341 | `93e393cf0644368ea80c1472e2f818a55c1343450115255d8a22ef05aae2fe25` |
+
+Hashes computed 2026-12-11 from the local backup copies; the repo copies under `hidden_files/backup-20261210/repo/backups/` hash identically, and byte sizes match the inventory exactly. Backup zip hashes (local download copies): City zip `379922e0353b7586fa9e29137a6ffe7de9388610dc045639dffa19aeb928116e`; Residential zip `9cc9dfc826ceb848456f7ac65fe7df01b969b50837252ffc62abf4601f50a995`. **GitHub commit IDs determinable locally:** backups snapshot commit `a897cd0fc00eede9146ee9afdf5372c222991003` (from the local snapshot-sync record; note it predates the `samaelsworkshop86` rename — repo is now `samaelsworkshop86/patient-zero-biohazard`); architecture review `4811897`; decision sheet `3ceb4f8`, reconciled `ad703bf`, rulings `f601bd8`; Decision 2 draft `85bb62f`; Decision 4 draft `15c8d09` → `27faa05`; Orin next-steps `9e4f45e`, safeguards `7155df5`. Flagged honestly: the backup-introduction commit ID above comes from a local sync record, not a fresh GitHub read in this package; Orin can confirm it against repo history, and the file hashes are the authoritative baseline either way.
+
+### 10.2 Protected branch/project plan
+- All Phase 2+ work in a **separate branch** (proposed name `engine/phase2-foundation`, then `engine/migration`) or separate project if the build host requires it; `main` and `backups/` are never edited by migration work.
+- Published City v1.0 and the Zone 2 Studio draft are untouched by every phase until Aaron's explicit release approval (no hidden release path, §12). Development, test, and published builds stay clearly separated and labeled.
+- Rollback at any point = delete the branch/project; checkpoints per §4.2 for finer rollback.
+- Studio↔GitHub sync, if used, is proven on a throwaway project first (review risk R7); GitHub remains source of truth.
+- Branch/project creation is Phase 2 setup — **not done** by this document.
+
+---
+
+## 11. B13 — Locked-values guard
+
+### 11.1 Assertion table (single engine constant table; zones may not override, §2.4)
+| Value | Locked | Source check in backups |
+|---|---|---|
+| Population City / Residential | 150 / 150 (City 122 civ + 13 police + 15 drivers) | `POP_TOTAL = 150`; `ZONE_POP = 150` |
+| Biomass cap | 100 | `BIO_MAX = 100` both |
+| Mutation costs Infector/Runner/Brute/Mutator | 20 / 40 / 60 / 50 | `COSTS = { infector: 20, runner: 40, brutal: 60, mutator: 50 }` both (key name `brutal` is internal; label ruling D1 is display-only) |
+| Threat thresholds | 10 / 20 / 30 / 40 | review-verified both zones |
+| Gun damage police/SWAT/military/jeep | 3 / 4 / 5 / 6; police interval 0.50 s | review-verified both zones |
+| Infect range | 72 | `INFECT_RANGE = 72` both |
+| Player radius | 11 (Decision 3) | Residential value; City 16 → 11 is an approved adoption, phone-validated |
+| Three.js | 0.158.0 pinned through Phase 6 | CDN reference both backups |
+
+### 11.2 Guard specification
+A script (written at Phase 2 setup, run against built output **every phase** and at every checkpoint §4.2) that: (1) extracts the constant table from the build and asserts equality with §11.1; (2) asserts zone configs contain no locked-value overrides and population sums to 150 (§2.4); (3) fails the phase exit on any mismatch — no waiver path except Aaron explicitly authorizing a locked-value revision, recorded on the decision sheet. Review rule: any diff touching the constant table requires Aaron + Orin sign-off in the commit record. **Status:** spec supplied; script not written or run by this package.
+
+---
+
+## 12. Orin safeguards — traceability map format + asset provenance
+
+### 12.1 Traceable extraction mapping (required format, populated during Phases 3–4)
+One row per migrated function/system; no silent omission, duplication, or replacement:
+
+| Source (file + lines, §8) | Destination module/function | Owner | Class (A/B/C/D/E) | Intentional change? (approval ref) | Validation (check + result + evidence record) |
+|---|---|---|---|---|---|
+
+Example rows (format demonstration only — extraction not begun):
+| `zone2 index.html` 10938–11040 `updateVehicles` | `systems/traffic.updateVehicles` | Johnny Five | B | Yes — City gains LOS-gated response fire (D4) | §5.1 pursuit check; phone result pending |
+| `zone1 index.html` 8946–8998 `update` | `engine.loop` tick order §4.3 | Johnny Five | B | Timers adopted; `parkToast` dropped (HUD-text rule) | Frame-order regression; pending |
+
+### 12.2 Safeguard coverage map
+| Orin safeguard | Where satisfied in this package |
+|---|---|
+| Immutable source baseline | §10.1 hashes + commit IDs; read-only rule |
+| Traceable extraction | §12.1 format; §8 source locations; §4.1 one-system checkpoints |
+| Import/state discipline | §2.1 layering table; §2.2 ctx rules; §7.1 ownership |
+| Failure containment | §2.3 engine guarantees; §7.2 loader machine; §9.3 test cases |
+| Save-data compatibility | §7.3 schema + safe failure |
+| Asset provenance | §12.3 below |
+| Evidence-based acceptance | §6.3 record format; §9.2 numeric pass criteria |
+| Performance targets = Aaron decisions | §6 preamble; no thresholds proposed |
+| No hidden release path | §10.2; Decision 7 gate §1 |
+
+### 12.3 Asset provenance rule
+Any newly introduced external asset, font, audio, or code dependency records source + license/usage rights in `docs/ASSET_PROVENANCE.md` **before** it enters the build; unclear redistribution rights = not added. Existing game assets are procedural/in-repo; Three.js 0.158.0 (MIT) is the sole runtime dependency and stays pinned (§11).
+
+---
+
+## 13. What this package does not do
+
+- Does not authorize or begin Phase 2 (Decision 7 held; B1/B2 sign-off, B7 numbers, B11 execution, B12 branch creation, B13 script, B14 Orin review all remain).
+- Does not record performance baselines (needs Aaron's phone, §6) or the Decision 2 visibility test (needs Aaron's phone).
+- Does not change any gameplay, locked value, backup, published build, or Studio draft.
+- Next step per Orin's sequence: Orin independently reviews this package (B14), records gaps/contradictions/corrections, and only then is the package presented for Aaron's Phase 2 decision.
+
+*End of evidence package. Documentation only. Originals preserved. Awaiting Orin review + Aaron.*
