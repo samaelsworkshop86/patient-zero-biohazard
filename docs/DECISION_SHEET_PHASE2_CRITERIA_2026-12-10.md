@@ -16,7 +16,7 @@
 - **Johnny Five recommendation:** (a) BRUTE/RUNNER — matches the buttons players already read.
 - **Orin:** Listed as awaiting Aaron; no stated preference.
 - **Impact:** (a) City labels change (cosmetic, screenshot check). (b) Residential labels change and disagree with its buttons. Either way one shared label set; no gameplay effect.
-- **Aaron's decision:** ______________________
+- **Aaron's ruling (2026-12-10):** "Go ahead with the decisions of one, three, five, and six" — accepting Johnny Five's recommendation. **(a) BRUTE / RUNNER** labels everywhere, matching the mutation buttons, uniform across all zones.
 
 ### Decision 2 — Player beacon: both zones, neither, or configurable
 - **Options:** (a) Neither zone · (b) Both zones · (c) Per-zone config flag
@@ -33,7 +33,7 @@
 - **Johnny Five recommendation:** (a) 11 — the fix Aaron already approved, applied everywhere.
 - **Orin:** Own approval item required; no stated value preference.
 - **Impact:** (a) City movement feel changes (less wedging, tighter gaps passable) — phone validation required. (b) Residential regresses to wedging behavior. (c) Preserves both feels; one more config value, no shared-feel guarantee.
-- **Aaron's decision:** ______________________
+- **Aaron's ruling (2026-12-10):** "Go ahead with the decisions of one, three, five, and six" — accepting Johnny Five's recommendation. **(a) Player collision radius 11** (Residential value from the Round 7 wedging fix), uniform across all zones; phone validation of City movement feel still required during migration. This standalone approval item is satisfied by this ruling.
 
 ### Decision 4 — Adopt Residential improvements into City during migration, or freeze City
 - **Options:** (a) Adopt during migration, each change validated · (b) City behavior-frozen to published v1.0
@@ -49,7 +49,7 @@
 - **Johnny Five recommendation:** (a) Plain JS modules, no build step; build where Aaron already pays; publish target decided at Phase 5 (campaign), not now.
 - **Orin:** Module boundaries need dependency rules + concrete interfaces (Part B, criterion 1); no stated format preference.
 - **Impact:** (a) Least new machinery, easiest rollback, runs anywhere. (b)/(c) Cleaner long-term tooling at real migration cost and risk; revisit after Phase 6 if desired.
-- **Aaron's decision:** ______________________
+- **Aaron's ruling (2026-12-10):** "Go ahead with the decisions of one, three, five, and six" — accepting Johnny Five's recommendation. **(a) Plain JavaScript modules, no build step**; build where Aaron already pays; publish target decided at Phase 5 (campaign), not now.
 
 ### Decision 6 — Panic radii + vehicle pull-over distances: per-zone or unified
 - **Options:** (a) Per-zone configuration, current values preserved · (b) Unified single values
@@ -57,7 +57,7 @@
 - **Johnny Five recommendation:** (a) Per-zone config — downtown and suburbs should feel different; config makes it deliberate, values tunable later without code change.
 - **Orin:** Listed as "preserve different zone panic radii and vehicle pull-over distances?"; no stated preference.
 - **Impact:** (a) Both current feels preserved exactly; four config values documented. (b) One zone's feel changes for no proven benefit; needs phone validation of flee behavior.
-- **Aaron's decision:** ______________________
+- **Aaron's ruling (2026-12-10):** "Go ahead with the decisions of one, three, five, and six" — accepting Johnny Five's recommendation. **(a) Per-zone configuration, current values preserved** — panic radii and vehicle pull-over distances are zone configuration, not functionality, consistent with the uniform-functionality principle.
 
 ### Decision 7 — Authorize Phase 2
 - **Options:** (a) Hold until Part B criteria all met, then Aaron's explicit go · (b) Authorize now
