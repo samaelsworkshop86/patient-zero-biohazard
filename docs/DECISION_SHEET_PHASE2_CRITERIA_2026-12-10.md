@@ -75,7 +75,7 @@
 
 ### Decisions and scope
 - [x] **B1. Decisions 1–6 ruled by Aaron** on this sheet (Decision 7 is the authorization itself). *Evidence: completed Part A — Decisions 1/3/5/6 ruled 2026-12-10, Decision 4 ruled 2026-12-10, Decision 2 confirmed 2026-12-11 after Aaron's passed Zone 2 phone visibility test.*
-- [ ] **B2. Phase 2 scope written and bounded** per Part C, including explicit non-goals. *Evidence: Part C signed off.*
+- [x] **B2. Phase 2 scope written and bounded** per Part C, including explicit non-goals. *Evidence: Aaron explicitly approved the Phase 2 scope as written on 2026-12-11; see the B2 scope sign-off below. This is scope approval only, not Phase 2 implementation authorization.*
 
 ### Orin's tightening points
 - [ ] **B3. Module boundaries with dependency rules + concrete interfaces.** The 6–8 modules (review §4) each have: responsibility, allowed imports (layering: engine → systems → zone; zones never import systems), and the concrete interface surface (functions/ctx services exposed). Zone interface contract (`id/config/build/update/cleanup`) specified with config schema + validation rules (population sums to 150, spawns in bounds, locked values not overridable). *Evidence: interface spec doc.*
@@ -117,6 +117,10 @@
 ## Sign-off
 
 Agreement with this sheet's decisions (Part A as ruled) and criteria (Parts B–C). Phase 2 authorization remains Aaron's separate explicit go-ahead after all Part B criteria are met.
+
+### B2 scope sign-off — 2026-12-11
+
+**Aaron's approval:** "I will approve B2 as that is what we are trying or doing to implement." Recorded as approval of the Phase 2 scope and boundaries in Part C, including its stated non-goals. This does **not** authorize Phase 2 implementation, waive any other Part B criterion, or approve any excluded work. Decision 7 remains **HELD** until the remaining applicable criteria are met and Aaron gives a separate, explicit Phase 2 go-ahead.
 
 - **Aaron** (owner, final authority): ______________________  Date: __________
 - **Orin** (architecture, engineering & QA): ______________________  Date: __________
