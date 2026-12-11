@@ -2,6 +2,8 @@
 **Date:** 2026-12-11 · **Author:** Johnny Five (Lead Implementation Engineer) · **Architecture/QA review:** Orin · **Owner/final authority:** Aaron
 **Status:** DOCUMENTATION ONLY. Phase 1 accepted; **Phase 2 HELD — not authorized.** No engine code written, no extraction begun, no backups modified, no gameplay/locked-value changes, nothing published. Committed to GitHub at Aaron's go-ahead (2026-12-11) for Orin's independent review. This package supplies the written artifacts for Part B criteria B3–B9 and B11–B13 of `DECISION_SHEET_PHASE2_CRITERIA_2026-12-10.md`, incorporating Orin's next-step sequence and supplemental safeguards (GitHub commits `9e4f45e`, `7155df5`). It does **not** check off any criterion that requires a phone test, recorded measurements, or Orin's review — see the honest status table in §1.
 
+**Revision note (2026-12-11, per Orin's independent review):** Orin reviewed this package in GitHub, spot-checked the backup sources, and required seven corrections before acceptance. This revision addresses all seven: (1) Engine↔Campaign circular dependency resolved via composition root + injected loader interface (§2.1); (2) §4.3 game-loop order reconciled against actual City/Residential source with line citations; (3) B6 reconciled to all 37 class-B items — `syncAllMeshes` (#54) added, `updateHumans` (#59) classification corrected (§5.6); (4) §11.1 player radius corrected — approved, City phone validation pending, not phone-validated; (5) building-footprint data/validation interface defined (§2.4.1); (6) resource lifecycle ownership/disposal clarified incl. double-disposal and stale-callback prevention (§3.3–3.4); (7) B7/B11/B12/B13 statuses aligned to the authoritative decision sheet, distinguishing pre-authorization documentation from Phase 2 acceptance / Phase 3 prerequisite work (§1, §6, §9, §10, §11). **Phase 2 remains HELD — not authorized.** Documentation only; no implementation, extraction, backup modification, locked-value change, or publishing.
+
 **Basis:** `ARCHITECTURE_REVIEW_2026-12-10.md` (commit `4811897`), decision sheet as reconciled (`ad703bf`) with Decisions 1/3/5/6 ruled (`f601bd8`), Decision 2 draft (`85bb62f`), Decision 4 draft as strengthened (`27faa05`).
 
 **Rulings in force:** D1 labels BRUTE/RUNNER · D2 neither-zone beacon **provisional** pending Aaron's phone visibility test · D3 player radius 11 · D4 uniform functionality/play in all zones, Residential improvements adopted via shared core during migration, per-fix phone validation · D5 plain JS modules, no build step, publish target decided Phase 5 · D6 panic/pull-over values per-zone configuration · D7 Phase 2 held. Locked values unchanged throughout: population 150/150, Biomass cap 100, costs 20/40/50/60, threat 10/20/30/40, gun damage 3 @ 0.50 s / 4 / 5 / 6, `INFECT_RANGE` 72, Three.js pinned 0.158.0.
@@ -18,13 +20,13 @@
 | B4 Resource registry design | §3 | **Artifact supplied** — awaiting Orin review. |
 | B5 State-extraction + rollback pattern | §4 | **Artifact supplied** — awaiting Orin review; spike itself is Phase 2.5 work, not done. |
 | B6 Per-improvement validation plan | §5 | **Artifact supplied** — adoption list + per-fix checks; execution is Phase 3/4 phone work. |
-| B7 Performance baseline procedure | §6 | **Procedure supplied. Baseline numbers NOT recorded** — recording requires Aaron's phone under controlled conditions before Phase 3. |
+| B7 Performance baseline procedure | §6 | **Pre-authorization documentation: procedure supplied. Baseline numbers are a Phase 3 prerequisite** (sheet: 'baseline numbers recorded before Phase 3'), recorded on Aaron's phone before any adoption — not a Phase 2 authorization blocker, and not recorded here. |
 | B8 Campaign/zone-state separation | §7 | **Design supplied** — awaiting Orin review; no implementation. |
 | B9 Matrix source-location addendum | §8 (scripted, exhaustive) | **Artifact supplied** — spot-checkable against backups; awaiting Orin verification. |
 | B10 Radius own approval item | Decision 3 ruling | Satisfied by ruling (per sheet). |
-| B11 Lifecycle proof test defined | §9 | **Test defined. Not executed** — execution is Phase 2 acceptance. |
-| B12 Originals protection | §10 (branch/project plan + immutable baseline record with hashes) | **Plan + baseline supplied** — branch/project creation is Phase 2 setup, not done. |
-| B13 Locked-values guard | §11 (spec + assertion table) | **Spec supplied. Script not written/run** — writing it is Phase 2 setup. |
+| B11 Lifecycle proof test defined | §9 | **Pre-authorization documentation: test defined. Execution + results are Phase 2 acceptance/exit work** (sheet: 'results recorded at Phase 2 exit'). Not executed. |
+| B12 Originals protection | §10 (branch/project plan + immutable baseline record with hashes) | **Pre-authorization documentation: branch/project named in plan + baseline supplied** (sheet evidence: 'branch/project named in Phase 2 plan'). Actual branch/project creation is Phase 2 setup after authorization — not done. |
+| B13 Locked-values guard | §11 (spec + assertion table) | **Pre-authorization documentation: spec supplied** (sheet evidence: 'script or spec in Phase 2 plan'). Writing/running the script is Phase 2 setup/acceptance — not done. |
 | B14 Orin review of B3–B11 | — | **Open.** This package is the input to that review. |
 
 Nothing in this package authorizes implementation. Phase 2 begins only when every Part B criterion is met with evidence **and** Aaron gives an explicit go-ahead (Decision 7).
@@ -39,14 +41,37 @@ Nothing in this package authorizes implementation. Phase 2 begins only when ever
 
 | Module | Responsibility | May import | Must never import |
 |---|---|---|---|
-| `engine` | Boot, renderer/scene/camera, game loop (`frame`), input (all listeners, registered once), HUD shell/DOM, audio service, perf profile, chunk/culling service, resource registry, zone loader state machine | `campaign` (transition requests only), `systems` (tick entry points) | Any zone module directly (zones register into engine); zone internals |
+| `engine` (incl. composition root) | Boot/composition root, renderer/scene/camera, game loop (`frame`), input (all listeners, registered once), HUD shell/DOM, audio service, perf profile, chunk/culling service, resource registry, zone loader state machine | `systems` (tick entry points); zone modules **only via the registry of registered ZoneModules** | `campaign`; zone internals |
 | `systems` | Player, infection/mutations/Biomass, zombies+Mutator, human AI core, traffic+response vehicles, combat/projectiles+LOS, threat, collision grids/queries, minimap dots, demo AI, labels/health bars | `engine` services **only via `ctx`** (audio, HUD, collision, registry) | Zones; DOM directly; `campaign` |
-| `campaign` | Progression, save/restore, zone-select unlock, transition sequencing requests | `engine` loader API | Systems internals; zone runtime state |
+| `campaign` | Progression, save/restore, zone-select unlock, transition sequencing requests | **Injected loader interface only** (see below) — never `engine` internals | `engine` internals; systems internals; zone runtime state |
 | `zones/city`, `zones/residential`, (future `zones/military`, `zones/bio-corporation`) | Config + environment builders + lighting/intro + zone role behaviors registered as hooks | The `ctx` contract only | Other zones; systems; engine internals |
 | `assets` (engine-owned caches) | Shared geometry/material/label caches | `engine` | Zones/systems directly (access via `ctx.assets`) |
 | `tests` | Locked-values guard, lifecycle test harness, syntax checks | Built output only | Game internals beyond public ctx |
 
-**Layering rule (Orin safeguard — import/state discipline):** `engine → systems → (ctx) ← zones`. Zones consume the engine-provided context and must not import other zones or reach into engine internals. Cross-system calls (zombies→infection→threat→HUD) stay direct calls **within** the systems layer, as today; no event bus. Any import that violates the table is a review-blocking defect; the check is mechanical (grep import/require lines per module against the table) and is part of B14 review and every phase exit.
+**Composition root + injected loader interface (Orin correction 1 — no Engine↔Campaign cycle):** the earlier table had `engine` importing `campaign` for transition requests while `campaign` imported the `engine` loader API — a circular dependency. Resolved by construction: a single **composition root** (engine boot code, the only place modules are wired together) creates the engine, systems, and campaign objects and injects dependencies downward. `campaign` never imports `engine`; it receives a narrow **loader interface** at construction:
+
+```js
+// Injected into campaign by the composition root; implemented by engine loader.
+LoaderInterface = {
+  requestTransition(zoneId),   // returns Promise; rejects if loader not idle
+  currentZone(),               // read-only
+  onZoneComplete(cb),          // engine invokes cb(zoneId) on win; campaign owns progression
+  onZoneFailed(cb),            // load/build failure; campaign state untouched
+}
+```
+
+The engine likewise never imports `campaign`: win/lose events leave the engine only through the callbacks the composition root registered, and `ctx.campaign` (§2.2) is a read-only view + `completeZone()` callback supplied at zone-build time, not a module import. Final dependency direction (arrows = may import / depend on):
+
+```
+composition root (engine boot) ──wires──▶ engine ──▶ systems
+        │                                    ▲          ▲
+        └──injects LoaderInterface──▶ campaign          │ (ctx only)
+        └──registers ZoneModules──▶ zones ──────────────┘ (ctx only)
+campaign ──▶ LoaderInterface (interface only, no engine import)
+engine ──✗──▶ campaign        zones ──✗──▶ other zones / systems / engine internals
+```
+
+**Layering rule (Orin safeguard — import/state discipline):** `engine → systems → (ctx) ← zones`; `campaign → LoaderInterface` only. Zones consume the engine-provided context and must not import other zones or reach into engine internals. Cross-system calls (zombies→infection→threat→HUD) stay direct calls **within** the systems layer, as today; no event bus. Any import that violates the table is a review-blocking defect; the check is mechanical (grep import/require lines per module against the table) and is part of B14 review and every phase exit.
 
 ### 2.2 The context object (`ctx`) — the only shared surface
 
@@ -94,6 +119,27 @@ Validation at load, before `build`:
 
 On validation failure: load aborts, error surfaced with field name, engine returns to menu, campaign state untouched (§7, §9).
 
+#### 2.4.1 Building-footprint data + spawn validation interface (Orin correction 5)
+
+Validation rule 2 ('player spawns not inside a building footprint') is only checkable if footprint data exists **before** `build` runs — in the backups, buildings are generated procedurally at load (`buildings.push({x, y, w, h, tone, win, height, hue})`, City `index.html` line 405; Residential equivalent), so a config-only check cannot see them. The interface therefore is:
+
+```js
+// Zone module supplies EITHER static data OR a deterministic generator descriptor:
+config.buildingFootprints = [ {x, y, w, h}, ... ]        // axis-aligned, world units, top-left origin
+// — or —
+config.footprintSource = { kind: 'seeded-generator', seed, params }  // engine runs the
+        // generator headlessly (no meshes) to obtain the same [{x,y,w,h}] list build() will use
+
+// Engine validation service (systems/collision):
+validateSpawns(config, footprints) -> { ok, violations: [{spawn, footprintIndex, clearance}] }
+```
+
+- **Data shape:** axis-aligned rectangles `{x, y, w, h}` in world coordinates — exactly the backup `buildings[]` record shape (visual fields `tone/win/height/hue` are build-time only and excluded from validation data). Residential prop colliders (pond, dog fence, hoops) register through the same rectangle/circle footprint list with a `kind` tag, so spawn checks cover props too.
+- **Source of truth:** the footprint list the zone's `build` will actually instantiate. For procedural zones the generator must be deterministic from `seed + params` and shared between validation and build — validating against a different random layout than the one built is a defect. (Backups use seeded `rng()` for placement, so this is achievable without behavior change; the seed/params become zone config.)
+- **Validation rule:** every player spawn point, expanded by player radius (11, Decision 3) plus a safety margin (proposed 4 units, matching the backups' `freeNear(x, y, 18)` nudge radius being a fallback, not the guarantee), must not intersect any footprint; spawns also checked against closed segments (rule 2) and world bounds. Role/vehicle spawns get the same check with their own radii where the backup guarantees it today; where it does not, violations are reported as warnings, not silently passed.
+- **Failure behavior:** any player-spawn violation fails validation → load aborts before `build`, error names the spawn index and footprint, engine returns to menu, campaign untouched (§7). No runtime 'nudge and hope': `freeNear`-style relocation may remain as a runtime safety net but is never the validation mechanism.
+- **Evidence:** unit-style check in the Phase 2 mock zones (one deliberately bad spawn must fail validation; §9), plus Phase 3/4 spawn-safety regression per zone (matrix #39 verification).
+
 
 ---
 
@@ -122,7 +168,23 @@ ctx.registry.counts()                   // {entries, geometries, textures, scene
 
 Disposal order on unload: timers/callbacks cancelled first → entity attachments → entity meshes → zone environment meshes → geometries → materials (non-cached) → textures → grids/state discarded. Each `disposeFn` runs exactly once (registry marks entries disposed; double-dispose is a logged defect, not a crash). Materials/geometries from engine caches are reference-counted by the cache and **not** disposed by zone unload — the registry entry for a cached asset records use, not ownership.
 
-### 3.3 Acceptance evidence
+### 3.3 Ownership/disposal clarification (Orin correction 6)
+
+| Resource | Owner | Disposal rule |
+|---|---|---|
+| Shared geometries/materials (engine caches: `_carShared`, `_rigGeoCache`, `_labelMatCache`, `_hpBgMat` equivalents) | Engine cache | Reference-counted by cache; zone unload decrements the reference and **never** calls `dispose()` on a cached asset. Cache eviction (version change / explicit engine shutdown) is the only disposal path. A zone registering a cached asset records *use*, not ownership (§3.2). |
+| Zone-created geometries/materials | Zone run via registry | Disposed exactly once on unload, reverse registration order, after meshes using them are removed from scene. |
+| Textures | Whoever created them: engine (shared label/ground caches) or zone run (ground/building/minimap background) | Same rule as geometries: cached = refcount only; zone-created = registry disposal. `renderer.info.textures` must return to baseline (§9), which catches either mistake. |
+| Entity attachments (dog, leash, mutate highlight, hp bar, label sprite, ring/marker) | The entity, registered via `registry.attachment(entity, obj, disposeFn)` | Disposed on **entity removal** (death/conversion/despawn) *or* zone unload, whichever first; the registry entry is consumed by whichever path runs, so the other path is a no-op. Generalizes Residential `removeMesh` (#42). |
+| Timers (`setTimeout`/`setInterval`, animation callbacks) | Zone run via `registry.timer(id)`; engine loop timers engine-owned | All zone timers cancelled **first** on unload, before any disposal. Engine timers (loop, shadow/minimap throttles) are never zone-registered and never cancelled by unload. |
+| Async callbacks (promises from `build`, load completions, audio callbacks) | Zone run, generation-tagged (below) | Completion handlers check generation before touching state; stale completions are dropped, not executed. |
+| Partial cleanup failures | Engine disposal loop | A throwing `disposeFn` is caught, logged with registry entry id, and disposal **continues** for remaining entries; the failure is reported in the unload result and the B11 counts must still reach baseline or name the exact leaked entry (§9.3). Cleanup failure never aborts unload halfway and never blocks return to menu. |
+
+**Double-disposal prevention:** every registry entry carries a state flag (`active → disposing → disposed`); the disposal loop transitions the flag *before* invoking `disposeFn`, and any second disposal attempt (entity-removal path vs unload path, duplicate unload call, cleanup retry) sees a non-`active` entry and is a logged no-op, never a second `dispose()` call. Cached assets are additionally protected by refcount reaching zero only at engine eviction.
+
+**Stale-callback prevention:** each zone run gets a monotonically increasing **generation id**. Every timer/async callback registered by the run captures its generation; the registry cancels timers on unload, and any callback that still fires (already queued, promise resolving late) compares its captured generation against the engine's current generation and returns immediately on mismatch — it cannot mutate the next zone's `ctx.state`, scene, or HUD. The §9.3 stale-callback test verifies this with a mock timer that would corrupt state if it survived.
+
+### 3.4 Acceptance evidence
 
 B11 lifecycle test (§9): `registry.counts()` plus `renderer.info` geometries/textures return to pre-load baseline after each of 10 cycles. Any count that grows cycle-over-cycle is a leak by definition, regardless of visual correctness.
 
@@ -146,9 +208,32 @@ Hard rules: one system per checkpoint; no behavior change and no B-fix adoption 
 
 Named checkpoints: `ckpt/phase2-foundation`, `ckpt/extract-collision` (2.5 spike), then one per system in Phase 3 (`ckpt/extract-<system>`), `ckpt/city-integrated`, `ckpt/residential-integrated`, `ckpt/campaign`. Each checkpoint must: build/load with zero console errors, pass the locked-values guard, and be independently revertible. The published City v1.0 and the Zone 2 draft are never rollback targets because Phase 2–4 work never touches them (§10); ultimate rollback at any point = delete the branch/project.
 
-### 4.3 Fixed tick order (documented so extraction cannot reorder behavior silently)
+### 4.3 Game-loop order — reconciled against actual source (Orin correction 2)
 
-Engine loop per frame: input → demo AI (if menu) → zone `update` hooks → shared systems in fixed order (player, zombies, humans, traffic/vehicles, projectiles, threat, collision resolution, mesh sync, minimap, HUD) → render. The current top-level `update(dt)` (City lines 8946–8998; Residential 11480–11536, §8 #66) is the reference for existing order; any order change is an intentional behavior change requiring listing + approval (§12).
+The previous draft of this section proposed an order (zone hooks → player → zombies → humans → traffic → projectiles → threat → collision → mesh sync → minimap → HUD → render) that **does not match the backups**. The true sequence, read directly from `frame(ts)` and top-level `update(dt)` in both files, is below. Extraction must preserve this order exactly; any reordering is an intentional behavior change requiring listing + approval (§12). There is **no separate threat tick and no zone-update hook** in either backup — threat changes happen inside `updateHumans`/`updateZombies`/`triggerOutbreak`/`checkThreat` call paths, and zone-specific behavior runs inside the shared update functions via role/flag branches (which is why §2.3 zone `update` hooks, if introduced, must be scheduled to match the position of the behavior they replace, not added as a new phase).
+
+**Per animation frame — `frame(ts)`** (City 9494–9520; Residential 12240–12267; identical structure):
+1. `requestAnimationFrame(frame)` re-arm; dt computed, clamped to ≤ 0.033 s.
+2. Demo-ending restart timer (`S.demo && S.demoEnding` → `newGame(true)` when it expires).
+3. **Branch:** if running/not paused/not over → `update(dt)` (below). Else if not over/not paused (menu/attract state) → invalidate entity grids, then `updateTraffic(dt)` → `updateHumans(dt)` → `resolveCharVehicleOverlaps()` only.
+4. `syncAllMeshes(ts/1000, dt)` — mesh synchronization **after** simulation, before render (City 9009–9375; Residential 11547–12093).
+5. Shadow-map throttle: `needsUpdate` every 6th tick (City) / every 8th on mobile-perf else 6th (Residential) — the `frame` #20 divergence.
+6. `renderer.render(scene, camera)`.
+7. Minimap **after** render, throttled: `updateMinimap()` every 6th tick or if no minimap context yet.
+
+**Per simulation tick — `update(dt)`** (City 8946–8998; Residential 11480–11536):
+1. Timers first: `S.t += dt`; player infect cooldown; Residential additionally decrements ring-miss, police-warning, and damage-direction timers at the top (the #66 divergence — adopted shared per §5, position preserved).
+2. **Player / demo behavior:** demo mode → `updateDemoAI(dt)` (unless demo ending); else joystick/keyboard input read **here** (not a separate input phase), `moveWithSlide` player movement, facing/walk updates.
+3. Player heal-over-time, throw animation and grenade cooldown timers. (Residential only: park-toast flag check — dropped per Aaron's HUD-text rule, §5.6.)
+4. `rebuildEntityGrids()` — spatial grids rebuilt **before** entity updates.
+5. **Entity/system updates in this exact order:** `updateHumans` → `updateZombies` → `updateVehicles` (response vehicles) → `updateProjectiles` → `updateGasClouds` → `updateSmashes` → `updateInfectBursts` → `updateExplosions` → `updateWrecks` → `updateTraffic` (civilian traffic **last**, after projectiles/effects).
+6. **Collision resolution:** `resolveCharVehicleOverlaps()` after all movement updates. (Building/prop collision itself is resolved inside each mover via `collide`/`moveWithSlide` during steps 2/5 — there is no separate world-collision phase.)
+7. Response-vehicle spawn timer (squad/jeep top-ups by threat level).
+8. Win check: `totalHumans() <= 0` → demo restart or `gameOver(true)`.
+9. Particles (`S.parts`) integration + mesh position sync + expiry; screen-shake decay.
+10. `updateHUD()` — HUD **last** inside `update`, before `frame` proceeds to mesh sync/render/minimap.
+
+**City vs Residential order differences:** none in sequence. The two `frame`/`update` pairs are step-for-step identical in ordering; divergences are only the Residential extra timers at `update` step 1, the park-toast check at step 3 (dropped), and the shadow-throttle interval at `frame` step 5. The engine therefore preserves **one** fixed order (above) for all zones — consistent with Decision 4 uniform functionality — with the Residential timers adopted at their existing position. Pause/over/menu branching (`frame` step 3) is engine loop behavior and is preserved as-is; input listeners themselves are engine-registered once (§3) but input *consumption* stays at `update` step 2.
 
 ### 4.4 Phase 2.5 spike definition
 
@@ -192,6 +277,7 @@ Adoption happens during migration (Phases 3–4), never as a standalone edit to 
 | Mutation denied/highlight — `tryMutate` #56, `updateZombies` highlight #64 | Button flash + mutate highlight; paused feedback without text | Denied/paused/success paths; costs exact 20/40/50/60 |
 | Labels BRUTE/RUNNER (D1) — `makeZombieMeshFor` #37, `getLabelMat` #24, `makeLabelSprite` #34 | City labels renamed; long labels unclipped | Screenshot all specials |
 | Minimap batching — `updateMinimap` #60 | Identical output, cheaper | Minimap screenshot compare |
+| Mesh sync + ring/marker feedback — `syncAllMeshes` #54 | City gains ring reach/miss feedback + last-humans marker sync in the shared sync pass; dog/bike attachment sync becomes zone attachment hooks (Residential-only entities) | Visual sync check all entity types both zones; ring/marker behavior at ≤25 humans; FPS (§6) — High risk per matrix |
 
 ### 5.5 Performance systems (measured per §6 — baselines first)
 | System (matrix #) | Expected benefit | Measurement |
@@ -202,6 +288,14 @@ Adoption happens during migration (Phases 3–4), never as a standalone edit to 
 | `dist2` squared-distance checks — `updateZombies` #64 | Less per-frame math | Frame time during Severe |
 | Shadow throttling + perf profile — `frame` #20, `initThree` #31 (lighting stays zone config) | Stable mobile FPS | FPS + shadow lag on Aaron's phone |
 | Entity disposal registry — `removeMesh` #42 generalized (§3) | No orphan meshes/attachments | B11 lifecycle counts; restart/switch memory |
+
+### 5.6 B6 reconciliation — all 37 class-B items accounted for (Orin correction 3)
+
+Count check against the review matrix (37 class-B rows): **#1, 2, 3, 11, 12, 15, 17, 18, 20, 22, 23, 24, 25, 27, 28, 34, 35, 38, 42, 43, 44, 45, 46, 49, 51, 53, 54, 55, 56, 57, 60, 61, 62, 63, 64, 65, 66 = 37.** Every one appears in §5.1–§5.5 above: combat #27/#49/#55/#61/#63 (+ #59 split, below); movement/collision #3/#11/#12/#15/#17/#28/#38/#43/#46/#51/#65; traffic #44/#62; feedback #18/#24/#34/#54/#56/#60; performance #1/#2/#20/#22/#23/#25/#35/#42/#45/#53/#57/#64; timers #66 (§4.3 step 1, §5.1 warning/arc rows). No class-B item is missing; none is listed twice as separate adoptions.
+
+Two corrections from Orin's review, resolved here:
+- **`syncAllMeshes` (#54, class B) was missing** from the adoption list — now added in §5.4. Extraction: shared mesh-sync pass in systems (position/rotation/animation sync, ring reach/miss feedback, last-humans marker), with Residential dog/bike sync moved behind zone attachment-sync hooks so City does not carry dead entity branches. High risk (matrix): visual-sync regression both zones + FPS measurement required.
+- **`updateHumans` (#59) is class C in the matrix**, and §5.1 previously listed part of it among shared improvements without explaining the split — inconsistency corrected. Intended extraction, exactly as the matrix prescribes: **shared human-AI core** (calm/combat behavior common to both zones) **plus zone role behaviors** (dogs, crossing guard, angler, basketball, mail carrier stay Residential hooks; class C), with the **LOS/warning-aware firing sub-behavior split out and treated as class B** for adoption purposes (it is the Residential improvement City lacks). So #59 is not a 38th class-B item: the function remains class C overall, one named sub-behavior is adopted shared, and the count above stays 37. The split point must be identified in the traceability map (§12.1) before Phase 3 extraction of this function, and Orin reviews that split under B14.
 
 **Not adopted as-is:** Residential-only life systems (kids/dogs/bikes/mail/anglers/guard/joggers/basketball/school/dog park) and both zones' park/furniture builders stay zone modules registering hooks (matrix class C); class-A items become zone config (§2.4); class-D comment drift takes either version. Intentional behavior changes beyond this list require listing + Aaron approval (§12).
 
@@ -235,7 +329,7 @@ Baselines are a **prerequisite gate, not a performance system** (Orin refinement
 ### 6.3 Record format (evidence-based acceptance)
 Each baseline/acceptance record contains: commit/branch, device + browser + version, zone, condition, test steps, expected result, actual result, metrics table above, console errors. Before/after comparisons are valid only under §6.1 identical conditions; a comparison that changes device, browser, zone, population, or condition is recorded as non-comparable, not averaged away.
 
-**Status:** procedure defined here. **Baseline numbers are not recorded in this package** — recording requires Aaron's phone and is a pre-Phase-3 gate. B7 therefore remains open until numbers exist.
+**Status (aligned to decision sheet, Orin correction 7):** B7's pre-authorization deliverable is this written procedure (*Evidence: baseline plan*); **baseline numbers recorded before Phase 3** are a Phase 3 prerequisite, not a Phase 2 authorization requirement and not recorded here. Recording requires Aaron's phone under §6.1 conditions. Aaron's approval requirements are unchanged.
 
 ---
 
@@ -355,7 +449,7 @@ Scripted extraction (brace-matched `function` declarations, strings/comments/tem
 
 ## 9. B11 — Lifecycle proof test definition
 
-Executed as **Phase 2 acceptance** (mock zones); defined here, **not executed**. Pass/fail is numeric, not visual.
+**Pre-authorization deliverable is this written definition** (sheet B11 *Evidence: test definition in Phase 2 plan*); execution and recorded results are **Phase 2 acceptance/exit work** (*results recorded at Phase 2 exit*), executed on mock zones. Defined here, **not executed**. Pass/fail is numeric, not visual.
 
 ### 9.1 Procedure
 1. Boot engine; record baseline counts **before any zone load**: DOM/touch/key listener count, `renderer.info` geometries + textures, scene child count, audio nodes + ambient beds, registry entries + attachment count, JS heap.
@@ -399,7 +493,7 @@ Hashes computed 2026-12-11 from the local backup copies; the repo copies under `
 - Published City v1.0 and the Zone 2 Studio draft are untouched by every phase until Aaron's explicit release approval (no hidden release path, §12). Development, test, and published builds stay clearly separated and labeled.
 - Rollback at any point = delete the branch/project; checkpoints per §4.2 for finer rollback.
 - Studio↔GitHub sync, if used, is proven on a throwaway project first (review risk R7); GitHub remains source of truth.
-- Branch/project creation is Phase 2 setup — **not done** by this document.
+- Branch/project creation is **Phase 2 setup after authorization** — B12's pre-authorization evidence is the branch/project **named in this plan** (sheet wording); creation itself is **not done** by this document.
 
 ---
 
@@ -414,11 +508,11 @@ Hashes computed 2026-12-11 from the local backup copies; the repo copies under `
 | Threat thresholds | 10 / 20 / 30 / 40 | review-verified both zones |
 | Gun damage police/SWAT/military/jeep | 3 / 4 / 5 / 6; police interval 0.50 s | review-verified both zones |
 | Infect range | 72 | `INFECT_RANGE = 72` both |
-| Player radius | 11 (Decision 3) | Residential value; City 16 → 11 is an approved adoption, phone-validated |
+| Player radius | 11 (Decision 3) | Residential value; City 16 → 11 is an **approved** adoption — **City phone validation remains PENDING** (movement-feel sign-off during Phase 3, §5.2); not phone-validated |
 | Three.js | 0.158.0 pinned through Phase 6 | CDN reference both backups |
 
 ### 11.2 Guard specification
-A script (written at Phase 2 setup, run against built output **every phase** and at every checkpoint §4.2) that: (1) extracts the constant table from the build and asserts equality with §11.1; (2) asserts zone configs contain no locked-value overrides and population sums to 150 (§2.4); (3) fails the phase exit on any mismatch — no waiver path except Aaron explicitly authorizing a locked-value revision, recorded on the decision sheet. Review rule: any diff touching the constant table requires Aaron + Orin sign-off in the commit record. **Status:** spec supplied; script not written or run by this package.
+A script (written at Phase 2 setup, run against built output **every phase** and at every checkpoint §4.2) that: (1) extracts the constant table from the build and asserts equality with §11.1; (2) asserts zone configs contain no locked-value overrides and population sums to 150 (§2.4); (3) fails the phase exit on any mismatch — no waiver path except Aaron explicitly authorizing a locked-value revision, recorded on the decision sheet. Review rule: any diff touching the constant table requires Aaron + Orin sign-off in the commit record. **Status (aligned to decision sheet):** B13's pre-authorization evidence is *script or spec in Phase 2 plan* — this spec satisfies the documentation side, subject to Orin review (B14). Writing and running the script against built output is Phase 2 setup/acceptance (guard green at Phase 2 exit, sheet Part C); script not written or run by this package.
 
 ---
 
@@ -455,7 +549,7 @@ Any newly introduced external asset, font, audio, or code dependency records sou
 ## 13. What this package does not do
 
 - Does not authorize or begin Phase 2 (Decision 7 held; B1/B2 sign-off, B7 numbers, B11 execution, B12 branch creation, B13 script, B14 Orin review all remain).
-- Does not record performance baselines (needs Aaron's phone, §6) or the Decision 2 visibility test (needs Aaron's phone).
+- Does not record performance baselines (Phase 3 prerequisite, needs Aaron's phone, §6) or the Decision 2 visibility test (needs Aaron's phone). B11 execution, B12 branch creation, and B13 script are Phase 2 setup/acceptance work, not pre-authorization documentation (§1).
 - Does not change any gameplay, locked value, backup, published build, or Studio draft.
 - Next step per Orin's sequence: Orin independently reviews this package (B14), records gaps/contradictions/corrections, and only then is the package presented for Aaron's Phase 2 decision.
 
