@@ -138,3 +138,19 @@ Agreement with this sheet's decisions (Part A as ruled) and criteria (Parts B–
 - **Aaron** (owner, final authority): ______________________  Date: __________
 - **Orin** (architecture, engineering & QA): ______________________  Date: __________
 - **Johnny Five** (lead implementation engineer): ______________________  Date: __________
+
+
+## Supplemental ORIN technical safeguards
+
+These safeguards clarify how the existing criteria should be demonstrated. They do not expand Phase 2 scope or authorize implementation.
+
+- **Immutable source baseline:** Record the exact commit IDs and file hashes for both original zone backups before migration. Treat those files as read-only reference artifacts. Any proposed correction to an original must be a separately reviewed change, never an in-place migration edit.
+- **Traceable extraction:** Every migrated function/system must have a source mapping (original file/function → destination module/function), an identified owner, and a validation result. Do not silently omit, duplicate, or replace behavior. Any intentional behavior change must be listed and approved.
+- **Import and state discipline:** Enforce the agreed dependency direction. Zone modules consume the engine-provided context and must not import other zones or reach into engine internals. Per-run mutable state belongs to the fresh run state/context; shared caches and long-lived services must have explicit engine ownership and cleanup rules.
+- **Failure containment:** A zone build or transition failure must leave the application in a known recoverable state. Test failures during partial construction and cleanup, not only successful load/unload cycles. Prevent duplicate starts, overlapping transitions, and stale callbacks from a prior zone.
+- **Save-data compatibility:** Before campaign persistence is implemented, define a save schema version and behavior for missing, malformed, or older save data. Invalid saves must fail safely without corrupting progression or blocking a fresh campaign.
+- **Asset provenance:** Track the source and license/usage rights for any newly introduced external asset, font, audio, or code dependency. Do not add assets or dependencies with unclear redistribution rights.
+- **Evidence-based acceptance:** Each acceptance result should include commit/branch, device/browser, test steps, expected result, actual result, and any console/runtime errors. Performance comparisons must use the controlled same-device protocol in B7; do not claim an optimization from subjective impressions alone.
+- **Performance targets remain explicit decisions:** Establish baseline measurements first. If a minimum FPS, maximum frame time, memory ceiling, or load-time target is needed, present proposed thresholds to Aaron for approval rather than inventing or silently adopting them.
+- **No hidden release path:** Keep development, test, and published builds clearly separated. No deployment, publishing, public exposure, or change to the current live City build without Aaron's explicit release approval.
+
