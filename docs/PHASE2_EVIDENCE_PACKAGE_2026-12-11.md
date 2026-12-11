@@ -4,13 +4,15 @@
 
 **Revision note (2026-12-11, per Orin's independent review):** Orin reviewed this package in GitHub, spot-checked the backup sources, and required seven corrections before acceptance. This revision addresses all seven: (1) Engine↔Campaign circular dependency resolved via composition root + injected loader interface (§2.1); (2) §4.3 game-loop order reconciled against actual City/Residential source with line citations; (3) B6 reconciled to all 37 class-B items — `syncAllMeshes` (#54) added, `updateHumans` (#59) classification corrected (§5.6); (4) §11.1 player radius corrected — approved, City phone validation pending, not phone-validated; (5) building-footprint data/validation interface defined (§2.4.1); (6) resource lifecycle ownership/disposal clarified incl. double-disposal and stale-callback prevention (§3.3–3.4); (7) B7/B11/B12/B13 statuses aligned to the authoritative decision sheet, distinguishing pre-authorization documentation from Phase 2 acceptance / Phase 3 prerequisite work (§1, §6, §9, §10, §11). **Phase 2 remains HELD — not authorized.** Documentation only; no implementation, extraction, backup modification, locked-value change, or publishing.
 
-**Second revision note (2026-12-11, per Orin's second review, commit `7ace280`):** Orin accepted all seven first-review corrections at the documentation level and required three targeted clarifications, addressed here: (1) §13 rewritten to distinguish pre-authorization requirements from Phase 2 setup/acceptance work (B11 execution, B12 branch creation, B13 script) and Phase 3 prerequisites (B7 numbers), matching §1; (2) §2.4.1 spawn clearance corrected — radius 11 + 4-unit margin = 15-unit validation clearance, intentionally tighter than the original runtime `freeNear(x, y, 18)` fallback (Option A applied per Johnny Five's recommendation, pending Orin/Aaron review; Option B was margin 7 = 18; radius 11 unchanged); (3) §2.4.1 footprint coordinate convention verified against both backups with line citations — top-left `{x, y, w, h}`, no conversion required. Also recorded: **Decision 2 phone visibility test PASSED 2026-12-11** (Aaron, Zone 2 in Studio, everything good) — B1 evidence satisfied. **Phase 2 remains HELD — not authorized.**
+**Second revision note (2026-12-11, per Orin's second review, commit `7ace280`):** Orin accepted all seven first-review corrections at the documentation level and required three targeted clarifications, addressed here: (1) §13 rewritten to distinguish pre-authorization requirements from Phase 2 setup/acceptance work (B11 execution, B12 branch creation, B13 script) and Phase 3 prerequisites (B7 numbers), matching §1; (2) §2.4.1 spawn clearance corrected — radius 11 + 4-unit margin = 15-unit validation clearance, intentionally tighter than the original runtime `freeNear(x, y, 18)` fallback (Option A, then a proposal; **accepted as binding by Aaron's ruling 2026-12-11**, see fourth revision note; Option B was margin 7 = 18; radius 11 unchanged); (3) §2.4.1 footprint coordinate convention verified against both backups with line citations — top-left `{x, y, w, h}`, no conversion required. Also recorded: **Decision 2 phone visibility test PASSED 2026-12-11** (Aaron, Zone 2 in Studio, everything good) — B1 evidence satisfied. **Phase 2 remains HELD — not authorized.**
 
 **Third revision note (2026-12-11, per Orin's review, commit `33aadfa`):** Package substantially accepted at documentation level; final two items addressed here: (1) B3 schema rule — footprint source is **exactly one**, `config.buildingFootprints` XOR `config.footprintSource`, both missing and both present rejected, supplied/generated list validated before `build`, same deterministic data consumed by validation and construction, empty static list valid only when explicit (§2.4 required fields + validation rule 7, §2.4.1); (2) B10 status confirmed consistent — satisfied by Decision 3 ruling, City radius-11 phone movement validation pending, not passed (§1, §11.1). **Phase 2 remains HELD — not authorized.**
 
+**Fourth revision note (2026-12-11, per Orin's final consistency review, commit `48e8110`, + Aaron's ruling):** Orin found the package substantially consistent and left three items, closed here: (1) **Aaron ruling 2026-12-11 — 15-unit spawn clearance ACCEPTED** (player radius 11 + 4-unit margin; the player starts in open space, never behind or inside a building). The 15-unit clearance is now an approved binding validation rule; all pending-proposal wording removed (§2.4.1). (2) B3 generator contract specified — deterministic generator registry, data-only descriptor, exact input/output contract + version, seeded-RNG supply, resolve-exactly-once with one immutable result shared by spawn validation and `build` (§2.4.1). (3) B9 exhaustive verification executed by Johnny Five — scripted re-parse of all 66 matrix rows against both immutable backups: **136/136 range checks PASS, no corrections needed** (§8.1); Orin's independent confirmation still pending (B14). B2 sign-off remains Aaron's and is **not** signed. **Phase 2 remains HELD — not authorized.**
+
 **Basis:** `ARCHITECTURE_REVIEW_2026-12-10.md` (commit `4811897`), decision sheet as reconciled (`ad703bf`) with Decisions 1/3/5/6 ruled (`f601bd8`), Decision 2 draft (`85bb62f`), Decision 4 draft as strengthened (`27faa05`).
 
-**Rulings in force:** D1 labels BRUTE/RUNNER · D2 neither-zone beacon **confirmed** — Aaron's Zone 2 phone visibility test passed 2026-12-11 · D3 player radius 11 · D4 uniform functionality/play in all zones, Residential improvements adopted via shared core during migration, per-fix phone validation · D5 plain JS modules, no build step, publish target decided Phase 5 · D6 panic/pull-over values per-zone configuration · D7 Phase 2 held. Locked values unchanged throughout: population 150/150, Biomass cap 100, costs 20/40/50/60, threat 10/20/30/40, gun damage 3 @ 0.50 s / 4 / 5 / 6, `INFECT_RANGE` 72, Three.js pinned 0.158.0.
+**Rulings in force:** D1 labels BRUTE/RUNNER · D2 neither-zone beacon **confirmed** — Aaron's Zone 2 phone visibility test passed 2026-12-11 · D3 player radius 11 · D4 uniform functionality/play in all zones, Residential improvements adopted via shared core during migration, per-fix phone validation · D5 plain JS modules, no build step, publish target decided Phase 5 · D6 panic/pull-over values per-zone configuration · D7 Phase 2 held · Spawn clearance **15 units ruled by Aaron 2026-12-11** (radius 11 + 4 margin, binding validation rule, §2.4.1). Locked values unchanged throughout: population 150/150, Biomass cap 100, costs 20/40/50/60, threat 10/20/30/40, gun damage 3 @ 0.50 s / 4 / 5 / 6, `INFECT_RANGE` 72, Three.js pinned 0.158.0.
 
 ---
 
@@ -19,14 +21,14 @@
 | Criterion | Artifact in this package | Status after this document |
 |---|---|---|
 | B1 Decisions 1–6 ruled | — (decision sheet) | **Evidence satisfied.** D1/D3/D4/D5/D6 ruled; D2 confirmed — Aaron's Zone 2 phone visibility test PASSED 2026-12-11 (Studio build, 'YOU' label/ring sufficient behind houses, everything good). Neither-zone beacon/arrow ruling stands. |
-| B2 Phase 2 scope bounded | Decision sheet Part C (existing) | Written; sign-off still required. |
-| B3 Module boundaries + interfaces | §2 | **Artifact supplied** — awaiting Orin review (B14). |
+| B2 Phase 2 scope bounded | Decision sheet Part C (existing) | Written; **Aaron's sign-off still required — not signed.** Nobody signs on his behalf. |
+| B3 Module boundaries + interfaces | §2 (incl. §2.4.1 generator registry contract) | **Artifact supplied** — exactly-one footprint source + deterministic generator contract specified; 15-unit spawn clearance ruled by Aaron 2026-12-11. Awaiting Orin review (B14). |
 | B4 Resource registry design | §3 | **Artifact supplied** — awaiting Orin review. |
 | B5 State-extraction + rollback pattern | §4 | **Artifact supplied** — awaiting Orin review; spike itself is Phase 2.5 work, not done. |
 | B6 Per-improvement validation plan | §5 | **Artifact supplied** — adoption list + per-fix checks; execution is Phase 3/4 phone work. |
 | B7 Performance baseline procedure | §6 | **Pre-authorization documentation: procedure supplied. Baseline numbers are a Phase 3 prerequisite** (sheet: 'baseline numbers recorded before Phase 3'), recorded on Aaron's phone before any adoption — not a Phase 2 authorization blocker, and not recorded here. |
 | B8 Campaign/zone-state separation | §7 | **Design supplied** — awaiting Orin review; no implementation. |
-| B9 Matrix source-location addendum | §8 (scripted, exhaustive) | **Artifact supplied** — spot-checkable against backups; awaiting Orin verification. |
+| B9 Matrix source-location addendum | §8 + §8.1 verification addendum | **Verified by Johnny Five 2026-12-11** — scripted re-parse of all 66 rows against both backups, 136/136 range checks PASS, no corrections (§8.1). Orin's independent confirmation pending (B14). |
 | B10 Radius own approval item | Decision 3 ruling | Satisfied by ruling (per sheet; master-sheet checkbox reconciled per Orin `33aadfa`). City radius-11 phone movement validation remains **pending** (Phase 3, §5.2/§11.1) — not passed, not implied. |
 | B11 Lifecycle proof test defined | §9 | **Pre-authorization documentation: test defined. Execution + results are Phase 2 acceptance/exit work** (sheet: 'results recorded at Phase 2 exit'). Not executed. |
 | B12 Originals protection | §10 (branch/project plan + immutable baseline record with hashes) | **Pre-authorization documentation: branch/project named in plan + baseline supplied** (sheet evidence: 'branch/project named in Phase 2 plan'). Actual branch/project creation is Phase 2 setup after authorization — not done. |
@@ -134,8 +136,9 @@ Validation rule 2 ('player spawns not inside a building footprint') is only chec
 // present fails validation (§2.4 rule 7) before build.
 config.buildingFootprints = [ {x, y, w, h}, ... ]        // axis-aligned, world units, top-left origin
 // — or —
-config.footprintSource = { kind: 'seeded-generator', seed, params }  // engine runs the
-        // generator headlessly (no meshes) to obtain the same [{x,y,w,h}] list build() will use
+config.footprintSource = { generator: 'city-blocks', version: 1, seed, params }
+        // DATA ONLY — names a registered generator (registry contract below);
+        // never a function. Engine resolves it exactly once, headlessly.
 
 // Engine validation service (systems/collision):
 validateSpawns(config, footprints) -> { ok, violations: [{spawn, footprintIndex, clearance}] }
@@ -143,9 +146,14 @@ validateSpawns(config, footprints) -> { ok, violations: [{spawn, footprintIndex,
 
 - **Data shape:** axis-aligned rectangles `{x, y, w, h}` in world coordinates — exactly the backup `buildings[]` record shape (visual fields `tone/win/height/hue` are build-time only and excluded from validation data). Residential prop colliders (pond, dog fence, hoops) register through the same rectangle/circle footprint list with a `kind` tag, so spawn checks cover props too.
 - **Source of truth — exactly one, mandatory and exclusive (Orin review `33aadfa`, B3):** the footprint list the zone's `build` will actually instantiate, supplied as **either** `config.buildingFootprints` **or** `config.footprintSource`, never both and never neither (§2.4 rule 7). The supplied static list or generated list is validated before `build`, and the **same deterministic footprint data** is consumed by both spawn validation and construction — the generator runs once, headlessly, and its output list is handed to `build`; it is never independently regenerated with potentially divergent random state. Validating against a different layout than the one built is a defect. An empty static list is valid only when explicit (`buildingFootprints: []`) for a zone intentionally without relevant footprints — a missing field fails, it does not default to empty. (Backups use seeded `rng()` for placement, so determinism is achievable without behavior change; the seed/params become zone config.)
+- **Deterministic generator registry contract (Orin final review `48e8110`, B3):** the `footprintSource` descriptor is **data only** — `{ generator: '<id>', version: <int>, seed: <uint32>, params: {…} }` — and must never contain a serialized executable function, closure, or code string; a descriptor carrying any function value fails validation (§2.4 rule 6/7).
+  - **Registration/resolution:** generator implementations live in an engine-owned **registry** (`engine/footprintGenerators`), populated only by engine/zone-module code at composition-root wiring time (§2.1) via `registerFootprintGenerator(id, version, fn)`. Registration is code-side only; zone config can merely *name* an already-registered `(id, version)` pair. Duplicate registration of the same `(id, version)` is a boot-time error; a descriptor naming an unregistered id or version fails load validation before `build`, naming the id/version. A generator's behavior may only change under a new `version` — existing versions are immutable once a zone config references them, so a saved/shared config always reproduces the same layout.
+  - **Exact input/output contract:** `fn(input) -> footprints[]` where `input = { seed, params, world: {w, h}, rng }` (frozen; `params` is the descriptor's plain-data params, schema-checked per generator version — unknown/missing params fail validation) and the return is an array of footprint records `{x, y, w, h}` (top-left/min-corner convention below; finite numbers, `w > 0`, `h > 0`, fully inside `world` bounds — any violation fails validation with the offending index). The function must be **pure and headless**: no meshes, no DOM, no globals, no `Math.random`, no clock, no I/O; its only randomness source is the supplied `rng`.
+  - **Seeded RNG supply:** the engine constructs the RNG from the descriptor's `seed` using the single engine RNG algorithm (the backups' seeded `rng()` formalized in `ctx.rng`, §2.2) and passes it in `input.rng`. The generator never seeds itself and never receives a second RNG. Same `(id, version, seed, params, world)` therefore always yields the identical list, on any machine, in any load order.
+  - **Resolve exactly once, one immutable result:** per zone load, the loader resolves the descriptor **exactly once** — look up `(id, version)` in the registry, build the seeded RNG, call `fn` once, validate the output list (shape/bounds above, then `validateSpawns` at the ruled 15-unit clearance) — then **freezes** the resulting list (`Object.freeze` on the array and each record) and hands that same object to both spawn validation and the zone's `build(ctx)` (via `ctx.config`-adjacent validated data). Construction consumes the frozen list; it must not re-resolve, re-run, or regenerate footprints. A second resolution attempt within the same load is a defect (loader state machine, §7.2). Static `buildingFootprints` lists go through the identical validate-then-freeze path, so both sources present `build` with the same guarantee.
 - **Coordinate convention — verified against both backups (Orin second-review clarification 3):** `{x, y, w, h}` is **top-left origin**: `x, y` is the minimum corner and the footprint extends to `x + w`, `y + h`. City: `buildings.push({ x: bxp, y: byp, w: bw, h: bh, ... })` (City `index.html` line 405), collision clamps against `b.x`/`b.x + b.w` (line 472), mesh centered at `b.x + b.w/2`, `b.y + b.h/2` (line 1972). Residential: `addHouse` builds `{ x: cfg.x, y: cfg.y, w: cfg.w, h: cfg.h, ... }` (Residential `index.html` lines 478–493), driveway/face geometry likewise derived from `b.x`/`b.y` as the min corner (lines 496–516). The validator therefore uses the **same geometry and convention as the builder — no conversion is required**, and none may be introduced silently; any future representation change must document its conversion here.
-- **Validation rule:** every player spawn point, expanded by player radius (11, Decision 3) plus a 4-unit safety margin — a **15-unit validation clearance** — must not intersect any footprint; spawns also checked against closed segments (rule 2) and world bounds. Role/vehicle spawns get the same check with their own radii where the backup guarantees it today; where it does not, violations are reported as warnings, not silently passed.
-- **Clearance vs. runtime fallback (Orin second-review clarification 2):** the 15-unit validation clearance is **intentionally tighter than** the backups' runtime `freeNear(x, y, 18)` relocation radius (City line 2532, called with 18 at line 5284; Residential line 4078, called with 18 at line 7105). These are different mechanisms and must not be conflated: `freeNear(..., 18)` is a **runtime fallback** that nudges a spawn to nearby free space at load; the 15-unit rule is a **pre-build validation guarantee** that the configured spawn is already clear. **Option A applied** (margin 4, clearance 15, stated as intentionally distinct from the 18 fallback) per Johnny Five's recommendation, pending Orin/Aaron review; the alternative, **Option B** (margin 7, clearance exactly 18), was not applied. Player radius 11 is unchanged under either option.
+- **Validation rule (Aaron ruling 2026-12-11 — binding):** every player spawn point, expanded by player radius (11, Decision 3) plus a 4-unit safety margin — a **15-unit validation clearance, ACCEPTED by Aaron 2026-12-11** — must not intersect any footprint, so the player always starts in open space, never behind or inside a building; spawns also checked against closed segments (rule 2) and world bounds. This is an approved binding acceptance rule, not a proposal. Role/vehicle spawns get the same check with their own radii where the backup guarantees it today; where it does not, violations are reported as warnings, not silently passed.
+- **Clearance vs. runtime fallback (Orin second-review clarification 2):** the ruled 15-unit validation clearance is **intentionally tighter than** the backups' runtime `freeNear(x, y, 18)` relocation radius (City line 2532, called with 18 at line 5284; Residential line 4078, called with 18 at line 7105). These are different mechanisms and must not be conflated: `freeNear(..., 18)` is a **runtime fallback** that nudges a spawn to nearby free space at load; the 15-unit rule is a **pre-build validation guarantee** that the configured spawn is already clear. Aaron accepted the 15-unit clearance (radius 11 + margin 4) on 2026-12-11 after Orin flagged that the margin needed his explicit ruling; the alternative (margin 7, clearance exactly 18) was not adopted. Player radius 11 is unchanged.
 - **Failure behavior:** any player-spawn violation fails validation → load aborts before `build`, error names the spawn index and footprint, engine returns to menu, campaign untouched (§7). No runtime 'nudge and hope': `freeNear`-style relocation may remain as a runtime safety net but is never the validation mechanism.
 - **Evidence:** unit-style check in the Phase 2 mock zones (one deliberately bad spawn must fail validation; §9), plus Phase 3/4 spawn-safety regression per zone (matrix #39 verification).
 
@@ -453,6 +461,86 @@ Scripted extraction (brace-matched `function` declarations, strings/comments/tem
 **Other duplicate names (all identical across zones, not diverged):** `makeLeg` ×2, `makeArm` ×2, `leg` ×3, `arm` ×3, `dispose` ×2 per file — body-hash multisets match between zones for each name, verified by the same script. No other name occurs more than once in either file. Total declarations: City 283, Residential 338.
 
 **City-only (7):** `bench`, `buildCityData`, `buildingTexture`, `getBoxTruckShared`, `makeBoxTruckMesh`, `spans`, `tryAddBench`. **Residential-only:** 62 names (review §3). Neither set is part of the 66; both are covered by the traceability map requirement (§12) during extraction.
+
+
+### 8.1 Exhaustive verification addendum (Johnny Five, 2026-12-11 — B9)
+
+Orin's final consistency review (`48e8110`) noted the 66-row matrix was supplied and spot-checked but not exhaustively re-parsed. This addendum records the complete verification pass.
+
+**Method:** scripted re-parse against both immutable backups extracted read-only to a scratch directory (City `index.html` 454,230 bytes / 9,594 lines; Residential 583,856 bytes / 12,341 lines — sizes matching §8/§10, originals untouched). For every matrix row and every cited range (row 66 carries three ranges per zone, so 136 ranges total), the script verified: (1) the start line declares the named function (`function <name>(`); (2) brace depth, scanned with strings/comments/template literals skipped, returns to zero exactly at the cited end line and never earlier; (3) the end line is the closing brace. Body-hash comparison additionally confirmed rows 1–65 all genuinely diverge between zones, `update` occurrences 1–2 are byte-identical and occurrence 3 diverged (row 66 note above), and declaration totals reproduce exactly (City 283 declarations / 274 unique, Residential 338 / 329, same duplicate-name sets).
+
+**Result: 136/136 range checks PASS. Zero failures, zero corrections to the matrix required.** Per-row results:
+
+| # | Function | City range check | Residential range check |
+|---|---|---|---|
+| 1 | `addRoadSegment` | 1897–1912 PASS | 2583–2602 PASS |
+| 2 | `applyBuildingOpacity` | 1541–1570 PASS | 2041–2092 PASS |
+| 3 | `blockingBuilding` | 7458–7557 PASS | 9819–9951 PASS |
+| 4 | `buildCrosswalks` | 2080–2108 PASS | 3098–3135 PASS |
+| 5 | `buildFurniture` | 2191–2299 PASS | 3329–3730 PASS |
+| 6 | `buildPark` | 2308–2414 PASS | 3812–3930 PASS |
+| 7 | `buildPark2` | 2422–2530 PASS | 3938–4076 PASS |
+| 8 | `buildPlayerVisual` | 5200–5215 PASS | 7032–7038 PASS |
+| 9 | `buildSidewalks` | 2040–2079 PASS | 3006–3097 PASS |
+| 10 | `buildStopSigns` | 2171–2190 PASS | 3197–3222 PASS |
+| 11 | `buildTrafficLights` | 2109–2147 PASS | 3136–3173 PASS |
+| 12 | `calmPedUpdate` | 5746–5799 PASS | 7996–8089 PASS |
+| 13 | `clampWorld` | 690–700 PASS | 1119–1130 PASS |
+| 14 | `clampWorldBounds` | 682–689 PASS | 1110–1118 PASS |
+| 15 | `collide` | 431–574 PASS | 810–983 PASS |
+| 16 | `convertHumanRole` | 6278–6292 PASS | 8583–8600 PASS |
+| 17 | `convertSome` | 6293–6298 PASS | 8601–8608 PASS |
+| 18 | `doInfect` | 7384–7442 PASS | 9745–9803 PASS |
+| 19 | `ensureMinimapBg` | 9390–9432 PASS | 12108–12167 PASS |
+| 20 | `frame` | 9494–9520 PASS | 12240–12267 PASS |
+| 21 | `gameOver` | 8589–8604 PASS | 11123–11138 PASS |
+| 22 | `getCarShared` | 2561–2592 PASS | 4110–4141 PASS |
+| 23 | `getCivAssets` | 3164–3203 PASS | 4933–4972 PASS |
+| 24 | `getLabelMat` | 1696–1711 PASS | 2219–2238 PASS |
+| 25 | `getRigDefaultMats` | 2821–2829 PASS | 4590–4598 PASS |
+| 26 | `groundTexture` | 1752–1768 PASS | 2281–2298 PASS |
+| 27 | `hurtPlayer` | 8577–8588 PASS | 11108–11122 PASS |
+| 28 | `infectDriver` | 6122–6145 PASS | 8427–8450 PASS |
+| 29 | `infectHuman` | 6097–6112 PASS | 8402–8417 PASS |
+| 30 | `initPed` | 5717–5726 PASS | 7915–7936 PASS |
+| 31 | `initThree` | 1805–2033 PASS | 2439–3000 PASS |
+| 32 | `isCarDirAllowedAtInter` | 5406–5411 PASS | 7313–7320 PASS |
+| 33 | `makeBuildingBoxGeo` | 1939–1954 PASS | 2707–2721 PASS |
+| 34 | `makeLabelSprite` | 1712–1716 PASS | 2239–2245 PASS |
+| 35 | `makeStandardZombieMesh` | 3481–3508 PASS | 5312–5339 PASS |
+| 36 | `makeTrafficVehicleMesh` | 2766–2771 PASS | 4443–4450 PASS |
+| 37 | `makeZombieMeshFor` | 6011–6022 PASS | 8301–8312 PASS |
+| 38 | `moveWithSlide` | 701–718 PASS | 1131–1170 PASS |
+| 39 | `newGame` | 5216–5381 PASS | 7039–7294 PASS |
+| 40 | `parkPedUpdate` | 5735–5745 PASS | 7977–7988 PASS |
+| 41 | `randPos` | 5683–5689 PASS | 7836–7842 PASS |
+| 42 | `removeMesh` | 6049–6056 PASS | 8339–8361 PASS |
+| 43 | `resolveCharVehicleOverlaps` | 664–681 PASS | 1083–1108 PASS |
+| 44 | `setCarLights` | 5486–5498 PASS | 7419–7431 PASS |
+| 45 | `slab` | 2042–2045 PASS | 3008–3013 PASS |
+| 46 | `snapPed` | 5727–5730 PASS | 7937–7941 PASS |
+| 47 | `spawnHuman` | 5690–5709 PASS | 7844–7910 PASS |
+| 48 | `spawnRoadblocks` | 6375–6428 PASS | 8696–8749 PASS |
+| 49 | `spawnShot` | 7690–7703 PASS | 10084–10097 PASS |
+| 50 | `spawnTraffic` | 5423–5446 PASS | 7343–7380 PASS |
+| 51 | `spawnVehicleByConversion` | 6299–6334 PASS | 8609–8655 PASS |
+| 52 | `startCarTurn` | 5447–5485 PASS | 7381–7418 PASS |
+| 53 | `stripe` | 2082–2085 PASS | 3100–3105 PASS |
+| 54 | `syncAllMeshes` | 9009–9375 PASS | 11547–12093 PASS |
+| 55 | `triggerOutbreak` | 6082–6087 PASS | 8386–8392 PASS |
+| 56 | `tryMutate` | 7124–7146 PASS | 9470–9507 PASS |
+| 57 | `updateBuildingTransparency` | 1591–1678 PASS | 2113–2203 PASS |
+| 58 | `updateDayLighting` | 1683–1694 PASS | 2206–2217 PASS |
+| 59 | `updateHumans` | 7704–7804 PASS | 10098–10269 PASS |
+| 60 | `updateMinimap` | 9433–9492 PASS | 12168–12238 PASS |
+| 61 | `updateProjectiles` | 8519–8576 PASS | 11041–11107 PASS |
+| 62 | `updateTraffic` | 5500–5681 PASS | 7555–7834 PASS |
+| 63 | `updateVehicles` | 8418–8518 PASS | 10938–11040 PASS |
+| 64 | `updateZombies` | 8106–8413 PASS | 10571–10879 PASS |
+| 65 | `wreckVehicleByBrute` | 6968–7017 PASS | 9289–9338 PASS |
+| 66 | `update` | 4617–4689; 5050–5114; 8946–8998 PASS | 6448–6520; 6881–6945; 11480–11536 PASS |
+
+**Status:** B9 verified by Johnny Five; Orin's independent confirmation remains pending under B14 — this addendum is the evidence offered for that check, and the script method above is reproducible against the §10 hashes.
 
 ---
 
