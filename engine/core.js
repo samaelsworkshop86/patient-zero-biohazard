@@ -166,7 +166,8 @@ function createEngine() {
     },
 
     cancelLoad() {
-      if (state === 'loading' && zone && zone.ctx && !zone.ctx.signal.aborted) {
+      if (state === 'loading' && zone && zone.ctx) {
+        // Idempotent: repeated cancellation requests remain acknowledged while loading.
         zone.ctx._ac.abort();
         return true;
       }
