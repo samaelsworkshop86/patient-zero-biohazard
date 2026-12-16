@@ -1,3 +1,9 @@
+> **SUPERSEDED STATUS NOTICE — 2026-12-16**
+>
+> The earlier NOT ACCEPTED disposition below reflects the pre-CI review state. P2-C lifecycle/zone-loader acceptance was subsequently verified by GitHub Actions run [#49921499873](https://github.com/samaelsworkshop86/patient-zero-biohazard/actions/runs/49921499873), which passed the engine, shell, mock-zone, locked-values, and real Chromium checks against candidate `31ecf6c`. The exact-run Chromium JSON and screenshots were committed in `fcd8470`. The current ORIN decision and limits are recorded in `docs/ORIN_P2C_ACCEPTANCE_REVIEW_2026-12-16.md`. WP36/WP56 physical-device testing remains unrun and is a later device-validation item, not a P2-C lifecycle acceptance claim.
+
+---
+
 # [ORIN] P2-C evidence correction and independent repository audit — 2026-12-16
 
 ## Scope of this commit
