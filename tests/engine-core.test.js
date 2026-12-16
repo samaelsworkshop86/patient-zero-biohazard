@@ -90,7 +90,7 @@ async function main() {
   assert.deepEqual(disposalOrder, ['throws', 'async', 'zone-cleanup']);
   assert.equal(engine.state, 'failed-cleanup');
   assert.equal(await engine.unload(), false);
-  await assert.rejects(engine.load(mock('must-not-reload')), /overlap load rejected/);
+  await assert.rejects(engine.load(mock('must-not-reload')), /failed-cleanup/);
 
   // A cancellation aborts the build signal; load waits for build to settle,
   // then rolls back instead of allowing a late build to become active.
@@ -164,6 +164,63 @@ async function main() {
     return true;
   });
   assert.equal(errorEngine.state, 'failed-cleanup');
+
+  // --- [ORIN] consolidated audit additions ---
+  const { createTransitionQueue } = require('../engine/core.js');
+  const e2 = createEngine();
+  // Malformed / nested / alias locked overrides rejected (items 2, 3, 35).
+  await assert.rejects(e2.load({ id: '', build() {} }), /non-empty/);
+  await assert.rejects(e2.load({ id: 'x' }), /build/);
+  await assert.rejects(e2.load({ id: 'x', config: 'nope', build() {} }), /plain object/);
+  await assert.rejects(e2.load({ id: 'x', config: { nested: { brute: 1 } }, build() {} }), /locked value override/);
+  await assert.rejects(e2.load({ id: 'x', config: { brutal: 60 }, build() {} }), /locked value override/);
+  assert.equal(e2.state, 'idle');
+  // Stale context + safe unsubscribe + interval teardown (9, 10, 11).
+  let staleCtx, unsub, intervalRuns = 0;
+  await e2.load({ id: 'stale', build(ctx) {
+    staleCtx = ctx; unsub = ctx.on('ev', () => {});
+    ctx.setInterval(() => { intervalRuns++; }, 5);
+  }});
+  await e2.unload();
+  unsub(); // registry already cleared: must not throw
+  assert.throws(() => staleCtx.registerCleanup(() => {}), /stale zone context/);
+  assert.throws(() => staleCtx.on('ev', () => {}), /stale zone context/);
+  assert.throws(() => staleCtx.setTimeout(() => {}, 1), /stale zone context/);
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(intervalRuns, 0);
+  // Update exception: controlled teardown, lastError recorded (12).
+  let updateError = null;
+  const e3 = createEngine({ onError: err => { updateError = err; } });
+  await e3.load({ id: 'boom', build() {}, update() { throw new Error('update boom'); } });
+  e3.update(0.016);
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(updateError.message, 'update boom');
+  assert.equal(e3.state, 'idle');
+  assert.equal(e3.lastError.message, 'update boom');
+  // Resource disposed exactly once even when dispose throws (8, 34).
+  let disposeCalls = 0;
+  const e4 = createEngine();
+  await e4.load({ id: 'res', build(ctx) {
+    ctx.registerResource(() => { disposeCalls++; throw new Error('dispose boom'); }, 'test resource');
+    ctx.registerResource(() => { disposeCalls++; }, 'second resource');
+  }});
+  await assert.rejects(e4.unload(), /cleanup errors/);
+  assert.equal(disposeCalls, 2);
+  assert.equal(e4.state, 'failed-cleanup');
+  // Transition queue serializes rapid requests (6, 32).
+  const q = createTransitionQueue(); const order = [];
+  await Promise.all([1, 2, 3].map(n => q.enqueue(async () => {
+    await new Promise(r => setTimeout(r, 10 - n)); order.push(n);
+  })));
+  assert.deepEqual(order, [1, 2, 3]);
+  assert.equal(q.pending, 0);
+  // Shutdown drops engine listeners (9).
+  const e5 = createEngine(); e5.on('x', () => {});
+  assert.equal(e5.listenerCount(), 1);
+  await e5.shutdown();
+  assert.equal(e5.listenerCount(), 0);
+  assert.equal(e5.state, 'shutdown');
+  await assert.rejects(e5.load({ id: 'x', build() {} }), /shut down/);
 
   console.log('ENGINE CORE TESTS PASS: locked constants, 10 lifecycle cycles, listener baseline, async LIFO cleanup, cancellation during deferred build, primitive errors, stale timer suppression, and failed-cleanup lockout.');
 }

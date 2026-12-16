@@ -1,185 +1,169 @@
-// [ORIN] P2-B lifecycle corrections — plain JS, no build/dependencies.
+// [JOHNNY FIVE] Patient Zero engine core — plain JS, no build, no dependencies.
+// Addresses [ORIN] consolidated audit items 1-13 (lifecycle/correctness).
 'use strict';
-
-function deepFreeze(value) {
-  Object.values(value).forEach(item => {
-    if (item && typeof item === 'object') deepFreeze(item);
-  });
-  return Object.freeze(value);
+function deepFreeze(v){if(v&&typeof v==='object'){Object.values(v).forEach(deepFreeze);Object.freeze(v);}return v;}
+function asError(v,label){if(v instanceof Error)return v;const e=new Error((label||'Non-Error value thrown')+': '+String(v));e.thrownValue=v;return e;}
+function aggregate(m,errs,props){const e=new AggregateError(errs,m);if(props)Object.assign(e,props);return e;}
+const LOCKED=deepFreeze({population:150,biomassCap:100,costs:{infector:20,runner:40,mutator:50,brute:60},threat:[10,20,30,40],infectRange:72,gunDamage:{police:3,swat:4,military:5,jeep:6},policeFireIntervalSec:0.50});
+const FORBIDDEN=new Set(['population','biomassCap','biomass','bioMax','BIO_MAX','costs','COSTS','threat','threatStages','infectRange','INFECT_RANGE','gunDamage','policeFireIntervalSec','policeInterval','infector','runner','mutator','brute','brutal','locked','__proto__','constructor','prototype']);
+function validateConfig(config,path){
+  if(config===undefined)return {};
+  if(!config||typeof config!=='object'||Array.isArray(config))throw new TypeError('zone config must be a plain object'+(path?' at '+path:''));
+  for(const k of Object.keys(config)){
+    if(FORBIDDEN.has(k))throw new Error('locked value override rejected: '+(path?path+'.':'')+k);
+    const v=config[k];
+    if(v&&typeof v==='object'&&!Array.isArray(v))validateConfig(v,(path?path+'.':'')+k);
+  }
+  return config;
 }
-
-function asError(value, label = 'Non-Error value thrown') {
-  if (value instanceof Error) return value;
-  const error = new Error(`${label}: ${String(value)}`);
-  error.thrownValue = value;
-  return error;
+function validateDefinition(d){
+  if(!d||typeof d!=='object')throw new TypeError('zone definition object required');
+  if(typeof d.id!=='string'||!d.id.trim())throw new TypeError('zone id must be a non-empty string');
+  if(typeof d.build!=='function')throw new TypeError('zone '+d.id+': build(ctx) function required');
+  if(d.update!==undefined&&typeof d.update!=='function')throw new TypeError('zone '+d.id+': update must be a function');
+  if(d.cleanup!==undefined&&typeof d.cleanup!=='function')throw new TypeError('zone '+d.id+': cleanup must be a function');
+  validateConfig(d.config);
 }
-
-function aggregate(message, errors, properties = {}) {
-  const error = new AggregateError(errors, message);
-  Object.assign(error, properties);
-  return error;
+// Item 6: serialize shell transitions; failure never blocks later requests.
+function createTransitionQueue(){
+  let chain=Promise.resolve(),pending=0;
+  return{get pending(){return pending;},
+    enqueue(task){pending++;const run=chain.then(task,task);chain=run.then(()=>{pending--;},()=>{pending--;});return run;}};
 }
-
-const LOCKED = deepFreeze({
-  population: 150,
-  biomassCap: 100,
-  costs: { infector: 20, runner: 40, mutator: 50, brute: 60 },
-  threat: [10, 20, 30, 40],
-  infectRange: 72,
-  gunDamage: { police: 3, swat: 4, military: 5, jeep: 6 },
-  policeFireIntervalSec: 0.50
-});
-
-function createEngine() {
-  let state = 'idle';
-  let generation = 0;
-  let zone = null;
-  const engineListeners = new Map();
-  const zoneListeners = new Map();
-  const cleanups = [];
-  const timers = new Set();
-
-  const add = (map, event, fn) => {
-    if (!map.has(event)) map.set(event, new Set());
+function createEngine(options){
+  const opts=options||{};
+  let state='idle',generation=0,activeZone=null,pendingZone=null,lastError=null;
+  const engineListeners=new Map(),zoneListeners=new Map();
+  let cleanups=[],resources=[];
+  const timers=new Set(),intervals=new Set();
+  const add=(map,event,fn)=>{
+    if(typeof fn!=='function')throw new TypeError('listener must be a function');
+    if(!map.has(event))map.set(event,new Set());
     map.get(event).add(fn);
-    return () => map.get(event).delete(fn);
+    return ()=>{const s=map.get(event);if(s)s.delete(fn);}; // safe after clear (9)
   };
-  const count = map => {
-    let total = 0;
-    map.forEach(set => { total += set.size; });
-    return total;
-  };
-
-  async function runCleanups() {
-    const errors = [];
-    while (cleanups.length) {
-      try {
-        await cleanups.pop()();
-      } catch (value) {
-        errors.push(asError(value, 'Cleanup failed'));
-      }
-    }
+  const count=map=>{let n=0;map.forEach(s=>{n+=s.size;});return n;};
+  function emit(event,payload){
+    [engineListeners,zoneListeners].forEach(map=>{const s=map.get(event);
+      if(s)[...s].forEach(fn=>{try{fn(payload);}catch(_){}});});
+  }
+  async function runCleanups(){
+    const errors=[];
+    const list=cleanups;cleanups=[]; // idempotent (8)
+    while(list.length){try{await list.pop()();}catch(v){errors.push(asError(v,'Cleanup failed'));}}
+    const res=resources;resources=[];
+    while(res.length){const r=res.pop();if(r.disposed)continue;r.disposed=true;
+      try{await r.dispose();}catch(v){errors.push(asError(v,'Resource dispose failed: '+r.label));}}
     return errors;
   }
-
-  function clearZoneResources() {
-    timers.forEach(clearTimeout);
-    timers.clear();
-    zoneListeners.clear();
+  function clearRegistries(){timers.forEach(clearTimeout);timers.clear();intervals.forEach(clearInterval);intervals.clear();zoneListeners.clear();}
+  function makeContext(definition,gen,controller){
+    let valid=true;
+    const guard=what=>{
+      if(!valid)throw new Error('stale zone context: cannot '+what+' after teardown');
+      if(controller.signal.aborted)throw new Error('zone load cancelled: cannot '+what);
+    };
+    const ctx={
+      locked:LOCKED,
+      config:deepFreeze(JSON.parse(JSON.stringify(definition.config||{}))),
+      generation:gen,signal:controller.signal,
+      get valid(){return valid&&!controller.signal.aborted;},
+      on(event,fn){guard('subscribe');return add(zoneListeners,event,fn);},
+      emit,
+      registerCleanup(fn){guard('register cleanup');
+        if(typeof fn!=='function')throw new TypeError('cleanup must be a function');
+        cleanups.push(fn);},
+      // Zone-owned only (13,15,16): engine renderer/camera/cache never registered here.
+      registerResource(dispose,label){guard('register resource');
+        if(typeof dispose!=='function')throw new TypeError('resource dispose must be a function');
+        const r={dispose,disposed:false,label:label||'resource'};resources.push(r);return r;},
+      setTimeout(fn,ms){guard('set timer');
+        const t=setTimeout(()=>{timers.delete(t);
+          if(ctx.valid&&gen===generation&&state==='active'){try{fn();}catch(v){api._failUpdate(v);}}},ms);
+        timers.add(t);return t;},
+      setInterval(fn,ms){guard('set interval');
+        const t=setInterval(()=>{if(ctx.valid&&gen===generation&&state==='active'){try{fn();}catch(v){api._failUpdate(v);}}},ms);
+        intervals.add(t);return t;},
+      clearTimeout(t){timers.delete(t);clearTimeout(t);},
+      clearInterval(t){intervals.delete(t);clearInterval(t);},
+      _invalidate(){valid=false;},_ac:controller
+    };
+    return ctx;
   }
-
-  const api = {
-    locked: LOCKED,
-    get state() { return state; },
-    get generation() { return generation; },
-    get zone() { return zone; },
-    on: (event, fn) => add(engineListeners, event, fn),
-    listenerCount: () => count(engineListeners) + count(zoneListeners),
-    isStale: candidate => candidate !== generation,
-
-    async load(definition) {
-      if (state !== 'idle') throw new Error('overlap load rejected');
-      if (!definition || !definition.id || typeof definition.build !== 'function') {
-        throw new Error('zone contract {id,config,build,update,cleanup} required');
-      }
-      if (definition.config) {
-        for (const key of Object.keys(LOCKED)) {
-          if (key in definition.config) throw new Error('locked value override rejected: ' + key);
-        }
-      }
-
-      state = 'loading';
-      const currentGeneration = ++generation;
-      const controller = new AbortController();
-      const context = {
-        locked: LOCKED,
-        config: definition.config || {},
-        generation: currentGeneration,
-        signal: controller.signal,
-        _ac: controller,
-        on: (event, fn) => add(zoneListeners, event, fn),
-        registerCleanup: fn => {
-          if (typeof fn !== 'function') throw new TypeError('cleanup must be a function');
-          cleanups.push(fn);
-        },
-        setTimeout: (fn, ms) => {
-          const timer = setTimeout(() => {
-            timers.delete(timer);
-            if (currentGeneration === generation && state === 'active') fn();
-          }, ms);
-          timers.add(timer);
-          return timer;
-        }
-      };
-      zone = { def: definition, ctx: context };
-
-      try {
-        await definition.build(context);
-        if (context.signal.aborted || currentGeneration !== generation) {
-          throw new Error('zone load cancelled');
-        }
-        state = 'active';
-        return currentGeneration;
-      } catch (value) {
-        const primaryError = asError(value, 'Zone build failed');
-        controller.abort();
-        clearZoneResources();
-        const cleanupErrors = await runCleanups();
-        try {
-          if (definition.cleanup) await definition.cleanup(context);
-        } catch (cleanupValue) {
-          cleanupErrors.push(asError(cleanupValue, 'Zone cleanup failed'));
-        }
-        zone = null;
-        generation++;
-        state = cleanupErrors.length ? 'failed-cleanup' : 'idle';
-        if (cleanupErrors.length) {
-          throw aggregate('zone load failed and rollback reported cleanup errors',
-            [primaryError, ...cleanupErrors], { primaryError, cleanupErrors });
-        }
-        throw primaryError;
+  async function teardown(rec){
+    rec.ctx._ac.abort();rec.ctx._invalidate();clearRegistries();
+    const errors=await runCleanups();
+    try{if(rec.def.cleanup)await rec.def.cleanup(rec.ctx);}catch(v){errors.push(asError(v,'Zone cleanup failed'));}
+    return errors;
+  }
+  const api={
+    locked:LOCKED,
+    get state(){return state;},get generation(){return generation;},
+    get zone(){return activeZone;},get lastError(){return lastError;},
+    on:(e,fn)=>add(engineListeners,e,fn),emit,
+    listenerCount:()=>count(engineListeners)+count(zoneListeners),
+    isStale:c=>c!==generation,
+    diagnostics(){return{state,generation,
+      zoneId:activeZone?activeZone.def.id:(pendingZone?pendingZone.def.id:null),
+      listeners:api.listenerCount(),timers:timers.size+intervals.size,
+      cleanups:cleanups.length,resources:resources.filter(r=>!r.disposed).length,
+      lastError:lastError?lastError.message:null};},
+    async load(definition){
+      if(state==='shutdown')throw new Error('engine shut down; create a fresh engine');
+      if(state==='failed-cleanup')throw new Error('engine in failed-cleanup; diagnose and create a fresh engine');
+      if(state!=='idle')throw new Error('overlap load rejected');
+      validateDefinition(definition);
+      state='loading';
+      const gen=++generation,controller=new AbortController();
+      const ctx=makeContext(definition,gen,controller);
+      pendingZone={def:definition,ctx};
+      try{
+        await definition.build(ctx);
+        if(controller.signal.aborted||gen!==generation)throw new Error('zone load cancelled');
+        activeZone=pendingZone;pendingZone=null;state='active';lastError=null;
+        emit('zone-active',{id:definition.id,generation:gen});
+        return gen;
+      }catch(value){
+        const primary=asError(value,'Zone build failed');lastError=primary;
+        const rec=pendingZone;pendingZone=null;
+        const cleanupErrors=await teardown(rec);
+        generation++;state=cleanupErrors.length?'failed-cleanup':'idle';
+        emit('zone-failed',{id:definition.id,error:primary.message});
+        if(cleanupErrors.length)throw aggregate('zone load failed and rollback reported cleanup errors',[primary,...cleanupErrors],{primaryError:primary,cleanupErrors});
+        throw primary;
       }
     },
-
-    update(deltaSeconds) {
-      if (state === 'active' && zone.def.update) zone.def.update(deltaSeconds, zone.ctx);
+    update(dt){
+      if(state!=='active'||!activeZone||!activeZone.def.update)return;
+      try{activeZone.def.update(dt,activeZone.ctx);}catch(v){api._failUpdate(v);} // (12)
     },
-
-    async unload() {
-      if (state !== 'active') return false;
-      const current = zone;
-      state = 'unloading';
-      generation++;
-      current.ctx._ac.abort();
-      clearZoneResources();
-      const errors = await runCleanups();
-      try {
-        if (current.def.cleanup) await current.def.cleanup(current.ctx);
-      } catch (value) {
-        errors.push(asError(value, 'Zone cleanup failed'));
-      }
-      zone = null;
-      state = errors.length ? 'failed-cleanup' : 'idle';
-      if (errors.length) throw aggregate('cleanup errors during zone unload', errors);
+    _failUpdate(value){
+      const error=asError(value,'Zone update failed');lastError=error;
+      if(typeof opts.onError==='function'){try{opts.onError(error);}catch(_){}}
+      emit('zone-error',{error:error.message});
+      api.unload().catch(()=>{});
+    },
+    async unload(){
+      if(state!=='active'||!activeZone)return false;
+      const rec=activeZone;activeZone=null;state='unloading';generation++;
+      const errors=await teardown(rec);
+      state=errors.length?'failed-cleanup':'idle';
+      if(errors.length){lastError=aggregate('cleanup errors during zone unload',errors);throw lastError;}
+      emit('zone-unloaded',{id:rec.def.id});
       return true;
     },
-
-    cancelLoad() {
-      if (state === 'loading' && zone && zone.ctx) {
-        // Idempotent: repeated cancellation requests remain acknowledged while loading.
-        zone.ctx._ac.abort();
-        return true;
-      }
+    cancelLoad(){
+      if(state==='loading'&&pendingZone){pendingZone.ctx._ac.abort();return true;}
       return false;
     },
-
-    // Failed cleanup is intentionally terminal; create a fresh engine after diagnosis.
-    resetFailedCleanup() { return false; }
+    async shutdown(){ // (9)
+      if(state==='active')await api.unload();
+      if(state==='loading')api.cancelLoad();
+      engineListeners.clear();zoneListeners.clear();state='shutdown';return true;
+    },
+    resetFailedCleanup(){return false;}
   };
-
   return api;
 }
-
-if (typeof module !== 'undefined') module.exports = { createEngine, LOCKED };
-if (typeof window !== 'undefined') window.PatientZeroEngine = { createEngine, LOCKED };
+if(typeof module!=='undefined'&&module.exports)module.exports={createEngine,createTransitionQueue,LOCKED,validateConfig};
+if(typeof window!=='undefined')window.PatientZeroEngine={createEngine,createTransitionQueue,LOCKED};
