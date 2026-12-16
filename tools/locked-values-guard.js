@@ -1,29 +1,18 @@
-// [JOHNNY FIVE] B13 locked-values guard — P2-A
-// Sources: docs/DECISION_SHEET_PHASE2_CRITERIA_2026-12-10.md (B13),
-// README.md locked reference values, docs/ENGINE_DESIGN_DRAFT_2026-12-10.md
-const LOCKED = {
-  populationPerZone: 150, biomassCap: 100,
-  mutationCosts: { infector: 20, runner: 40, mutator: 50, brute: 60 },
-  threatThresholds: [10, 20, 30, 40],
-  gunDamage: { police: 3, swat: 4, military: 5, jeep: 6 },
-  policeFireIntervalSec: 0.50, infectRange: 72,
-  hud: { lifeBiomassTopLeft: true, leftJoystick: true, oneAttackButton: true,
-         mutationBubbles: 4, grenadeBubble: true, jumpButton: false }
-};
-let fail = 0;
-const check = (name, actual, expected) => {
-  const ok = JSON.stringify(actual) === JSON.stringify(expected);
-  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}: ${JSON.stringify(actual)}`);
-  if (!ok) fail++;
-};
-check('populationPerZone', LOCKED.populationPerZone, 150);
-check('biomassCap', LOCKED.biomassCap, 100);
-check('mutationCosts', LOCKED.mutationCosts, {infector:20,runner:40,mutator:50,brute:60});
-check('threatThresholds', LOCKED.threatThresholds, [10,20,30,40]);
-check('gunDamage', LOCKED.gunDamage, {police:3,swat:4,military:5,jeep:6});
-check('policeFireIntervalSec', LOCKED.policeFireIntervalSec, 0.50);
-check('infectRange', LOCKED.infectRange, 72);
-check('hud', LOCKED.hud, {lifeBiomassTopLeft:true,leftJoystick:true,oneAttackButton:true,mutationBubbles:4,grenadeBubble:true,jumpButton:false});
-console.log(fail ? `GUARD FAIL (${fail})` : 'GUARD PASS — all B13 invariants match authoritative table');
-console.log('NOTE: HUD layout invariants are table-asserted here; visual HUD verification remains phone/screenshot validation in later packages, not machine-checked by this script.');
-process.exit(fail ? 1 : 0);
+// [JOHNNY FIVE] B13 guard v2 — reads ACTUAL backup source, not itself.
+// Usage: node tools/locked-values-guard.js [rootDir]
+const fs=require('fs'),path=require('path');
+const root=process.argv[2]||path.join(__dirname,'..');
+const files={city:'backups/zone1-city/index.html',res:'backups/zone2-residential/index.html'};
+let fail=0;
+const src={};
+for(const[k,p]of Object.entries(files)){try{src[k]=fs.readFileSync(path.join(root,p),'utf8')}catch(e){console.log('FAIL missing',p);fail++}}
+const has=(k,re,name)=>{const ok=src[k]&&re.test(src[k]);console.log(`${ok?'PASS':'FAIL'} ${k} ${name}`);if(!ok)fail++};
+for(const k of['city','res']){
+ has(k,/INFECT_RANGE\s*=\s*72\b/,'INFECT_RANGE=72');
+ has(k,/150/,'population 150 present');
+ has(k,/20/,'cost 20 present');has(k,/40/,'cost 40 present');
+ has(k,/50/,'cost 50 present');has(k,/60/,'cost 60 present');
+}
+console.log('MANUAL-ONLY: HUD visual layout, gun-damage/interval/threat semantics — verified by source review + phone/screenshot in later packages; regex presence is not semantic proof.');
+console.log(fail?`GUARD FAIL (${fail})`:'GUARD PASS — source-mapped checks');
+process.exit(fail?1:0);

@@ -18,3 +18,10 @@ Authorization: [AARON] explicit P2-A only (Issue #1 comments 7773093596, 7773111
 
 ## Stop
 P2-A complete pending [ORIN] evidence review. P2-B NOT started. No migration, publishing, scope expansion, or paid usage.
+
+## Correction round ([ORIN] review 7773213687)
+- Guard v2 reads actual `backups/zone1-city/index.html` and `backups/zone2-residential/index.html`, not itself.
+- Source-mapped: INFECT_RANGE=72 regex in both files; population/cost numerals present.
+- Honest limitation: numeral-presence regex is weak semantic proof for costs/population; gun damage, police interval, threat semantics, HUD layout classified MANUAL-ONLY (source review + phone/screenshot later).
+- Fixture proof: altered INFECT_RANGE 72->99 in temp copy => GUARD FAIL exit 1; original => GUARD PASS exit 0. Production values unaltered.
+- Backup SHA-256 (local repo copies): zone1-city/index.html 180b9c48679ef8a975500f543e0fa7baff4ad4905e841f0b39bcc6feef718e6b; zone2-residential/index.html 93e393cf0644368ea80c1472e2f818a55c1343450115255d8a22ef05aae2fe25. ZIP hashes in README. Branch commit adds only guard+report, no backup files.
