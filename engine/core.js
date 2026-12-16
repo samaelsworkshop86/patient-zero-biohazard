@@ -156,9 +156,9 @@ function createEngine(options){
       if(state==='loading'&&pendingZone){pendingZone.ctx._ac.abort();return true;}
       return false;
     },
-    async shutdown(){ // (9)
-      if(state==='active')await api.unload();
-      if(state==='loading')api.cancelLoad();
+    async shutdown(){ state='shutdown'; generation++;
+      if(pendingZone)pendingZone.ctx._ac.abort();
+      try{await api.unload();}catch(e){}
       engineListeners.clear();zoneListeners.clear();state='shutdown';return true;
     },
     resetFailedCleanup(){return false;}
