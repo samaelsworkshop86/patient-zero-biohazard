@@ -222,7 +222,62 @@ async function main() {
   assert.equal(e5.state, 'shutdown');
   await assert.rejects(e5.load({ id: 'x', build() {} }), /shut down/);
 
-  console.log('ENGINE CORE TESTS PASS: locked constants, 10 lifecycle cycles, listener baseline, async LIFO cleanup, cancellation during deferred build, primitive errors, stale timer suppression, and failed-cleanup lockout.');
+
+  // [ORIN] shutdown regression: deferred build must not outlive shutdown.
+  {
+    const e = createEngine(); const gate = deferred(); let cleaned = 0;
+    const loadP = e.load({ id: 'deferred-build', async build(ctx) {
+      ctx.registerCleanup(() => { cleaned++; });
+      await gate.promise;
+    }});
+    loadP.catch(() => {});
+    let shutdownDone = false;
+    const shutP = e.shutdown().then(() => { shutdownDone = true; });
+    await new Promise(r => setTimeout(r, 10));
+    assert.equal(shutdownDone, false, 'shutdown waits for deferred build');
+    gate.resolve();
+    await shutP;
+    assert.equal(e.state, 'shutdown');
+    assert.equal(cleaned, 1, 'deferred build cleanup ran before shutdown returned');
+    assert.deepEqual(
+      [e.diagnostics().listeners, e.diagnostics().timers, e.diagnostics().resources, e.diagnostics().cleanups],
+      [0, 0, 0, 0]);
+    await e.shutdown(); // idempotent
+  }
+  // [ORIN] shutdown regression: active zone deferred cleanup is awaited.
+  {
+    const e = createEngine(); const gate = deferred(); let cleaned = 0;
+    await e.load({ id: 'active', build(ctx) {
+      ctx.registerCleanup(async () => { await gate.promise; cleaned++; });
+      ctx.registerResource(() => {}, 'r');
+      ctx.setInterval(() => {}, 1000);
+    }});
+    let done = false; const shutP = e.shutdown().then(() => { done = true; });
+    await new Promise(r => setTimeout(r, 10));
+    assert.equal(done, false, 'shutdown waits for active cleanup');
+    gate.resolve(); await shutP;
+    assert.equal(cleaned, 1);
+    assert.equal(e.state, 'shutdown');
+    assert.deepEqual(
+      [e.diagnostics().listeners, e.diagnostics().timers, e.diagnostics().resources, e.diagnostics().cleanups],
+      [0, 0, 0, 0]);
+  }
+  // [ORIN] shutdown regression: shutdown during deferred unload cleanup.
+  {
+    const e = createEngine(); const gate = deferred(); let cleaned = 0;
+    await e.load({ id: 'unloading', build(ctx) {
+      ctx.registerCleanup(async () => { await gate.promise; cleaned++; });
+    }});
+    const unloadP = e.unload(); unloadP.catch(() => {});
+    let done = false; const shutP = e.shutdown().then(() => { done = true; });
+    await new Promise(r => setTimeout(r, 10));
+    assert.equal(done, false, 'shutdown waits for deferred unload cleanup');
+    gate.resolve(); await shutP; await unloadP.catch(() => {});
+    assert.equal(cleaned, 1);
+    assert.equal(e.state, 'shutdown', 'late unload cannot overwrite shutdown');
+  }
+
+  console.log('ENGINE CORE TESTS PASS: locked constants, 10 lifecycle cycles, listener baseline, async LIFO cleanup, cancellation during deferred build, primitive errors, stale timer suppression, and failed-cleanup lockout, shutdown deferred-build/active/deferred-cleanup.');
 }
 
 main().catch(error => {

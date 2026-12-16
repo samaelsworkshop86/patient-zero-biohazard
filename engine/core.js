@@ -32,7 +32,7 @@ function createTransitionQueue(){
 }
 function createEngine(options){
   const opts=options||{};
-  let state='idle',generation=0,activeZone=null,pendingZone=null,lastError=null;
+  let state='idle',generation=0,activeZone=null,pendingZone=null,lastError=null,inflight=null,shutdownPromise=null;
   const engineListeners=new Map(),zoneListeners=new Map();
   let cleanups=[],resources=[];
   const timers=new Set(),intervals=new Set();
@@ -56,6 +56,7 @@ function createEngine(options){
       try{await r.dispose();}catch(v){errors.push(asError(v,'Resource dispose failed: '+r.label));}}
     return errors;
   }
+  function track(p){inflight=p;const clear=()=>{if(inflight===p)inflight=null;};p.then(clear,clear);return p;}
   function clearRegistries(){timers.forEach(clearTimeout);timers.clear();intervals.forEach(clearInterval);intervals.clear();zoneListeners.clear();}
   function makeContext(definition,gen,controller){
     let valid=true;
@@ -108,7 +109,8 @@ function createEngine(options){
       listeners:api.listenerCount(),timers:timers.size+intervals.size,
       cleanups:cleanups.length,resources:resources.filter(r=>!r.disposed).length,
       lastError:lastError?lastError.message:null};},
-    async load(definition){
+    load(definition){return track(api._load(definition));},
+    async _load(definition){
       if(state==='shutdown')throw new Error('engine shut down; create a fresh engine');
       if(state==='failed-cleanup')throw new Error('engine in failed-cleanup; diagnose and create a fresh engine');
       if(state!=='idle')throw new Error('overlap load rejected');
@@ -143,7 +145,8 @@ function createEngine(options){
       emit('zone-error',{error:error.message});
       api.unload().catch(()=>{});
     },
-    async unload(){
+    unload(){return track(api._unload());},
+    async _unload(){
       if(state!=='active'||!activeZone)return false;
       const rec=activeZone;activeZone=null;state='unloading';generation++;
       const errors=await teardown(rec);
@@ -156,10 +159,20 @@ function createEngine(options){
       if(state==='loading'&&pendingZone){pendingZone.ctx._ac.abort();return true;}
       return false;
     },
-    async shutdown(){ if(state==='shutdown')return true; const was=state; state='shutdown'; generation++;
-      if(pendingZone)pendingZone.ctx._ac.abort();
-      if(activeZone){const rec=activeZone;activeZone=null;try{await teardown(rec);}catch(e){}}
-      engineListeners.clear();zoneListeners.clear();state='shutdown';return true;
+    shutdown(){
+      if(shutdownPromise)return shutdownPromise;
+      shutdownPromise=(async()=>{
+        state='shutdown'; generation++;
+        if(pendingZone)pendingZone.ctx._ac.abort();
+        // Await any in-flight load/unload so deferred build/cleanup cannot
+        // finish after shutdown returns or overwrite the shutdown state.
+        if(inflight){try{await inflight;}catch(_){}}
+        if(activeZone){const rec=activeZone;activeZone=null;try{await teardown(rec);}catch(_){}}
+        if(pendingZone){const rec=pendingZone;pendingZone=null;try{await teardown(rec);}catch(_){}}
+        clearRegistries();cleanups=[];resources=[];
+        engineListeners.clear();zoneListeners.clear();state='shutdown';return true;
+      })();
+      return shutdownPromise;
     },
     resetFailedCleanup(){return false;}
   };

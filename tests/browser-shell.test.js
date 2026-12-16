@@ -9,12 +9,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const counters = { geometryDispose: 0, materialDispose: 0, renders: 0 };
+const counters = { geometryDispose: 0, materialDispose: 0, renders: 0, rendererDispose: 0, rafCancel: 0 };
 
 function makeElement(id) {
   return {
     id, textContent: '', listeners: {},
     addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); },
+    removeEventListener(type, fn) { this.listeners[type] = (this.listeners[type] || []).filter(f => f !== fn); },
     click() { (this.listeners.click || []).forEach(fn => fn({})); }
   };
 }
@@ -33,7 +34,7 @@ class Scene {
 }
 class WebGLRenderer {
   constructor() { this.info = { render: { calls: 1, triangles: 12 }, memory: { geometries: 1, textures: 0 } }; }
-  setPixelRatio() {} setSize() {}
+  setPixelRatio() {} setSize() {} dispose() { counters.rendererDispose++; }
   render() { counters.renders++; }
 }
 const THREE = {
@@ -48,14 +49,19 @@ const sandbox = {
   console, performance, setTimeout, clearTimeout, setInterval, clearInterval, AbortController,
   THREE,
   document: {
-    hidden: false,
+    hidden: false, listeners: {},
     getElementById: id => elements[id] || null,
-    addEventListener() {}
+    addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); },
+    removeEventListener(type, fn) { this.listeners[type] = (this.listeners[type] || []).filter(f => f !== fn); },
+    querySelectorAll(sel) { return sel === 'button' ? ['a','b','r','f','recover','pause'].map(id => elements[id]) : []; }
   },
   innerWidth: 800, innerHeight: 600, devicePixelRatio: 3,
   addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); },
-  requestAnimationFrame(fn) { rafCallback = fn; }
+  removeEventListener(type, fn) { windowListeners[type] = (windowListeners[type] || []).filter(f => f !== fn); },
+  requestAnimationFrame(fn) { rafCallback = fn; return 42; },
+  cancelAnimationFrame() { counters.rafCancel++; rafCallback = null; }
 };
+sandbox.cancelAnimationFrame = sandbox.cancelAnimationFrame;
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
@@ -109,7 +115,26 @@ async function main() {
   assert.equal(shell.scene.children.length, 1);
   assert.equal(shell.queue.pending, 0);
 
-  await shell.engine.shutdown();
-  console.log('BROWSER SHELL TESTS PASS (stubbed DOM/WebGL): script order, namespace, boot A, controls B/Reload/Failure/Recover, keyboard, rapid queued clicks, diagnostics. NOT a real Chromium/phone run.');
+  // [ORIN] actual shell shutdown: RAF, listeners, buttons, disposal counters.
+  const geoBefore = counters.geometryDispose, matBefore = counters.materialDispose;
+  await shell.shutdown();
+  await shell.shutdown(); // idempotent
+  assert.equal(shell.engine.state, 'shutdown');
+  assert.equal(shell.diagnostics().shellListeners, 0, 'all shell listeners removed');
+  assert.equal((windowListeners.keydown || []).length, 0);
+  assert.equal((windowListeners.resize || []).length, 0);
+  assert.equal((sandbox.document.listeners.visibilitychange || []).length, 0);
+  assert.equal((elements.c.listeners.pointerdown || []).length, 0);
+  assert.equal((elements.b.listeners.click || []).length, 0);
+  assert.ok(counters.rafCancel >= 1, 'RAF cancelled');
+  assert.equal(counters.rendererDispose, 1, 'renderer disposed exactly once');
+  assert.ok(counters.geometryDispose > geoBefore && counters.materialDispose > matBefore, 'zone geometry/material disposed');
+  assert.ok(['a','b','r','f','recover','pause'].every(id => elements[id].disabled), 'buttons disabled');
+  const d = shell.engine.diagnostics();
+  assert.deepEqual([d.listeners, d.timers, d.resources, d.cleanups], [0, 0, 0, 0]);
+  // Queued/keyboard actions after shutdown are no-ops.
+  keydown({ key: '2' }); elements.b.click(); await tick();
+  assert.equal(shell.engine.state, 'shutdown');
+  console.log('BROWSER SHELL TESTS PASS (stubbed DOM/WebGL): script order, namespace, boot A, controls B/Reload/Failure/Recover, keyboard, rapid queued clicks, diagnostics, shell shutdown RAF/listeners/buttons/disposal. NOT a real Chromium/phone run.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

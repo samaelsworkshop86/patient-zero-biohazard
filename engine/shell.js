@@ -36,26 +36,37 @@
   var queue = window.PatientZeroEngine.createTransitionQueue();
   var current = null, lastError = null, paused = false, contextLost = false, shut=false, rafId=0;
   var inputCount = 0, frames = 0, fps = 0, frameMs = 0, fpsWindowStart = performance.now();
+  var shellListeners = [];
+  function listen(target, type, fn) {
+    target.addEventListener(type, fn);
+    shellListeners.push({ target: target, type: type, fn: fn });
+  }
+  function removeShellListeners() {
+    shellListeners.forEach(function (l) {
+      if (l.target.removeEventListener) l.target.removeEventListener(l.type, l.fn);
+    });
+    shellListeners = [];
+  }
 
   function resize() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
   }
-  window.addEventListener('resize', resize);
-  window.addEventListener('orientationchange', resize);
+  listen(window, 'resize', resize);
+  listen(window, 'orientationchange', resize);
   resize();
 
   // Item 19: WebGL context loss/restoration.
-  canvas.addEventListener('webglcontextlost', function (e) {
+  listen(canvas, 'webglcontextlost', function (e) {
     e.preventDefault(); contextLost = true;
     if (statusEl) statusEl.textContent = 'WebGL context lost — waiting for restore…';
   });
-  canvas.addEventListener('webglcontextrestored', function () {
+  listen(canvas, 'webglcontextrestored', function () {
     contextLost = false; resize();
     if (statusEl) statusEl.textContent = 'WebGL context restored.';
   });
-  document.addEventListener('visibilitychange', function () {
+  listen(document, 'visibilitychange', function () {
     paused = document.hidden; // item 20: no work while hidden
   });
 
@@ -87,6 +98,7 @@
   // Item 6 + 21 + 25: every transition serialized through one queue + engine.
   function load(def) { if(shut) return Promise.resolve();
     return queue.enqueue(async function () {
+      if (shut) return;
       try {
         if (engine.state === 'active') await engine.unload();
         restoreBaseline();
@@ -100,7 +112,7 @@
       renderDiag();
     });
   }
-  function bind(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
+  function bind(id, fn) { var el = document.getElementById(id); if (el) listen(el, 'click', fn); }
   bind('a', function () { load(window.MockZones.A); });
   bind('b', function () { load(window.MockZones.B); });
   bind('r', function () { if (current) load(current); });
@@ -110,7 +122,8 @@
 
   // Item 26: one keyboard listener + one pointer listener for shell lifetime;
   // never re-registered per zone, so transitions cannot accumulate duplicates.
-  window.addEventListener('keydown', function (e) {
+  listen(window, 'keydown', function (e) {
+    if (shut) return;
     inputCount++;
     if (e.key === '1') load(window.MockZones.A);
     else if (e.key === '2') load(window.MockZones.B);
@@ -118,7 +131,7 @@
     else if (e.key === 'f' || e.key === 'F') load(window.MockZones.Fail);
     renderDiag();
   });
-  canvas.addEventListener('pointerdown', function () { inputCount++; renderDiag(); });
+  listen(canvas, 'pointerdown', function () { if (shut) return; inputCount++; renderDiag(); });
 
   // Items 23 + 24: observable transitions + real diagnostics.
   function renderDiag() {
@@ -156,5 +169,24 @@
   rafId=requestAnimationFrame(loop);
   load(window.MockZones.A);
   // Exposed for browser integration tests / manual inspection.
-  window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene, renderer: renderer, shutdown: async()=>{if(shut)return true;shut=true;paused=true;cancelAnimationFrame(rafId);document.querySelectorAll('button').forEach(b=>b.disabled=true);await engine.shutdown();if(audioContext&&audioContext.close)await audioContext.close();renderer.dispose&&renderer.dispose();return true;} };
+  var shutdownPromise = null;
+  function shellShutdown() {
+    if (shutdownPromise) return shutdownPromise;
+    shutdownPromise = (async function () {
+      shut = true; paused = true;
+      cancelAnimationFrame(rafId);
+      removeShellListeners();
+      if (document.querySelectorAll) document.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+      await engine.shutdown();
+      if (audioContext && audioContext.close && audioContext.state !== 'closed') await audioContext.close();
+      if (renderer.dispose) renderer.dispose();
+      if (renderer.forceContextLoss) { /* keep context for inspection; dispose is the contract */ }
+      current = null;
+      return true;
+    })();
+    return shutdownPromise;
+  }
+  window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene, renderer: renderer,
+    shutdown: shellShutdown,
+    diagnostics: function () { return { shut: shut, shellListeners: shellListeners.length, engine: engine.diagnostics() }; } };
 })();
