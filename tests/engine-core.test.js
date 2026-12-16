@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { createEngine, LOCKED, validateConfig } = require('../engine/core.js');
+const { createEngine, createAssetCache, LOCKED, validateConfig } = require('../engine/core.js');
 
 function deferred() {
   let resolve;
@@ -181,6 +181,37 @@ async function main() {
   const cyclicConfig = {}; cyclicConfig.self = cyclicConfig;
   assert.throws(() => validateConfig(cyclicConfig), /cyclic zone config/);
   assert.equal(e2.state, 'idle');
+
+  // Shared asset cache: one factory, reference-counted ownership, dispose at zero.
+  {
+    const cache = createAssetCache(); let factories = 0, disposals = 0;
+    const first = cache.acquire('shared-geometry', () => { factories++; return { id: 'g1' }; }, () => { disposals++; });
+    const second = cache.acquire('shared-geometry', () => { factories++; return { id: 'g2' }; }, () => { disposals++; });
+    assert.strictEqual(first.value, second.value);
+    assert.equal(factories, 1);
+    assert.deepEqual(cache.diagnostics(), { entries: 1, references: 2 });
+    assert.equal(first.release(), true);
+    assert.equal(disposals, 0, 'first owner cannot dispose an asset still held by second owner');
+    assert.deepEqual(cache.diagnostics(), { entries: 1, references: 1 });
+    assert.equal(second.release(), true);
+    assert.equal(disposals, 1, 'last owner disposes shared asset exactly once');
+    assert.equal(second.release(), false, 'lease release is idempotent');
+    assert.deepEqual(cache.diagnostics(), { entries: 0, references: 0 });
+  }
+  // Zone-owned shared-asset lease is automatically released on unload.
+  {
+    const e = createEngine(); let disposed = 0;
+    await e.load({ id: 'asset-lease', build(ctx) {
+      const lease = ctx.acquireAsset('zone-texture', () => ({ texture: true }), () => { disposed++; });
+      assert.equal(lease.value.texture, true);
+    }});
+    assert.deepEqual(e.diagnostics().sharedAssets, { entries: 1, references: 1 });
+    await e.unload();
+    assert.deepEqual(e.diagnostics().sharedAssets, { entries: 0, references: 0 });
+    assert.equal(disposed, 1);
+    await e.shutdown();
+  }
+
   // Stale context + safe unsubscribe + interval teardown (9, 10, 11).
   let staleCtx, unsub, intervalRuns = 0;
   await e2.load({ id: 'stale', build(ctx) {

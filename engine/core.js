@@ -46,6 +46,53 @@ function validateDefinition(d){
   if(d.cleanup!==undefined&&typeof d.cleanup!=='function')throw new TypeError('zone '+d.id+': cleanup must be a function');
   validateConfig(d.config);
 }
+function createAssetCache(){
+  const entries=new Map();
+  function acquire(key,factory,dispose){
+    if(typeof key!=='string'||!key.trim())throw new TypeError('asset cache key must be a non-empty string');
+    if(typeof factory!=='function')throw new TypeError('asset cache factory must be a function');
+    let entry=entries.get(key);
+    if(!entry){
+      const value=factory();
+      entry={value,refs:0,dispose:typeof dispose==='function'?()=>dispose(value):null,disposed:false};
+      entries.set(key,entry);
+    }
+    entry.refs++;
+    let released=false;
+    return {
+      key,
+      value:entry.value,
+      release(){
+        if(released)return false;
+        released=true;
+        if(entry.disposed)return false;
+        entry.refs=Math.max(0,entry.refs-1);
+        if(entry.refs===0){
+          if(entries.get(key)===entry)entries.delete(key);
+          entry.disposed=true;
+          if(entry.dispose)entry.dispose();
+        }
+        return true;
+      }
+    };
+  }
+  function diagnostics(){
+    let references=0;
+    entries.forEach(entry=>{references+=entry.refs;});
+    return {entries:entries.size,references};
+  }
+  function clear(){
+    const errors=[];
+    for(const [key,entry] of entries){
+      entries.delete(key);
+      if(entry.disposed)continue;
+      entry.disposed=true;
+      if(entry.dispose){try{entry.dispose();}catch(v){errors.push(asError(v,'Shared asset dispose failed: '+key));}}
+    }
+    return errors;
+  }
+  return {acquire,diagnostics,clear};
+}
 // Item 6: serialize shell transitions; failure never blocks later requests.
 function createTransitionQueue(){
   let chain=Promise.resolve(),pending=0;const drainWaiters=[];
@@ -58,6 +105,7 @@ function createTransitionQueue(){
 }
 function createEngine(options){
   const opts=options||{};
+  const assetCache=createAssetCache();
   let state='idle',generation=0,activeZone=null,pendingZone=null,lastError=null,inflight=null,inflightKind=null,shutdownPromise=null;
   const engineListeners=new Map(),zoneListeners=new Map();
   let cleanups=[],resources=[];
@@ -93,6 +141,12 @@ function createEngine(options){
     const ctx={
       locked:LOCKED,
       config:deepFreeze(JSON.parse(JSON.stringify(definition.config||{}))),
+      acquireAsset(key,factory,dispose){
+        guard('acquire shared asset');
+        const lease=assetCache.acquire(key,factory,dispose);
+        cleanups.push(()=>lease.release());
+        return lease;
+      },
       generation:gen,signal:controller.signal,
       get valid(){return valid&&!controller.signal.aborted;},
       on(event,fn){guard('subscribe');return add(zoneListeners,event,fn);},
@@ -134,7 +188,7 @@ function createEngine(options){
       zoneId:activeZone?activeZone.def.id:(pendingZone?pendingZone.def.id:null),
       listeners:api.listenerCount(),timers:timers.size+intervals.size,
       cleanups:cleanups.length,resources:resources.filter(r=>!r.disposed).length,
-      lastError:lastError?lastError.message:null};},
+      lastError:lastError?lastError.message:null,sharedAssets:assetCache.diagnostics()};},
     load(definition){return track(api._load(definition),'load');},
     async _load(definition){
       if(state==='shutdown')throw new Error('engine shut down; create a fresh engine');
@@ -216,6 +270,7 @@ function createEngine(options){
           try{errors.push(...await teardown(rec));}catch(v){collect(v);}}
         // Any disposers registered outside a zone record are still attempted.
         try{errors.push(...await runCleanups());}catch(v){collect(v);}
+        assetCache.clear().forEach(collect);
         clearRegistries();
         engineListeners.clear();zoneListeners.clear();state='shutdown';
         if(errors.length){
@@ -230,5 +285,5 @@ function createEngine(options){
   };
   return api;
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={createEngine,createTransitionQueue,LOCKED,validateConfig};
+if(typeof module!=='undefined'&&module.exports)module.exports={createEngine,createTransitionQueue,createAssetCache,LOCKED,validateConfig};
 if(typeof window!=='undefined')window.PatientZeroEngine={createEngine,createTransitionQueue,LOCKED};
