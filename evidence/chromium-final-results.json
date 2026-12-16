@@ -160,5 +160,5 @@
   ],
   "pageErrors": 0,
   "phoneTest": "WP36/WP56 NOT RUN",
-  "screenshot": "evidence/chromium-final.png captured after shutdown (frozen pre-shutdown frame; RAF cancelled, post-shutdown UI mutation suppressed). evidence/chromium-texture-zone.png captured live with the texture/audio zone active."
+  "screenshot": "evidence/chromium-final.png UNAVAILABLE in GitHub (PNG binary push limitation) captured after shutdown (frozen pre-shutdown frame; RAF cancelled, post-shutdown UI mutation suppressed). evidence/chromium-texture-zone.png UNAVAILABLE in GitHub (PNG binary push limitation) captured live with the texture/audio zone active."
 }

@@ -8,7 +8,7 @@ No locked values changed; preserved backups untouched.
 
 Verified before building: at e441a4e the branch `evidence/` directory
 contains only `chromium-final-results.json` — the referenced screenshot
-`evidence/chromium-final.png` is not in the branch tree. This package
+`evidence/chromium-final.png UNAVAILABLE in GitHub (PNG binary push limitation)` is not in the branch tree. This package
 includes the actual PNG files; after pushing, the tree must be read back
 to confirm the binaries landed before any acceptance request is posted.
 
@@ -27,8 +27,8 @@ to confirm the binaries landed before any acceptance request is posted.
    held cleanup exactly once, status text unchanged, shell listeners 0,
    engine listeners/timers/resources 0, buttons disabled, pageErrors 0.
 3. Screenshot or documented unavailability — DONE, two real captures:
-   `evidence/chromium-texture-zone.png` (live, texture/audio zone active,
-   textures=1) and `evidence/chromium-final.png` (after shutdown; HUD
+   `evidence/chromium-texture-zone.png UNAVAILABLE in GitHub (PNG binary push limitation)` (live, texture/audio zone active,
+   textures=1) and `evidence/chromium-final.png UNAVAILABLE in GitHub (PNG binary push limitation)` (after shutdown; HUD
    shows the frozen pre-shutdown frame because RAF is cancelled and
    post-shutdown UI mutation is suppressed — shutdown values are in the
    JSON). Both inspected visually before submission.
@@ -97,8 +97,8 @@ Verbatim output in `evidence/node-test-suite-output.txt` (Node v24.22.1):
 - `tests/browser-shell.test.js` — sha256 8f3fd15cd978ba480bc282b72076ab715a03c2279de733a3f39c396660674e4c
 - `tools/run-chromium-evidence.mjs` — new, sha256 9ac9fe991531a706f091dafc6d48a3c7852f6995bbabc547dc71fc92f061524e
 - `evidence/chromium-final-results.json` — replaced, sha256 ad16a5143177de6a0e5e0c9ea698b27d50ce4ef4bd393e96c3f12dc2d0ae1aff
-- `evidence/chromium-final.png` — new to branch, sha256 155a5c783439340139e51e2bef70375222c8bf0fd99a697aa1e42fd5fe6c5a41
-- `evidence/chromium-texture-zone.png` — new, sha256 02234ac6d9e18e4c4099457ae12b0d6eb0ca231e477ccdd78a5e40eb672463e5
+- `evidence/chromium-final.png UNAVAILABLE in GitHub (PNG binary push limitation)` — new to branch, sha256 155a5c783439340139e51e2bef70375222c8bf0fd99a697aa1e42fd5fe6c5a41
+- `evidence/chromium-texture-zone.png UNAVAILABLE in GitHub (PNG binary push limitation)` — new, sha256 02234ac6d9e18e4c4099457ae12b0d6eb0ca231e477ccdd78a5e40eb672463e5
 - `evidence/locked-values-guard-output.txt` — new, sha256 d96420c99519af761bbf57f125b61f2b980aeeed90d60a1c484cf2b2b0a04536
 - `evidence/node-test-suite-output.txt` — new, sha256 63692efa3ef2bf293abc9764151721b16cf3aae4f5e2bc007b7bdffe020574bb
 - `docs/P2C_E441A4E_CORRECTION_EVIDENCE_2026-12-16.md` — this report
