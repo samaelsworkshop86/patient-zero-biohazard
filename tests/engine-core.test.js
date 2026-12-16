@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { createEngine, LOCKED } = require('../engine/core.js');
+const { createEngine, LOCKED, validateConfig } = require('../engine/core.js');
 
 function deferred() {
   let resolve;
@@ -174,6 +174,12 @@ async function main() {
   await assert.rejects(e2.load({ id: 'x', config: 'nope', build() {} }), /plain object/);
   await assert.rejects(e2.load({ id: 'x', config: { nested: { brute: 1 } }, build() {} }), /locked value override/);
   await assert.rejects(e2.load({ id: 'x', config: { brutal: 60 }, build() {} }), /locked value override/);
+  assert.throws(() => validateConfig({ presentation: [{ population: 99 }] }), /locked value override/);
+  assert.throws(() => validateConfig({ presentation: [[{ brute: 1 }]] }), /locked value override/);
+  assert.throws(() => validateConfig(Object.assign(Object.create({ inherited: true }), { safe: true })), /plain object/);
+  assert.throws(() => validateConfig({ custom: new Date() }), /plain object/);
+  const cyclicConfig = {}; cyclicConfig.self = cyclicConfig;
+  assert.throws(() => validateConfig(cyclicConfig), /cyclic zone config/);
   assert.equal(e2.state, 'idle');
   // Stale context + safe unsubscribe + interval teardown (9, 10, 11).
   let staleCtx, unsub, intervalRuns = 0;

@@ -1,0 +1,70 @@
+name: P2-C acceptance gate
+
+on:
+  push:
+    branches:
+      - engine/phase2-foundation
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p2c-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  p2c:
+    name: Lifecycle, locked-values, and real Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Run engine lifecycle suite
+        run: node tests/engine-core.test.js
+
+      - name: Run browser-shell stub suite
+        run: node tests/browser-shell.test.js
+
+      - name: Run mock-zone integration suite
+        run: node tests/b11-mock.test.js
+
+      - name: Run immutable backup locked-values guard
+        run: node tools/locked-values-guard.js "$GITHUB_WORKSPACE"
+
+      - name: Install Chromium and system dependencies
+        run: npx --yes playwright install --with-deps chromium
+
+      - name: Locate Chromium executable
+        shell: bash
+        run: |
+          CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome -perm -u+x | head -n 1)"
+          test -n "$CHROME_PATH"
+          echo "CHROME=$CHROME_PATH" >> "$GITHUB_ENV"
+          "$CHROME_PATH" --version
+
+      - name: Run real headless Chromium lifecycle evidence
+        run: node tools/run-chromium-evidence.mjs "$GITHUB_SHA"
+
+      - name: Preserve test evidence artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2c-evidence-${{ github.sha }}
+          if-no-files-found: warn
+          path: |
+            evidence/chromium-final-results.json
+            evidence/chromium-final.png
+            evidence/chromium-texture-zone.png

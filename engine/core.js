@@ -6,14 +6,36 @@ function asError(v,label){if(v instanceof Error)return v;const e=new Error((labe
 function aggregate(m,errs,props){const e=new AggregateError(errs,m);if(props)Object.assign(e,props);return e;}
 const LOCKED=deepFreeze({population:150,biomassCap:100,costs:{infector:20,runner:40,mutator:50,brute:60},threat:[10,20,30,40],infectRange:72,gunDamage:{police:3,swat:4,military:5,jeep:6},policeFireIntervalSec:0.50});
 const FORBIDDEN=new Set(['population','biomassCap','biomass','bioMax','BIO_MAX','costs','COSTS','threat','threatStages','infectRange','INFECT_RANGE','gunDamage','policeFireIntervalSec','policeInterval','infector','runner','mutator','brute','brutal','locked','__proto__','constructor','prototype']);
-function validateConfig(config,path){
+function validateConfig(config,path,stack){
   if(config===undefined)return {};
-  if(!config||typeof config!=='object'||Array.isArray(config))throw new TypeError('zone config must be a plain object'+(path?' at '+path:''));
-  for(const k of Object.keys(config)){
-    if(FORBIDDEN.has(k))throw new Error('locked value override rejected: '+(path?path+'.':'')+k);
-    const v=config[k];
-    if(v&&typeof v==='object'&&!Array.isArray(v))validateConfig(v,(path?path+'.':'')+k);
+  const at=path||'';
+  if(!config||typeof config!=='object'||Array.isArray(config)||
+     (Object.getPrototypeOf(config)!==Object.prototype&&Object.getPrototypeOf(config)!==null)){
+    throw new TypeError('zone config must be a plain object'+(at?' at '+at:''));
   }
+  const active=stack||new WeakSet();
+  if(active.has(config))throw new TypeError('cyclic zone config rejected'+(at?' at '+at:''));
+  active.add(config);
+  for(const k of Object.keys(config)){
+    if(FORBIDDEN.has(k))throw new Error('locked value override rejected: '+(at?at+'.':'')+k);
+    const v=config[k], child=(at?at+'.':'')+k;
+    if(Array.isArray(v)){
+      if(active.has(v))throw new TypeError('cyclic zone config rejected at '+child);
+      active.add(v);
+      for(let i=0;i<v.length;i++){
+        const item=v[i], itemPath=child+'['+i+']';
+        if(Array.isArray(item)){
+          validateConfig({__arrayProbe:item},itemPath,active);
+        }else if(item&&typeof item==='object'){
+          validateConfig(item,itemPath,active);
+        }
+      }
+      active.delete(v);
+    }else if(v&&typeof v==='object'){
+      validateConfig(v,child,active);
+    }
+  }
+  active.delete(config);
   return config;
 }
 function validateDefinition(d){
