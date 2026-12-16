@@ -26,17 +26,17 @@ function createEngine(){
    catch(e){ac.abort();timers.forEach(clearTimeout);timers.clear();zoneListeners.clear();const errs=runCleanups();try{if(z.cleanup)await z.cleanup(ctx)}catch(ce){errs.push(ce)}zone=null;state=errs.length?'failed-cleanup':'idle';generation++;if(errs.length)e.cleanupErrors=errs;throw e}
   },
   update(dt){if(state==='active'&&zone.def.update)zone.def.update(dt,zone.ctx)},
-  unload(){
+  async unload(){
    if(state!=='active')return false;
    const z=zone;state='unloading';generation++;if(z.ctx._ac)z.ctx._ac.abort();
    timers.forEach(clearTimeout);timers.clear();zoneListeners.clear();
    const errs=runCleanups();
-   try{if(z.def.cleanup)z.def.cleanup(z.ctx)}catch(e){errs.push(e)}
+   try{if(z.def.cleanup)await z.def.cleanup(z.ctx)}catch(e){errs.push(e)}
    zone=null;state=errs.length?'failed-cleanup':'idle';
    if(errs.length)throw new Error('cleanup errors: '+errs.map(e=>e.message).join('; '));
    return true;
   },
-  resetFailedCleanup(){if(state==='failed-cleanup'){state='idle';return true}return false}
+  resetFailedCleanup(){return false} /* unsafe reset removed: recreate engine after failed-cleanup */
  };
  return api;
 }

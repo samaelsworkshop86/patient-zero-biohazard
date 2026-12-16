@@ -5,3 +5,6 @@ Test PASS output in commit message/comment. Stop [ORIN] review before P2-C/full 
 
 ## Seven-blocker round ([ORIN] 138d158, [AARON] go)
 1 Rollback errors -> failed-cleanup + cleanupErrors. 2 Zone cleanup called after failed build. 3 Async build awaited, abort check. 4 AbortController signal in ctx, aborted on unload/failure, timers cancelled. 5 LOCKED gunDamage 3/4/5/6 + policeFireIntervalSec 0.50 frozen. 6 Async/timer/locked tests added PASS. 7 resetFailedCleanup() recovery defined.
+
+## Final blockers round ([ORIN] 231fa42)
+Async unload awaited cleanup, unsafe reset removed (recreate engine), tests awaited rejects. Command node tests/engine-core.test.js, Node v24.22.1, PASS exit0. Browser/device/FPS NOT RUN. Next after acceptance: browser shell, mock A/B, B11, City adapter then Residential only; Military/BioCorp not started per [AARON].
