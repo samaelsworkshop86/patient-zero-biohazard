@@ -160,5 +160,15 @@
   ],
   "pageErrors": 0,
   "phoneTest": "WP36/WP56 NOT RUN",
-  "screenshot": "evidence/chromium-final.png UNAVAILABLE in GitHub (PNG binary push limitation) captured after shutdown (frozen pre-shutdown frame; RAF cancelled, post-shutdown UI mutation suppressed). evidence/chromium-texture-zone.png UNAVAILABLE in GitHub (PNG binary push limitation) captured live with the texture/audio zone active."
+  "screenshot": "PNG screenshots are NOT COMMITTED in this GitHub branch (confirmed by tree readback). Johnny Five reported local captures, but ORIN cannot independently inspect or verify those images from GitHub; no visual review claim is made.",
+  "screenshotEvidence": {
+    "status": "not_committed",
+    "files": [
+      "evidence/chromium-final.png",
+      "evidence/chromium-texture-zone.png"
+    ],
+    "githubTreePresence": false,
+    "localCaptureClaim": "reported by Johnny Five; not independently verifiable from this repository",
+    "orinVisualReview": "NOT PERFORMED — image files are unavailable in GitHub"
+  }
 }
