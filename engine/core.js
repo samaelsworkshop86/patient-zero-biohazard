@@ -1,23 +1,42 @@
-// [JOHNNY FIVE] P2-B engine core — plain JS, no build, no dependencies.
-// Shared core for all zones; zone config supplies per-zone values.
+// [JOHNNY FIVE] P2-B corrected engine core — plain JS, no build/deps.
 'use strict';
-const LOCKED={population:150,biomassCap:100,costs:{infector:20,runner:40,mutator:50,brute:60},threat:[10,20,30,40],infectRange:72};
-function createEngine(config){
- const cfg=Object.assign({},LOCKED,config||{});
+function deepFreeze(o){Object.values(o).forEach(v=>{if(v&&typeof v==='object')deepFreeze(v)});return Object.freeze(o)}
+const LOCKED=deepFreeze({population:150,biomassCap:100,costs:{infector:20,runner:40,mutator:50,brute:60},threat:[10,20,30,40],infectRange:72});
+function createEngine(){
  let state='idle',generation=0,zone=null;
- const listeners=new Map();
- return{
-  config:cfg,
-  get state(){return state},get generation(){return generation},get zone(){return zone},
-  on(ev,fn){if(!listeners.has(ev))listeners.set(ev,new Set());listeners.get(ev).add(fn);return()=>listeners.get(ev).delete(fn)},
-  emit(ev,data){(listeners.get(ev)||[]).forEach(fn=>fn(data))},
-  listenerCount(){let n=0;listeners.forEach(s=>n+=s.size);return n},
-  load(z){if(state==='loading'||state==='active')throw new Error('overlap load rejected');
+ const engineListeners=new Map(),zoneListeners=new Map(),cleanups=[],timers=new Set();
+ const add=(map,ev,fn)=>{if(!map.has(ev))map.set(ev,new Set());map.get(ev).add(fn);return()=>map.get(ev).delete(fn)};
+ const count=map=>{let n=0;map.forEach(s=>n+=s.size);return n};
+ function runCleanups(){const errs=[];while(cleanups.length){try{cleanups.pop()()}catch(e){errs.push(e)}}return errs}
+ const api={
+  locked:LOCKED,get state(){return state},get generation(){return generation},get zone(){return zone},
+  on:(ev,fn)=>add(engineListeners,ev,fn),
+  listenerCount:()=>count(engineListeners)+count(zoneListeners),
+  isStale:g=>g!==generation,
+  load(z){
+   if(state!=='idle')throw new Error('overlap load rejected');
+   if(!z||!z.id||typeof z.build!=='function')throw new Error('zone contract {id,config,build,update,cleanup} required');
+   if(z.config)for(const k of Object.keys(LOCKED))if(k in z.config)throw new Error('locked value override rejected: '+k);
    state='loading';const gen=++generation;
-   try{if(!z||!z.id)throw new Error('zone id required');zone=z;if(z.init)z.init(this);state='active';this.emit('loaded',{zone:z.id,generation:gen});return gen}
-   catch(e){state='idle';zone=null;throw e}},
-  unload(){if(state!=='active')return false;const z=zone;zone=null;state='idle';generation++;if(z&&z.dispose)z.dispose(this);this.emit('unloaded',{zone:z&&z.id});return true},
-  isStale(gen){return gen!==generation}
+   const ctx={locked:LOCKED,config:z.config||{},generation:gen,
+    on:(ev,fn)=>add(zoneListeners,ev,fn),
+    registerCleanup:fn=>cleanups.push(fn),
+    setTimeout:(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(gen===generation&&state==='active')fn()},ms);timers.add(t);return t}};
+   try{z.build(ctx);zone={def:z,ctx};state='active';return gen}
+   catch(e){timers.forEach(clearTimeout);timers.clear();zoneListeners.clear();runCleanups();zone=null;state='idle';generation++;throw e}
+  },
+  update(dt){if(state==='active'&&zone.def.update)zone.def.update(dt,zone.ctx)},
+  unload(){
+   if(state!=='active')return false;
+   const z=zone;state='unloading';generation++;
+   timers.forEach(clearTimeout);timers.clear();zoneListeners.clear();
+   const errs=runCleanups();
+   try{if(z.def.cleanup)z.def.cleanup(z.ctx)}catch(e){errs.push(e)}
+   zone=null;state=errs.length?'failed-cleanup':'idle';
+   if(errs.length)throw new Error('cleanup errors: '+errs.map(e=>e.message).join('; '));
+   return true;
+  }
  };
+ return api;
 }
 if(typeof module!=='undefined')module.exports={createEngine,LOCKED};
