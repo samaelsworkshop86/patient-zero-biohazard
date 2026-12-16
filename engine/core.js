@@ -7,7 +7,7 @@ function createEngine(){
  const engineListeners=new Map(),zoneListeners=new Map(),cleanups=[],timers=new Set();
  const add=(map,ev,fn)=>{if(!map.has(ev))map.set(ev,new Set());map.get(ev).add(fn);return()=>map.get(ev).delete(fn)};
  const count=map=>{let n=0;map.forEach(s=>n+=s.size);return n};
- function runCleanups(){const errs=[];while(cleanups.length){try{cleanups.pop()()}catch(e){errs.push(e)}}return errs}
+ async function runCleanups(){const errs=[];while(cleanups.length){try{await cleanups.pop()()}catch(e){errs.push(e)}}return errs}
  const api={
   locked:LOCKED,get state(){return state},get generation(){return generation},get zone(){return zone},
   on:(ev,fn)=>add(engineListeners,ev,fn),
@@ -17,25 +17,26 @@ function createEngine(){
    if(state!=='idle')throw new Error('overlap load rejected');
    if(!z||!z.id||typeof z.build!=='function')throw new Error('zone contract {id,config,build,update,cleanup} required');
    if(z.config)for(const k of Object.keys(LOCKED))if(k in z.config)throw new Error('locked value override rejected: '+k);
-   state='loading';const gen=++generation;
+   state='loading';const gen=++generation;zone={def:z,ctx:null};
    const ac=new AbortController();const ctx={locked:LOCKED,config:z.config||{},generation:gen,signal:ac.signal,_ac:ac,
     on:(ev,fn)=>add(zoneListeners,ev,fn),
     registerCleanup:fn=>cleanups.push(fn),
     setTimeout:(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(gen===generation&&state==='active')fn()},ms);timers.add(t);return t}};
-   try{await z.build(ctx);if(ctx.signal.aborted)throw new Error('build aborted');zone={def:z,ctx};state='active';return gen}
-   catch(e){ac.abort();timers.forEach(clearTimeout);timers.clear();zoneListeners.clear();const errs=runCleanups();try{if(z.cleanup)await z.cleanup(ctx)}catch(ce){errs.push(ce)}zone=null;state=errs.length?'failed-cleanup':'idle';generation++;if(errs.length)e.cleanupErrors=errs;throw e}
+   zone.ctx=ctx;try{await z.build(ctx);if(ctx.signal.aborted)throw new Error('build aborted');zone={def:z,ctx};state='active';return gen}
+   catch(e){ac.abort();timers.forEach(clearTimeout);timers.clear();zoneListeners.clear();const errs=await runCleanups();try{if(z.cleanup)await z.cleanup(ctx)}catch(ce){errs.push(ce)}zone=null;state=errs.length?'failed-cleanup':'idle';generation++;if(errs.length&&e&&typeof e==='object')e.cleanupErrors=errs;throw e}
   },
   update(dt){if(state==='active'&&zone.def.update)zone.def.update(dt,zone.ctx)},
   async unload(){
    if(state!=='active')return false;
    const z=zone;state='unloading';generation++;if(z.ctx._ac)z.ctx._ac.abort();
    timers.forEach(clearTimeout);timers.clear();zoneListeners.clear();
-   const errs=runCleanups();
+   const errs=await runCleanups();
    try{if(z.def.cleanup)await z.def.cleanup(z.ctx)}catch(e){errs.push(e)}
    zone=null;state=errs.length?'failed-cleanup':'idle';
    if(errs.length)throw new Error('cleanup errors: '+errs.map(e=>e.message).join('; '));
    return true;
   },
+  cancelLoad(){if(state==='loading'&&zone&&zone.ctx&&zone.ctx._ac){zone.ctx._ac.abort();return true}return false},
   resetFailedCleanup(){return false} /* unsafe reset removed: recreate engine after failed-cleanup */
  };
  return api;
