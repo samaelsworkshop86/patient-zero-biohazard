@@ -13,3 +13,5 @@
  function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(engine.update)engine.update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}
  requestAnimationFrame(loop);load(MockZones.A);
 })();
+// Diagnostic HUD + input: keys 1/2/R/F load zones; status shows state/listeners
+addEventListener('keydown',e=>{const s=document.getElementById('status');if(s)s.textContent+=' key='+e.key});
