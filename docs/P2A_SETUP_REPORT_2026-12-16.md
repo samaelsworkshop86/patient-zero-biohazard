@@ -25,3 +25,8 @@ P2-A complete pending [ORIN] evidence review. P2-B NOT started. No migration, pu
 - Honest limitation: numeral-presence regex is weak semantic proof for costs/population; gun damage, police interval, threat semantics, HUD layout classified MANUAL-ONLY (source review + phone/screenshot later).
 - Fixture proof: altered INFECT_RANGE 72->99 in temp copy => GUARD FAIL exit 1; original => GUARD PASS exit 0. Production values unaltered.
 - Backup SHA-256 (local repo copies): zone1-city/index.html 180b9c48679ef8a975500f543e0fa7baff4ad4905e841f0b39bcc6feef718e6b; zone2-residential/index.html 93e393cf0644368ea80c1472e2f818a55c1343450115255d8a22ef05aae2fe25. ZIP hashes in README. Branch commit adds only guard+report, no backup files.
+
+## Correction v3 ([ORIN] complete checklist 7773622170)
+Automated exact declarations both zones: `var COSTS = { infector: 20, runner: 40, brutal: 60, mutator: 50 };` (City line 5197, Residential 7028), `var BIO_MAX = 100;` (5198/7029), `var INFECT_RANGE = 72;` (5199/7030). Guard PASS original; negative fixtures COSTS/BIO_MAX/INFECT_RANGE each altered => exit 1.
+Manual audit: population 150 — City HUD/guide lines 157/247/258 exact 150; threat labels line 7263 City / 9624 Residential, thresholds 10/20/30/40 per decision sheet (no single stable declaration found, manual); police gun line 272 guide 0.50s/3 damage, SWAT 4/military 5/jeep 6 per locked docs (manual source review); HUD buttons/costs in markup lines 185+ City, layout phone/screenshot manual.
+Hashes same command `sha256sum backups/*/index.html`: City 180b9c48679ef8a975500f543e0fa7baff4ad4905e841f0b39bcc6feef718e6b, Residential 93e393cf0644368ea80c1472e2f818a55c1343450115255d8a22ef05aae2fe25. Branch commits modify only guard+report, backup files unchanged in diff.
