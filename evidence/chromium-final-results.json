@@ -160,5 +160,45 @@
   ],
   "pageErrors": 0,
   "phoneTest": "WP36/WP56 NOT RUN",
-  "screenshot": "evidence/chromium-final.png committed in 2353bf3, visually verified by Orin captured after shutdown (frozen pre-shutdown frame; RAF cancelled, post-shutdown UI mutation suppressed). evidence/chromium-texture-zone.png committed in 2353bf3, visually verified by Orin captured live with the texture/audio zone active."
+  "screenshot": "evidence/chromium-final.png committed in 2353bf3, visually verified by Orin captured after shutdown (frozen pre-shutdown frame; RAF cancelled, post-shutdown UI mutation suppressed). evidence/chromium-texture-zone.png committed in 2353bf3, visually verified by Orin captured live with the texture/audio zone active.",
+  "screenshotEvidence": {
+    "status": "committed",
+    "commit": "2353bf335919ee9188bfa938065145531df4945b",
+    "githubTreePresence": true,
+    "files": [
+      {
+        "path": "evidence/chromium-final.png",
+        "gitBlob": "3306a9c8549c1c34f8734e71520e605dd0d35f00",
+        "bytes": 32693,
+        "capture": "after shutdown; frozen pre-shutdown frame as described in the test report"
+      },
+      {
+        "path": "evidence/chromium-texture-zone.png",
+        "gitBlob": "0d0a751ea6c6ea2b2735c6989b5e0cc3a16ffaad",
+        "bytes": 32999,
+        "capture": "live texture/audio zone"
+      }
+    ],
+    "repositoryPresenceVerifiedBy": "ORIN recursive Git tree read at reviewed branch head 924b474c41e2dc250fb477bfb760e8ff527ab083",
+    "visualReview": "Prior review recorded; this correction verifies GitHub file presence and metadata, not a new visual acceptance test."
+  },
+  "sourceProvenance": {
+    "testedRuntimeSourceCommit": "e441a4e55db851aa580e58092fef88a9fc0e2104",
+    "currentBranchHeadAtReview": "924b474c41e2dc250fb477bfb760e8ff527ab083",
+    "runtimeSourceGitTreeComparison": "The Git blob IDs for index.html, engine/core.js, engine/shell.js, engine/three.min.js, and zones/mock.js match between e441a4e and the reviewed branch head.",
+    "subsequentChanges": "Evidence, test harness/runner, screenshots, and documentation; no changes to the five runtime source files listed above.",
+    "testExecutionAttribution": "Reported by Johnny Five in committed evidence. ORIN did not independently execute the Chromium runner during this documentation correction."
+  },
+  "acceptance": {
+    "status": "NOT_ACCEPTED",
+    "reason": "Documentation and screenshot metadata corrected; independent execution/review of the recorded test package remains outstanding.",
+    "phoneTest": "WP36/WP56 NOT RUN",
+    "integrationAuthorized": false
+  },
+  "usageSnapshot": {
+    "reportedBy": "JOHNNY FIVE",
+    "reportedUsagePercent": 7,
+    "resetAt": "2026-12-23 07:24 CST",
+    "status": "historical self-reported snapshot; not live-verified by ORIN"
+  }
 }
