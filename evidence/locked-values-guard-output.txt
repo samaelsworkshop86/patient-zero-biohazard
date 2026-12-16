@@ -1,0 +1,13 @@
+$ node tools/locked-values-guard.js <preserved-backups-repo>
+zone1-city sha256 180b9c48679ef8a975500f543e0fa7baff4ad4905e841f0b39bcc6feef718e6b
+PASS zone1-city COSTS exact (backup key brutal=60, design name Brute) (found 1, require exactly 1)
+PASS zone1-city BIO_MAX=100 (found 1, require exactly 1)
+PASS zone1-city INFECT_RANGE=72 (found 1, require exactly 1)
+PASS zone1-city POP_TOTAL=150 (122 civ + 13 police + 15 drivers) (found 1, require exactly 1)
+zone2-residential sha256 93e393cf0644368ea80c1472e2f818a55c1343450115255d8a22ef05aae2fe25
+PASS zone2-residential COSTS exact (backup key brutal=60, design name Brute) (found 1, require exactly 1)
+PASS zone2-residential BIO_MAX=100 (found 1, require exactly 1)
+PASS zone2-residential INFECT_RANGE=72 (found 1, require exactly 1)
+MANUAL-ONLY (report audit): Residential pop 150 (12 police + 138 civ), threat 10/20/30/40, gun 3/4/5/6, police 0.50s, HUD layout.
+GUARD PASS
+exit=0

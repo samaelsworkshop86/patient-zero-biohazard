@@ -9,7 +9,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const counters = { geometryDispose: 0, materialDispose: 0, renders: 0, rendererDispose: 0, rafCancel: 0 };
+const counters = { geometryDispose: 0, materialDispose: 0, textureDispose: 0, audioClose: 0, sourceStop: 0, sourceDisconnect: 0, renders: 0, rendererDispose: 0, rafCancel: 0 };
 
 function makeElement(id) {
   return {
@@ -56,6 +56,12 @@ const sandbox = {
     querySelectorAll(sel) { return sel === 'button' ? ['a','b','r','f','recover','pause'].map(id => elements[id]) : []; }
   },
   innerWidth: 800, innerHeight: 600, devicePixelRatio: 3,
+  // [ORIN e441a4e review] counting AudioContext fake: shell must close the
+  // one engine-owned context exactly once on shutdown.
+  AudioContext: class {
+    constructor() { this.state = 'running'; }
+    async close() { counters.audioClose++; this.state = 'closed'; }
+  },
   addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); },
   removeEventListener(type, fn) { windowListeners[type] = (windowListeners[type] || []).filter(f => f !== fn); },
   requestAnimationFrame(fn) { rafCallback = fn; return 42; },
@@ -124,6 +130,17 @@ async function main() {
   let heldCleaned = 0;
   const heldLoad = shell.load({ id: 'held', build: async ctx => {
     ctx.registerCleanup(() => { heldCleaned++; });
+    // [ORIN e441a4e review] texture + audio owned by this zone: texture
+    // disposal via registered resource, source stop/disconnect via the
+    // shell audio registry, context close via shell shutdown.
+    const texture = { dispose() { counters.textureDispose++; } };
+    ctx.registerResource(() => texture.dispose(), 'held texture');
+    const audioCtx = ctx.audio.context();
+    assert.equal(audioCtx.state, 'running', 'shell created the AudioContext');
+    ctx.audio.registerSource({
+      stop() { counters.sourceStop++; },
+      disconnect() { counters.sourceDisconnect++; }
+    });
     await buildGate;
   }});
   heldLoad.catch(() => {});
@@ -158,12 +175,16 @@ async function main() {
   assert.ok(counters.rafCancel >= 1, 'RAF cancelled');
   assert.equal(counters.rendererDispose, 1, 'renderer disposed exactly once');
   assert.ok(counters.geometryDispose > geoBefore && counters.materialDispose > matBefore, 'zone geometry/material disposed');
+  assert.equal(counters.textureDispose, 1, 'zone texture disposed exactly once');
+  assert.equal(counters.sourceStop, 1, 'registered audio source stopped exactly once');
+  assert.equal(counters.sourceDisconnect, 1, 'registered audio source disconnected exactly once');
+  assert.equal(counters.audioClose, 1, 'AudioContext closed exactly once on shell shutdown');
   assert.ok(['a','b','r','f','recover','pause'].every(id => elements[id].disabled), 'buttons disabled');
   const d = shell.engine.diagnostics();
   assert.deepEqual([d.listeners, d.timers, d.resources, d.cleanups], [0, 0, 0, 0]);
   // Queued/keyboard actions after shutdown are no-ops.
   keydown({ key: '2' }); elements.b.click(); await tick();
   assert.equal(shell.engine.state, 'shutdown');
-  console.log('BROWSER SHELL TESTS PASS (stubbed DOM/WebGL): script order, namespace, boot A, controls B/Reload/Failure/Recover, keyboard, rapid queued clicks, diagnostics, shell shutdown RAF/listeners/buttons/disposal, held-transition queue drain with no post-shutdown mutation. NOT a real Chromium/phone run.');
+  console.log('BROWSER SHELL TESTS PASS (stubbed DOM/WebGL): script order, namespace, boot A, controls B/Reload/Failure/Recover, keyboard, rapid queued clicks, diagnostics, shell shutdown RAF/listeners/buttons/disposal, held-transition queue drain with no post-shutdown mutation, texture disposal + audio source stop/disconnect + AudioContext close exactly once. NOT a real Chromium/phone run.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

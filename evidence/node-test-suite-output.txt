@@ -1,0 +1,11 @@
+$ node --version
+v24.22.1
+$ node tests/engine-core.test.js
+ENGINE CORE TESTS PASS: locked constants, 10 lifecycle cycles, listener baseline, async LIFO cleanup, cancellation during deferred build, primitive errors, stale timer suppression, and failed-cleanup lockout, shutdown deferred-build/active/deferred-cleanup, shutdown cleanup-error surfacing (active + in-flight unload), queue drain.
+exit=0
+$ node tests/browser-shell.test.js
+BROWSER SHELL TESTS PASS (stubbed DOM/WebGL): script order, namespace, boot A, controls B/Reload/Failure/Recover, keyboard, rapid queued clicks, diagnostics, shell shutdown RAF/listeners/buttons/disposal, held-transition queue drain with no post-shutdown mutation, texture disposal + audio source stop/disconnect + AudioContext close exactly once. NOT a real Chromium/phone run.
+exit=0
+$ node tests/b11-mock.test.js
+B11 MOCK TESTS PASS: actual mock A/B/Fail, A-B-A + 10 cycles, failure rollback, recovery, rapid queued transitions, dispose-once, leak baselines.
+exit=0
