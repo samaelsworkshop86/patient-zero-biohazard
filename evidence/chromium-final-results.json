@@ -1,10 +1,18 @@
 {
   "browser": "Chrome/159.0.8154.6",
-  "url": "http://127.0.0.1:39451/index.html",
+  "testedPackage": "local package p2c-orin-7782516122-package, based on branch head dc72f9c plus Orin 7782516122 corrections; file sha256 below identify the exact tested revision",
+  "testedFiles": {
+    "index.html": "74c72cdf29afcea4d7eb7288a832fa9c8034c5faa264efd592953548682184fa",
+    "engine/core.js": "30fe6ac4d8de0347164bea4cac67b281b7d53b0e09fc42d8fc28b89da3769663",
+    "engine/shell.js": "b0ece7b19d1cb7ca855a5bc9c4b83b4e71ce0dd529e54adc1c879fe226b5766f",
+    "engine/three.min.js": "3b3a1c97de3ce65ec5b28c28d9f2805a738e9651622691ba771aa95c79d41d51",
+    "zones/mock.js": "8c988170ede333f6a566aab8ddc31c6248dbbaa7da1b51e55721d54517987b98"
+  },
+  "url": "http://127.0.0.1:35197/index.html",
   "results": {
     "boot": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=1 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=1 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -12,7 +20,7 @@
     },
     "LOAD_B": {
       "status": "Loaded mock-b state=active",
-      "diag": "zone=mock-b state=active gen=3 pending=0 paused=false\nfps=58 frameMs=0.2 drawCalls=1 tris=720 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-b state=active gen=3 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=720 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -20,14 +28,14 @@
     },
     "RELOAD": {
       "status": "Loaded mock-b state=active",
-      "diag": "zone=mock-b state=active gen=5 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=720 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-b state=active gen=5 pending=0 paused=false\nfps=60 frameMs=0.3 drawCalls=1 tris=720 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
       "zone": "mock-b"
     },
     "FAILURE": {
-      "status": "Rollback: intentional partial-build failure state=idle — use Recover (Load A).",
+      "status": "Rollback: intentional partial-build failure state=idle \u2014 use Recover (Load A).",
       "diag": "zone=none state=idle gen=8 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=0 tris=0 geometries=0 textures=0\nlisteners=0 timers=0 resources=0 inputs=0 lastError=intentional partial-build failure",
       "three": "object",
       "rev": "158",
@@ -36,7 +44,7 @@
     },
     "RECOVER": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=9 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=9 pending=0 paused=false\nfps=58 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -44,7 +52,7 @@
     },
     "LOAD_A": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=11 pending=0 paused=false\nfps=58 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=11 pending=0 paused=false\nfps=58 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -66,6 +74,7 @@
           "lastError": null
         }
       },
+      "queuePending": 0,
       "buttonsDisabled": true
     }
   },
@@ -76,23 +85,26 @@
     },
     {
       "method": "Log.entryAdded",
-      "text": "[.WebGL-0x227c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x1c6c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "method": "Log.entryAdded",
-      "text": "[.WebGL-0x227c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x1c6c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "method": "Log.entryAdded",
+      "text": "[.WebGL-0x1c6c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "method": "Log.entryAdded",
+      "text": "[.WebGL-0x1c6c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
     },
     {
       "method": "Log.entryAdded",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
-    },
-    {
-      "method": "Log.entryAdded",
-      "text": "[.WebGL-0x227c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
-    },
-    {
-      "method": "Log.entryAdded",
-      "text": "[.WebGL-0x227c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
     }
-  ]
+  ],
+  "pageErrors": 0,
+  "phoneTest": "WP36/WP56 NOT RUN",
+  "screenshot": "evidence/chromium-final.png captured after shutdown; HUD/canvas show the frozen pre-shutdown LOAD_A frame because RAF is cancelled and post-shutdown UI mutation is intentionally suppressed. Shutdown values are in results.shutdown."
 }

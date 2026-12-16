@@ -277,7 +277,67 @@ async function main() {
     assert.equal(e.state, 'shutdown', 'late unload cannot overwrite shutdown');
   }
 
-  console.log('ENGINE CORE TESTS PASS: locked constants, 10 lifecycle cycles, listener baseline, async LIFO cleanup, cancellation during deferred build, primitive errors, stale timer suppression, and failed-cleanup lockout, shutdown deferred-build/active/deferred-cleanup.');
+
+  // [ORIN 7782516122] shutdown surfaces active-zone cleanup failures,
+  // attempts every disposer, and stays terminally shut down.
+  {
+    const e = createEngine(); const attempted = [];
+    await e.load({ id: 'shutdown-cleanup-fails', build(ctx) {
+      ctx.registerCleanup(() => { attempted.push('first-registered'); });
+      ctx.registerCleanup(() => { attempted.push('throws'); throw new Error('shutdown cleanup boom'); });
+      ctx.registerResource(() => { attempted.push('resource'); throw 'resource boom'; }, 'r');
+    }, cleanup() { attempted.push('zone'); } });
+    await assert.rejects(e.shutdown(), error => {
+      assert.ok(error instanceof AggregateError);
+      assert.match(error.message, /cleanup errors during engine shutdown/);
+      assert.equal(error.errors.length, 2);
+      return true;
+    });
+    assert.deepEqual(attempted, ['throws', 'first-registered', 'resource', 'zone']);
+    assert.equal(e.state, 'shutdown');
+    await assert.rejects(e.shutdown(), /cleanup errors during engine shutdown/, 'idempotent shutdown keeps the failure');
+  }
+  // [ORIN 7782516122] shutdown during an in-flight unload surfaces that
+  // unload's cleanup failure instead of swallowing it.
+  {
+    const e = createEngine(); const gate = deferred();
+    await e.load({ id: 'unload-cleanup-fails', build(ctx) {
+      ctx.registerCleanup(async () => { await gate.promise; throw new Error('unload cleanup boom'); });
+    }});
+    const unloadP = e.unload(); unloadP.catch(() => {});
+    let done = false;
+    const shutP = e.shutdown().then(() => { done = true; }, err => { done = true; throw err; });
+    await new Promise(r => setTimeout(r, 10));
+    assert.equal(done, false, 'shutdown waits for in-flight unload');
+    gate.resolve();
+    await assert.rejects(shutP, error => {
+      assert.ok(error instanceof AggregateError);
+      assert.match(error.errors[0].message, /unload cleanup boom/);
+      return true;
+    });
+    await assert.rejects(unloadP, /cleanup errors/);
+    assert.equal(e.state, 'shutdown');
+  }
+  // [ORIN 7782516122] queue drain waits for active + queued tasks, and a
+  // failed task does not block the barrier.
+  {
+    const q2 = createTransitionQueue(); const gate = deferred(); const order2 = [];
+    const first = q2.enqueue(async () => { await gate.promise; order2.push('first'); });
+    const second = q2.enqueue(async () => { order2.push('second'); throw new Error('task boom'); });
+    second.catch(() => {});
+    let drained = false; const drainP = q2.drain().then(() => { drained = true; });
+    await new Promise(r => setTimeout(r, 10));
+    assert.equal(drained, false, 'drain waits while a transition is held');
+    assert.equal(q2.pending, 2);
+    gate.resolve();
+    await drainP; await first;
+    assert.equal(drained, true);
+    assert.deepEqual(order2, ['first', 'second']);
+    assert.equal(q2.pending, 0);
+    await q2.drain(); // already idle: resolves immediately
+  }
+
+  console.log('ENGINE CORE TESTS PASS: locked constants, 10 lifecycle cycles, listener baseline, async LIFO cleanup, cancellation during deferred build, primitive errors, stale timer suppression, and failed-cleanup lockout, shutdown deferred-build/active/deferred-cleanup, shutdown cleanup-error surfacing (active + in-flight unload), queue drain.');
 }
 
 main().catch(error => {

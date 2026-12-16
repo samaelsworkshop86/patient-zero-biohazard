@@ -115,10 +115,39 @@ async function main() {
   assert.equal(shell.scene.children.length, 1);
   assert.equal(shell.queue.pending, 0);
 
-  // [ORIN] actual shell shutdown: RAF, listeners, buttons, disposal counters.
+  // [ORIN 7782516122] shutdown while a transition is held at a deferred
+  // build, with another request queued behind it: shutdown must not
+  // resolve until the queue settles, and the held task must not mutate
+  // status/diagnostics/scene after shutdown begins.
   const geoBefore = counters.geometryDispose, matBefore = counters.materialDispose;
-  await shell.shutdown();
+  let releaseBuild; const buildGate = new Promise(r => { releaseBuild = r; });
+  let heldCleaned = 0;
+  const heldLoad = shell.load({ id: 'held', build: async ctx => {
+    ctx.registerCleanup(() => { heldCleaned++; });
+    await buildGate;
+  }});
+  heldLoad.catch(() => {});
+  await tick();
+  assert.equal(shell.engine.state, 'loading', 'held transition is in its deferred build');
+  const queuedLoad = shell.load(sandbox.MockZones.B); queuedLoad.catch(() => {});
+  assert.equal(shell.queue.pending, 2, 'held + queued transitions pending');
+  const statusBefore = elements.status.textContent;
+  const diagBefore = elements.diag.textContent;
+  const childrenBefore = shell.scene.children.length;
+
+  // [ORIN] actual shell shutdown: RAF, listeners, buttons, disposal counters.
+  let shutdownDone = false;
+  const shutdownP = shell.shutdown().then(() => { shutdownDone = true; });
+  await tick();
+  assert.equal(shutdownDone, false, 'shell shutdown waits for the held transition queue');
+  releaseBuild();
+  await shutdownP;
   await shell.shutdown(); // idempotent
+  assert.equal(shell.queue.pending, 0, 'queue fully settled before shutdown resolved');
+  assert.equal(heldCleaned, 1, 'held build cleanup ran exactly once');
+  assert.equal(elements.status.textContent, statusBefore, 'no post-shutdown status mutation');
+  assert.equal(elements.diag.textContent, diagBefore, 'no post-shutdown diagnostics mutation');
+  assert.equal(shell.scene.children.length, childrenBefore, 'no post-shutdown scene mutation');
   assert.equal(shell.engine.state, 'shutdown');
   assert.equal(shell.diagnostics().shellListeners, 0, 'all shell listeners removed');
   assert.equal((windowListeners.keydown || []).length, 0);
@@ -135,6 +164,6 @@ async function main() {
   // Queued/keyboard actions after shutdown are no-ops.
   keydown({ key: '2' }); elements.b.click(); await tick();
   assert.equal(shell.engine.state, 'shutdown');
-  console.log('BROWSER SHELL TESTS PASS (stubbed DOM/WebGL): script order, namespace, boot A, controls B/Reload/Failure/Recover, keyboard, rapid queued clicks, diagnostics, shell shutdown RAF/listeners/buttons/disposal. NOT a real Chromium/phone run.');
+  console.log('BROWSER SHELL TESTS PASS (stubbed DOM/WebGL): script order, namespace, boot A, controls B/Reload/Failure/Recover, keyboard, rapid queued clicks, diagnostics, shell shutdown RAF/listeners/buttons/disposal, held-transition queue drain with no post-shutdown mutation. NOT a real Chromium/phone run.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

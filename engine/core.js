@@ -26,13 +26,17 @@ function validateDefinition(d){
 }
 // Item 6: serialize shell transitions; failure never blocks later requests.
 function createTransitionQueue(){
-  let chain=Promise.resolve(),pending=0;
+  let chain=Promise.resolve(),pending=0;const drainWaiters=[];
+  function settleOne(){pending--;if(pending===0){const w=drainWaiters.splice(0);w.forEach(r=>r());}}
   return{get pending(){return pending;},
-    enqueue(task){pending++;const run=chain.then(task,task);chain=run.then(()=>{pending--;},()=>{pending--;});return run;},drain(){return chain;}};
+    enqueue(task){pending++;const run=chain.then(task,task);chain=run.then(settleOne,settleOne);return run;},
+    // [ORIN 7782516122] awaitable barrier: resolves only when every queued
+    // and active transition has settled (success or failure).
+    drain(){if(pending===0)return Promise.resolve();return new Promise(r=>drainWaiters.push(r));}};
 }
 function createEngine(options){
   const opts=options||{};
-  let state='idle',generation=0,activeZone=null,pendingZone=null,lastError=null,inflight=null,shutdownPromise=null;
+  let state='idle',generation=0,activeZone=null,pendingZone=null,lastError=null,inflight=null,inflightKind=null,shutdownPromise=null;
   const engineListeners=new Map(),zoneListeners=new Map();
   let cleanups=[],resources=[];
   const timers=new Set(),intervals=new Set();
@@ -56,7 +60,7 @@ function createEngine(options){
       try{await r.dispose();}catch(v){errors.push(asError(v,'Resource dispose failed: '+r.label));}}
     return errors;
   }
-  function track(p){inflight=p;const clear=()=>{if(inflight===p)inflight=null;};p.then(clear,clear);return p;}
+  function track(p,kind){inflight=p;inflightKind=kind;const clear=()=>{if(inflight===p){inflight=null;inflightKind=null;}};p.then(clear,clear);return p;}
   function clearRegistries(){timers.forEach(clearTimeout);timers.clear();intervals.forEach(clearInterval);intervals.clear();zoneListeners.clear();}
   function makeContext(definition,gen,controller){
     let valid=true;
@@ -109,7 +113,7 @@ function createEngine(options){
       listeners:api.listenerCount(),timers:timers.size+intervals.size,
       cleanups:cleanups.length,resources:resources.filter(r=>!r.disposed).length,
       lastError:lastError?lastError.message:null};},
-    load(definition){return track(api._load(definition));},
+    load(definition){return track(api._load(definition),'load');},
     async _load(definition){
       if(state==='shutdown')throw new Error('engine shut down; create a fresh engine');
       if(state==='failed-cleanup')throw new Error('engine in failed-cleanup; diagnose and create a fresh engine');
@@ -145,7 +149,7 @@ function createEngine(options){
       emit('zone-error',{error:error.message});
       api.unload().catch(()=>{});
     },
-    unload(){return track(api._unload());},
+    unload(){return track(api._unload(),'unload');},
     async _unload(){
       if(state!=='active'||!activeZone)return false;
       const rec=activeZone;activeZone=null;state='unloading';generation++;
@@ -164,13 +168,39 @@ function createEngine(options){
       shutdownPromise=(async()=>{
         state='shutdown'; generation++;
         if(pendingZone)pendingZone.ctx._ac.abort();
+        // [ORIN 7782516122] Attempt every disposer and preserve the terminal
+        // state, but surface collected cleanup failures instead of
+        // resolving true over a failed cleanup.
+        const errors=[];
+        const collect=v=>{
+          if(v instanceof AggregateError&&Array.isArray(v.errors))errors.push(...v.errors);
+          else errors.push(asError(v,'Cleanup failed during shutdown'));
+        };
         // Await any in-flight load/unload so deferred build/cleanup cannot
         // finish after shutdown returns or overwrite the shutdown state.
-        const errs=[]; if(inflight){try{await inflight;}catch(e){if(!/cancelled|shut down/.test(e.message))errs.push(e);}}
-        if(activeZone){const rec=activeZone;activeZone=null;const e=await teardown(rec);errs.push(...e);}
-        if(pendingZone){const rec=pendingZone;pendingZone=null;const e=await teardown(rec);errs.push(...e);}
-        clearRegistries();cleanups=[];resources=[];
-        engineListeners.clear();zoneListeners.clear();state='shutdown';if(errs.length)throw aggregate('shutdown cleanup errors',errs);return true;
+        if(inflight){
+          const kind=inflightKind;
+          try{await inflight;}
+          catch(v){
+            if(kind==='unload')collect(v);
+            else if(v&&Array.isArray(v.cleanupErrors))errors.push(...v.cleanupErrors);
+            // A load's primary cancellation/build error is not a cleanup
+            // failure; its rollback cleanup errors above still surface.
+          }
+        }
+        if(activeZone){const rec=activeZone;activeZone=null;
+          try{errors.push(...await teardown(rec));}catch(v){collect(v);}}
+        if(pendingZone){const rec=pendingZone;pendingZone=null;
+          try{errors.push(...await teardown(rec));}catch(v){collect(v);}}
+        // Any disposers registered outside a zone record are still attempted.
+        try{errors.push(...await runCleanups());}catch(v){collect(v);}
+        clearRegistries();
+        engineListeners.clear();zoneListeners.clear();state='shutdown';
+        if(errors.length){
+          lastError=aggregate('cleanup errors during engine shutdown',errors,{cleanupErrors:errors});
+          throw lastError;
+        }
+        return true;
       })();
       return shutdownPromise;
     },

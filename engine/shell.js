@@ -101,15 +101,20 @@
       if (shut) return;
       try {
         if (engine.state === 'active') await engine.unload();
+        // [ORIN 7782516122] An active transition held across shutdown must
+        // not do post-shutdown scene/UI/engine work when it resumes.
+        if (shut) return;
         restoreBaseline();
         await engine.load(wrap(def));
+        if (shut) return;
         current = def; lastError = null;
         if (statusEl) statusEl.textContent = 'Loaded ' + def.id + ' state=' + engine.state;
       } catch (e) {
+        if (shut) return;
         lastError = e.message; restoreBaseline();
         if (statusEl) statusEl.textContent = 'Rollback: ' + e.message + ' state=' + engine.state + ' — use Recover (Load A).';
       }
-      renderDiag();
+      if (!shut) renderDiag();
     });
   }
   function bind(id, fn) { var el = document.getElementById(id); if (el) listen(el, 'click', fn); }
@@ -177,11 +182,24 @@
       cancelAnimationFrame(rafId);
       removeShellListeners();
       if (document.querySelectorAll) document.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-      if(queue.drain)await queue.drain(); await engine.shutdown();
-      if (audioContext && audioContext.close && audioContext.state !== 'closed') await audioContext.close();
-      if (renderer.dispose) renderer.dispose();
-      if (renderer.forceContextLoss) { /* keep context for inspection; dispose is the contract */ }
+      // [ORIN 7782516122] Join the transition queue: engine shutdown aborts
+      // a pending build while drain() waits for the active + queued tasks
+      // to settle, so shutdown cannot resolve ahead of a held transition.
+      // Cleanup failures from any leg surface after every leg is attempted.
+      var errors = [];
+      var legs = await Promise.allSettled([queue.drain(), engine.shutdown()]);
+      legs.forEach(function (leg) {
+        if (leg.status === 'rejected') {
+          if (leg.reason instanceof AggregateError && Array.isArray(leg.reason.errors)) errors.push.apply(errors, leg.reason.errors);
+          else errors.push(leg.reason);
+        }
+      });
+      try {
+        if (audioContext && audioContext.close && audioContext.state !== 'closed') await audioContext.close();
+      } catch (e) { errors.push(e); }
+      try { if (renderer.dispose) renderer.dispose(); } catch (e) { errors.push(e); }
       current = null;
+      if (errors.length) throw new AggregateError(errors, 'cleanup errors during shell shutdown');
       return true;
     })();
     return shutdownPromise;
