@@ -166,11 +166,11 @@ function createEngine(options){
         if(pendingZone)pendingZone.ctx._ac.abort();
         // Await any in-flight load/unload so deferred build/cleanup cannot
         // finish after shutdown returns or overwrite the shutdown state.
-        if(inflight){try{await inflight;}catch(_){}}
-        if(activeZone){const rec=activeZone;activeZone=null;try{await teardown(rec);}catch(_){}}
-        if(pendingZone){const rec=pendingZone;pendingZone=null;try{await teardown(rec);}catch(_){}}
+        const errs=[]; if(inflight){try{await inflight;}catch(e){if(!/cancelled|shut down/.test(e.message))errs.push(e);}}
+        if(activeZone){const rec=activeZone;activeZone=null;const e=await teardown(rec);errs.push(...e);}
+        if(pendingZone){const rec=pendingZone;pendingZone=null;const e=await teardown(rec);errs.push(...e);}
         clearRegistries();cleanups=[];resources=[];
-        engineListeners.clear();zoneListeners.clear();state='shutdown';return true;
+        engineListeners.clear();zoneListeners.clear();state='shutdown';if(errs.length)throw aggregate('shutdown cleanup errors',errs);return true;
       })();
       return shutdownPromise;
     },

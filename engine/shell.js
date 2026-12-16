@@ -177,7 +177,7 @@
       cancelAnimationFrame(rafId);
       removeShellListeners();
       if (document.querySelectorAll) document.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-      await engine.shutdown();
+      if(queue.drain)await queue.drain(); await engine.shutdown();
       if (audioContext && audioContext.close && audioContext.state !== 'closed') await audioContext.close();
       if (renderer.dispose) renderer.dispose();
       if (renderer.forceContextLoss) { /* keep context for inspection; dispose is the contract */ }
