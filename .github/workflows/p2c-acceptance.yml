@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: p2c-acceptance-${{ github.ref }}
@@ -55,8 +55,29 @@ jobs:
           echo "CHROME=$CHROME_PATH" >> "$GITHUB_ENV"
           "$CHROME_PATH" --version
 
+      - name: Preserve original Johnny Five screenshots
+        run: |
+          mkdir -p evidence/johnny-submitted
+          cp evidence/chromium-final.png evidence/johnny-submitted/chromium-final.png
+          cp evidence/chromium-texture-zone.png evidence/johnny-submitted/chromium-texture-zone.png
+
       - name: Run real headless Chromium lifecycle evidence
         run: node tools/run-chromium-evidence.mjs "$GITHUB_SHA"
+
+      - name: Commit exact-candidate Chromium evidence
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/chromium-final-results.json evidence/chromium-final.png evidence/chromium-texture-zone.png evidence/johnny-submitted/
+          if git diff --cached --quiet; then
+            echo "No generated evidence changes to commit."
+          else
+            git commit -m "[ORIN] Record Chromium evidence for ${GITHUB_SHA}"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Preserve test evidence artifacts
         if: always()
@@ -68,3 +89,4 @@ jobs:
             evidence/chromium-final-results.json
             evidence/chromium-final.png
             evidence/chromium-texture-zone.png
+            evidence/johnny-submitted/
