@@ -4,8 +4,8 @@
  const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(60,1,0.1,100);camera.position.set(0,2,7);
  function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
  addEventListener('resize',resize);resize();
- const engine=window.PatientZeroEngine.createEngine();let current=null,last=performance.now();
- async function load(def){try{if(engine.state==='active')await engine.unload();scene.clear();await engine.load({...def,build:ctx=>def.build({...ctx,scene}),update:(dt,ctx)=>def.update&&def.update(dt,{...ctx,scene}),cleanup:ctx=>def.cleanup&&def.cleanup({...ctx,scene})});current=def;status.textContent='Loaded '+def.id+' state='+engine.state}catch(e){status.textContent='Rollback: '+e.message+' state='+engine.state;scene.clear()}}
+ const engine=window.PatientZeroEngine.createEngine();let current=null,last=performance.now(),busy=false;
+ async function load(def){if(busy)return;busy=true;try{if(engine.state==='active')await engine.unload();scene.clear();await engine.load({...def,build:ctx=>def.build({...ctx,scene}),update:(dt,ctx)=>def.update&&def.update(dt,{...ctx,scene}),cleanup:ctx=>def.cleanup&&def.cleanup({...ctx,scene})});current=def;status.textContent='Loaded '+def.id+' state='+engine.state}catch(e){status.textContent='Rollback: '+e.message+' state='+engine.state;scene.clear()}finally{busy=false}}
  document.getElementById('a').onclick=()=>load(MockZones.A);
  document.getElementById('b').onclick=()=>load(MockZones.B);
  document.getElementById('r').onclick=()=>current&&load(current);
