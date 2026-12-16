@@ -1,0 +1,98 @@
+{
+  "browser": "Chrome/159.0.8154.6",
+  "url": "http://127.0.0.1:39451/index.html",
+  "results": {
+    "boot": {
+      "status": "Loaded mock-a state=active",
+      "diag": "zone=mock-a state=active gen=1 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "three": "object",
+      "rev": "158",
+      "state": "active",
+      "zone": "mock-a"
+    },
+    "LOAD_B": {
+      "status": "Loaded mock-b state=active",
+      "diag": "zone=mock-b state=active gen=3 pending=0 paused=false\nfps=58 frameMs=0.2 drawCalls=1 tris=720 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "three": "object",
+      "rev": "158",
+      "state": "active",
+      "zone": "mock-b"
+    },
+    "RELOAD": {
+      "status": "Loaded mock-b state=active",
+      "diag": "zone=mock-b state=active gen=5 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=720 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "three": "object",
+      "rev": "158",
+      "state": "active",
+      "zone": "mock-b"
+    },
+    "FAILURE": {
+      "status": "Rollback: intentional partial-build failure state=idle — use Recover (Load A).",
+      "diag": "zone=none state=idle gen=8 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=0 tris=0 geometries=0 textures=0\nlisteners=0 timers=0 resources=0 inputs=0 lastError=intentional partial-build failure",
+      "three": "object",
+      "rev": "158",
+      "state": "idle",
+      "zone": null
+    },
+    "RECOVER": {
+      "status": "Loaded mock-a state=active",
+      "diag": "zone=mock-a state=active gen=9 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "three": "object",
+      "rev": "158",
+      "state": "active",
+      "zone": "mock-a"
+    },
+    "LOAD_A": {
+      "status": "Loaded mock-a state=active",
+      "diag": "zone=mock-a state=active gen=11 pending=0 paused=false\nfps=58 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "three": "object",
+      "rev": "158",
+      "state": "active",
+      "zone": "mock-a"
+    },
+    "shutdown": {
+      "state": "shutdown",
+      "shell": {
+        "shut": true,
+        "shellListeners": 0,
+        "engine": {
+          "state": "shutdown",
+          "generation": 12,
+          "zoneId": null,
+          "listeners": 0,
+          "timers": 0,
+          "cleanups": 0,
+          "resources": 0,
+          "lastError": null
+        }
+      },
+      "buttonsDisabled": true
+    }
+  },
+  "consoleEvents": [
+    {
+      "method": "Runtime.consoleAPICalled",
+      "text": "Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation"
+    },
+    {
+      "method": "Log.entryAdded",
+      "text": "[.WebGL-0x227c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "method": "Log.entryAdded",
+      "text": "[.WebGL-0x227c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "method": "Log.entryAdded",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "method": "Log.entryAdded",
+      "text": "[.WebGL-0x227c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "method": "Log.entryAdded",
+      "text": "[.WebGL-0x227c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    }
+  ]
+}

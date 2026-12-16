@@ -28,7 +28,7 @@ function validateDefinition(d){
 function createTransitionQueue(){
   let chain=Promise.resolve(),pending=0;
   return{get pending(){return pending;},
-    enqueue(task){pending++;const run=chain.then(task,task);chain=run.then(()=>{pending--;},()=>{pending--;});return run;}};
+    enqueue(task){pending++;const run=chain.then(task,task);chain=run.then(()=>{pending--;},()=>{pending--;});return run;},drain(){return chain;}};
 }
 function createEngine(options){
   const opts=options||{};
