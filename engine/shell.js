@@ -156,5 +156,5 @@
   requestAnimationFrame(loop);
   load(window.MockZones.A);
   // Exposed for browser integration tests / manual inspection.
-  window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene, renderer: renderer };
+  window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene, renderer: renderer, shutdown: async()=>{paused=true;await engine.shutdown();renderer.dispose&&renderer.dispose();} };
 })();
