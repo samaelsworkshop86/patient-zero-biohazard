@@ -161,9 +161,10 @@ if (shot.result?.data) fs.writeFileSync(
   Buffer.from(shot.result.data, 'base64'));
 const consoleEvents = events
   .filter(e => ['Runtime.consoleAPICalled', 'Runtime.exceptionThrown', 'Log.entryAdded'].includes(e.method))
-  .map(e => ({ method: e.method,
+  .map(e => ({ method: e.method, type: e.params?.type || null,
     text: e.params?.entry?.text || e.params?.exceptionDetails?.text ||
       (e.params?.args || []).map(a => a.value || a.description).join(' ') }));
+const consoleErrors = consoleEvents.filter(e => e.method === 'Runtime.consoleAPICalled' && e.type === 'error').length;
 const httpErrors = events
   .filter(e => e.method === 'Network.responseReceived' && e.params?.response?.status >= 400)
   .map(e => ({ url: e.params.response.url, status: e.params.response.status }));
@@ -176,7 +177,7 @@ const out = {
   testedPackage: 'local correction package built on branch head ' + baseCommit +
     ' (engine/phase2-foundation); sha256 below identify the exact tested files',
   testedFiles: Object.fromEntries(testedFiles.map(f => [f, sha256(f)])),
-  url, results, consoleEvents, httpErrors, pageErrors,
+  url, results, consoleEvents, consoleErrors, httpErrors, pageErrors,
   phoneTest: 'WP36/WP56 NOT RUN',
   screenshot: 'evidence/chromium-final.png captured after shutdown (frozen ' +
     'pre-shutdown frame; RAF cancelled, post-shutdown UI mutation suppressed). ' +
@@ -188,14 +189,22 @@ console.log(JSON.stringify({ browser: out.browser, os: out.os, viewport: out.vie
   boot: results.boot, textureAudioZone: results.textureAudioZone,
   shutdownRace: results.shutdownRace, httpErrors, pageErrors }, null, 2));
 const r = results.shutdownRace;
-const ok = pageErrors === 0 && results.boot.state === 'active' &&
-  results.textureAudioZone.textures >= 1 &&
+const ok = pageErrors === 0 && consoleErrors === 0 && httpErrors.length === 0 &&
+  results.boot.state === 'active' && results.boot.zone === 'mock-a' &&
+  results.LOAD_B.state === 'active' && results.LOAD_B.zone === 'mock-b' &&
+  results.RELOAD.state === 'active' && results.RELOAD.zone === 'mock-b' &&
+  results.FAILURE.state === 'idle' && results.FAILURE.zone === null &&
+  results.RECOVER.state === 'active' && results.RECOVER.zone === 'mock-a' &&
+  results.LOAD_A.state === 'active' && results.LOAD_A.zone === 'mock-a' &&
+  results.textureAudioZone.textures >= 1 && results.textureAudioZone.geometries >= 1 &&
+  r.stateDuringHeld === 'loading' && r.pendingBeforeShutdown >= 2 &&
   r.shutdownResolvedWhileHeld === false && r.statusUnchanged &&
   r.heldCleaned === 1 && r.textureDispose === 1 && r.sourceStop === 1 &&
   r.sourceDisconnect === 1 && r.audioState === 'closed' &&
   r.state === 'shutdown' && r.queuePending === 0 && r.buttonsDisabled &&
   r.shell.shellListeners === 0 && r.shell.engine.listeners === 0 &&
-  r.shell.engine.timers === 0 && r.shell.engine.resources === 0;
+  r.shell.engine.timers === 0 && r.shell.engine.cleanups === 0 &&
+  r.shell.engine.resources === 0 && r.rendererTextures === 0 && r.rendererGeometries === 0;
 console.log(ok ? 'CHROMIUM EVIDENCE PASS' : 'CHROMIUM EVIDENCE FAIL');
 ws.close(); proc.kill('SIGKILL'); server.close();
 process.exit(ok ? 0 : 1);
