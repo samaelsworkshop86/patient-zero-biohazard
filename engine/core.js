@@ -182,3 +182,4 @@ function createEngine() {
 }
 
 if (typeof module !== 'undefined') module.exports = { createEngine, LOCKED };
+if (typeof window !== 'undefined') window.PatientZeroEngine = { createEngine, LOCKED };
