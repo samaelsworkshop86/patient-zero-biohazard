@@ -34,7 +34,7 @@
     onError: function (e) { lastError = e.message; }
   });
   var queue = window.PatientZeroEngine.createTransitionQueue();
-  var current = null, lastError = null, paused = false, contextLost = false;
+  var current = null, lastError = null, paused = false, contextLost = false, shut=false, rafId=0;
   var inputCount = 0, frames = 0, fps = 0, frameMs = 0, fpsWindowStart = performance.now();
 
   function resize() {
@@ -85,7 +85,7 @@
     scene.background = baselineBackground; scene.fog = null; // item 17
   }
   // Item 6 + 21 + 25: every transition serialized through one queue + engine.
-  function load(def) {
+  function load(def) { if(shut) return Promise.resolve();
     return queue.enqueue(async function () {
       try {
         if (engine.state === 'active') await engine.unload();
@@ -138,8 +138,8 @@
 
   // Item 22: one owned frame loop, clamped delta (20), pause/resume.
   var last = performance.now();
-  function loop(now) {
-    requestAnimationFrame(loop);
+  function loop(now) { if(shut) return;
+    rafId=requestAnimationFrame(loop);
     var dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     if (paused || contextLost) return;
@@ -153,8 +153,8 @@
       frames = 0; fpsWindowStart = now; renderDiag();
     }
   }
-  requestAnimationFrame(loop);
+  rafId=requestAnimationFrame(loop);
   load(window.MockZones.A);
   // Exposed for browser integration tests / manual inspection.
-  window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene, renderer: renderer, shutdown: async()=>{paused=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);await engine.shutdown();renderer.dispose&&renderer.dispose();} };
+  window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene, renderer: renderer, shutdown: async()=>{if(shut)return true;shut=true;paused=true;cancelAnimationFrame(rafId);document.querySelectorAll('button').forEach(b=>b.disabled=true);await engine.shutdown();if(audioContext&&audioContext.close)await audioContext.close();renderer.dispose&&renderer.dispose();return true;} };
 })();
