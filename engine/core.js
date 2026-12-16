@@ -120,14 +120,14 @@ function createEngine(options){
       try{
         await definition.build(ctx);
         if(controller.signal.aborted||gen!==generation)throw new Error('zone load cancelled');
-        activeZone=pendingZone;pendingZone=null;state='active';lastError=null;
+        if(state==='shutdown')throw new Error('engine shut down');activeZone=pendingZone;pendingZone=null;state='active';lastError=null;
         emit('zone-active',{id:definition.id,generation:gen});
         return gen;
       }catch(value){
         const primary=asError(value,'Zone build failed');lastError=primary;
         const rec=pendingZone;pendingZone=null;
         const cleanupErrors=await teardown(rec);
-        generation++;state=cleanupErrors.length?'failed-cleanup':'idle';
+        generation++;if(state!=='shutdown')state=cleanupErrors.length?'failed-cleanup':'idle';
         emit('zone-failed',{id:definition.id,error:primary.message});
         if(cleanupErrors.length)throw aggregate('zone load failed and rollback reported cleanup errors',[primary,...cleanupErrors],{primaryError:primary,cleanupErrors});
         throw primary;
@@ -147,7 +147,7 @@ function createEngine(options){
       if(state!=='active'||!activeZone)return false;
       const rec=activeZone;activeZone=null;state='unloading';generation++;
       const errors=await teardown(rec);
-      state=errors.length?'failed-cleanup':'idle';
+      if(state!=='shutdown')state=errors.length?'failed-cleanup':'idle';
       if(errors.length){lastError=aggregate('cleanup errors during zone unload',errors);throw lastError;}
       emit('zone-unloaded',{id:rec.def.id});
       return true;
@@ -156,9 +156,9 @@ function createEngine(options){
       if(state==='loading'&&pendingZone){pendingZone.ctx._ac.abort();return true;}
       return false;
     },
-    async shutdown(){ state='shutdown'; generation++;
+    async shutdown(){ if(state==='shutdown')return true; const was=state; state='shutdown'; generation++;
       if(pendingZone)pendingZone.ctx._ac.abort();
-      try{await api.unload();}catch(e){}
+      if(activeZone){const rec=activeZone;activeZone=null;try{await teardown(rec);}catch(e){}}
       engineListeners.clear();zoneListeners.clear();state='shutdown';return true;
     },
     resetFailedCleanup(){return false;}
