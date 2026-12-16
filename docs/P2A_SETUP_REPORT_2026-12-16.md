@@ -36,3 +36,6 @@ HUD City: LIFE line152, BIOMASS 153 (0/100), bubbles BRUTE60 182/MUTATOR50 183/R
 Threat/gun: thresholds 10/20/30/40 and gun 3/4/5/6 documented decision sheet/locked docs; City guide police 0.50s/3 line272; no single stable declaration claimed.
 Negative matrix: command `node tools/locked-values-guard.js <root>`; altered City COSTS/BIO_MAX/INFECT_RANGE each FAIL exit1 (Residential file present unchanged in fixture, its checks PASS in same run); restored original both zones PASS exit0. Six automated checks total in PASS run listed in guard output.
 Blob SHAs confirmed by [ORIN]: City 6d62ed8560129e5c9cacdb3db8a6c382d273a99c, Residential 51cf6290357d3b5685972165d5d910c76c66afbd identical baseline/branch.
+
+## Residential negative tests ([ORIN] 7773906133)
+Isolated fixtures, City unchanged: Residential COSTS infector20->99 FAIL exit1; BIO_MAX100->99 FAIL exit1; INFECT_RANGE72->99 FAIL exit1. Restored both zones PASS exit0. Residential SHA-256 93e393cf0644368ea80c1472e2f818a55c1343450115255d8a22ef05aae2fe25 matches baseline.
