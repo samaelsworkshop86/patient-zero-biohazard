@@ -2535,8 +2535,8 @@ function initThree(){
           new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: .5 }));
         flagCanton.position.set(fpX + 0.28, 5.91, fpZ); cityGroup.add(flagCanton);
         addStaticPropCircle(790, 1185, 14);
-        /* School marquee monument sign on school grounds lawn (Aaron Dec 17: moved inward off the sidewalk/road edge, west of the bus loop) */
-        var msX = to3X(1255), msZ = to3Z(1265);
+        /* School marquee monument sign behind the bike racks on the grass north of the east plaza (Aaron Dec 17 direction) */
+        var msX = to3X(1075), msZ = to3Z(1055);
         var msBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 0.55), baseSide);
         msBase.position.set(msX, 0.45, msZ); msBase.castShadow = true; cityGroup.add(msBase);
         var msBoard = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.85, 0.38),
@@ -2547,7 +2547,7 @@ function initThree(){
         var msSprite = makeLabelSprite('SCHOOL', '#ffd966');
         msSprite.scale.set(3.4, 0.85, 1);
         msSprite.position.set(msX, 2.35, msZ); cityGroup.add(msSprite);
-        addStaticPropBox(1255 - 29, 1265 - 7, 58, 14);
+        addStaticPropBox(1075 - 29, 1055 - 7, 58, 14);
       }
     } else if (b.bKind === 'firestation'){
       /* Dark red fire station: limestone parapet, hose tower, red beacon, 3 framed bay doors w/ windows + FIRE STATION sign */
