@@ -108,6 +108,7 @@ assert.ok(!citySrc.includes("makeLabelSprite('STRIDER'"), 'STRIDER floating labe
 assert.ok(citySrc.includes('brutal: 60'), 'locked brutal:60 key unchanged');
 // Aaron Dec 17: edge barrier segments subtract building footprints.
 assert.ok(citySrc.includes('inBuildingFootprint') && citySrc.includes('barrierSegments(gaps'), 'barrier gaps around edge buildings');
+assert.ok(citySrc.includes('BARRIER_PAD = 40'), 'Studio barrier pad ported');
 const tryMutateBlock = citySrc.split('function tryMutate(cls, fromAI){')[1].split('\nfunction ')[0];
 assert.ok(!/toast|popup/i.test(tryMutateBlock), 'no mutation toast/popups (Aaron rule)');
 
