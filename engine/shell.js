@@ -1,5 +1,5 @@
 // [JOHNNY FIVE] Browser shell — one engine, one renderer/scene/camera/loop.
-// City wiring ([ORIN] a804ce1): zones/city.js mounts its HUD in #zoneMount
+// City/Residential wiring ([ORIN] a804ce1): zones mount HUD in #zoneMount
 // and renders through the engine-owned renderer/scene/camera injected via
 // ctx (drivesRender: City's frame renders, so the shell skips its own
 // render to avoid a double draw; hidesShellUi hides shell diagnostics).
@@ -182,6 +182,10 @@
     if (window.CityZone) load(window.CityZone);
     else if (statusEl) statusEl.textContent = 'ERROR: CityZone missing — zones/city.js failed to load.';
   });
+  bind('residential', function () {
+    if (window.ResidentialZone) load(window.ResidentialZone);
+    else if (statusEl) statusEl.textContent = 'ERROR: ResidentialZone missing — zones/residential.js failed to load.';
+  });
   bind('pause', function () { paused = !paused; renderDiag(); });
 
   // Item 26: one keyboard listener + one pointer listener for shell lifetime;
@@ -192,6 +196,7 @@
     if (current && current.hidesShellUi) { renderDiag(); return; }
     if (e.key === '1') load(window.MockZones.A);
     else if (e.key === '3' && window.CityZone) load(window.CityZone);
+    else if (e.key === '4' && window.ResidentialZone) load(window.ResidentialZone);
     else if (e.key === '2') load(window.MockZones.B);
     else if (e.key === 'r' || e.key === 'R') { if (current) load(current); }
     else if (e.key === 'f' || e.key === 'F') load(window.MockZones.Fail);
@@ -233,8 +238,11 @@
     }
   }
   rafId=requestAnimationFrame(loop);
-  var bootZone = /[?&]zone=city\b/.test((window.location && window.location.search) || '') && window.CityZone
-    ? window.CityZone : window.MockZones.A;
+  var bootSearch = (window.location && window.location.search) || '';
+  var bootZone = /[?&]zone=residential\b/.test(bootSearch) && window.ResidentialZone
+    ? window.ResidentialZone
+    : /[?&]zone=city\b/.test(bootSearch) && window.CityZone
+      ? window.CityZone : window.MockZones.A;
   load(bootZone);
   // Exposed for browser integration tests / manual inspection.
   var shutdownPromise = null;

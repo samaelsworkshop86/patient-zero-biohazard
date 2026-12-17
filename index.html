@@ -1,7 +1,8 @@
 <!doctype html>
-<!-- [JOHNNY FIVE] Engine shell + City zone wiring (Load City / ?zone=city).
-     [ORIN a804ce1] City renders on the engine canvas #c (single WebGL
-     context); only shell HUD/controls hide while City is active. -->
+<!-- [JOHNNY FIVE] Engine shell + City/Residential zone wiring
+     (Load City / ?zone=city, Load Residential / ?zone=residential).
+     [ORIN a804ce1] Zones render on the engine canvas #c (single WebGL
+     context); only shell HUD/controls hide while a zone is active. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -15,7 +16,7 @@
   #status{font-weight:700}
   #controls{position:fixed;bottom:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
   #zoneMount{position:fixed;inset:0;z-index:1;pointer-events:none}
-  #zoneMount .city-zone-host{pointer-events:auto}
+  #zoneMount .city-zone-host,#zoneMount .residential-zone-host{pointer-events:auto}
   body.city-active #hud,body.city-active #controls{display:none}
   #hud{z-index:10} #controls{z-index:10}
   button{padding:14px 16px;margin:0;font-size:16px;border-radius:8px;border:1px solid #4caf50;background:#14251a;color:#e8f5e9;touch-action:manipulation}
@@ -33,12 +34,14 @@
   <button id="recover" type="button">Recover</button>
   <button id="pause" type="button">Pause/Resume</button>
   <button id="city" type="button">Load City</button>
+  <button id="residential" type="button">Load Residential</button>
 </div>
 <div id="zoneMount"></div>
 <canvas id="c"></canvas>
 <script src="engine/core.js"></script>
 <script src="zones/mock.js"></script>
 <script src="zones/city.js"></script>
+<script src="zones/residential.js"></script>
 <script src="engine/shell.js"></script>
 </body>
 </html>
