@@ -16,6 +16,14 @@ const citySrc = fs.readFileSync(path.join(__dirname, '..', 'zones', 'city.js'), 
 const shellSrc = fs.readFileSync(path.join(__dirname, '..', 'engine', 'shell.js'), 'utf8');
 const indexSrc = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
+// D5 guide copy must match the actual character/UI: YOU label, BRUTE and RUNNER.
+for (const stale of ['green beacon shows above your character', 'THE STRIDER',
+  'Brutals made:', 'Brutal \\u2014 60'])
+  assert.ok(!citySrc.includes(stale), 'stale guide wording remains: ' + stale);
+for (const current of ['the YOU label appears above your character',
+  'Runner \\u2014 40', 'Brute \\u2014 60', 'Brutes made:'])
+  assert.ok(citySrc.includes(current), 'correct guide wording missing: ' + current);
+
 // --- 1. Verbatim locked literals in the extracted runtime ---
 for (const marker of [
   'var COSTS = { infector: 20, runner: 40, brutal: 60, mutator: 50 };',

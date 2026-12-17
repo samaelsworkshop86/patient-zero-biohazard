@@ -1,6 +1,6 @@
 # [ORIN] Independent review — City extraction and acceptance status
 
-> **Current-status clarification — 2026-12-17:** This is the City-only acceptance record. Residential was subsequently integrated on this same feature branch under Aaron's explicit authorization in Issue #3. The Residential review and current CI result are recorded in `docs/RESIDENTIAL_INTEGRATION_2026-12-17.md`. Any statements below that Residential was untouched or remained a future milestone describe the state at the time of the original City review and are superseded. Phone status is corrected: **WP36 tested PASS on the City build (Aaron's report); WP56 NOT RUN and cleared by inference only.** The Residential build itself has not yet received Aaron's WP36 phone test.
+> **Current-status clarification — 2026-12-17:** This is the City-only acceptance record. Residential was subsequently integrated on this same feature branch under Aaron's explicit authorization in Issue #3. The Residential review and current CI result are recorded in `docs/RESIDENTIAL_INTEGRATION_2026-12-17.md`. The follow-up also corrected the D5 guide copy in both zones (YOU label, Runner/Brute names, Brutes counter). Any statements below that Residential was untouched or remained a future milestone describe the state at the time of the original City review and are superseded. Phone status is corrected: **WP36 tested PASS on the City build (Aaron's report); WP56 NOT RUN and cleared by inference only.** The Residential build itself has not yet received Aaron's WP36 phone test.
 
 
 Updated: 2026-12-17

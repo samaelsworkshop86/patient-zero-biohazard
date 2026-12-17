@@ -27,6 +27,18 @@ assert "<title>Patient Zero: Biohazard — Zone 2 Residential</title>" in html
 
 css = re.search(r"<style>\n(.*?)\n</style>", html, re.S).group(1)
 body = re.search(r"<body>\n(.*?)\n<script src=", html, re.S).group(1)
+
+# D5 guide-copy correction: no beacon is rendered; the player is identified
+# by the YOU label. Use the live mutation names BRUTE and RUNNER.
+def _body_rep(old, new):
+    global body
+    assert body.count(old) == 1, "guide-copy anchor count: " + old
+    body = body.replace(old, new, 1)
+
+_body_rep("Runner — 40 · THE STRIDER · 30 health", "Runner — 40 · 30 health")
+_body_rep("Brutal — 60 · 60 health", "Brute — 60 · 60 health")
+_body_rep("Brutals made:", "Brutes made:")
+_body_rep("a green beacon shows above your character", "the YOU label appears above your character")
 runtime = html.split("<script>\n", 1)[1].rsplit("\n</script>", 1)[0]
 
 # Shadow-DOM scoping: only the two global selectors are retargeted to :host.

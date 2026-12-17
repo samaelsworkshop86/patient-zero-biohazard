@@ -19,6 +19,14 @@ const genSrc = fs.readFileSync(path.join(__dirname, '..', 'tools', 'extract-resi
 const shellSrc = fs.readFileSync(path.join(__dirname, '..', 'engine', 'shell.js'), 'utf8');
 const indexSrc = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
+// D5 guide copy must match the actual character/UI: YOU label, BRUTE and RUNNER.
+for (const stale of ['green beacon shows above your character', 'THE STRIDER',
+  'Brutals made:', 'Brutal \\u2014 60'])
+  assert.ok(!src.includes(stale), 'stale guide wording remains: ' + stale);
+for (const current of ['the YOU label appears above your character',
+  'Runner \\u2014 40', 'Brute \\u2014 60', 'Brutes made:'])
+  assert.ok(src.includes(current), 'correct guide wording missing: ' + current);
+
 // --- 1. Provenance: exact Dec 13 v1.7 export, not the Dec 10 backup ---
 assert.ok(src.includes('sha256 6d23860417d13696caff54f090ec94e16ee3d477e8e6d7c9a2a846042fc06d3a'),
   'adapter must record exact Dec 13 export hash');

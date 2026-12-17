@@ -146,7 +146,7 @@ in Orin's acceptance.
 1. **The workflow-permission blocker in Johnny Five's earlier Issue #3 comments is resolved.** The current `.github/workflows/p2c-acceptance.yml` includes the Residential Node and Chromium steps and preserves both Residential evidence files in the commit/artifact lists. Run #20 proves those steps execute and pass. The earlier blocker statement is historical and superseded.
 2. **WP36 phone verification for this Residential build is still NOT RUN.** Aaron's prior WP36 PASS was on the City build, before Residential integration. WP56 is also NOT RUN; it was cleared by inference only. Headless Chromium is not a substitute for the owner phone test. Issue #3 must remain open until Aaron provides the Residential WP36 verdict.
 3. The Residential attract/demo boot snapshot can show fewer active humans and drivers because the demo has already progressed and infected/abandoned entities are represented separately. The actual fresh Start snapshot is the authoritative composition gate and passes at 150.
-4. The source guide retains the known D5 wording discrepancy recorded in the integration report. It was deliberately left unchanged under the recorded owner direction; no gameplay or locked-value change was made for it.
+4. The known D5 guide-copy defect is corrected in this follow-up: both City and Residential guides now describe the visible YOU label (not a green beacon), use Runner and Brute consistently, and label the end-game count as Brutes. Both extraction scripts enforce the corrections. No gameplay or locked-value change was made.
 
 ### Scope protection
 
