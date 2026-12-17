@@ -26,11 +26,11 @@ out.cityTeleport=await evl(`window.PatientZeroShell.currentTestHooks().teleportP
 await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(4140,760)`);await sleep(1500);
 await shot('city-edge-barrier.png');
 out.cityZone=await evl(`window.PatientZeroShell.currentZoneId()`);
-// Residential school sign at (1075,1055) behind bike racks on grass; player south looking north.
+// Residential school sign centered on grass strip at (1118,1012) behind bike racks; player south centered looking north.
 await send('Page.navigate',{url:base+'?zone=residential'});await sleep(5000);
 await evl(`document.querySelector('.residential-zone-host').shadowRoot.getElementById('btnStart').click()`);await sleep(1200);
-out.resTeleport=await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(1075,1270)`);await sleep(2500);
-await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(1075,1270)`);await sleep(1500);
+out.resTeleport=await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(1118,1270)`);await sleep(2500);
+await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(1118,1270)`);await sleep(1500);
 await shot('residential-school-sign.png');
 out.resZone=await evl(`window.PatientZeroShell.currentZoneId()`);
 out.pageErrors=pageErrors;

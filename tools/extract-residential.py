@@ -103,11 +103,12 @@ _rep("var trafficKinds = ['car', 'pickup', 'van', 'car', 'mailtruck', 'car', 'va
      "var trafficKinds = ['car', 'pickup', 'van', 'car', 'mailtruck', 'car', 'van', 'pickup', 'car', 'garbagetruck', 'car', 'pickup', 'van', 'squad', 'squad', 'car', 'pickup', 'car', 'van', 'car']; /* 20 drivers: 16 civilian + mail + garbage + 2 patrol, Aaron 2026-12-16 */")
 # [JOHNNY FIVE] Aaron Dec 17: SCHOOL marquee sign sat on/over the
 # sidewalk edge at (1365,1285); move it inward onto school grounds
-# behind the bike racks (1075,1140/1195) on the grass north of the east plaza at (1075,1055) per Aaron Dec 17.
+# behind the bike racks (1075,1140/1195) on the grass north of the east plaza,
+# centered on the grass strip (x1020-1215, y942-1082) at its center (1118,1012) per Aaron Dec 17.
 _rep("var msX = to3X(1365), msZ = to3Z(1285);",
-     "var msX = to3X(1075), msZ = to3Z(1055); /* behind bike racks on grass, Aaron 2026-12-17 */")
+     "var msX = to3X(1118), msZ = to3Z(1012); /* centered on grass strip behind bike racks (grass x1020-1215 y942-1082, center 1118,1012), Aaron 2026-12-17 */")
 _rep("addStaticPropBox(1365 - 29, 1285 - 7, 58, 14);",
-     "addStaticPropBox(1075 - 29, 1055 - 7, 58, 14);")
+     "addStaticPropBox(1118 - 29, 1012 - 7, 58, 14);")
 assert "S.humans.length + 15" not in runtime
 assert runtime.count("'squad'") >= 2 and "'mailtruck'" in runtime and "'garbagetruck'" in runtime
 

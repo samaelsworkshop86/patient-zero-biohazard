@@ -25,8 +25,8 @@ assert.ok(src.includes('sha256 6d23860417d13696caff54f090ec94e16ee3d477e8e6d7c9a
 assert.ok(genSrc.includes('assert sha == "6d23860417d13696caff54f090ec94e16ee3d477e8e6d7c9a2a846042fc06d3a"'),
   'generator must hash-gate the exact source');
 assert.ok(src.includes('Zone 2 \\u00b7 v1.5') || src.includes('Zone 2 · v1.5'), 'campaign v1.5 label');
-// Aaron Dec 17: SCHOOL sign behind bike racks on grass at (1075,1055), racks at (1075,1140/1195).
-assert.ok(src.includes('var msX = to3X(1075), msZ = to3Z(1055);'), 'school sign behind bike racks on grass');
+// Aaron Dec 17: SCHOOL sign centered on grass strip (x1020-1215 y942-1082) behind bike racks at center (1118,1012), racks at (1075,1140/1195).
+assert.ok(src.includes('var msX = to3X(1118), msZ = to3Z(1012);'), 'school sign centered on grass strip behind bike racks');
 assert.ok(!src.includes('to3X(1365)'), 'school sign off sidewalk edge');
 
 // --- 2. Verbatim locked literals + Residential content ---
