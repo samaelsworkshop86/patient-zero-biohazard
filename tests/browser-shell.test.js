@@ -108,6 +108,10 @@ async function main() {
   for (const id of ['camp-residential', 'camp-military', 'camp-biocorp'])
     assert.ok(indexHtml.includes('class="zone-btn hidden" id="' + id + '"'), id + ' hidden by default for players');
   assert.ok(!indexHtml.includes('Four zones'), 'menu does not reveal unbuilt zones');
+  // Win flow (Aaron Dec 17): CONTINUE — NEXT ZONE + PLAY AGAIN + BACK TO MENU.
+  for (const s of ['▶ CONTINUE — NEXT ZONE', 'PLAY AGAIN', 'BACK TO MENU', 'id="camp-next"', 'id="camp-again"', 'id="camp-menu"'])
+    assert.ok(indexHtml.includes(s), 'win screen has ' + s);
+  assert.equal(typeof sandbox.PatientZeroCampaign.showWin, 'function', 'showWin exposed');
   assert.equal(sandbox.PatientZeroCampaign.visibleZones().join(','), 'city,residential,military,biocorp', 'dev mode shows all zones for testing');
   sandbox.PatientZeroCampaign.complete('city');
   assert.equal(sandbox.PatientZeroCampaign.state().city, true, 'city completion unlocks residential');

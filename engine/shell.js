@@ -213,8 +213,34 @@
     if(rs) rs.textContent=camp.residential?'Completed — play again':(camp.city?'Unlocked — continue the outbreak':'Locked — complete Zone 1');
     if(st) st.textContent=msg||(camp.residential?'Campaign v1.5 — Zones 1-2 complete.':'Campaign v1.5');
   }
-  function campShow(msg){var m=campEl('campaign');if(m)m.classList.remove('hidden');campRender(msg);}
-  function campHide(){var m=campEl('campaign');if(m)m.classList.add('hidden');}
+  function campCard(){var m=campEl('campaign');return m&&m.querySelector?m.querySelector('.camp-card'):null;}
+  function campShow(msg){var m=campEl('campaign');if(m&&m.classList)m.classList.remove('hidden');var c=campCard();if(c&&c.classList)c.classList.remove('win-mode');campRender(msg);}
+  function campHide(){var m=campEl('campaign');if(m&&m.classList)m.classList.add('hidden');}
+  // [JOHNNY FIVE] Win flow (Aaron Dec 17): end of every zone offers
+  // CONTINUE — NEXT ZONE and PLAY AGAIN. Residential is the v1.5 end:
+  // CAMPAIGN COMPLETE + PLAY AGAIN + BACK TO MENU (no next zone yet;
+  // unbuilt zones stay hidden from players).
+  var campWinZone=null;
+  function campShowWin(zid){
+    campWinZone=zid;
+    var m=campEl('campaign');if(m&&m.classList)m.classList.remove('hidden');
+    var c=campCard();if(c&&c.classList)c.classList.add('win-mode');
+    var title=campEl('camp-win-title'),msg=campEl('camp-win-msg'),next=campEl('camp-next'),
+        nsub=campEl('camp-next-sub'),asub=campEl('camp-again-sub');
+    if(zid==='city'){
+      if(title)title.textContent='ZONE 1 COMPLETE!';
+      if(msg)msg.textContent='The City has fallen. The outbreak spreads to the next zone.';
+      if(next&&next.classList)next.classList.remove('hidden');
+      if(nsub)nsub.textContent='Zone 2 — Residential unlocked';
+      if(asub)asub.textContent='Replay Zone 1 — City';
+    }else{
+      if(title)title.textContent='CAMPAIGN COMPLETE';
+      if(msg)msg.textContent='Zone 2 has fallen. The outbreak is total — campaign v1.5 complete.';
+      if(next&&next.classList)next.classList.add('hidden');
+      if(asub)asub.textContent='Replay Zone 2 — Residential';
+    }
+    campRender(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':'Zone 2 complete — campaign v1.5 complete.');
+  }
   var campWinShown={};
   function campComplete(zoneId){
     if(zoneId==='city') camp.city=true;
@@ -230,15 +256,20 @@
     if(campWinShown[zid]) return;
     campWinShown[zid]=true;
     campComplete(zid);
-    // Continue overlay after a beat so zone win card is seen first.
-    setTimeout(function(){
-      campShow(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':'Zone 2 complete — campaign v1.5 complete.');
-    },2500);
+    // Win screen after a beat so zone win card is seen first:
+    // CONTINUE — NEXT ZONE + PLAY AGAIN (Aaron Dec 17).
+    setTimeout(function(){ campShowWin(zid); },2500);
   }
   function campStart(def){campWinShown[def.id]=false;campHide();load(def);}
   bind('camp-city',function(){if(window.CityZone)campStart(window.CityZone);});
   bind('camp-residential',function(){if(camp.city&&window.ResidentialZone)campStart(window.ResidentialZone);});
-  bind('campReset',function(){camp={city:false,residential:false};campSave();campRender('Progress reset — Campaign v1.5');});
+  bind('camp-next',function(){if(campWinZone==='city'&&camp.city&&window.ResidentialZone)campStart(window.ResidentialZone);});
+  bind('camp-again',function(){
+    if(campWinZone==='residential'&&window.ResidentialZone)campStart(window.ResidentialZone);
+    else if(window.CityZone)campStart(window.CityZone);
+  });
+  bind('camp-menu',function(){campShow();});
+  bind('campReset',function(){camp={city:false,residential:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v1.5');});
 
 
   // Item 26: one keyboard listener + one pointer listener for shell lifetime;
@@ -335,7 +366,7 @@
     })();
     return shutdownPromise;
   }
-  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential};}, complete: campComplete, show: campShow, version: '1.5', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode)v.push('military','biocorp');return v;} };
+  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.5', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode)v.push('military','biocorp');return v;} };
   window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene,
     renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },

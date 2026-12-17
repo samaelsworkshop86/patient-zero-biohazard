@@ -43,6 +43,17 @@
   .zone-btn small{display:block;font-size:15px;font-weight:600;color:#a5d6a7;margin-top:4px}
   .zone-btn:disabled{opacity:.45;border-color:#455a48;background:#101812;color:#9db8a2}
   .zone-btn.hidden{display:none}
+  #camp-win{display:none}
+  .camp-card.win-mode #camp-win{display:block}
+  .camp-card.win-mode .zone-btn,.camp-card.win-mode .camp-sub{display:none}
+  #camp-win h2{margin:4px 0 8px;font-size:30px;line-height:1.15;color:#39ff14;letter-spacing:.5px}
+  #camp-win-msg{font-size:17px;line-height:1.55;color:#c8e6c9;margin:0 0 18px}
+  .win-btn{display:block;width:100%;margin:10px 0;padding:18px;font-size:19px;font-weight:800;text-align:left}
+  .win-btn small{display:block;font-size:15px;font-weight:600;color:#a5d6a7;margin-top:4px}
+  .win-btn.hidden{display:none}
+  #camp-next{background:#1b5e20;border-color:#39ff14;color:#fff}
+  #camp-next small{color:#c8e6c9}
+  #camp-menu{text-align:center}
   .camp-ver{margin-top:16px;font-size:15px;color:#81c784}
   #campReset{background:none;border:none;color:#81c784;font-size:14px;text-decoration:underline;padding:8px}
   @media (orientation:landscape) and (max-height:500px){#campaign{justify-content:flex-start}.camp-card{max-width:470px;padding:18px}.camp-card h1{font-size:28px}}
@@ -67,6 +78,13 @@
   <div class="camp-card">
     <h1>Patient Zero: <em>Biohazard</em></h1>
     <p class="camp-sub">One outbreak. Complete each zone to unlock the next.</p>
+    <div id="camp-win">
+      <h2 id="camp-win-title">ZONE COMPLETE!</h2>
+      <p id="camp-win-msg">The outbreak spreads.</p>
+      <button class="win-btn hidden" id="camp-next" type="button">▶ CONTINUE — NEXT ZONE<small id="camp-next-sub">Continue the outbreak</small></button>
+      <button class="win-btn" id="camp-again" type="button">PLAY AGAIN<small id="camp-again-sub">Replay this zone</small></button>
+      <button class="win-btn" id="camp-menu" type="button">BACK TO MENU</button>
+    </div>
     <button class="zone-btn" id="camp-city" type="button">Zone 1 — City<small id="camp-city-sub">Start the outbreak</small></button>
     <button class="zone-btn hidden" id="camp-residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
     <button class="zone-btn hidden" id="camp-military" type="button" disabled>Zone 3 — Military Base<small>Locked — coming soon</small></button>

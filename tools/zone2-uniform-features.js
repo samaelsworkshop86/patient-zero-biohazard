@@ -234,27 +234,42 @@ function buildCityBoundary(){
       bollardGeos.push(bg);
     }
   }
-  [B, WORLD.h - B].forEach(function(ey){
-    var segStart = B;
-    for (var ri = 0; ri < ROAD_XS.length; ri++){
-      var rx = ROAD_XS[ri];
-      var rMin = rx - ROAD_HALF - 4, rMax = rx + ROAD_HALF + 4;
-      if (rMin > segStart) addBarrierSegment(segStart, ey, rMin, ey);
-      addRoadBollards(rx, ey, true);
-      segStart = rMax;
+  /* [JOHNNY FIVE] Aaron Dec 17: edge barrier must not run through
+     buildings flush with the world edge — subtract building footprints
+     (and road mouths) from barrier segments; boundary collision
+     (EDGE_BOUND clamp) is unchanged, buildings themselves block there. */
+  function inBuildingFootprint(x, y, pad){
+    for (var i = 0; i < buildings.length; i++){
+      var b = buildings[i];
+      if (x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad) return true;
     }
-    if (WORLD.w - B > segStart) addBarrierSegment(segStart, ey, WORLD.w - B, ey);
+    return false;
+  }
+  function barrierSegments(gaps, lo, hi){
+    gaps.sort(function(a, b){ return a[0] - b[0]; });
+    var segs = [], cur = lo;
+    gaps.forEach(function(g){
+      if (g[0] > cur) segs.push([cur, Math.min(g[0], hi)]);
+      cur = Math.max(cur, g[1]);
+    });
+    if (cur < hi) segs.push([cur, hi]);
+    return segs;
+  }
+  [B, WORLD.h - B].forEach(function(ey){
+    var gaps = ROAD_XS.map(function(rx){ return [rx - ROAD_HALF - 4, rx + ROAD_HALF + 4]; });
+    buildings.forEach(function(b){
+      if (b.y - 8 <= ey && ey <= b.y + b.h + 8) gaps.push([b.x - 6, b.x + b.w + 6]);
+    });
+    barrierSegments(gaps, B, WORLD.w - B).forEach(function(s){ addBarrierSegment(s[0], ey, s[1], ey); });
+    ROAD_XS.forEach(function(rx){ if (!inBuildingFootprint(rx, ey, 6)) addRoadBollards(rx, ey, true); });
   });
   [B, WORLD.w - B].forEach(function(ex){
-    var segStartY = B;
-    for (var yi = 0; yi < ROAD_YS.length; yi++){
-      var ry = ROAD_YS[yi];
-      var rMinY = ry - ROAD_HALF - 4, rMaxY = ry + ROAD_HALF + 4;
-      if (rMinY > segStartY) addBarrierSegment(ex, segStartY, ex, rMinY);
-      addRoadBollards(ex, ry, false);
-      segStartY = rMaxY;
-    }
-    if (WORLD.h - B > segStartY) addBarrierSegment(ex, segStartY, ex, WORLD.h - B);
+    var gaps = ROAD_YS.map(function(ry){ return [ry - ROAD_HALF - 4, ry + ROAD_HALF + 4]; });
+    buildings.forEach(function(b){
+      if (b.x - 8 <= ex && ex <= b.x + b.w + 8) gaps.push([b.y - 6, b.y + b.h + 6]);
+    });
+    barrierSegments(gaps, B, WORLD.h - B).forEach(function(s){ addBarrierSegment(ex, s[0], ex, s[1]); });
+    ROAD_YS.forEach(function(ry){ if (!inBuildingFootprint(ex, ry, 6)) addRoadBollards(ex, ry, false); });
   });
   var concrete = new THREE.Mesh(
     THREE.BufferGeometryUtils.mergeGeometries(concreteGeos),
