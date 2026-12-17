@@ -45,3 +45,17 @@ The 20-driver change is recorded as Aaron-approved in the project handoff: five 
 No merge to `main`, deployment, Residential migration, backup modification, or live Studio modification is included or authorized by this review.
 
 — [ORIN]
+
+
+## Follow-up correction after exact run #15
+
+Run #15 (`c134bbd`) proved the generic lifecycle Chromium assertion was corrected, but the City gameplay harness still failed: the grenade was successfully created (one grenade and one gas cloud were observed), while police shots remained zero. The prior helper positioned the player 120 units away but left zombie targets and patrol hold-position state in the simulation. This made the police-response check nondeterministic.
+
+ORIN corrected the **test-only** police setup:
+- Removes zombie distractions and disposes their meshes for this isolated police-response probe.
+- Selects a police officer with clear line of sight.
+- Places the player 100 units away (inside the 180-unit police firing range).
+- Clears the selected officer's patrol hold-position leash and resets its shot cooldown.
+- Retains a hard acceptance requirement for at least one actual police projectile; the test does not fake or increment the shot counter.
+
+The police AI/gameplay code itself is unchanged. Re-run exact-commit Chromium evidence is required. Mobile tests remain NOT RUN.

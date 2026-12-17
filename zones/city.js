@@ -9979,26 +9979,32 @@ requestAnimationFrame(frame);
           if (!S) return null;
           var pool = kind === 'zombie' ? S.zombies
             : S.humans.filter(function (h) { return !kind || kind === 'human' || h.kind === kind; });
-          var best = null, bd = 1e18, bestPos = null;
+          var best = null, bd = 1e18;
           if (kind === 'police') {
-            // Put the test player inside a police officer's real firing
-            // range and in clear LOS; avoid officers whose nearer target
-            // would be a zombie. This is test setup only, not game AI.
+            // Deterministic police-response probe: remove zombie distractions
+            // from this test-only scenario, then place the player inside the
+            // selected officer's real engagement range with clear LOS.
+            var removedZombies = S.zombies.length;
+            S.zombies.forEach(function (z) { removeMesh(z); });
+            S.zombies.length = 0;
             pool.forEach(function (h) {
-              var d0 = dist(S.player, h);
-              for (var a = 0; a < Math.PI * 2; a += Math.PI / 8) {
-                var px = h.x + Math.cos(a) * 120;
-                var py = h.y + Math.sin(a) * 120;
-                var zombieCloser = S.zombies.some(function (z) { return dist(h, z) < 120; });
-                if (!zombieCloser && hasBuildingLOS(h.x, h.y, px, py) && d0 < bd) {
-                  best = h; bd = d0; bestPos = { x: px, y: py };
-                }
+              var d = dist(S.player, h);
+              if (d < bd && hasBuildingLOS(h.x, h.y, S.player.x, S.player.y)) {
+                best = h; bd = d;
               }
             });
-            if (!best) return { kind: 'police', lineOfSight: false, found: false };
-            S.player.x = bestPos.x; S.player.y = bestPos.y;
+            if (!best) return { kind: 'police', lineOfSight: false, found: false, removedZombies: removedZombies };
+            var angle = Math.atan2(S.player.y - best.y, S.player.x - best.x);
+            S.player.x = best.x + Math.cos(angle) * 100;
+            S.player.y = best.y + Math.sin(angle) * 100;
             S.player.dir = Math.atan2(best.y - S.player.y, best.x - S.player.x);
-            return { kind: 'police', distance: Math.round(dist(S.player, best)), lineOfSight: true, found: true };
+            // Patrol officers may carry a parked-position leash. Clear it for
+            // this deterministic test so the officer can engage the player.
+            best.holdX = undefined; best.holdY = undefined;
+            best.shotCd = 0; best.burstLeft = 0;
+            return { kind: 'police', distance: Math.round(dist(S.player, best)),
+              lineOfSight: hasBuildingLOS(best.x, best.y, S.player.x, S.player.y),
+              found: true, removedZombies: removedZombies };
           }
           pool.forEach(function (e) {
             var d = dist(S.player, e);

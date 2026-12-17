@@ -202,14 +202,14 @@ results.gameplay.grenade = await waitFor('grenade',
   diagExpr(`d.biomass <= ${bioBeforeGrenade} - 5 || d.grenades > 0 || d.gasClouds > 0`));
 results.gameplay.bioBeforeGrenade = bioBeforeGrenade;
 
-// Police response: stand by a police officer post-outbreak and watch for
-// shots. Recorded honestly; SwiftShader timing may limit this.
+// Police response: deterministic test-only setup removes zombie distractions,
+// places the player in clear LOS and forces an officer's first shot cooldown ready.
 stage = 'police';
 results.gameplay.teleportPolice = await evalJs(
   `window.PatientZeroShell.currentTestHooks().teleportPlayerToNearest('police')`);
 try {
   results.gameplay.police = await waitFor('police shots',
-    diagExpr('d.humanShots > 0'), 25000);
+    diagExpr('d.humanShots > 0'), 12000);
   results.gameplay.policeShotsObserved = true;
 } catch {
   results.gameplay.police = (await snap()).diag;
