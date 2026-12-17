@@ -9979,7 +9979,27 @@ requestAnimationFrame(frame);
           if (!S) return null;
           var pool = kind === 'zombie' ? S.zombies
             : S.humans.filter(function (h) { return !kind || kind === 'human' || h.kind === kind; });
-          var best = null, bd = 1e18;
+          var best = null, bd = 1e18, bestPos = null;
+          if (kind === 'police') {
+            // Put the test player inside a police officer's real firing
+            // range and in clear LOS; avoid officers whose nearer target
+            // would be a zombie. This is test setup only, not game AI.
+            pool.forEach(function (h) {
+              var d0 = dist(S.player, h);
+              for (var a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+                var px = h.x + Math.cos(a) * 120;
+                var py = h.y + Math.sin(a) * 120;
+                var zombieCloser = S.zombies.some(function (z) { return dist(h, z) < 120; });
+                if (!zombieCloser && hasBuildingLOS(h.x, h.y, px, py) && d0 < bd) {
+                  best = h; bd = d0; bestPos = { x: px, y: py };
+                }
+              }
+            });
+            if (!best) return { kind: 'police', lineOfSight: false, found: false };
+            S.player.x = bestPos.x; S.player.y = bestPos.y;
+            S.player.dir = Math.atan2(best.y - S.player.y, best.x - S.player.x);
+            return { kind: 'police', distance: Math.round(dist(S.player, best)), lineOfSight: true, found: true };
+          }
           pool.forEach(function (e) {
             var d = dist(S.player, e);
             if (d < bd) { bd = d; best = e; }

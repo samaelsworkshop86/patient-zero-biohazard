@@ -1,53 +1,47 @@
-# [ORIN] Independent review — Johnny Five City extraction candidate
+# [ORIN] Independent review — City extraction and acceptance status
 
-Date: 2026-12-16
-Candidate: `48fb68fe242e14cc241f9fcbbb573a8fd5c50319`
+Updated: 2026-12-16 / 2026-12-17
+Latest candidate reviewed: `8eb9aa6a18b69f627663eed1537a6ce1ee2899e0`
 Branch: `engine/phase2-foundation`
 
 ## Disposition
 
-**SUBSTANTIVE PROGRESS — NOT ACCEPTED YET.** This is a real extraction of the preserved City runtime into a zone adapter. It is not the previous empty placeholder. The candidate adds a reproducible extractor, City adapter, shell wiring, City-specific Node checks, and a real Chromium harness. The branch remains isolated; no merge or deployment is authorized.
+**SUBSTANTIAL CITY PROGRESS — DESKTOP GAMEPLAY TESTS PASS, FULL CI NOT YET PASSING, MOBILE NOT VERIFIED.**
 
-## Defects found and corrected by ORIN
+This review supersedes the earlier renderer-blocker assessment below. ORIN's `a804ce1` correction replaced the second-renderer approach with an engine-owned renderer/scene/camera facade. The current City Chromium harness explicitly checks exactly one renderer, one scene, one camera, the engine canvas, and the absence of a second WebGL canvas. The old second-renderer blocker is no longer current.
 
-1. **The CI workflow still ran the obsolete placeholder safety test.** `tests/city-adapter.test.js` expected `integrationStatus: blocked-pending-legacy-extraction` and an intentional activation rejection. That assertion is now false after the real adapter replaced the placeholder. GitHub Actions run #9 failed at that exact step; later checks were skipped. I changed the workflow to run `tests/city.test.js` and retained the old test path as a compatibility entry point to the current suite.
-2. **The new City Chromium evidence was not part of CI.** The workflow now runs `tools/run-city-chromium.mjs` after installing Chromium and records its JSON/screenshot in the CI evidence artifact and commit step.
+## Verified progress
 
-## Remaining blockers — do not mark City accepted
+- City is extracted from the preserved backup into a zone adapter and is driven by the engine frame loop.
+- Renderer ownership is now centralized; current City Chromium evidence passes the single-renderer assertions.
+- Zone 2 v1.7 player character is transplanted exactly; the beacon is absent.
+- Zone 2 uniform features A1–A10 are ported and source-hash asserted.
+- City population composition is now 117 civilians + 13 police + 20 drivers = 150 total, with 130 on foot.
+- The 20-vehicle distribution is deterministic; Chromium observed a minimum center gap of 136 units on this run.
+- City-specific Chromium run completed successfully on the exact candidate. It exercised Start, infection, mutation, grenade activation, game-over, restart, LOS probe, repeated City/Mock transitions, and shutdown. It reported zero page errors.
+- Node lifecycle, shell, mock-zone, City extraction/adapter, and immutable-backup checks passed in the exact-candidate workflow.
 
-### 1. Central renderer architecture is still violated
+## Corrections and remaining verification gaps
 
-The adapter declares `ownsRenderer: true` and creates its own `THREE.WebGLRenderer`, `THREE.Scene`, and camera while the engine shell retains its own renderer/scene/camera. Hiding the shell canvas and skipping its render call does not make this a single-renderer engine. It leaves two WebGL contexts alive while City is active, which Johnny Five also identifies as a low-end-device risk.
+1. **Generic Chromium workflow failed for a stale AudioContext assertion.** The engine intentionally suspends the shared AudioContext during teardown rather than closing the engine-owned shared context. The shell test itself describes suspend-not-close behavior, but `tools/run-chromium-evidence.mjs` still expected `audioState === 'closed'`. ORIN corrected the assertion to expect `suspended`, matching the actual engine contract.
+2. **City gameplay harness did not enforce two checks it reported.** The grenade result was captured but omitted from the final acceptance boolean. Police firing was recorded as optional; the exact-candidate run observed no police shots, so police response was not proven. ORIN tightened the acceptance predicate to require an actual grenade and police shots, and adjusted the test-only police positioning helper to place the player within range and clear line of sight without a nearer zombie target.
+3. **Mobile tests remain outstanding.** WP36 Pro and WP56 physical-device FPS, touch controls, landscape/safe-area layout, thermal/memory stability, and live traffic behavior have NOT been run. Headless Chromium/SwiftShader does not establish mobile acceptance.
+4. **Residential remains untouched.** The 20-driver Residential composition is documented as a future integration specification only. No Studio edit or engine integration is claimed.
 
-The approved architecture is one engine-owned renderer/scene/camera/frame loop shared by zone modules. City must be refactored to consume the engine renderer/scene/camera and shared services; no second renderer/context. The captured City update callback being driven by the shell loop is useful progress, but does not resolve renderer/scene ownership.
+## Locked values and scope
 
-### 2. Gameplay acceptance is incomplete
+City total population remains 150. Current City composition is 117 civilians, 13 police, 20 drivers. Other recorded locked values remain unchanged: biomass cap 100; mutation costs Infector 20 / Runner 40 / Mutator 50 / Brute 60; infect range 72; threat thresholds 10/20/30/40; police damage/cooldown and other weapon values unchanged.
 
-The supplied City Chromium run boots demo/attract mode, observes City → Mock A → City, and shuts down. It does not press Start or exercise the playable loop: player movement, infection, attack, mutation purchases, grenade, threat progression, police/vehicle response, game-over, and restart. These paths are not accepted solely because the legacy source is copied verbatim.
+The 20-driver change is recorded as Aaron-approved in the project handoff: five additional drivers replace five foot civilians. Zone 2/Residential is not yet changed.
 
-### 3. Evidence and cleanup coverage are incomplete
+## Next acceptance gates
 
-The reported desktop run uses headless Chrome with SwiftShader. It is not a WP36 Pro or WP56 device test and does not establish mobile FPS, touch controls, landscape layout, or thermal/memory stability. The evidence does not yet demonstrate all renderer/context, texture, geometry, audio-node, listener, and timer counts return to baseline after repeated City transitions.
+1. Re-run exact-commit CI after ORIN's test corrections; inspect both City and generic Chromium evidence.
+2. Require the City harness to observe grenade activation and police firing; do not treat a missing police response as a pass.
+3. Inspect the resulting teardown evidence for renderer, scene, camera, listener, timer, resource, DOM-host, and canvas baselines.
+4. Run WP36 Pro and WP56 device tests before mobile acceptance.
+5. Only after City acceptance should Residential integration be considered.
 
-### 4. Runtime verification must be exact-candidate CI
+No merge to `main`, deployment, Residential migration, backup modification, or live Studio modification is included or authorized by this review.
 
-The JSON supplied in the commit is local staging evidence. CI must execute the committed candidate itself. The workflow correction in this commit adds that run; acceptance depends on its result and artifact readback.
-
-## Positive findings
-
-- The preserved City backup is reported unchanged; the extraction is reproducible from that source.
-- The adapter no longer supplies locked values through zone config.
-- The source contains the expected population composition and locked literals.
-- Cleanup is registered before runtime boot, and the engine update path drives the captured City frame callback.
-- City is wired as an explicit load path; default shell boot remains Mock A.
-- Residential, `main`, original backups, and live Studio deployments remain untouched.
-
-## Next required work
-
-1. Refactor City to use the engine-owned renderer/scene/camera and shared HUD/input/audio boundaries; remove `ownsRenderer`.
-2. Add browser automation that starts an actual game and exercises the playable mechanics and restart path.
-3. Strengthen teardown evidence to measure GPU/context, audio, listener, timer, DOM, and engine registry baselines over repeated load/unload cycles.
-4. Run exact-candidate CI and inspect its committed artifacts.
-5. Perform separate WP36 Pro and WP56 physical-device tests before mobile acceptance.
-
-**Current ORIN decision:** the false CI test reference and missing City-specific CI execution are corrected in this commit. City integration remains **NOT ACCEPTED** pending the architecture and gameplay gates above. Do not begin Residential migration, merge to `main`, or deploy.
+— [ORIN]

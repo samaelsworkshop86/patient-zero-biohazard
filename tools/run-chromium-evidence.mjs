@@ -200,7 +200,7 @@ const ok = pageErrors === 0 && consoleErrors === 0 && httpErrors.length === 0 &&
   r.stateDuringHeld === 'loading' && r.pendingBeforeShutdown >= 2 &&
   r.shutdownResolvedWhileHeld === false && r.statusUnchanged &&
   r.heldCleaned === 1 && r.textureDispose === 1 && r.sourceStop === 1 &&
-  r.sourceDisconnect === 1 && r.audioState === 'closed' &&
+  r.sourceDisconnect === 1 && r.audioState === 'suspended' /* shared AudioContext is suspended, not closed, after zone teardown */ &&
   r.state === 'shutdown' && r.queuePending === 0 && r.buttonsDisabled &&
   r.shell.shellListeners === 0 && r.shell.engine.listeners === 0 &&
   r.shell.engine.timers === 0 && r.shell.engine.cleanups === 0 &&

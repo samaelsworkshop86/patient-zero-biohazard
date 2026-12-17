@@ -314,6 +314,7 @@ const ok = results.cityBoot.state === 'active' && results.cityBoot.zone === 'cit
   g.trafficStart.drivers === 20 && g.trafficStart.traffic === 20 &&
   g.trafficStart.minTrafficCenterGap >= 100 &&
   g.restarted.drivers === 20 && g.restarted.traffic === 20 &&
+  g.grenade.grenades >= 1 && g.policeShotsObserved === true &&
   g.deniedClass === true && g.infectMiss.ringMissT > 0 &&
   g.infected.infected >= 1 && g.policeWarning.policeWarnT > 0 &&
   g.policeWarning.humanShots === 0 &&
