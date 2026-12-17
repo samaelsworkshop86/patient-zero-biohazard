@@ -41,6 +41,9 @@ jobs:
       - name: Run mock-zone integration suite
         run: node tests/b11-mock.test.js
 
+      - name: Run City adapter safety gate
+        run: node tests/city-adapter.test.js
+
       - name: Run immutable backup locked-values guard
         run: node tools/locked-values-guard.js "$GITHUB_WORKSPACE"
 
