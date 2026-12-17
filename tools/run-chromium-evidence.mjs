@@ -31,7 +31,9 @@ const server = http.createServer((req, res) => {
   });
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}/index.html`;
+// The public default is the Campaign v1.5 menu. Lifecycle harness uses the
+// explicit dev shell so its Mock A/B controls and rollback checks are present.
+const url = `http://127.0.0.1:${server.address().port}/index.html?dev=1`;
 const dbg = 9334;
 const proxyArgs = process.env.https_proxy ? [`--proxy-server=${process.env.https_proxy}`] : [];
 const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu-sandbox',
