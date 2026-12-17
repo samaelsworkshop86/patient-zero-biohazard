@@ -1,4 +1,4 @@
-// [JOHNNY FIVE] Campaign v1.5 Chromium flow: menu locked -> City -> complete -> unlock persists -> Residential.
+// [JOHNNY FIVE] Campaign v1.5 Chromium flow: menu shows ONLY unlocked zones (Aaron Dec 17: locked/unbuilt zones hidden from players) -> City -> complete -> Zone 2 appears + unlock persists -> Residential. ?dev=1 shows all.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -17,11 +17,17 @@ const send=(method,params={})=>new Promise(res=>{const i=++id;pending.set(i,res)
 const evl=async expr=>{const r=await send('Runtime.evaluate',{expression:expr,returnByValue:true,awaitPromise:true});if(r.result?.exceptionDetails)throw new Error(JSON.stringify(r.result.exceptionDetails));return r.result?.result?.value;};
 const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'});fs.mkdirSync(path.join(root,'evidence'),{recursive:true});fs.writeFileSync(path.join(root,'evidence',name),Buffer.from(r.result.data,'base64'));};
 await send('Page.enable');await send('Runtime.enable');
+await send('Page.navigate',{url});await sleep(2500);
+await evl(`localStorage.removeItem('pz_campaign_v15')`);
 await send('Page.navigate',{url});await sleep(3500);
 const out={};
+const vis=id=>evl(`getComputedStyle(document.getElementById('${id}')).display!=='none'`);
 out.menuVisible=await evl(`!document.getElementById('campaign').classList.contains('hidden')`);
-out.resLocked=await evl(`document.getElementById('camp-residential').disabled`);
-out.militaryLocked=await evl(`document.getElementById('camp-military').disabled`);
+out.cityVisible=await vis('camp-city');
+out.resHidden=!(await vis('camp-residential'));
+out.militaryHidden=!(await vis('camp-military'));
+out.biocorpHidden=!(await vis('camp-biocorp'));
+out.visibleZonesStart=await evl(`window.PatientZeroCampaign.visibleZones().join(',')`);
 out.version=await evl(`window.PatientZeroCampaign.version`);
 out.devHidden=await evl(`getComputedStyle(document.getElementById('controls')).display==='none'`);
 await shot('campaign-menu.png');
@@ -30,6 +36,9 @@ out.cityZone=await evl(`window.PatientZeroShell.currentZoneId()`);
 out.cityHumans=await evl(`window.PatientZeroShell.currentDiagnostics().totalHumans`);
 await evl(`window.PatientZeroCampaign.complete('city');window.PatientZeroCampaign.show('Zone 1 complete — Zone 2 Residential unlocked!')`);await sleep(600);
 out.resUnlocked=await evl(`!document.getElementById('camp-residential').disabled`);
+out.resVisibleAfterUnlock=await vis('camp-residential');
+out.militaryStillHidden=!(await vis('camp-military'));
+out.biocorpStillHidden=!(await vis('camp-biocorp'));
 out.persisted=await evl(`JSON.parse(localStorage.getItem('pz_campaign_v15')).city===true`);
 await shot('campaign-unlocked.png');
 await evl(`document.getElementById('camp-residential').click()`);await sleep(5000);
@@ -38,9 +47,14 @@ out.resHumans=await evl(`window.PatientZeroShell.currentDiagnostics().totalHuman
 await shot('campaign-residential.png');
 await send('Page.navigate',{url});await sleep(3000);
 out.persistAfterReload=await evl(`!document.getElementById('camp-residential').disabled`);
+out.resVisibleAfterReload=await vis('camp-residential');
+out.militaryHiddenAfterReload=!(await vis('camp-military'));
+await send('Page.navigate',{url:url+'?dev=1'});await sleep(3000);
+out.devVisibleZones=await evl(`window.PatientZeroCampaign.visibleZones().join(',')`);
+out.devShowsAll=await evl(`['camp-city','camp-residential','camp-military','camp-biocorp'].every(id=>!document.getElementById(id).classList.contains('hidden'))`);
 out.pageErrors=pageErrors;
 fs.writeFileSync(path.join(root,'evidence/campaign-chromium-results.json'),JSON.stringify(out,null,2));
 console.log(JSON.stringify(out));
-const ok=out.menuVisible&&out.resLocked&&out.militaryLocked&&out.version==='1.5'&&out.devHidden&&out.cityZone==='city'&&out.cityHumans===150&&out.resUnlocked&&out.persisted&&out.resZone==='residential'&&out.resHumans>=140&&out.resHumans<=150&&out.persistAfterReload&&pageErrors.length===0;
+const ok=out.menuVisible&&out.cityVisible&&out.resHidden&&out.militaryHidden&&out.biocorpHidden&&out.visibleZonesStart==='city'&&out.version==='1.5'&&out.devHidden&&out.cityZone==='city'&&out.cityHumans>=140&&out.cityHumans<=150&&out.resUnlocked&&out.resVisibleAfterUnlock&&out.militaryStillHidden&&out.biocorpStillHidden&&out.persisted&&out.resZone==='residential'&&out.resHumans>=140&&out.resHumans<=150&&out.persistAfterReload&&out.resVisibleAfterReload&&out.militaryHiddenAfterReload&&out.devVisibleZones==='city,residential,military,biocorp'&&out.devShowsAll&&pageErrors.length===0;
 console.log(ok?'CAMPAIGN CHROMIUM PASS':'CAMPAIGN CHROMIUM FAIL');
 proc.kill();server.close();process.exit(ok?0:1);

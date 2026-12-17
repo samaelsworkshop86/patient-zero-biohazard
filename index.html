@@ -28,6 +28,7 @@
   .zone-btn{display:block;width:100%;margin:10px 0;padding:18px;font-size:19px;font-weight:800;text-align:left}
   .zone-btn small{display:block;font-size:15px;font-weight:600;color:#a5d6a7;margin-top:4px}
   .zone-btn:disabled{opacity:.45;border-color:#455a48;background:#101812;color:#9db8a2}
+  .zone-btn.hidden{display:none}
   .camp-ver{margin-top:16px;font-size:15px;color:#81c784}
   #campReset{background:none;border:none;color:#81c784;font-size:14px;text-decoration:underline;padding:8px}
   body:not(.dev) #hud,body:not(.dev) #controls{display:none}
@@ -50,11 +51,11 @@
 <div id="campaign">
   <div class="camp-card">
     <h1>Patient Zero: <em>Biohazard</em></h1>
-    <p class="camp-sub">One outbreak. Four zones. Complete each zone to unlock the next.</p>
+    <p class="camp-sub">One outbreak. Complete each zone to unlock the next.</p>
     <button class="zone-btn" id="camp-city" type="button">Zone 1 — City<small id="camp-city-sub">Start the outbreak</small></button>
-    <button class="zone-btn" id="camp-residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
-    <button class="zone-btn" id="camp-military" type="button" disabled>Zone 3 — Military Base<small>Locked — coming soon</small></button>
-    <button class="zone-btn" id="camp-biocorp" type="button" disabled>Zone 4 — Bio Corporation<small>Locked — coming soon</small></button>
+    <button class="zone-btn hidden" id="camp-residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
+    <button class="zone-btn hidden" id="camp-military" type="button" disabled>Zone 3 — Military Base<small>Locked — coming soon</small></button>
+    <button class="zone-btn hidden" id="camp-biocorp" type="button" disabled>Zone 4 — Bio Corporation<small>Locked — coming soon</small></button>
     <div class="camp-ver" id="camp-status">Campaign v1.5</div>
     <button id="campReset" type="button">Reset campaign progress</button>
   </div>

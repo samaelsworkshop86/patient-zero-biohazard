@@ -189,7 +189,12 @@
   bind('pause', function () { paused = !paused; renderDiag(); });
 
   // [JOHNNY FIVE] Campaign v1.5 (Aaron Dec 17): GitHub engine build is
-  // primary; Studio is backup. Zones locked until previous completed.
+  // primary; Studio is backup. Zones locked until previous completed,
+  // and locked/unbuilt zones are HIDDEN from players (Aaron Dec 17
+  // 14:21) — only unlocked zones appear in the menu. ?dev=1 test mode
+  // may show all zones for testing.
+  var bootSearch = (window.location && window.location.search) || '';
+  var devMode = /[?&]dev=1\b/.test(bootSearch);
   var CAMP_KEY='pz_campaign_v15';
   var camp={city:false,residential:false};
   try{var saved=JSON.parse(window.localStorage.getItem(CAMP_KEY)||'null');if(saved){camp.city=!!saved.city;camp.residential=!!saved.residential;}}catch(e){}
@@ -198,10 +203,15 @@
   function campRender(msg){
     var menu=campEl('campaign'); if(!menu) return;
     var res=campEl('camp-residential'), cs=campEl('camp-city-sub'), rs=campEl('camp-residential-sub'), st=campEl('camp-status');
+    var mil=campEl('camp-military'), bio=campEl('camp-biocorp');
+    function campVis(el,show){if(el&&el.classList)el.classList[show?'remove':'add']('hidden');}
+    campVis(res, devMode || camp.city);
+    campVis(mil, devMode);
+    campVis(bio, devMode);
     if(res) res.disabled=!camp.city;
     if(cs) cs.textContent=camp.city?'Completed — play again':'Start the outbreak';
     if(rs) rs.textContent=camp.residential?'Completed — play again':(camp.city?'Unlocked — continue the outbreak':'Locked — complete Zone 1');
-    if(st) st.textContent=msg||(camp.residential?'Campaign v1.5 — Zones 1-2 complete. Military coming soon.':'Campaign v1.5');
+    if(st) st.textContent=msg||(camp.residential?'Campaign v1.5 — Zones 1-2 complete.':'Campaign v1.5');
   }
   function campShow(msg){var m=campEl('campaign');if(m)m.classList.remove('hidden');campRender(msg);}
   function campHide(){var m=campEl('campaign');if(m)m.classList.add('hidden');}
@@ -222,7 +232,7 @@
     campComplete(zid);
     // Continue overlay after a beat so zone win card is seen first.
     setTimeout(function(){
-      campShow(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':'Zone 2 complete — campaign v1.5 complete. Military coming soon.');
+      campShow(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':'Zone 2 complete — campaign v1.5 complete.');
     },2500);
   }
   function campStart(def){campWinShown[def.id]=false;campHide();load(def);}
@@ -281,13 +291,12 @@
     }
   }
   rafId=requestAnimationFrame(loop);
-  var bootSearch = (window.location && window.location.search) || '';
-  var devMode = /[?&]dev=1\b/.test(bootSearch);
   if (devMode && document.body && document.body.classList) document.body.classList.add('dev');
   var bootZone = /[?&]zone=residential\b/.test(bootSearch) && window.ResidentialZone
     ? window.ResidentialZone
     : /[?&]zone=city\b/.test(bootSearch) && window.CityZone
       ? window.CityZone : (devMode ? window.MockZones.A : null);
+  campRender();
   if (bootZone) { campHide(); load(bootZone); } else { campShow(); }
   // Exposed for browser integration tests / manual inspection.
   var shutdownPromise = null;
@@ -326,7 +335,7 @@
     })();
     return shutdownPromise;
   }
-  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential};}, complete: campComplete, show: campShow, version: '1.5' };
+  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential};}, complete: campComplete, show: campShow, version: '1.5', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode)v.push('military','biocorp');return v;} };
   window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene,
     renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },

@@ -101,6 +101,14 @@ async function main() {
   const shell = sandbox.PatientZeroShell;
   assert.equal(sandbox.PatientZeroCampaign.version, '1.5', 'campaign v1.5 exposed');
   assert.equal(sandbox.PatientZeroCampaign.state().city, false, 'campaign starts locked'); assert.equal(sandbox.PatientZeroCampaign.state().residential, false);
+  // Hidden zones (Aaron Dec 17): player menu shows only unlocked zones;
+  // this sandbox is ?dev=1, so dev/test mode shows all. Index defaults
+  // hide Zone 2/3/4 buttons before any JS runs.
+  const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  for (const id of ['camp-residential', 'camp-military', 'camp-biocorp'])
+    assert.ok(indexHtml.includes('class="zone-btn hidden" id="' + id + '"'), id + ' hidden by default for players');
+  assert.ok(!indexHtml.includes('Four zones'), 'menu does not reveal unbuilt zones');
+  assert.equal(sandbox.PatientZeroCampaign.visibleZones().join(','), 'city,residential,military,biocorp', 'dev mode shows all zones for testing');
   sandbox.PatientZeroCampaign.complete('city');
   assert.equal(sandbox.PatientZeroCampaign.state().city, true, 'city completion unlocks residential');
   assert.equal(shell.engine.state, 'active');
