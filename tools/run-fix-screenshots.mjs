@@ -8,7 +8,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.json':'application/jso
 const server=http.createServer((req,res)=>{const p=path.join(root,req.url==='/'?'index.html':req.url.split('?')[0]);fs.readFile(p,(e,d)=>{if(e){res.writeHead(404);res.end('nf');}else{res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'text/plain'});res.end(d);}});});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base=`http://127.0.0.1:${server.address().port}/index.html`;
-const dbg=9349; const proc=spawn(chrome,['--headless=new','--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader',`--remote-debugging-port=${dbg}`,'--window-size=1280,800','about:blank'],{stdio:['ignore','pipe','pipe']});
+const dbg=9349; const proc=spawn(chrome,['--headless=new','--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader',`--remote-debugging-port=${dbg}`,'--window-size=540,960','about:blank'],{stdio:['ignore','pipe','pipe']});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)); let targets;
 for(let i=0;i<50;i++){try{targets=await(await fetch(`http://127.0.0.1:${dbg}/json/list`)).json();break;}catch{await sleep(200);}}
 const ws=new WebSocket(targets[0].webSocketDebuggerUrl); await new Promise((res,rej)=>{ws.onopen=res;ws.onerror=rej;});
@@ -22,13 +22,15 @@ const out={};
 // City east edge: buildings flush to WORLD.w; barrier must gap around them.
 await send('Page.navigate',{url:base+'?zone=city'});await sleep(4500);
 await evl(`document.querySelector('.city-zone-host').shadowRoot.getElementById('btnStart').click()`);await sleep(1200);
-out.cityTeleport=await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(3920,760)`);await sleep(900);
+out.cityTeleport=await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(4140,760)`);await sleep(2500);
+await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(4140,760)`);await sleep(1500);
 await shot('city-edge-barrier.png');
 out.cityZone=await evl(`window.PatientZeroShell.currentZoneId()`);
-// Residential school sign at (1150,1245) on grounds west of bus loop.
+// Residential school sign at (1255,1265) just inside grounds edge, off sidewalk.
 await send('Page.navigate',{url:base+'?zone=residential'});await sleep(5000);
 await evl(`document.querySelector('.residential-zone-host').shadowRoot.getElementById('btnStart').click()`);await sleep(1200);
-out.resTeleport=await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(1150,1540)`);await sleep(900);
+out.resTeleport=await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(1255,1460)`);await sleep(2500);
+await evl(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(1255,1460)`);await sleep(1500);
 await shot('residential-school-sign.png');
 out.resZone=await evl(`window.PatientZeroShell.currentZoneId()`);
 out.pageErrors=pageErrors;

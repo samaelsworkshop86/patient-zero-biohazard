@@ -103,11 +103,11 @@ _rep("var trafficKinds = ['car', 'pickup', 'van', 'car', 'mailtruck', 'car', 'va
      "var trafficKinds = ['car', 'pickup', 'van', 'car', 'mailtruck', 'car', 'van', 'pickup', 'car', 'garbagetruck', 'car', 'pickup', 'van', 'squad', 'squad', 'car', 'pickup', 'car', 'van', 'car']; /* 20 drivers: 16 civilian + mail + garbage + 2 patrol, Aaron 2026-12-16 */")
 # [JOHNNY FIVE] Aaron Dec 17: SCHOOL marquee sign sat on/over the
 # sidewalk edge at (1365,1285); move it inward onto school grounds
-# lawn west of the bus loop at (1150,1245), clear of sidewalk/road.
+# lawn just inside grounds edge at (1255,1265), fully off sidewalk/road (Aaron: 1150 too far inward).
 _rep("var msX = to3X(1365), msZ = to3Z(1285);",
-     "var msX = to3X(1150), msZ = to3Z(1245); /* moved inward off sidewalk, Aaron 2026-12-17 */")
+     "var msX = to3X(1255), msZ = to3Z(1265); /* just inside grounds edge, off sidewalk, Aaron 2026-12-17 */")
 _rep("addStaticPropBox(1365 - 29, 1285 - 7, 58, 14);",
-     "addStaticPropBox(1150 - 29, 1245 - 7, 58, 14);")
+     "addStaticPropBox(1255 - 29, 1265 - 7, 58, 14);")
 assert "S.humans.length + 15" not in runtime
 assert runtime.count("'squad'") >= 2 and "'mailtruck'" in runtime and "'garbagetruck'" in runtime
 
