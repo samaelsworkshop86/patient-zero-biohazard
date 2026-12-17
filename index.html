@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patient Zero Engine Shell</title>
+<title>Patient Zero: Biohazard v1.5</title>
 <style>
   html,body{margin:0;padding:0;background:#0b0f0c;color:#e8f5e9;font-family:system-ui,sans-serif;overflow-x:hidden}
   #c{display:block;width:100vw;height:100vh;touch-action:none}
@@ -20,6 +20,17 @@
   body.city-active #hud,body.city-active #controls{display:none}
   #hud{z-index:10} #controls{z-index:10}
   button{padding:14px 16px;margin:0;font-size:16px;border-radius:8px;border:1px solid #4caf50;background:#14251a;color:#e8f5e9;touch-action:manipulation}
+  #campaign{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#17351f,#070d08 70%);padding:16px;box-sizing:border-box}
+  #campaign.hidden{display:none}
+  .camp-card{max-width:560px;width:100%;text-align:center;background:rgba(8,18,11,.92);border:1px solid #2e7d32;border-radius:18px;padding:28px 22px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+  .camp-card h1{margin:0 0 6px;font-size:34px;line-height:1.15}.camp-card h1 em{color:#39ff14;font-style:normal}
+  .camp-sub{font-size:17px;line-height:1.55;color:#c8e6c9;margin:8px 0 20px}
+  .zone-btn{display:block;width:100%;margin:10px 0;padding:18px;font-size:19px;font-weight:800;text-align:left}
+  .zone-btn small{display:block;font-size:15px;font-weight:600;color:#a5d6a7;margin-top:4px}
+  .zone-btn:disabled{opacity:.45;border-color:#455a48;background:#101812;color:#9db8a2}
+  .camp-ver{margin-top:16px;font-size:15px;color:#81c784}
+  #campReset{background:none;border:none;color:#81c784;font-size:14px;text-decoration:underline;padding:8px}
+  body:not(.dev) #hud,body:not(.dev) #controls{display:none}
 </style>
 <script src="engine/three.min.js"
   onerror="document.addEventListener('DOMContentLoaded',function(){var s=document.getElementById('status');if(s)s.textContent='ERROR: Three.js r158 CDN failed to load.';})"></script>
@@ -35,6 +46,18 @@
   <button id="pause" type="button">Pause/Resume</button>
   <button id="city" type="button">Load City</button>
   <button id="residential" type="button">Load Residential</button>
+</div>
+<div id="campaign">
+  <div class="camp-card">
+    <h1>Patient Zero: <em>Biohazard</em></h1>
+    <p class="camp-sub">One outbreak. Four zones. Complete each zone to unlock the next.</p>
+    <button class="zone-btn" id="camp-city" type="button">Zone 1 — City<small id="camp-city-sub">Start the outbreak</small></button>
+    <button class="zone-btn" id="camp-residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
+    <button class="zone-btn" id="camp-military" type="button" disabled>Zone 3 — Military Base<small>Locked — coming soon</small></button>
+    <button class="zone-btn" id="camp-biocorp" type="button" disabled>Zone 4 — Bio Corporation<small>Locked — coming soon</small></button>
+    <div class="camp-ver" id="camp-status">Campaign v1.5</div>
+    <button id="campReset" type="button">Reset campaign progress</button>
+  </div>
 </div>
 <div id="zoneMount"></div>
 <canvas id="c"></canvas>

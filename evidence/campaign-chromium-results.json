@@ -1,0 +1,15 @@
+{
+  "menuVisible": true,
+  "resLocked": true,
+  "militaryLocked": true,
+  "version": "1.5",
+  "devHidden": true,
+  "cityZone": "city",
+  "cityHumans": 150,
+  "resUnlocked": true,
+  "persisted": true,
+  "resZone": "residential",
+  "resHumans": 145,
+  "persistAfterReload": true,
+  "pageErrors": []
+}

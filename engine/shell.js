@@ -188,6 +188,49 @@
   });
   bind('pause', function () { paused = !paused; renderDiag(); });
 
+  // [JOHNNY FIVE] Campaign v1.5 (Aaron Dec 17): GitHub engine build is
+  // primary; Studio is backup. Zones locked until previous completed.
+  var CAMP_KEY='pz_campaign_v15';
+  var camp={city:false,residential:false};
+  try{var saved=JSON.parse(window.localStorage.getItem(CAMP_KEY)||'null');if(saved){camp.city=!!saved.city;camp.residential=!!saved.residential;}}catch(e){}
+  function campSave(){try{window.localStorage.setItem(CAMP_KEY,JSON.stringify(camp));}catch(e){}}
+  function campEl(id){return document.getElementById(id);}
+  function campRender(msg){
+    var menu=campEl('campaign'); if(!menu) return;
+    var res=campEl('camp-residential'), cs=campEl('camp-city-sub'), rs=campEl('camp-residential-sub'), st=campEl('camp-status');
+    if(res) res.disabled=!camp.city;
+    if(cs) cs.textContent=camp.city?'Completed — play again':'Start the outbreak';
+    if(rs) rs.textContent=camp.residential?'Completed — play again':(camp.city?'Unlocked — continue the outbreak':'Locked — complete Zone 1');
+    if(st) st.textContent=msg||(camp.residential?'Campaign v1.5 — Zones 1-2 complete. Military coming soon.':'Campaign v1.5');
+  }
+  function campShow(msg){var m=campEl('campaign');if(m)m.classList.remove('hidden');campRender(msg);}
+  function campHide(){var m=campEl('campaign');if(m)m.classList.add('hidden');}
+  var campWinShown={};
+  function campComplete(zoneId){
+    if(zoneId==='city') camp.city=true;
+    if(zoneId==='residential') camp.residential=true;
+    campSave(); campRender();
+    return camp;
+  }
+  function campCheckWin(){
+    if(!current||!current.diagnostics) return;
+    var d; try{d=current.diagnostics();}catch(e){return;}
+    if(!d||d.demo||!d.over||d.totalHumans>0) return;
+    var zid=current.id;
+    if(campWinShown[zid]) return;
+    campWinShown[zid]=true;
+    campComplete(zid);
+    // Continue overlay after a beat so zone win card is seen first.
+    setTimeout(function(){
+      campShow(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':'Zone 2 complete — campaign v1.5 complete. Military coming soon.');
+    },2500);
+  }
+  function campStart(def){campWinShown[def.id]=false;campHide();load(def);}
+  bind('camp-city',function(){if(window.CityZone)campStart(window.CityZone);});
+  bind('camp-residential',function(){if(camp.city&&window.ResidentialZone)campStart(window.ResidentialZone);});
+  bind('campReset',function(){camp={city:false,residential:false};campSave();campRender('Progress reset — Campaign v1.5');});
+
+
   // Item 26: one keyboard listener + one pointer listener for shell lifetime;
   // never re-registered per zone, so transitions cannot accumulate duplicates.
   listen(window, 'keydown', function (e) {
@@ -234,16 +277,18 @@
     frames++;
     if (now - fpsWindowStart >= 500) {
       fps = Math.round(frames * 1000 / (now - fpsWindowStart));
-      frames = 0; fpsWindowStart = now; renderDiag();
+      frames = 0; fpsWindowStart = now; renderDiag(); campCheckWin();
     }
   }
   rafId=requestAnimationFrame(loop);
   var bootSearch = (window.location && window.location.search) || '';
+  var devMode = /[?&]dev=1\b/.test(bootSearch);
+  if (devMode && document.body && document.body.classList) document.body.classList.add('dev');
   var bootZone = /[?&]zone=residential\b/.test(bootSearch) && window.ResidentialZone
     ? window.ResidentialZone
     : /[?&]zone=city\b/.test(bootSearch) && window.CityZone
-      ? window.CityZone : window.MockZones.A;
-  load(bootZone);
+      ? window.CityZone : (devMode ? window.MockZones.A : null);
+  if (bootZone) { campHide(); load(bootZone); } else { campShow(); }
   // Exposed for browser integration tests / manual inspection.
   var shutdownPromise = null;
   function shellShutdown() {
@@ -281,6 +326,7 @@
     })();
     return shutdownPromise;
   }
+  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential};}, complete: campComplete, show: campShow, version: '1.5' };
   window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene,
     renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },

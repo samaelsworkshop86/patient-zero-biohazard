@@ -69,6 +69,8 @@ const sandbox = {
     querySelectorAll(sel) { return sel === 'button' ? ['a','b','r','f','recover','pause'].map(id => elements[id]) : []; }
   },
   innerWidth: 800, innerHeight: 600, devicePixelRatio: 3,
+  location: { search: '?dev=1' },
+  localStorage: { _d:{}, getItem(k){return this._d[k]||null;}, setItem(k,v){this._d[k]=v;} },
   // [ORIN e441a4e review] counting AudioContext fake: shell suspends (does
   // not close) the one engine-owned context on shutdown — closing with
   // scheduled zone nodes emitted InvalidStateError in real Chromium.
@@ -97,6 +99,10 @@ async function main() {
   assert.ok(sandbox.PatientZeroShell, 'shell booted');
   await tick();
   const shell = sandbox.PatientZeroShell;
+  assert.equal(sandbox.PatientZeroCampaign.version, '1.5', 'campaign v1.5 exposed');
+  assert.equal(sandbox.PatientZeroCampaign.state().city, false, 'campaign starts locked'); assert.equal(sandbox.PatientZeroCampaign.state().residential, false);
+  sandbox.PatientZeroCampaign.complete('city');
+  assert.equal(sandbox.PatientZeroCampaign.state().city, true, 'city completion unlocks residential');
   assert.equal(shell.engine.state, 'active');
   assert.equal(shell.engine.zone.def.id, 'mock-a');
   assert.match(elements.status.textContent, /Loaded mock-a/);
