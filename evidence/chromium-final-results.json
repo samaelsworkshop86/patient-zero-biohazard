@@ -1,26 +1,26 @@
 {
   "browser": "Chrome/160.0.8195.19",
-  "os": "Linux 7.0.0-1020-azure x64",
+  "os": "Linux 7.0.0-1024-azure x64",
   "viewport": {
     "innerWidth": 1280,
     "innerHeight": 600,
     "devicePixelRatio": 1,
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36"
   },
-  "baseCommitUnderTest": "345626adc875f59321abdbbfd81c8db94b141395",
-  "testedPackage": "local correction package built on branch head 345626adc875f59321abdbbfd81c8db94b141395 (engine/phase2-foundation); sha256 below identify the exact tested files",
+  "baseCommitUnderTest": "0a44f34124ea00d3356c297b3ffce0a04a6dd03d",
+  "testedPackage": "local correction package built on branch head 0a44f34124ea00d3356c297b3ffce0a04a6dd03d (engine/phase2-foundation); sha256 below identify the exact tested files",
   "testedFiles": {
-    "index.html": "6fc24ad14da99e0a0c371ad5f2d214a0d28344062d08b57808a980c3b46df3ff",
+    "index.html": "936ed0994d133109b184817b61d68db751163300429a944706b5e58007096aae",
     "engine/core.js": "ac2a7c5130babe739dcca2a0a2a3e9a59516899dd9061ec08f72a081c3bcd398",
     "engine/shell.js": "02e99f73c3999d99f3e0f9568a81e1985f10889f897cab3d9c3f5b9a0b801780",
     "engine/three.min.js": "3b3a1c97de3ce65ec5b28c28d9f2805a738e9651622691ba771aa95c79d41d51",
     "zones/mock.js": "8c988170ede333f6a566aab8ddc31c6248dbbaa7da1b51e55721d54517987b98"
   },
-  "url": "http://127.0.0.1:42191/index.html?dev=1",
+  "url": "http://127.0.0.1:41171/index.html?dev=1",
   "results": {
     "boot": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=1 pending=0 paused=false\nfps=60 frameMs=0.0 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=1 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -52,7 +52,7 @@
     },
     "RECOVER": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=9 pending=0 paused=false\nfps=60 frameMs=0.0 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=9 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -60,7 +60,7 @@
     },
     "LOAD_A": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=11 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=11 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -123,22 +123,22 @@
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x2cc0037f600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x1bcc00353200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x2cc0037f600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x1bcc00353200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x2cc0037f600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x1bcc00353200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x2cc0037f600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      "text": "[.WebGL-0x1bcc00353200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
     },
     {
       "method": "Log.entryAdded",

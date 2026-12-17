@@ -1,13 +1,13 @@
 {
-  "url": "http://127.0.0.1:37369/index.html?zone=residential",
+  "url": "http://127.0.0.1:41133/index.html?zone=residential",
   "chrome": "Chrome/160.0.8195.19",
   "files": {
-    "index.html": "6fc24ad14da99e0a0c371ad5f2d214a0d28344062d08b57808a980c3b46df3ff",
+    "index.html": "936ed0994d133109b184817b61d68db751163300429a944706b5e58007096aae",
     "engine/core.js": "ac2a7c5130babe739dcca2a0a2a3e9a59516899dd9061ec08f72a081c3bcd398",
     "engine/shell.js": "02e99f73c3999d99f3e0f9568a81e1985f10889f897cab3d9c3f5b9a0b801780",
     "zones/mock.js": "8c988170ede333f6a566aab8ddc31c6248dbbaa7da1b51e55721d54517987b98",
     "zones/city.js": "574a2a80405581ca0537241fd1c6bc5f1515a258827b01e14e4a7ce07560a83c",
-    "zones/residential.js": "6bd6502e31ad1be778a5b91658a4e1f7fcee6e34bd43bc5b9ddadecb117c637c"
+    "zones/residential.js": "2e6f2aa6570bf2646044d0bfe4c04078dce6da3b2e0fb09c439690a1d6e1fa07"
   },
   "gameplay": {
     "started": {
@@ -32,8 +32,8 @@
           "kind": "car",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 260,
-          "x": 260,
+          "pos": 261,
+          "x": 261,
           "y": 844,
           "driverGone": false,
           "state": "drive"
@@ -42,9 +42,9 @@
           "kind": "pickup",
           "dir": 1,
           "roadIdx": 5,
-          "pos": 781,
+          "pos": 782,
           "x": 3396,
-          "y": 781,
+          "y": 782,
           "driverGone": false,
           "state": "drive"
         },
@@ -92,8 +92,8 @@
           "kind": "van",
           "dir": 2,
           "roadIdx": 1,
-          "pos": 3385,
-          "x": 3385,
+          "pos": 3386,
+          "x": 3386,
           "y": 796,
           "driverGone": false,
           "state": "drive"
@@ -229,7 +229,7 @@
           "state": "drive"
         }
       ],
-      "minTrafficCenterGap": 19,
+      "minTrafficCenterGap": 17,
       "infected": 0,
       "threat": 0,
       "demo": false,
@@ -284,7 +284,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 18,
+      "frames": 16,
       "listeners": 6,
       "timers": 0,
       "audioContexts": 0,
@@ -294,11 +294,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 9859,
-      "rendererGeometries": 706,
-      "rendererTextures": 39,
-      "rendererDrawCalls": 842,
-      "rendererTriangles": 106860
+      "gpuTracked": 9862,
+      "rendererGeometries": 806,
+      "rendererTextures": 42,
+      "rendererDrawCalls": 1060,
+      "rendererTriangles": 132992
     },
     "trafficStart": {
       "totalHumans": 150,
@@ -329,14 +329,14 @@
         "swing1",
         "tower"
       ],
-      "minTrafficCenterGap": 20,
+      "minTrafficCenterGap": 16,
       "trafficPositions": [
         {
           "kind": "car",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 260,
-          "x": 262,
+          "pos": 263,
+          "x": 263,
           "y": 844,
           "driverGone": false,
           "state": "drive"
@@ -345,9 +345,9 @@
           "kind": "pickup",
           "dir": 1,
           "roadIdx": 5,
-          "pos": 781,
+          "pos": 784,
           "x": 3396,
-          "y": 781,
+          "y": 784,
           "driverGone": false,
           "state": "drive"
         },
@@ -395,8 +395,8 @@
           "kind": "van",
           "dir": 2,
           "roadIdx": 1,
-          "pos": 3383,
-          "x": 3383,
+          "pos": 3386,
+          "x": 3386,
           "y": 796,
           "driverGone": false,
           "state": "drive"
@@ -534,16 +534,16 @@
       ]
     },
     "nearTraffic": {
-      "kind": "car",
-      "x": 4432,
-      "y": 3244,
+      "kind": "garbagetruck",
+      "x": 1664,
+      "y": 2046,
       "traffic": 20
     },
     "deniedClass": true,
     "emptySpot": {
-      "x": 2800,
-      "y": 240,
-      "nearestHumanOrDriver": 696
+      "x": 240,
+      "y": 2480,
+      "nearestHumanOrDriver": 585
     },
     "infectMiss": {
       "ringMissT": 0.45,
@@ -551,7 +551,7 @@
     },
     "teleportHuman": {
       "kind": "civ",
-      "distanceBefore": 695
+      "distanceBefore": 583
     },
     "infected": {
       "totalHumans": 149,
@@ -575,19 +575,19 @@
           "kind": "car",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 260,
-          "x": 254,
-          "y": 857,
+          "pos": 307,
+          "x": 307,
+          "y": 844,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "pickup",
           "dir": 1,
           "roadIdx": 5,
-          "pos": 781,
-          "x": 3394,
-          "y": 792,
+          "pos": 828,
+          "x": 3396,
+          "y": 828,
           "driverGone": false,
           "state": "drive"
         },
@@ -595,8 +595,8 @@
           "kind": "van",
           "dir": 2,
           "roadIdx": 5,
-          "pos": 1250,
-          "x": 1250,
+          "pos": 1255,
+          "x": 1255,
           "y": 3196,
           "driverGone": false,
           "state": "drive"
@@ -605,9 +605,9 @@
           "kind": "car",
           "dir": 3,
           "roadIdx": 3,
-          "pos": 1771,
+          "pos": 1776,
           "x": 2164,
-          "y": 1771,
+          "y": 1776,
           "driverGone": false,
           "state": "drive"
         },
@@ -615,19 +615,19 @@
           "kind": "mailtruck",
           "dir": 0,
           "roadIdx": 2,
-          "pos": 1711,
-          "x": 1711,
+          "pos": 1706,
+          "x": 1706,
           "y": 1444,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "car",
           "dir": 1,
           "roadIdx": 1,
-          "pos": 2917,
+          "pos": 2912,
           "x": 836,
-          "y": 2917,
+          "y": 2912,
           "driverGone": false,
           "state": "abandoning"
         },
@@ -635,8 +635,8 @@
           "kind": "van",
           "dir": 2,
           "roadIdx": 1,
-          "pos": 3334,
-          "x": 3334,
+          "pos": 3386,
+          "x": 3386,
           "y": 796,
           "driverGone": false,
           "state": "drive"
@@ -646,8 +646,8 @@
           "dir": 3,
           "roadIdx": 7,
           "pos": 767,
-          "x": 4663,
-          "y": 756,
+          "x": 4695,
+          "y": 772,
           "driverGone": false,
           "state": "drive"
         },
@@ -655,29 +655,29 @@
           "kind": "car",
           "dir": 0,
           "roadIdx": 5,
-          "pos": 4476,
-          "x": 4476,
+          "pos": 4473,
+          "x": 4473,
           "y": 3244,
           "driverGone": false,
-          "state": "abandoning"
+          "state": "drive"
         },
         {
           "kind": "garbagetruck",
           "dir": 0,
           "roadIdx": 3,
-          "pos": 1690,
-          "x": 1690,
-          "y": 2060,
+          "pos": 1688,
+          "x": 1688,
+          "y": 2059,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "car",
           "dir": 2,
           "roadIdx": 3,
           "pos": 890,
-          "x": 856,
-          "y": 2017,
+          "x": 858,
+          "y": 2014,
           "driverGone": false,
           "state": "drive"
         },
@@ -685,9 +685,9 @@
           "kind": "pickup",
           "dir": 3,
           "roadIdx": 3,
-          "pos": 2803,
+          "pos": 2806,
           "x": 2164,
-          "y": 2803,
+          "y": 2806,
           "driverGone": false,
           "state": "drive"
         },
@@ -695,19 +695,19 @@
           "kind": "van",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 1973,
-          "x": 1973,
+          "pos": 1969,
+          "x": 1969,
           "y": 844,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "squad",
           "dir": 1,
           "roadIdx": 1,
           "pos": 759,
-          "x": 851,
-          "y": 805,
+          "x": 829,
+          "y": 778,
           "driverGone": false,
           "state": "drive"
         },
@@ -715,11 +715,11 @@
           "kind": "car",
           "dir": 3,
           "roadIdx": 7,
-          "pos": 1743,
+          "pos": 1748,
           "x": 4684,
-          "y": 1743,
+          "y": 1748,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "pickup",
@@ -735,34 +735,34 @@
           "kind": "car",
           "dir": 1,
           "roadIdx": 5,
-          "pos": 649,
+          "pos": 644,
           "x": 3396,
-          "y": 649,
+          "y": 644,
           "driverGone": false,
-          "state": "abandoning"
+          "state": "drive"
         },
         {
           "kind": "van",
           "dir": 2,
           "roadIdx": 1,
-          "pos": 426,
-          "x": 426,
+          "pos": 431,
+          "x": 431,
           "y": 796,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "car",
           "dir": 3,
           "roadIdx": 3,
-          "pos": 687,
+          "pos": 692,
           "x": 2164,
-          "y": 687,
+          "y": 692,
           "driverGone": false,
           "state": "abandoning"
         }
       ],
-      "minTrafficCenterGap": 61,
+      "minTrafficCenterGap": 33,
       "infected": 1,
       "threat": 0,
       "demo": false,
@@ -785,7 +785,7 @@
       "dmgDirT": 0,
       "ringMissT": 0.351,
       "boundaryBuilt": true,
-      "kids": 41,
+      "kids": 42,
       "playgroundKids": 7,
       "playgroundSlots": [
         "dome",
@@ -798,7 +798,7 @@
       ],
       "policeTotal": 11,
       "mutateHighlights": 0,
-      "trafficBlockedMax": 0,
+      "trafficBlockedMax": 0.4950000000000002,
       "grenades": 0,
       "gasClouds": 0,
       "shots": 0,
@@ -819,7 +819,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 42,
+      "frames": 38,
       "listeners": 6,
       "timers": 0,
       "audioContexts": 0,
@@ -829,11 +829,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 9868,
-      "rendererGeometries": 770,
-      "rendererTextures": 39,
-      "rendererDrawCalls": 627,
-      "rendererTriangles": 81182
+      "gpuTracked": 9871,
+      "rendererGeometries": 847,
+      "rendererTextures": 44,
+      "rendererDrawCalls": 510,
+      "rendererTriangles": 75106
     },
     "policeWarning": {
       "policeWarnT": 2.5340000000000003,
@@ -842,7 +842,7 @@
     "grantForMutate": 32,
     "teleportZombie": {
       "kind": "standard",
-      "distanceBefore": 49
+      "distanceBefore": 24
     },
     "mutated": {
       "totalHumans": 149,
@@ -866,19 +866,19 @@
           "kind": "car",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 260,
-          "x": 244,
-          "y": 862,
+          "pos": 317,
+          "x": 317,
+          "y": 847,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "pickup",
           "dir": 1,
           "roadIdx": 5,
-          "pos": 781,
-          "x": 3391,
-          "y": 796,
+          "pos": 842,
+          "x": 3396,
+          "y": 842,
           "driverGone": false,
           "state": "drive"
         },
@@ -886,8 +886,8 @@
           "kind": "van",
           "dir": 2,
           "roadIdx": 5,
-          "pos": 1235,
-          "x": 1235,
+          "pos": 1241,
+          "x": 1241,
           "y": 3196,
           "driverGone": false,
           "state": "drive"
@@ -896,9 +896,9 @@
           "kind": "car",
           "dir": 3,
           "roadIdx": 3,
-          "pos": 1756,
+          "pos": 1762,
           "x": 2164,
-          "y": 1756,
+          "y": 1762,
           "driverGone": false,
           "state": "drive"
         },
@@ -906,19 +906,19 @@
           "kind": "mailtruck",
           "dir": 0,
           "roadIdx": 2,
-          "pos": 1725,
-          "x": 1725,
-          "y": 1444,
+          "pos": 1715,
+          "x": 1715,
+          "y": 1447,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "car",
           "dir": 1,
           "roadIdx": 1,
-          "pos": 2928,
+          "pos": 2922,
           "x": 833,
-          "y": 2928,
+          "y": 2922,
           "driverGone": false,
           "state": "abandoning"
         },
@@ -926,8 +926,8 @@
           "kind": "van",
           "dir": 2,
           "roadIdx": 1,
-          "pos": 3319,
-          "x": 3319,
+          "pos": 3386,
+          "x": 3386,
           "y": 796,
           "driverGone": false,
           "state": "drive"
@@ -937,8 +937,8 @@
           "dir": 3,
           "roadIdx": 7,
           "pos": 767,
-          "x": 4654,
-          "y": 762,
+          "x": 4700,
+          "y": 783,
           "driverGone": false,
           "state": "drive"
         },
@@ -946,29 +946,29 @@
           "kind": "car",
           "dir": 0,
           "roadIdx": 5,
-          "pos": 4482,
-          "x": 4482,
-          "y": 3247,
+          "pos": 4485,
+          "x": 4485,
+          "y": 3244,
           "driverGone": false,
-          "state": "abandoning"
+          "state": "drive"
         },
         {
           "kind": "garbagetruck",
           "dir": 0,
           "roadIdx": 3,
-          "pos": 1696,
-          "x": 1696,
+          "pos": 1689,
+          "x": 1689,
           "y": 2060,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "car",
           "dir": 2,
           "roadIdx": 3,
           "pos": 890,
-          "x": 851,
-          "y": 2026,
+          "x": 853,
+          "y": 2023,
           "driverGone": false,
           "state": "drive"
         },
@@ -976,9 +976,9 @@
           "kind": "pickup",
           "dir": 3,
           "roadIdx": 3,
-          "pos": 2792,
+          "pos": 2795,
           "x": 2164,
-          "y": 2792,
+          "y": 2795,
           "driverGone": false,
           "state": "drive"
         },
@@ -986,19 +986,19 @@
           "kind": "van",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 1983,
-          "x": 1983,
-          "y": 844,
+          "pos": 1972,
+          "x": 1972,
+          "y": 847,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "squad",
           "dir": 1,
           "roadIdx": 1,
           "pos": 759,
-          "x": 859,
-          "y": 814,
+          "x": 824,
+          "y": 782,
           "driverGone": false,
           "state": "drive"
         },
@@ -1006,11 +1006,11 @@
           "kind": "car",
           "dir": 3,
           "roadIdx": 7,
-          "pos": 1728,
-          "x": 4684,
-          "y": 1728,
+          "pos": 1738,
+          "x": 4687,
+          "y": 1738,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "pickup",
@@ -1026,34 +1026,34 @@
           "kind": "car",
           "dir": 1,
           "roadIdx": 5,
-          "pos": 660,
-          "x": 3393,
-          "y": 660,
+          "pos": 658,
+          "x": 3396,
+          "y": 658,
           "driverGone": false,
-          "state": "abandoning"
+          "state": "drive"
         },
         {
           "kind": "van",
           "dir": 2,
           "roadIdx": 1,
-          "pos": 411,
-          "x": 411,
-          "y": 796,
+          "pos": 421,
+          "x": 421,
+          "y": 793,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "car",
           "dir": 3,
           "roadIdx": 3,
-          "pos": 676,
+          "pos": 682,
           "x": 2167,
-          "y": 676,
+          "y": 682,
           "driverGone": false,
           "state": "abandoning"
         }
       ],
-      "minTrafficCenterGap": 73,
+      "minTrafficCenterGap": 47,
       "infected": 1,
       "threat": 0,
       "demo": false,
@@ -1076,7 +1076,7 @@
       "dmgDirT": 0,
       "ringMissT": 0.1859999999999999,
       "boundaryBuilt": true,
-      "kids": 41,
+      "kids": 42,
       "playgroundKids": 7,
       "playgroundSlots": [
         "dome",
@@ -1089,13 +1089,295 @@
       ],
       "policeTotal": 11,
       "mutateHighlights": 1,
-      "trafficBlockedMax": 0,
+      "trafficBlockedMax": 0.6600000000000004,
       "grenades": 0,
       "gasClouds": 0,
       "shots": 0,
       "humanShots": 0,
       "humanHits": 0,
       "sceneChildren": 237,
+      "costs": {
+        "infector": 20,
+        "runner": 40,
+        "brutal": 60,
+        "mutator": 50
+      },
+      "biomassCap": 100,
+      "infectRange": 72,
+      "hasRenderer": true,
+      "hasScene": true,
+      "hasCamera": true,
+      "rendererIsEngineFacade": true,
+      "sceneIsEngine": true,
+      "cameraIsEngine": true,
+      "frames": 43,
+      "listeners": 6,
+      "timers": 0,
+      "audioContexts": 0,
+      "usesEngineAudio": true,
+      "renderers": 1,
+      "rendererCreations": 1,
+      "sceneCreations": 1,
+      "cameraCreations": 1,
+      "baselineSceneChildren": 0,
+      "gpuTracked": 9970,
+      "rendererGeometries": 861,
+      "rendererTextures": 44,
+      "rendererDrawCalls": 496,
+      "rendererTriangles": 64838
+    },
+    "grenade": {
+      "totalHumans": 149,
+      "onFoot": 130,
+      "kinds": {
+        "police": 10,
+        "civ": 120
+      },
+      "drivers": 18,
+      "traffic": 19,
+      "trafficKinds": {
+        "car": 8,
+        "pickup": 4,
+        "van": 4,
+        "mailtruck": 1,
+        "garbagetruck": 1,
+        "squad": 1
+      },
+      "trafficPositions": [
+        {
+          "kind": "car",
+          "dir": 0,
+          "roadIdx": 1,
+          "pos": 322,
+          "x": 322,
+          "y": 849,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "pickup",
+          "dir": 1,
+          "roadIdx": 5,
+          "pos": 855,
+          "x": 3396,
+          "y": 855,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "van",
+          "dir": 2,
+          "roadIdx": 5,
+          "pos": 1228,
+          "x": 1228,
+          "y": 3196,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "car",
+          "dir": 3,
+          "roadIdx": 3,
+          "pos": 1749,
+          "x": 2164,
+          "y": 1749,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "mailtruck",
+          "dir": 0,
+          "roadIdx": 2,
+          "pos": 1719,
+          "x": 1719,
+          "y": 1449,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "car",
+          "dir": 1,
+          "roadIdx": 1,
+          "pos": 2927,
+          "x": 831,
+          "y": 2927,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "van",
+          "dir": 2,
+          "roadIdx": 1,
+          "pos": 3386,
+          "x": 3386,
+          "y": 796,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "pickup",
+          "dir": 3,
+          "roadIdx": 7,
+          "pos": 767,
+          "x": 4705,
+          "y": 793,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "car",
+          "dir": 0,
+          "roadIdx": 5,
+          "pos": 4495,
+          "x": 4495,
+          "y": 3244,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "garbagetruck",
+          "dir": 0,
+          "roadIdx": 3,
+          "pos": 1689,
+          "x": 1689,
+          "y": 2060,
+          "driverGone": true,
+          "state": "abandoned"
+        },
+        {
+          "kind": "car",
+          "dir": 2,
+          "roadIdx": 3,
+          "pos": 890,
+          "x": 849,
+          "y": 2031,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "pickup",
+          "dir": 3,
+          "roadIdx": 3,
+          "pos": 2785,
+          "x": 2164,
+          "y": 2785,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "van",
+          "dir": 0,
+          "roadIdx": 1,
+          "pos": 1972,
+          "x": 1972,
+          "y": 849,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "squad",
+          "dir": 1,
+          "roadIdx": 1,
+          "pos": 759,
+          "x": 820,
+          "y": 785,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "car",
+          "dir": 3,
+          "roadIdx": 7,
+          "pos": 1733,
+          "x": 4689,
+          "y": 1733,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "pickup",
+          "dir": 0,
+          "roadIdx": 3,
+          "pos": 4019,
+          "x": 4019,
+          "y": 2044,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "car",
+          "dir": 1,
+          "roadIdx": 5,
+          "pos": 671,
+          "x": 3396,
+          "y": 671,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "van",
+          "dir": 2,
+          "roadIdx": 1,
+          "pos": 416,
+          "x": 416,
+          "y": 791,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "car",
+          "dir": 3,
+          "roadIdx": 3,
+          "pos": 677,
+          "x": 2169,
+          "y": 677,
+          "driverGone": false,
+          "state": "abandoning"
+        }
+      ],
+      "minTrafficCenterGap": 60,
+      "infected": 1,
+      "threat": 0,
+      "demo": false,
+      "running": true,
+      "over": false,
+      "paused": false,
+      "outbreakStarted": true,
+      "biomass": 27,
+      "bioEarned": 2,
+      "zombies": 1,
+      "zombieClasses": {
+        "infector": 1
+      },
+      "playerHp": 100,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
+      "playerRadius": 11,
+      "policeWarnT": 2.270000000000001,
+      "dmgDirT": 0,
+      "ringMissT": 0.05399999999999988,
+      "boundaryBuilt": true,
+      "kids": 42,
+      "playgroundKids": 7,
+      "playgroundSlots": [
+        "dome",
+        "seesaw0",
+        "seesaw1",
+        "slide",
+        "swing0",
+        "swing1",
+        "tower"
+      ],
+      "policeTotal": 11,
+      "mutateHighlights": 1,
+      "trafficBlockedMax": 0.7920000000000005,
+      "grenades": 1,
+      "gasClouds": 0,
+      "shots": 0,
+      "humanShots": 0,
+      "humanHits": 0,
+      "sceneChildren": 240,
       "costs": {
         "infector": 20,
         "runner": 40,
@@ -1120,47 +1402,51 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 9967,
-      "rendererGeometries": 770,
-      "rendererTextures": 39,
-      "rendererDrawCalls": 843,
-      "rendererTriangles": 83546
+      "gpuTracked": 9972,
+      "rendererGeometries": 888,
+      "rendererTextures": 45,
+      "rendererDrawCalls": 534,
+      "rendererTriangles": 63360
     },
-    "grenade": {
+    "bioBeforeGrenade": 32,
+    "teleportPolice": {
+      "kind": "police",
+      "distanceBefore": 714
+    },
+    "police": {
       "totalHumans": 149,
-      "onFoot": 129,
+      "onFoot": 138,
       "kinds": {
         "police": 10,
-        "civ": 119
+        "civ": 128
       },
-      "drivers": 19,
-      "traffic": 19,
+      "drivers": 9,
+      "traffic": 18,
       "trafficKinds": {
         "car": 8,
         "pickup": 4,
         "van": 4,
         "mailtruck": 1,
-        "garbagetruck": 1,
-        "squad": 1
+        "garbagetruck": 1
       },
       "trafficPositions": [
         {
           "kind": "car",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 260,
-          "x": 235,
-          "y": 867,
-          "driverGone": false,
-          "state": "drive"
+          "pos": 324,
+          "x": 324,
+          "y": 860,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "pickup",
           "dir": 1,
           "roadIdx": 5,
-          "pos": 781,
-          "x": 3389,
-          "y": 798,
+          "pos": 1717,
+          "x": 3396,
+          "y": 1717,
           "driverGone": false,
           "state": "drive"
         },
@@ -1168,8 +1454,8 @@
           "kind": "van",
           "dir": 2,
           "roadIdx": 5,
-          "pos": 1221,
-          "x": 1221,
+          "pos": 374,
+          "x": 374,
           "y": 3196,
           "driverGone": false,
           "state": "drive"
@@ -1178,9 +1464,9 @@
           "kind": "car",
           "dir": 3,
           "roadIdx": 3,
-          "pos": 1742,
+          "pos": 922,
           "x": 2164,
-          "y": 1742,
+          "y": 922,
           "driverGone": false,
           "state": "drive"
         },
@@ -1188,79 +1474,79 @@
           "kind": "mailtruck",
           "dir": 0,
           "roadIdx": 2,
-          "pos": 1736,
-          "x": 1736,
-          "y": 1444,
-          "driverGone": false,
-          "state": "drive"
+          "pos": 1721,
+          "x": 1721,
+          "y": 1460,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "car",
           "dir": 1,
           "roadIdx": 1,
-          "pos": 2933,
-          "x": 831,
-          "y": 2933,
-          "driverGone": false,
-          "state": "abandoning"
+          "pos": 2929,
+          "x": 820,
+          "y": 2929,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "van",
-          "dir": 2,
-          "roadIdx": 1,
-          "pos": 3305,
-          "x": 3305,
-          "y": 796,
+          "dir": 1,
+          "roadIdx": 5,
+          "pos": 1271,
+          "x": 3396,
+          "y": 1271,
           "driverGone": false,
           "state": "drive"
         },
         {
           "kind": "pickup",
-          "dir": 3,
-          "roadIdx": 7,
-          "pos": 767,
-          "x": 4645,
-          "y": 767,
-          "driverGone": false,
-          "state": "drive"
+          "dir": 0,
+          "roadIdx": 1,
+          "pos": 4774,
+          "x": 4774,
+          "y": 860,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "car",
           "dir": 0,
           "roadIdx": 5,
-          "pos": 4484,
-          "x": 4484,
-          "y": 3249,
+          "pos": 356,
+          "x": 356,
+          "y": 3244,
           "driverGone": false,
-          "state": "abandoning"
+          "state": "drive"
         },
         {
           "kind": "garbagetruck",
           "dir": 0,
           "roadIdx": 3,
-          "pos": 1702,
-          "x": 1702,
+          "pos": 1689,
+          "x": 1689,
           "y": 2060,
-          "driverGone": false,
-          "state": "drive"
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "car",
-          "dir": 2,
-          "roadIdx": 3,
-          "pos": 890,
-          "x": 847,
-          "y": 2035,
+          "dir": 1,
+          "roadIdx": 1,
+          "pos": 2564,
+          "x": 791,
+          "y": 2595,
           "driverGone": false,
           "state": "drive"
         },
         {
           "kind": "pickup",
-          "dir": 3,
-          "roadIdx": 3,
-          "pos": 2783,
-          "x": 2164,
-          "y": 2783,
+          "dir": 0,
+          "roadIdx": 4,
+          "pos": 2697,
+          "x": 2697,
+          "y": 2644,
           "driverGone": false,
           "state": "drive"
         },
@@ -1268,74 +1554,64 @@
           "kind": "van",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 1991,
-          "x": 1991,
-          "y": 844,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "squad",
-          "dir": 1,
-          "roadIdx": 1,
-          "pos": 759,
-          "x": 866,
-          "y": 820,
-          "driverGone": false,
-          "state": "drive"
+          "pos": 1972,
+          "x": 1972,
+          "y": 860,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "car",
           "dir": 3,
           "roadIdx": 7,
-          "pos": 1714,
-          "x": 4684,
-          "y": 1714,
-          "driverGone": false,
-          "state": "drive"
+          "pos": 1731,
+          "x": 4700,
+          "y": 1731,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "pickup",
           "dir": 0,
           "roadIdx": 3,
-          "pos": 4019,
-          "x": 4019,
+          "pos": 4653,
+          "x": 4653,
           "y": 2044,
           "driverGone": false,
           "state": "drive"
         },
         {
           "kind": "car",
-          "dir": 1,
-          "roadIdx": 5,
-          "pos": 665,
-          "x": 3391,
-          "y": 665,
+          "dir": 0,
+          "roadIdx": 1,
+          "pos": 3592,
+          "x": 3592,
+          "y": 844,
           "driverGone": false,
-          "state": "abandoning"
+          "state": "drive"
         },
         {
           "kind": "van",
           "dir": 2,
           "roadIdx": 1,
-          "pos": 397,
-          "x": 397,
-          "y": 796,
-          "driverGone": false,
-          "state": "drive"
+          "pos": 414,
+          "x": 414,
+          "y": 780,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "car",
           "dir": 3,
           "roadIdx": 3,
-          "pos": 671,
-          "x": 2169,
-          "y": 671,
-          "driverGone": false,
-          "state": "abandoning"
+          "pos": 675,
+          "x": 2180,
+          "y": 675,
+          "driverGone": true,
+          "state": "abandoned"
         }
       ],
-      "minTrafficCenterGap": 83,
+      "minTrafficCenterGap": 51,
       "infected": 1,
       "threat": 0,
       "demo": false,
@@ -1349,293 +1625,16 @@
       "zombieClasses": {
         "infector": 1
       },
-      "playerHp": 100,
-      "playerCharacter": "zone2-exact-v1.7",
-      "playerHasBeacon": false,
-      "playerMeshParts": 60,
-      "playerRadius": 11,
-      "policeWarnT": 2.270000000000001,
-      "dmgDirT": 0,
-      "ringMissT": 0.05399999999999988,
-      "boundaryBuilt": true,
-      "kids": 41,
-      "playgroundKids": 7,
-      "playgroundSlots": [
-        "dome",
-        "seesaw0",
-        "seesaw1",
-        "slide",
-        "swing0",
-        "swing1",
-        "tower"
-      ],
-      "policeTotal": 11,
-      "mutateHighlights": 1,
-      "trafficBlockedMax": 0,
-      "grenades": 1,
-      "gasClouds": 0,
-      "shots": 0,
-      "humanShots": 0,
-      "humanHits": 0,
-      "sceneChildren": 239,
-      "costs": {
-        "infector": 20,
-        "runner": 40,
-        "brutal": 60,
-        "mutator": 50
-      },
-      "biomassCap": 100,
-      "infectRange": 72,
-      "hasRenderer": true,
-      "hasScene": true,
-      "hasCamera": true,
-      "rendererIsEngineFacade": true,
-      "sceneIsEngine": true,
-      "cameraIsEngine": true,
-      "frames": 51,
-      "listeners": 6,
-      "timers": 0,
-      "audioContexts": 0,
-      "usesEngineAudio": true,
-      "renderers": 1,
-      "rendererCreations": 1,
-      "sceneCreations": 1,
-      "cameraCreations": 1,
-      "baselineSceneChildren": 0,
-      "gpuTracked": 9969,
-      "rendererGeometries": 772,
-      "rendererTextures": 39,
-      "rendererDrawCalls": 620,
-      "rendererTriangles": 66446
-    },
-    "bioBeforeGrenade": 32,
-    "teleportPolice": {
-      "kind": "police",
-      "distanceBefore": 824
-    },
-    "police": {
-      "totalHumans": 145,
-      "onFoot": 131,
-      "kinds": {
-        "police": 10,
-        "civ": 121
-      },
-      "drivers": 12,
-      "traffic": 18,
-      "trafficKinds": {
-        "car": 8,
-        "pickup": 4,
-        "van": 4,
-        "mailtruck": 1,
-        "garbagetruck": 1
-      },
-      "trafficPositions": [
-        {
-          "kind": "car",
-          "dir": 1,
-          "roadIdx": 0,
-          "pos": 931,
-          "x": 180,
-          "y": 931,
-          "driverGone": true,
-          "state": "abandoned"
-        },
-        {
-          "kind": "pickup",
-          "dir": 2,
-          "roadIdx": 1,
-          "pos": 2850,
-          "x": 2850,
-          "y": 796,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "van",
-          "dir": 3,
-          "roadIdx": 1,
-          "pos": 2852,
-          "x": 884,
-          "y": 2852,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 0,
-          "roadIdx": 2,
-          "pos": 2545,
-          "x": 2545,
-          "y": 1444,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "mailtruck",
-          "dir": 3,
-          "roadIdx": 3,
-          "pos": 1207,
-          "x": 2164,
-          "y": 1207,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 1,
-          "roadIdx": 1,
-          "pos": 2937,
-          "x": 820,
-          "y": 2937,
-          "driverGone": true,
-          "state": "abandoned"
-        },
-        {
-          "kind": "van",
-          "dir": 1,
-          "roadIdx": 4,
-          "pos": 1029,
-          "x": 2756,
-          "y": 1029,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "pickup",
-          "dir": 3,
-          "roadIdx": 6,
-          "pos": 726,
-          "x": 4084,
-          "y": 726,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 0,
-          "roadIdx": 5,
-          "pos": 4484,
-          "x": 4484,
-          "y": 3260,
-          "driverGone": true,
-          "state": "abandoned"
-        },
-        {
-          "kind": "garbagetruck",
-          "dir": 0,
-          "roadIdx": 3,
-          "pos": 2272,
-          "x": 2272,
-          "y": 2060,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 1,
-          "roadIdx": 1,
-          "pos": 2765,
-          "x": 836,
-          "y": 2765,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "pickup",
-          "dir": 2,
-          "roadIdx": 4,
-          "pos": 1749,
-          "x": 1749,
-          "y": 2596,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "van",
-          "dir": 0,
-          "roadIdx": 1,
-          "pos": 2083,
-          "x": 2083,
-          "y": 860,
-          "driverGone": true,
-          "state": "abandoned"
-        },
-        {
-          "kind": "car",
-          "dir": 3,
-          "roadIdx": 7,
-          "pos": 870,
-          "x": 4683,
-          "y": 860,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "pickup",
-          "dir": 0,
-          "roadIdx": 3,
-          "pos": 4671,
-          "x": 4671,
-          "y": 2044,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 1,
-          "roadIdx": 5,
-          "pos": 669,
-          "x": 3380,
-          "y": 669,
-          "driverGone": true,
-          "state": "abandoned"
-        },
-        {
-          "kind": "van",
-          "dir": 2,
-          "roadIdx": 1,
-          "pos": 4715,
-          "x": 4685,
-          "y": 747,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 3,
-          "roadIdx": 3,
-          "pos": 667,
-          "x": 2180,
-          "y": 667,
-          "driverGone": true,
-          "state": "abandoned"
-        }
-      ],
-      "minTrafficCenterGap": 100,
-      "infected": 5,
-      "threat": 0,
-      "demo": false,
-      "running": true,
-      "over": false,
-      "paused": false,
-      "outbreakStarted": true,
-      "biomass": 33,
-      "bioEarned": 8,
-      "zombies": 5,
-      "zombieClasses": {
-        "infector": 1,
-        "standard": 4
-      },
       "playerHp": 9997,
       "playerCharacter": "zone2-exact-v1.7",
       "playerHasBeacon": false,
       "playerMeshParts": 60,
       "playerRadius": 11,
       "policeWarnT": 0,
-      "dmgDirT": 0.6869999999999999,
+      "dmgDirT": 0.72,
       "ringMissT": 0,
       "boundaryBuilt": true,
-      "kids": 40,
+      "kids": 42,
       "playgroundKids": 7,
       "playgroundSlots": [
         "dome",
@@ -1650,11 +1649,11 @@
       "mutateHighlights": 0,
       "trafficBlockedMax": 0,
       "grenades": 0,
-      "gasClouds": 2,
+      "gasClouds": 1,
       "shots": 0,
       "humanShots": 1,
       "humanHits": 1,
-      "sceneChildren": 192,
+      "sceneChildren": 194,
       "costs": {
         "infector": 20,
         "runner": 40,
@@ -1669,7 +1668,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 195,
+      "frames": 188,
       "listeners": 6,
       "timers": 0,
       "audioContexts": 0,
@@ -1679,11 +1678,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 10013,
-      "rendererGeometries": 803,
-      "rendererTextures": 40,
-      "rendererDrawCalls": 727,
-      "rendererTriangles": 71652
+      "gpuTracked": 9991,
+      "rendererGeometries": 894,
+      "rendererTextures": 45,
+      "rendererDrawCalls": 505,
+      "rendererTriangles": 55338
     },
     "policeShotsObserved": true,
     "los": {
@@ -1701,7 +1700,7 @@
       }
     },
     "losAfter": {
-      "shots": 1,
+      "shots": 0,
       "playerHp": 100,
       "humanHits": 1
     },
@@ -1711,13 +1710,13 @@
     },
     "damageArcOpacity": "1",
     "gameOver": {
-      "totalHumans": 145,
-      "onFoot": 131,
+      "totalHumans": 149,
+      "onFoot": 138,
       "kinds": {
         "police": 10,
-        "civ": 121
+        "civ": 128
       },
-      "drivers": 12,
+      "drivers": 9,
       "traffic": 18,
       "trafficKinds": {
         "car": 8,
@@ -1729,121 +1728,121 @@
       "trafficPositions": [
         {
           "kind": "car",
-          "dir": 1,
-          "roadIdx": 0,
-          "pos": 931,
-          "x": 180,
-          "y": 931,
+          "dir": 0,
+          "roadIdx": 1,
+          "pos": 324,
+          "x": 324,
+          "y": 860,
           "driverGone": true,
           "state": "abandoned"
         },
         {
           "kind": "pickup",
-          "dir": 2,
-          "roadIdx": 1,
-          "pos": 2837,
-          "x": 2762,
-          "y": 865,
+          "dir": 1,
+          "roadIdx": 5,
+          "pos": 1910,
+          "x": 3396,
+          "y": 1910,
           "driverGone": false,
           "state": "drive"
         },
         {
           "kind": "van",
-          "dir": 3,
-          "roadIdx": 1,
-          "pos": 2651,
-          "x": 884,
-          "y": 2651,
+          "dir": 2,
+          "roadIdx": 5,
+          "pos": 272,
+          "x": 251,
+          "y": 3181,
           "driverGone": false,
           "state": "drive"
         },
         {
           "kind": "car",
-          "dir": 0,
-          "roadIdx": 2,
-          "pos": 2739,
-          "x": 2739,
-          "y": 1444,
+          "dir": 3,
+          "roadIdx": 3,
+          "pos": 742,
+          "x": 2164,
+          "y": 742,
           "driverGone": false,
           "state": "drive"
         },
         {
           "kind": "mailtruck",
-          "dir": 3,
-          "roadIdx": 3,
-          "pos": 1044,
-          "x": 2164,
-          "y": 1044,
-          "driverGone": false,
-          "state": "drive"
+          "dir": 0,
+          "roadIdx": 2,
+          "pos": 1721,
+          "x": 1721,
+          "y": 1460,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "car",
           "dir": 1,
           "roadIdx": 1,
-          "pos": 2937,
+          "pos": 2929,
           "x": 820,
-          "y": 2937,
+          "y": 2929,
           "driverGone": true,
           "state": "abandoned"
         },
         {
           "kind": "van",
           "dir": 1,
-          "roadIdx": 4,
-          "pos": 1234,
-          "x": 2756,
-          "y": 1234,
+          "roadIdx": 5,
+          "pos": 1368,
+          "x": 3375,
+          "y": 1392,
           "driverGone": false,
           "state": "drive"
         },
         {
           "kind": "pickup",
-          "dir": 3,
-          "roadIdx": 6,
-          "pos": 598,
-          "x": 4084,
-          "y": 598,
-          "driverGone": false,
-          "state": "drive"
+          "dir": 0,
+          "roadIdx": 1,
+          "pos": 4774,
+          "x": 4774,
+          "y": 860,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "car",
           "dir": 0,
           "roadIdx": 5,
-          "pos": 4484,
-          "x": 4484,
-          "y": 3260,
-          "driverGone": true,
-          "state": "abandoned"
+          "pos": 573,
+          "x": 573,
+          "y": 3244,
+          "driverGone": false,
+          "state": "drive"
         },
         {
           "kind": "garbagetruck",
           "dir": 0,
           "roadIdx": 3,
-          "pos": 2408,
-          "x": 2408,
+          "pos": 1689,
+          "x": 1689,
           "y": 2060,
-          "driverGone": false,
-          "state": "drive"
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "car",
-          "dir": 1,
-          "roadIdx": 1,
-          "pos": 2882,
-          "x": 836,
-          "y": 2882,
+          "dir": 2,
+          "roadIdx": 4,
+          "pos": 680,
+          "x": 680,
+          "y": 2596,
           "driverGone": false,
           "state": "drive"
         },
         {
           "kind": "pickup",
-          "dir": 2,
+          "dir": 0,
           "roadIdx": 4,
-          "pos": 1556,
-          "x": 1545,
-          "y": 2597,
+          "pos": 2720,
+          "x": 2792,
+          "y": 2594,
           "driverGone": false,
           "state": "drive"
         },
@@ -1851,8 +1850,8 @@
           "kind": "van",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 2083,
-          "x": 2083,
+          "pos": 1972,
+          "x": 1972,
           "y": 860,
           "driverGone": true,
           "state": "abandoned"
@@ -1861,67 +1860,66 @@
           "kind": "car",
           "dir": 3,
           "roadIdx": 7,
-          "pos": 870,
-          "x": 4587,
-          "y": 797,
-          "driverGone": false,
-          "state": "drive"
+          "pos": 1731,
+          "x": 4700,
+          "y": 1731,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "pickup",
           "dir": 0,
           "roadIdx": 3,
-          "pos": 4879,
-          "x": 4879,
+          "pos": 4838,
+          "x": 4838,
           "y": 2044,
           "driverGone": false,
           "state": "drive"
         },
         {
           "kind": "car",
-          "dir": 1,
-          "roadIdx": 5,
-          "pos": 669,
-          "x": 3380,
-          "y": 669,
-          "driverGone": true,
-          "state": "abandoned"
+          "dir": 0,
+          "roadIdx": 1,
+          "pos": 3730,
+          "x": 3730,
+          "y": 844,
+          "driverGone": false,
+          "state": "drive"
         },
         {
           "kind": "van",
-          "dir": 3,
-          "roadIdx": 7,
-          "pos": 622,
-          "x": 4684,
-          "y": 622,
-          "driverGone": false,
-          "state": "drive"
+          "dir": 2,
+          "roadIdx": 1,
+          "pos": 414,
+          "x": 414,
+          "y": 780,
+          "driverGone": true,
+          "state": "abandoned"
         },
         {
           "kind": "car",
           "dir": 3,
           "roadIdx": 3,
-          "pos": 667,
+          "pos": 675,
           "x": 2180,
-          "y": 667,
+          "y": 675,
           "driverGone": true,
           "state": "abandoned"
         }
       ],
-      "minTrafficCenterGap": 57,
-      "infected": 5,
+      "minTrafficCenterGap": 69,
+      "infected": 1,
       "threat": 0,
       "demo": false,
       "running": false,
       "over": true,
       "paused": false,
       "outbreakStarted": true,
-      "biomass": 33,
-      "bioEarned": 8,
-      "zombies": 5,
+      "biomass": 27,
+      "bioEarned": 2,
+      "zombies": 1,
       "zombieClasses": {
-        "infector": 1,
-        "standard": 4
+        "infector": 1
       },
       "playerHp": 0,
       "playerCharacter": "zone2-exact-v1.7",
@@ -1932,7 +1930,7 @@
       "dmgDirT": 0.72,
       "ringMissT": 0,
       "boundaryBuilt": true,
-      "kids": 40,
+      "kids": 42,
       "playgroundKids": 7,
       "playgroundSlots": [
         "dome",
@@ -1947,11 +1945,11 @@
       "mutateHighlights": 0,
       "trafficBlockedMax": 0,
       "grenades": 0,
-      "gasClouds": 1,
+      "gasClouds": 0,
       "shots": 0,
-      "humanShots": 3,
-      "humanHits": 2,
-      "sceneChildren": 196,
+      "humanShots": 2,
+      "humanHits": 1,
+      "sceneChildren": 197,
       "costs": {
         "infector": 20,
         "runner": 40,
@@ -1966,7 +1964,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 227,
+      "frames": 217,
       "listeners": 6,
       "timers": 1,
       "audioContexts": 0,
@@ -1976,11 +1974,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 10014,
-      "rendererGeometries": 913,
-      "rendererTextures": 44,
-      "rendererDrawCalls": 529,
-      "rendererTriangles": 56410
+      "gpuTracked": 9992,
+      "rendererGeometries": 894,
+      "rendererTextures": 45,
+      "rendererDrawCalls": 540,
+      "rendererTriangles": 57718
     },
     "overOverlayVisible": true,
     "restarted": {
@@ -2005,8 +2003,8 @@
           "kind": "car",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 260,
-          "x": 260,
+          "pos": 261,
+          "x": 261,
           "y": 844,
           "driverGone": false,
           "state": "drive"
@@ -2257,7 +2255,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 230,
+      "frames": 220,
       "listeners": 6,
       "timers": 0,
       "audioContexts": 0,
@@ -2267,11 +2265,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 10275,
-      "rendererGeometries": 931,
+      "gpuTracked": 10253,
+      "rendererGeometries": 1023,
       "rendererTextures": 45,
-      "rendererDrawCalls": 1207,
-      "rendererTriangles": 125596
+      "rendererDrawCalls": 795,
+      "rendererTriangles": 101512
     }
   },
   "transitions": [
@@ -2301,8 +2299,8 @@
               "kind": "car",
               "dir": 0,
               "roadIdx": 1,
-              "pos": 270,
-              "x": 270,
+              "pos": 268,
+              "x": 268,
               "y": 624,
               "driverGone": false,
               "state": "drive"
@@ -2311,9 +2309,9 @@
               "kind": "pickup",
               "dir": 1,
               "roadIdx": 5,
-              "pos": 791,
+              "pos": 789,
               "x": 2356,
-              "y": 791,
+              "y": 789,
               "driverGone": false,
               "state": "drive"
             },
@@ -2321,8 +2319,8 @@
               "kind": "van",
               "dir": 2,
               "roadIdx": 5,
-              "pos": 1292,
-              "x": 1292,
+              "pos": 1294,
+              "x": 1294,
               "y": 2256,
               "driverGone": false,
               "state": "drive"
@@ -2331,9 +2329,9 @@
               "kind": "car",
               "dir": 3,
               "roadIdx": 2,
-              "pos": 1823,
-              "x": 1083,
-              "y": 1811,
+              "pos": 1815,
+              "x": 1084,
+              "y": 1815,
               "driverGone": false,
               "state": "drive"
             },
@@ -2342,8 +2340,8 @@
               "dir": 0,
               "roadIdx": 2,
               "pos": 2344,
-              "x": 2355,
-              "y": 1043,
+              "x": 2344,
+              "y": 1044,
               "driverGone": false,
               "state": "drive"
             },
@@ -2351,9 +2349,9 @@
               "kind": "car",
               "dir": 1,
               "roadIdx": 8,
-              "pos": 335,
+              "pos": 333,
               "x": 3876,
-              "y": 335,
+              "y": 333,
               "driverGone": false,
               "state": "drive"
             },
@@ -2373,7 +2371,7 @@
               "roadIdx": 5,
               "pos": 1367,
               "x": 2405,
-              "y": 1357,
+              "y": 1358,
               "driverGone": false,
               "state": "drive"
             },
@@ -2381,8 +2379,8 @@
               "kind": "car",
               "dir": 0,
               "roadIdx": 3,
-              "pos": 698,
-              "x": 698,
+              "pos": 696,
+              "x": 696,
               "y": 1464,
               "driverGone": false,
               "state": "drive"
@@ -2391,9 +2389,9 @@
               "kind": "boxtruck",
               "dir": 1,
               "roadIdx": 2,
-              "pos": 2419,
+              "pos": 2417,
               "x": 1036,
-              "y": 2419,
+              "y": 2417,
               "driverGone": false,
               "state": "drive"
             },
@@ -2401,8 +2399,8 @@
               "kind": "car",
               "dir": 2,
               "roadIdx": 0,
-              "pos": 1720,
-              "x": 1720,
+              "pos": 1722,
+              "x": 1722,
               "y": 156,
               "driverGone": false,
               "state": "drive"
@@ -2411,9 +2409,9 @@
               "kind": "pickup",
               "dir": 3,
               "roadIdx": 8,
-              "pos": 901,
+              "pos": 903,
               "x": 3924,
-              "y": 901,
+              "y": 903,
               "driverGone": false,
               "state": "drive"
             },
@@ -2422,8 +2420,8 @@
               "dir": 0,
               "roadIdx": 4,
               "pos": 2772,
-              "x": 2779,
-              "y": 1885,
+              "x": 2772,
+              "y": 1884,
               "driverGone": false,
               "state": "drive"
             },
@@ -2431,9 +2429,9 @@
               "kind": "boxtruck",
               "dir": 1,
               "roadIdx": 5,
-              "pos": 1963,
+              "pos": 1961,
               "x": 2356,
-              "y": 1963,
+              "y": 1961,
               "driverGone": false,
               "state": "drive"
             },
@@ -2441,8 +2439,8 @@
               "kind": "car",
               "dir": 2,
               "roadIdx": 1,
-              "pos": 3804,
-              "x": 3804,
+              "pos": 3806,
+              "x": 3806,
               "y": 576,
               "driverGone": false,
               "state": "drive"
@@ -2451,9 +2449,9 @@
               "kind": "car",
               "dir": 3,
               "roadIdx": 2,
-              "pos": 445,
+              "pos": 447,
               "x": 1084,
-              "y": 445,
+              "y": 447,
               "driverGone": false,
               "state": "drive"
             },
@@ -2461,8 +2459,8 @@
               "kind": "pickup",
               "dir": 0,
               "roadIdx": 5,
-              "pos": 1126,
-              "x": 1126,
+              "pos": 1124,
+              "x": 1124,
               "y": 2304,
               "driverGone": false,
               "state": "drive"
@@ -2473,7 +2471,7 @@
               "roadIdx": 8,
               "pos": 1497,
               "x": 3875,
-              "y": 1506,
+              "y": 1505,
               "driverGone": false,
               "state": "drive"
             },
@@ -2481,8 +2479,8 @@
               "kind": "van",
               "dir": 2,
               "roadIdx": 2,
-              "pos": 2148,
-              "x": 2148,
+              "pos": 2150,
+              "x": 2150,
               "y": 996,
               "driverGone": false,
               "state": "drive"
@@ -2491,14 +2489,14 @@
               "kind": "car",
               "dir": 3,
               "roadIdx": 5,
-              "pos": 2529,
+              "pos": 2531,
               "x": 2404,
-              "y": 2529,
+              "y": 2531,
               "driverGone": false,
               "state": "drive"
             }
           ],
-          "minTrafficCenterGap": 146,
+          "minTrafficCenterGap": 144,
           "infected": 0,
           "threat": 0,
           "demo": true,
@@ -2541,7 +2539,7 @@
           "rendererIsEngineFacade": true,
           "sceneIsEngine": true,
           "cameraIsEngine": true,
-          "frames": 7,
+          "frames": 6,
           "listeners": 6,
           "timers": 0,
           "audioContexts": 0,
@@ -2552,10 +2550,10 @@
           "cameraCreations": 1,
           "baselineSceneChildren": 0,
           "gpuTracked": 6244,
-          "rendererGeometries": 195,
-          "rendererTextures": 28,
-          "rendererDrawCalls": 461,
-          "rendererTriangles": 84450
+          "rendererGeometries": 194,
+          "rendererTextures": 26,
+          "rendererDrawCalls": 352,
+          "rendererTriangles": 72462
         },
         "engineDiag": {
           "state": "active",
@@ -2575,10 +2573,10 @@
         "sceneChildren": 158,
         "cameraFov": 55,
         "rendererInfo": {
-          "geometries": 195,
-          "textures": 28,
-          "drawCalls": 461,
-          "triangles": 84450
+          "geometries": 194,
+          "textures": 26,
+          "drawCalls": 352,
+          "triangles": 72462
         },
         "lightDomCanvases": [
           "c"
@@ -2647,11 +2645,11 @@
         "state": "active",
         "zone": "residential",
         "diag": {
-          "totalHumans": 144,
-          "onFoot": 124,
+          "totalHumans": 146,
+          "onFoot": 126,
           "kinds": {
             "police": 10,
-            "civ": 114
+            "civ": 116
           },
           "drivers": 18,
           "traffic": 18,
@@ -2668,8 +2666,8 @@
               "dir": 0,
               "roadIdx": 1,
               "pos": 260,
-              "x": 274,
-              "y": 842,
+              "x": 275,
+              "y": 841,
               "driverGone": false,
               "state": "drive"
             },
@@ -2677,9 +2675,9 @@
               "kind": "pickup",
               "dir": 1,
               "roadIdx": 5,
-              "pos": 781,
+              "pos": 796,
               "x": 3396,
-              "y": 781,
+              "y": 796,
               "driverGone": false,
               "state": "drive"
             },
@@ -2687,19 +2685,19 @@
               "kind": "van",
               "dir": 2,
               "roadIdx": 5,
-              "pos": 1288,
-              "x": 1288,
-              "y": 3196,
+              "pos": 1297,
+              "x": 1297,
+              "y": 3192,
               "driverGone": false,
-              "state": "drive"
+              "state": "abandoning"
             },
             {
               "kind": "car",
               "dir": 3,
               "roadIdx": 3,
-              "pos": 1809,
+              "pos": 1808,
               "x": 2164,
-              "y": 1809,
+              "y": 1808,
               "driverGone": false,
               "state": "drive"
             },
@@ -2707,11 +2705,11 @@
               "kind": "mailtruck",
               "dir": 0,
               "roadIdx": 2,
-              "pos": 1665,
-              "x": 1665,
-              "y": 1448,
+              "pos": 1675,
+              "x": 1675,
+              "y": 1444,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "car",
@@ -2727,8 +2725,8 @@
               "kind": "van",
               "dir": 2,
               "roadIdx": 1,
-              "pos": 3386,
-              "x": 3386,
+              "pos": 3371,
+              "x": 3371,
               "y": 796,
               "driverGone": false,
               "state": "drive"
@@ -2737,9 +2735,9 @@
               "kind": "pickup",
               "dir": 3,
               "roadIdx": 7,
-              "pos": 767,
-              "x": 4685,
-              "y": 758,
+              "pos": 752,
+              "x": 4684,
+              "y": 752,
               "driverGone": false,
               "state": "drive"
             },
@@ -2747,8 +2745,8 @@
               "kind": "car",
               "dir": 0,
               "roadIdx": 5,
-              "pos": 4442,
-              "x": 4442,
+              "pos": 4443,
+              "x": 4443,
               "y": 3244,
               "driverGone": false,
               "state": "drive"
@@ -2757,8 +2755,8 @@
               "kind": "garbagetruck",
               "dir": 0,
               "roadIdx": 3,
-              "pos": 1674,
-              "x": 1674,
+              "pos": 1675,
+              "x": 1675,
               "y": 2044,
               "driverGone": false,
               "state": "drive"
@@ -2768,8 +2766,8 @@
               "dir": 2,
               "roadIdx": 3,
               "pos": 890,
-              "x": 881,
-              "y": 1995,
+              "x": 876,
+              "y": 1999,
               "driverGone": false,
               "state": "drive"
             },
@@ -2787,8 +2785,8 @@
               "kind": "van",
               "dir": 0,
               "roadIdx": 1,
-              "pos": 1946,
-              "x": 1946,
+              "pos": 1947,
+              "x": 1947,
               "y": 844,
               "driverGone": false,
               "state": "drive"
@@ -2807,8 +2805,8 @@
               "kind": "pickup",
               "dir": 0,
               "roadIdx": 3,
-              "pos": 4030,
-              "x": 4030,
+              "pos": 4024,
+              "x": 4024,
               "y": 2044,
               "driverGone": false,
               "state": "drive"
@@ -2817,9 +2815,9 @@
               "kind": "car",
               "dir": 1,
               "roadIdx": 5,
-              "pos": 611,
+              "pos": 612,
               "x": 3396,
-              "y": 611,
+              "y": 612,
               "driverGone": false,
               "state": "drive"
             },
@@ -2827,8 +2825,8 @@
               "kind": "van",
               "dir": 2,
               "roadIdx": 1,
-              "pos": 464,
-              "x": 464,
+              "pos": 463,
+              "x": 463,
               "y": 796,
               "driverGone": false,
               "state": "drive"
@@ -2844,30 +2842,30 @@
               "state": "abandoning"
             }
           ],
-          "minTrafficCenterGap": 18,
-          "infected": 6,
+          "minTrafficCenterGap": 25,
+          "infected": 4,
           "threat": 0,
           "demo": true,
           "running": true,
           "over": false,
           "paused": false,
           "outbreakStarted": true,
-          "biomass": 7,
-          "bioEarned": 7,
-          "zombies": 6,
+          "biomass": 5,
+          "bioEarned": 5,
+          "zombies": 4,
           "zombieClasses": {
-            "standard": 6
+            "standard": 4
           },
           "playerHp": 100,
           "playerCharacter": "zone2-exact-v1.7",
           "playerHasBeacon": false,
           "playerMeshParts": 60,
           "playerRadius": 11,
-          "policeWarnT": 2.3360000000000007,
+          "policeWarnT": 2.303000000000001,
           "dmgDirT": 0,
           "ringMissT": 0,
           "boundaryBuilt": true,
-          "kids": 40,
+          "kids": 41,
           "playgroundKids": 7,
           "playgroundSlots": [
             "dome",
@@ -2880,13 +2878,13 @@
           ],
           "policeTotal": 10,
           "mutateHighlights": 0,
-          "trafficBlockedMax": 0.033,
+          "trafficBlockedMax": 0,
           "grenades": 0,
           "gasClouds": 0,
           "shots": 0,
           "humanShots": 0,
           "humanHits": 0,
-          "sceneChildren": 270,
+          "sceneChildren": 264,
           "costs": {
             "infector": 20,
             "runner": 40,
@@ -2901,7 +2899,7 @@
           "rendererIsEngineFacade": true,
           "sceneIsEngine": true,
           "cameraIsEngine": true,
-          "frames": 9,
+          "frames": 10,
           "listeners": 6,
           "timers": 0,
           "audioContexts": 0,
@@ -2911,11 +2909,11 @@
           "sceneCreations": 1,
           "cameraCreations": 1,
           "baselineSceneChildren": 0,
-          "gpuTracked": 9605,
-          "rendererGeometries": 649,
-          "rendererTextures": 37,
-          "rendererDrawCalls": 1102,
-          "rendererTriangles": 135748
+          "gpuTracked": 9598,
+          "rendererGeometries": 569,
+          "rendererTextures": 39,
+          "rendererDrawCalls": 636,
+          "rendererTriangles": 62706
         },
         "engineDiag": {
           "state": "active",
@@ -2932,13 +2930,13 @@
           }
         },
         "zoneActiveClass": true,
-        "sceneChildren": 270,
+        "sceneChildren": 264,
         "cameraFov": 55,
         "rendererInfo": {
-          "geometries": 649,
-          "textures": 37,
-          "drawCalls": 1102,
-          "triangles": 135748
+          "geometries": 569,
+          "textures": 39,
+          "drawCalls": 636,
+          "triangles": 62706
         },
         "lightDomCanvases": [
           "c"
@@ -2954,7 +2952,7 @@
         ],
         "hosts": 1,
         "shadowStartCard": " ZONE 2 · RESIDENTIAL NEIGHBORHOOD Patient Zero: Biohazard Downtown has already fallen. Now the infection reaches the su",
-        "shadowHumans": "144"
+        "shadowHumans": "146"
       }
     },
     {
@@ -2964,10 +2962,10 @@
         "state": "active",
         "zone": "city",
         "diag": {
-          "totalHumans": 149,
-          "onFoot": 129,
+          "totalHumans": 150,
+          "onFoot": 130,
           "kinds": {
-            "civ": 116,
+            "civ": 117,
             "police": 13
           },
           "drivers": 20,
@@ -2983,28 +2981,28 @@
               "kind": "car",
               "dir": 0,
               "roadIdx": 1,
-              "pos": 265,
-              "x": 265,
-              "y": 627,
+              "pos": 268,
+              "x": 268,
+              "y": 624,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "pickup",
               "dir": 1,
               "roadIdx": 5,
-              "pos": 786,
-              "x": 2353,
-              "y": 786,
+              "pos": 789,
+              "x": 2356,
+              "y": 789,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "van",
               "dir": 2,
               "roadIdx": 5,
-              "pos": 1292,
-              "x": 1292,
+              "pos": 1294,
+              "x": 1294,
               "y": 2256,
               "driverGone": false,
               "state": "drive"
@@ -3013,8 +3011,8 @@
               "kind": "car",
               "dir": 3,
               "roadIdx": 2,
-              "pos": 1823,
-              "x": 1085,
+              "pos": 1815,
+              "x": 1084,
               "y": 1815,
               "driverGone": false,
               "state": "drive"
@@ -3024,8 +3022,8 @@
               "dir": 0,
               "roadIdx": 2,
               "pos": 2344,
-              "x": 2355,
-              "y": 1043,
+              "x": 2344,
+              "y": 1044,
               "driverGone": false,
               "state": "drive"
             },
@@ -3033,9 +3031,9 @@
               "kind": "car",
               "dir": 1,
               "roadIdx": 8,
-              "pos": 335,
+              "pos": 333,
               "x": 3876,
-              "y": 335,
+              "y": 333,
               "driverGone": false,
               "state": "drive"
             },
@@ -3043,8 +3041,8 @@
               "kind": "van",
               "dir": 2,
               "roadIdx": 6,
-              "pos": 3376,
-              "x": 3376,
+              "pos": 3386,
+              "x": 3386,
               "y": 2856,
               "driverGone": false,
               "state": "drive"
@@ -3053,38 +3051,38 @@
               "kind": "pickup",
               "dir": 3,
               "roadIdx": 5,
-              "pos": 1362,
-              "x": 2407,
-              "y": 1362,
+              "pos": 1359,
+              "x": 2404,
+              "y": 1359,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "car",
               "dir": 0,
               "roadIdx": 3,
-              "pos": 693,
-              "x": 693,
-              "y": 1467,
+              "pos": 688,
+              "x": 698,
+              "y": 1463,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "boxtruck",
               "dir": 1,
               "roadIdx": 2,
-              "pos": 2414,
-              "x": 1033,
-              "y": 2414,
+              "pos": 2417,
+              "x": 1036,
+              "y": 2417,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "car",
               "dir": 2,
               "roadIdx": 0,
-              "pos": 1720,
-              "x": 1720,
+              "pos": 1722,
+              "x": 1722,
               "y": 156,
               "driverGone": false,
               "state": "drive"
@@ -3093,29 +3091,29 @@
               "kind": "pickup",
               "dir": 3,
               "roadIdx": 8,
-              "pos": 906,
-              "x": 3927,
-              "y": 906,
+              "pos": 903,
+              "x": 3924,
+              "y": 903,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "van",
               "dir": 0,
               "roadIdx": 4,
-              "pos": 2777,
-              "x": 2777,
-              "y": 1887,
+              "pos": 2772,
+              "x": 2772,
+              "y": 1884,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "boxtruck",
               "dir": 1,
               "roadIdx": 5,
-              "pos": 1963,
+              "pos": 1961,
               "x": 2356,
-              "y": 1963,
+              "y": 1961,
               "driverGone": false,
               "state": "drive"
             },
@@ -3123,8 +3121,8 @@
               "kind": "car",
               "dir": 2,
               "roadIdx": 1,
-              "pos": 3804,
-              "x": 3804,
+              "pos": 3806,
+              "x": 3806,
               "y": 576,
               "driverGone": false,
               "state": "drive"
@@ -3133,9 +3131,9 @@
               "kind": "car",
               "dir": 3,
               "roadIdx": 2,
-              "pos": 445,
+              "pos": 447,
               "x": 1084,
-              "y": 445,
+              "y": 447,
               "driverGone": false,
               "state": "drive"
             },
@@ -3143,19 +3141,19 @@
               "kind": "pickup",
               "dir": 0,
               "roadIdx": 5,
-              "pos": 1121,
-              "x": 1121,
-              "y": 2307,
+              "pos": 1124,
+              "x": 1124,
+              "y": 2304,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "car",
               "dir": 1,
               "roadIdx": 8,
-              "pos": 1497,
-              "x": 3877,
-              "y": 1509,
+              "pos": 1505,
+              "x": 3876,
+              "y": 1505,
               "driverGone": false,
               "state": "drive"
             },
@@ -3163,8 +3161,8 @@
               "kind": "van",
               "dir": 2,
               "roadIdx": 2,
-              "pos": 2148,
-              "x": 2148,
+              "pos": 2150,
+              "x": 2150,
               "y": 996,
               "driverGone": false,
               "state": "drive"
@@ -3173,33 +3171,31 @@
               "kind": "car",
               "dir": 3,
               "roadIdx": 5,
-              "pos": 2534,
-              "x": 2407,
-              "y": 2534,
+              "pos": 2531,
+              "x": 2404,
+              "y": 2531,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             }
           ],
-          "minTrafficCenterGap": 138,
-          "infected": 1,
+          "minTrafficCenterGap": 144,
+          "infected": 0,
           "threat": 0,
           "demo": true,
           "running": true,
           "over": false,
           "paused": false,
-          "outbreakStarted": true,
-          "biomass": 2,
-          "bioEarned": 2,
-          "zombies": 1,
-          "zombieClasses": {
-            "standard": 1
-          },
+          "outbreakStarted": false,
+          "biomass": 0,
+          "bioEarned": 0,
+          "zombies": 0,
+          "zombieClasses": {},
           "playerHp": 100,
           "playerCharacter": "zone2-exact-v1.7",
           "playerHasBeacon": false,
           "playerMeshParts": 60,
           "playerRadius": 11,
-          "policeWarnT": 2.4020000000000006,
+          "policeWarnT": 0,
           "dmgDirT": 0,
           "ringMissT": 0,
           "boundaryBuilt": true,
@@ -3210,7 +3206,7 @@
           "shots": 0,
           "humanShots": 0,
           "humanHits": 0,
-          "sceneChildren": 190,
+          "sceneChildren": 158,
           "costs": {
             "infector": 20,
             "runner": 40,
@@ -3225,7 +3221,7 @@
           "rendererIsEngineFacade": true,
           "sceneIsEngine": true,
           "cameraIsEngine": true,
-          "frames": 7,
+          "frames": 6,
           "listeners": 6,
           "timers": 0,
           "audioContexts": 0,
@@ -3235,11 +3231,11 @@
           "sceneCreations": 1,
           "cameraCreations": 1,
           "baselineSceneChildren": 0,
-          "gpuTracked": 6249,
-          "rendererGeometries": 188,
+          "gpuTracked": 6244,
+          "rendererGeometries": 194,
           "rendererTextures": 26,
-          "rendererDrawCalls": 359,
-          "rendererTriangles": 71318
+          "rendererDrawCalls": 330,
+          "rendererTriangles": 69940
         },
         "engineDiag": {
           "state": "active",
@@ -3256,13 +3252,13 @@
           }
         },
         "zoneActiveClass": true,
-        "sceneChildren": 190,
+        "sceneChildren": 158,
         "cameraFov": 55,
         "rendererInfo": {
-          "geometries": 188,
+          "geometries": 194,
           "textures": 26,
-          "drawCalls": 359,
-          "triangles": 71318
+          "drawCalls": 330,
+          "triangles": 69940
         },
         "lightDomCanvases": [
           "c"
@@ -3331,11 +3327,11 @@
         "state": "active",
         "zone": "residential",
         "diag": {
-          "totalHumans": 144,
-          "onFoot": 124,
+          "totalHumans": 146,
+          "onFoot": 126,
           "kinds": {
             "police": 10,
-            "civ": 114
+            "civ": 116
           },
           "drivers": 18,
           "traffic": 18,
@@ -3352,8 +3348,8 @@
               "dir": 0,
               "roadIdx": 1,
               "pos": 260,
-              "x": 269,
-              "y": 845,
+              "x": 274,
+              "y": 842,
               "driverGone": false,
               "state": "drive"
             },
@@ -3361,9 +3357,9 @@
               "kind": "pickup",
               "dir": 1,
               "roadIdx": 5,
-              "pos": 781,
+              "pos": 795,
               "x": 3396,
-              "y": 781,
+              "y": 795,
               "driverGone": false,
               "state": "drive"
             },
@@ -3371,11 +3367,11 @@
               "kind": "van",
               "dir": 2,
               "roadIdx": 5,
-              "pos": 1288,
-              "x": 1288,
-              "y": 3196,
+              "pos": 1297,
+              "x": 1297,
+              "y": 3192,
               "driverGone": false,
-              "state": "drive"
+              "state": "abandoning"
             },
             {
               "kind": "car",
@@ -3391,21 +3387,21 @@
               "kind": "mailtruck",
               "dir": 0,
               "roadIdx": 2,
-              "pos": 1665,
-              "x": 1665,
-              "y": 1448,
+              "pos": 1674,
+              "x": 1674,
+              "y": 1444,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "car",
               "dir": 1,
               "roadIdx": 1,
-              "pos": 2870,
-              "x": 832,
-              "y": 2870,
+              "pos": 2879,
+              "x": 836,
+              "y": 2879,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "van",
@@ -3421,8 +3417,8 @@
               "kind": "pickup",
               "dir": 3,
               "roadIdx": 7,
-              "pos": 767,
-              "x": 4682,
+              "pos": 753,
+              "x": 4684,
               "y": 753,
               "driverGone": false,
               "state": "drive"
@@ -3451,9 +3447,9 @@
               "kind": "car",
               "dir": 2,
               "roadIdx": 3,
-              "pos": 890,
-              "x": 881,
-              "y": 1995,
+              "pos": 876,
+              "x": 876,
+              "y": 1996,
               "driverGone": false,
               "state": "drive"
             },
@@ -3461,39 +3457,39 @@
               "kind": "pickup",
               "dir": 3,
               "roadIdx": 3,
-              "pos": 2846,
-              "x": 2168,
-              "y": 2846,
+              "pos": 2837,
+              "x": 2164,
+              "y": 2837,
               "driverGone": false,
-              "state": "abandoning"
+              "state": "drive"
             },
             {
               "kind": "van",
               "dir": 0,
               "roadIdx": 1,
-              "pos": 1946,
-              "x": 1946,
-              "y": 844,
+              "pos": 1937,
+              "x": 1937,
+              "y": 848,
               "driverGone": false,
-              "state": "drive"
+              "state": "abandoning"
             },
             {
               "kind": "car",
               "dir": 3,
               "roadIdx": 7,
-              "pos": 1781,
-              "x": 4684,
-              "y": 1781,
+              "pos": 1790,
+              "x": 4688,
+              "y": 1790,
               "driverGone": false,
-              "state": "drive"
+              "state": "abandoning"
             },
             {
               "kind": "pickup",
               "dir": 0,
               "roadIdx": 3,
-              "pos": 4028,
-              "x": 4028,
-              "y": 2044,
+              "pos": 4016,
+              "x": 4025,
+              "y": 2046,
               "driverGone": false,
               "state": "drive"
             },
@@ -3511,11 +3507,11 @@
               "kind": "van",
               "dir": 2,
               "roadIdx": 1,
-              "pos": 464,
-              "x": 464,
-              "y": 796,
+              "pos": 473,
+              "x": 473,
+              "y": 792,
               "driverGone": false,
-              "state": "drive"
+              "state": "abandoning"
             },
             {
               "kind": "car",
@@ -3528,19 +3524,19 @@
               "state": "drive"
             }
           ],
-          "minTrafficCenterGap": 18,
-          "infected": 6,
+          "minTrafficCenterGap": 10,
+          "infected": 4,
           "threat": 0,
           "demo": true,
           "running": true,
           "over": false,
           "paused": false,
           "outbreakStarted": true,
-          "biomass": 7,
-          "bioEarned": 7,
-          "zombies": 6,
+          "biomass": 5,
+          "bioEarned": 5,
+          "zombies": 4,
           "zombieClasses": {
-            "standard": 6
+            "standard": 4
           },
           "playerHp": 100,
           "playerCharacter": "zone2-exact-v1.7",
@@ -3551,7 +3547,7 @@
           "dmgDirT": 0,
           "ringMissT": 0,
           "boundaryBuilt": true,
-          "kids": 40,
+          "kids": 41,
           "playgroundKids": 7,
           "playgroundSlots": [
             "dome",
@@ -3570,7 +3566,7 @@
           "shots": 0,
           "humanShots": 0,
           "humanHits": 0,
-          "sceneChildren": 270,
+          "sceneChildren": 264,
           "costs": {
             "infector": 20,
             "runner": 40,
@@ -3595,11 +3591,11 @@
           "sceneCreations": 1,
           "cameraCreations": 1,
           "baselineSceneChildren": 0,
-          "gpuTracked": 9605,
-          "rendererGeometries": 649,
-          "rendererTextures": 37,
-          "rendererDrawCalls": 1080,
-          "rendererTriangles": 133534
+          "gpuTracked": 9598,
+          "rendererGeometries": 569,
+          "rendererTextures": 39,
+          "rendererDrawCalls": 687,
+          "rendererTriangles": 68026
         },
         "engineDiag": {
           "state": "active",
@@ -3616,13 +3612,13 @@
           }
         },
         "zoneActiveClass": true,
-        "sceneChildren": 270,
+        "sceneChildren": 264,
         "cameraFov": 55,
         "rendererInfo": {
-          "geometries": 649,
-          "textures": 37,
-          "drawCalls": 1080,
-          "triangles": 133534
+          "geometries": 569,
+          "textures": 39,
+          "drawCalls": 687,
+          "triangles": 68026
         },
         "lightDomCanvases": [
           "c"
@@ -3638,11 +3634,325 @@
         ],
         "hosts": 1,
         "shadowStartCard": " ZONE 2 · RESIDENTIAL NEIGHBORHOOD Patient Zero: Biohazard Downtown has already fallen. Now the infection reaches the su",
-        "shadowHumans": "144"
+        "shadowHumans": "146"
       }
     }
   ],
   "residentialBoot": {
+    "status": "Loaded residential state=active",
+    "state": "active",
+    "zone": "residential",
+    "diag": {
+      "totalHumans": 145,
+      "onFoot": 125,
+      "kinds": {
+        "police": 10,
+        "civ": 115
+      },
+      "drivers": 18,
+      "traffic": 18,
+      "trafficKinds": {
+        "car": 8,
+        "pickup": 4,
+        "van": 4,
+        "mailtruck": 1,
+        "garbagetruck": 1
+      },
+      "trafficPositions": [
+        {
+          "kind": "car",
+          "dir": 0,
+          "roadIdx": 1,
+          "pos": 284,
+          "x": 284,
+          "y": 844,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "pickup",
+          "dir": 1,
+          "roadIdx": 5,
+          "pos": 781,
+          "x": 3396,
+          "y": 781,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "van",
+          "dir": 2,
+          "roadIdx": 5,
+          "pos": 1297,
+          "x": 1297,
+          "y": 3190,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "car",
+          "dir": 3,
+          "roadIdx": 3,
+          "pos": 1818,
+          "x": 2170,
+          "y": 1818,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "mailtruck",
+          "dir": 0,
+          "roadIdx": 2,
+          "pos": 1684,
+          "x": 1684,
+          "y": 1444,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "car",
+          "dir": 1,
+          "roadIdx": 1,
+          "pos": 2889,
+          "x": 836,
+          "y": 2889,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "van",
+          "dir": 2,
+          "roadIdx": 1,
+          "pos": 3362,
+          "x": 3362,
+          "y": 796,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "pickup",
+          "dir": 3,
+          "roadIdx": 7,
+          "pos": 767,
+          "x": 4678,
+          "y": 750,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "car",
+          "dir": 0,
+          "roadIdx": 5,
+          "pos": 4433,
+          "x": 4433,
+          "y": 3250,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "garbagetruck",
+          "dir": 0,
+          "roadIdx": 3,
+          "pos": 1684,
+          "x": 1684,
+          "y": 2044,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "car",
+          "dir": 2,
+          "roadIdx": 3,
+          "pos": 890,
+          "x": 870,
+          "y": 2002,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "pickup",
+          "dir": 3,
+          "roadIdx": 3,
+          "pos": 2846,
+          "x": 2170,
+          "y": 2846,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "van",
+          "dir": 0,
+          "roadIdx": 1,
+          "pos": 1956,
+          "x": 1956,
+          "y": 844,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "car",
+          "dir": 3,
+          "roadIdx": 7,
+          "pos": 1790,
+          "x": 4690,
+          "y": 1790,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "pickup",
+          "dir": 0,
+          "roadIdx": 3,
+          "pos": 4016,
+          "x": 4029,
+          "y": 2048,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "car",
+          "dir": 1,
+          "roadIdx": 5,
+          "pos": 602,
+          "x": 3390,
+          "y": 602,
+          "driverGone": false,
+          "state": "abandoning"
+        },
+        {
+          "kind": "van",
+          "dir": 2,
+          "roadIdx": 1,
+          "pos": 454,
+          "x": 454,
+          "y": 796,
+          "driverGone": false,
+          "state": "drive"
+        },
+        {
+          "kind": "car",
+          "dir": 3,
+          "roadIdx": 3,
+          "pos": 715,
+          "x": 2164,
+          "y": 715,
+          "driverGone": false,
+          "state": "drive"
+        }
+      ],
+      "minTrafficCenterGap": 37,
+      "infected": 5,
+      "threat": 0,
+      "demo": true,
+      "running": true,
+      "over": false,
+      "paused": false,
+      "outbreakStarted": true,
+      "biomass": 6,
+      "bioEarned": 6,
+      "zombies": 5,
+      "zombieClasses": {
+        "standard": 5
+      },
+      "playerHp": 100,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
+      "playerRadius": 11,
+      "policeWarnT": 2.171000000000001,
+      "dmgDirT": 0,
+      "ringMissT": 0,
+      "boundaryBuilt": true,
+      "kids": 41,
+      "playgroundKids": 7,
+      "playgroundSlots": [
+        "dome",
+        "seesaw0",
+        "seesaw1",
+        "slide",
+        "swing0",
+        "swing1",
+        "tower"
+      ],
+      "policeTotal": 10,
+      "mutateHighlights": 0,
+      "trafficBlockedMax": 0.198,
+      "grenades": 0,
+      "gasClouds": 0,
+      "shots": 0,
+      "humanShots": 0,
+      "humanHits": 0,
+      "sceneChildren": 267,
+      "costs": {
+        "infector": 20,
+        "runner": 40,
+        "brutal": 60,
+        "mutator": 50
+      },
+      "biomassCap": 100,
+      "infectRange": 72,
+      "hasRenderer": true,
+      "hasScene": true,
+      "hasCamera": true,
+      "rendererIsEngineFacade": true,
+      "sceneIsEngine": true,
+      "cameraIsEngine": true,
+      "frames": 14,
+      "listeners": 6,
+      "timers": 0,
+      "audioContexts": 0,
+      "usesEngineAudio": true,
+      "renderers": 1,
+      "rendererCreations": 1,
+      "sceneCreations": 1,
+      "cameraCreations": 1,
+      "baselineSceneChildren": 0,
+      "gpuTracked": 9601,
+      "rendererGeometries": 569,
+      "rendererTextures": 39,
+      "rendererDrawCalls": 674,
+      "rendererTriangles": 66502
+    },
+    "engineDiag": {
+      "state": "active",
+      "generation": 1,
+      "zoneId": "residential",
+      "listeners": 0,
+      "timers": 0,
+      "cleanups": 1,
+      "resources": 1,
+      "lastError": null,
+      "sharedAssets": {
+        "entries": 0,
+        "references": 0
+      }
+    },
+    "zoneActiveClass": true,
+    "sceneChildren": 267,
+    "cameraFov": 55,
+    "rendererInfo": {
+      "geometries": 569,
+      "textures": 39,
+      "drawCalls": 674,
+      "triangles": 66502
+    },
+    "lightDomCanvases": [
+      "c"
+    ],
+    "canvasParentIsBody": true,
+    "canvasDisplay": "block",
+    "canvasRect": {
+      "w": 1280,
+      "h": 600
+    },
+    "shadowCanvases": [
+      "minimapCanvas"
+    ],
+    "hosts": 1,
+    "shadowStartCard": " ZONE 2 · RESIDENTIAL NEIGHBORHOOD Patient Zero: Biohazard Downtown has already fallen. Now the infection reaches the su",
+    "shadowHumans": "145"
+  },
+  "residentialReload": {
     "status": "Loaded residential state=active",
     "state": "active",
     "zone": "residential",
@@ -3668,8 +3978,8 @@
           "dir": 0,
           "roadIdx": 1,
           "pos": 260,
-          "x": 267,
-          "y": 849,
+          "x": 274,
+          "y": 842,
           "driverGone": false,
           "state": "drive"
         },
@@ -3677,9 +3987,9 @@
           "kind": "pickup",
           "dir": 1,
           "roadIdx": 5,
-          "pos": 809,
+          "pos": 795,
           "x": 3396,
-          "y": 809,
+          "y": 795,
           "driverGone": false,
           "state": "drive"
         },
@@ -3687,325 +3997,11 @@
           "kind": "van",
           "dir": 2,
           "roadIdx": 5,
-          "pos": 1274,
-          "x": 1274,
-          "y": 3196,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 3,
-          "roadIdx": 3,
-          "pos": 1795,
-          "x": 2164,
-          "y": 1795,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "mailtruck",
-          "dir": 0,
-          "roadIdx": 2,
-          "pos": 1688,
-          "x": 1688,
-          "y": 1444,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 1,
-          "roadIdx": 1,
-          "pos": 2893,
-          "x": 836,
-          "y": 2893,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "van",
-          "dir": 2,
-          "roadIdx": 1,
-          "pos": 3358,
-          "x": 3358,
-          "y": 796,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "pickup",
-          "dir": 3,
-          "roadIdx": 7,
-          "pos": 767,
-          "x": 4689,
-          "y": 761,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 0,
-          "roadIdx": 5,
-          "pos": 4433,
-          "x": 4433,
-          "y": 3251,
+          "pos": 1297,
+          "x": 1297,
+          "y": 3192,
           "driverGone": false,
           "state": "abandoning"
-        },
-        {
-          "kind": "garbagetruck",
-          "dir": 0,
-          "roadIdx": 3,
-          "pos": 1688,
-          "x": 1688,
-          "y": 2044,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 2,
-          "roadIdx": 3,
-          "pos": 864,
-          "x": 864,
-          "y": 1996,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "pickup",
-          "dir": 3,
-          "roadIdx": 3,
-          "pos": 2846,
-          "x": 2171,
-          "y": 2846,
-          "driverGone": false,
-          "state": "abandoning"
-        },
-        {
-          "kind": "van",
-          "dir": 0,
-          "roadIdx": 1,
-          "pos": 1937,
-          "x": 1937,
-          "y": 851,
-          "driverGone": false,
-          "state": "abandoning"
-        },
-        {
-          "kind": "car",
-          "dir": 3,
-          "roadIdx": 7,
-          "pos": 1767,
-          "x": 4684,
-          "y": 1767,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "pickup",
-          "dir": 0,
-          "roadIdx": 3,
-          "pos": 4042,
-          "x": 4042,
-          "y": 2044,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "car",
-          "dir": 1,
-          "roadIdx": 5,
-          "pos": 625,
-          "x": 3396,
-          "y": 625,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "van",
-          "dir": 2,
-          "roadIdx": 1,
-          "pos": 473,
-          "x": 473,
-          "y": 789,
-          "driverGone": false,
-          "state": "abandoning"
-        },
-        {
-          "kind": "car",
-          "dir": 3,
-          "roadIdx": 3,
-          "pos": 734,
-          "x": 2171,
-          "y": 734,
-          "driverGone": false,
-          "state": "abandoning"
-        }
-      ],
-      "minTrafficCenterGap": 40,
-      "infected": 4,
-      "threat": 0,
-      "demo": true,
-      "running": true,
-      "over": false,
-      "paused": false,
-      "outbreakStarted": true,
-      "biomass": 5,
-      "bioEarned": 5,
-      "zombies": 4,
-      "zombieClasses": {
-        "standard": 4
-      },
-      "playerHp": 100,
-      "playerCharacter": "zone2-exact-v1.7",
-      "playerHasBeacon": false,
-      "playerMeshParts": 60,
-      "playerRadius": 11,
-      "policeWarnT": 2.1050000000000013,
-      "dmgDirT": 0,
-      "ringMissT": 0,
-      "boundaryBuilt": true,
-      "kids": 41,
-      "playgroundKids": 7,
-      "playgroundSlots": [
-        "dome",
-        "seesaw0",
-        "seesaw1",
-        "slide",
-        "swing0",
-        "swing1",
-        "tower"
-      ],
-      "policeTotal": 10,
-      "mutateHighlights": 0,
-      "trafficBlockedMax": 0,
-      "grenades": 0,
-      "gasClouds": 0,
-      "shots": 0,
-      "humanShots": 0,
-      "humanHits": 0,
-      "sceneChildren": 264,
-      "costs": {
-        "infector": 20,
-        "runner": 40,
-        "brutal": 60,
-        "mutator": 50
-      },
-      "biomassCap": 100,
-      "infectRange": 72,
-      "hasRenderer": true,
-      "hasScene": true,
-      "hasCamera": true,
-      "rendererIsEngineFacade": true,
-      "sceneIsEngine": true,
-      "cameraIsEngine": true,
-      "frames": 16,
-      "listeners": 6,
-      "timers": 0,
-      "audioContexts": 0,
-      "usesEngineAudio": true,
-      "renderers": 1,
-      "rendererCreations": 1,
-      "sceneCreations": 1,
-      "cameraCreations": 1,
-      "baselineSceneChildren": 0,
-      "gpuTracked": 9598,
-      "rendererGeometries": 569,
-      "rendererTextures": 39,
-      "rendererDrawCalls": 676,
-      "rendererTriangles": 66798
-    },
-    "engineDiag": {
-      "state": "active",
-      "generation": 1,
-      "zoneId": "residential",
-      "listeners": 0,
-      "timers": 0,
-      "cleanups": 1,
-      "resources": 1,
-      "lastError": null,
-      "sharedAssets": {
-        "entries": 0,
-        "references": 0
-      }
-    },
-    "zoneActiveClass": true,
-    "sceneChildren": 264,
-    "cameraFov": 55,
-    "rendererInfo": {
-      "geometries": 569,
-      "textures": 39,
-      "drawCalls": 676,
-      "triangles": 66798
-    },
-    "lightDomCanvases": [
-      "c"
-    ],
-    "canvasParentIsBody": true,
-    "canvasDisplay": "block",
-    "canvasRect": {
-      "w": 1280,
-      "h": 600
-    },
-    "shadowCanvases": [
-      "minimapCanvas"
-    ],
-    "hosts": 1,
-    "shadowStartCard": " ZONE 2 · RESIDENTIAL NEIGHBORHOOD Patient Zero: Biohazard Downtown has already fallen. Now the infection reaches the su",
-    "shadowHumans": "146"
-  },
-  "residentialReload": {
-    "status": "Loaded residential state=active",
-    "state": "active",
-    "zone": "residential",
-    "diag": {
-      "totalHumans": 144,
-      "onFoot": 124,
-      "kinds": {
-        "police": 10,
-        "civ": 114
-      },
-      "drivers": 18,
-      "traffic": 18,
-      "trafficKinds": {
-        "car": 8,
-        "pickup": 4,
-        "van": 4,
-        "mailtruck": 1,
-        "garbagetruck": 1
-      },
-      "trafficPositions": [
-        {
-          "kind": "car",
-          "dir": 0,
-          "roadIdx": 1,
-          "pos": 260,
-          "x": 269,
-          "y": 845,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "pickup",
-          "dir": 1,
-          "roadIdx": 5,
-          "pos": 781,
-          "x": 3396,
-          "y": 781,
-          "driverGone": false,
-          "state": "drive"
-        },
-        {
-          "kind": "van",
-          "dir": 2,
-          "roadIdx": 5,
-          "pos": 1288,
-          "x": 1288,
-          "y": 3196,
-          "driverGone": false,
-          "state": "drive"
         },
         {
           "kind": "car",
@@ -4021,21 +4017,21 @@
           "kind": "mailtruck",
           "dir": 0,
           "roadIdx": 2,
-          "pos": 1665,
-          "x": 1665,
-          "y": 1448,
+          "pos": 1674,
+          "x": 1674,
+          "y": 1444,
           "driverGone": false,
-          "state": "abandoning"
+          "state": "drive"
         },
         {
           "kind": "car",
           "dir": 1,
           "roadIdx": 1,
-          "pos": 2870,
-          "x": 832,
-          "y": 2870,
+          "pos": 2879,
+          "x": 836,
+          "y": 2879,
           "driverGone": false,
-          "state": "abandoning"
+          "state": "drive"
         },
         {
           "kind": "van",
@@ -4051,8 +4047,8 @@
           "kind": "pickup",
           "dir": 3,
           "roadIdx": 7,
-          "pos": 767,
-          "x": 4682,
+          "pos": 753,
+          "x": 4684,
           "y": 753,
           "driverGone": false,
           "state": "drive"
@@ -4081,9 +4077,9 @@
           "kind": "car",
           "dir": 2,
           "roadIdx": 3,
-          "pos": 890,
-          "x": 881,
-          "y": 1995,
+          "pos": 876,
+          "x": 876,
+          "y": 1996,
           "driverGone": false,
           "state": "drive"
         },
@@ -4091,39 +4087,39 @@
           "kind": "pickup",
           "dir": 3,
           "roadIdx": 3,
-          "pos": 2846,
-          "x": 2168,
-          "y": 2846,
+          "pos": 2837,
+          "x": 2164,
+          "y": 2837,
           "driverGone": false,
-          "state": "abandoning"
+          "state": "drive"
         },
         {
           "kind": "van",
           "dir": 0,
           "roadIdx": 1,
-          "pos": 1946,
-          "x": 1946,
-          "y": 844,
+          "pos": 1937,
+          "x": 1937,
+          "y": 848,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "car",
           "dir": 3,
           "roadIdx": 7,
-          "pos": 1781,
-          "x": 4684,
-          "y": 1781,
+          "pos": 1790,
+          "x": 4688,
+          "y": 1790,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "pickup",
           "dir": 0,
           "roadIdx": 3,
-          "pos": 4028,
-          "x": 4028,
-          "y": 2044,
+          "pos": 4016,
+          "x": 4025,
+          "y": 2046,
           "driverGone": false,
           "state": "drive"
         },
@@ -4141,11 +4137,11 @@
           "kind": "van",
           "dir": 2,
           "roadIdx": 1,
-          "pos": 464,
-          "x": 464,
-          "y": 796,
+          "pos": 473,
+          "x": 473,
+          "y": 792,
           "driverGone": false,
-          "state": "drive"
+          "state": "abandoning"
         },
         {
           "kind": "car",
@@ -4158,19 +4154,19 @@
           "state": "drive"
         }
       ],
-      "minTrafficCenterGap": 18,
-      "infected": 6,
+      "minTrafficCenterGap": 10,
+      "infected": 4,
       "threat": 0,
       "demo": true,
       "running": true,
       "over": false,
       "paused": false,
       "outbreakStarted": true,
-      "biomass": 7,
-      "bioEarned": 7,
-      "zombies": 6,
+      "biomass": 5,
+      "bioEarned": 5,
+      "zombies": 4,
       "zombieClasses": {
-        "standard": 6
+        "standard": 4
       },
       "playerHp": 100,
       "playerCharacter": "zone2-exact-v1.7",
@@ -4181,7 +4177,7 @@
       "dmgDirT": 0,
       "ringMissT": 0,
       "boundaryBuilt": true,
-      "kids": 40,
+      "kids": 41,
       "playgroundKids": 7,
       "playgroundSlots": [
         "dome",
@@ -4200,7 +4196,7 @@
       "shots": 0,
       "humanShots": 0,
       "humanHits": 0,
-      "sceneChildren": 270,
+      "sceneChildren": 264,
       "costs": {
         "infector": 20,
         "runner": 40,
@@ -4225,11 +4221,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 9605,
-      "rendererGeometries": 649,
-      "rendererTextures": 37,
-      "rendererDrawCalls": 1080,
-      "rendererTriangles": 133534
+      "gpuTracked": 9598,
+      "rendererGeometries": 569,
+      "rendererTextures": 39,
+      "rendererDrawCalls": 687,
+      "rendererTriangles": 68026
     },
     "engineDiag": {
       "state": "active",
@@ -4246,13 +4242,13 @@
       }
     },
     "zoneActiveClass": true,
-    "sceneChildren": 270,
+    "sceneChildren": 264,
     "cameraFov": 55,
     "rendererInfo": {
-      "geometries": 649,
-      "textures": 37,
-      "drawCalls": 1080,
-      "triangles": 133534
+      "geometries": 569,
+      "textures": 39,
+      "drawCalls": 687,
+      "triangles": 68026
     },
     "lightDomCanvases": [
       "c"
@@ -4268,7 +4264,7 @@
     ],
     "hosts": 1,
     "shadowStartCard": " ZONE 2 · RESIDENTIAL NEIGHBORHOOD Patient Zero: Biohazard Downtown has already fallen. Now the infection reaches the su",
-    "shadowHumans": "144"
+    "shadowHumans": "146"
   },
   "afterMockA": {
     "status": "Loaded mock-a state=active",
