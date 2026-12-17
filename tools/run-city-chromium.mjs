@@ -138,6 +138,20 @@ stage = 'start';
 await clickShadow('btnStart');
 results.gameplay.started = await waitFor('start',
   diagExpr('d.demo === false && d.running === true && d.totalHumans === 150 && d.infected === 0'));
+// Drivers 20 composition + traffic evidence (Aaron 2026-12-16).
+results.gameplay.trafficStart = await evalJs(`(() => {
+  const d = window.PatientZeroShell.currentDiagnostics();
+  return { totalHumans: d.totalHumans, onFoot: d.onFoot, kinds: d.kinds,
+    drivers: d.drivers, traffic: d.traffic, trafficKinds: d.trafficKinds,
+    minTrafficCenterGap: d.minTrafficCenterGap,
+    trafficPositions: d.trafficPositions };
+})()`);
+results.gameplay.nearTraffic = await evalJs(
+  `window.PatientZeroShell.currentTestHooks().teleportPlayerNearTraffic()`);
+await sleep(700);
+const trafficShot = await send('Page.captureScreenshot', { format: 'png' });
+fs.writeFileSync(path.join(root, 'evidence', 'city-traffic.png'),
+  Buffer.from(trafficShot.result.data, 'base64'));
 
 // Front-facing character evidence (exact Zone 2 character).
 await evalJs(`window.PatientZeroShell.currentTestHooks().setPlayerDir(Math.PI / 2)`);
@@ -152,7 +166,7 @@ stage = 'denied-miss';
 await clickShadow('btnRunner');
 results.gameplay.deniedClass = await evalJs(
   `document.querySelector('.city-zone-host').shadowRoot.getElementById('btnRunner').classList.contains('denied')`);
-await evalJs(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(3580, 2609)`);
+results.gameplay.emptySpot = await evalJs(`window.PatientZeroShell.currentTestHooks().teleportPlayerToEmptySpot()`);
 results.gameplay.infectMiss = await evalJs(`(() => {
   document.querySelector('.city-zone-host').shadowRoot.getElementById('btnInfect').click();
   const d = window.PatientZeroShell.currentDiagnostics();
@@ -232,7 +246,8 @@ fs.writeFileSync(path.join(root, 'evidence', 'city-chromium.png'),
   Buffer.from(shot.result.data, 'base64'));
 
 stage = 'gameover';
-await evalJs(`window.PatientZeroShell.currentTestHooks().setPlayerHp(0)`);
+await evalJs(`(() => { const h = window.PatientZeroShell.currentTestHooks();
+  h.setPlayerHp(3); return h.hurtPlayerFrom(2000, 1000, 3); })()`);
 results.gameplay.gameOver = await waitFor('game over', diagExpr('d.over === true'));
 results.gameplay.overOverlayVisible = await evalJs(
   `!document.querySelector('.city-zone-host').shadowRoot.getElementById('overOverlay').classList.contains('hidden')`);
@@ -289,11 +304,17 @@ const singleContext = s => s.diag && s.diag.renderers === 1 &&
   s.canvasRect.w > 0 && s.canvasRect.h > 0 &&
   JSON.stringify(s.shadowCanvases) === '["minimapCanvas"]';
 const ok = results.cityBoot.state === 'active' && results.cityBoot.zone === 'city' &&
-  d.totalHumans + d.infected === 150 && d.drivers === 15 && d.frames > 0 &&
+  d.totalHumans + d.infected === 150 && d.drivers === 20 && d.traffic === 20 && d.frames > 0 &&
   d.kinds.police === 13 && d.playerRadius === 11 && d.boundaryBuilt === true && d.playerCharacter === 'zone2-exact-v1.7' &&
   d.playerHasBeacon === false && singleContext(results.cityBoot) &&
   citySnaps.every(singleContext) &&
-  g.started.demo === false && g.deniedClass === true && g.infectMiss.ringMissT > 0 &&
+  g.started.demo === false &&
+  g.trafficStart.totalHumans === 150 && g.trafficStart.onFoot === 130 &&
+  g.trafficStart.kinds.civ === 117 && g.trafficStart.kinds.police === 13 &&
+  g.trafficStart.drivers === 20 && g.trafficStart.traffic === 20 &&
+  g.trafficStart.minTrafficCenterGap >= 100 &&
+  g.restarted.drivers === 20 && g.restarted.traffic === 20 &&
+  g.deniedClass === true && g.infectMiss.ringMissT > 0 &&
   g.infected.infected >= 1 && g.policeWarning.policeWarnT > 0 &&
   g.policeWarning.humanShots === 0 &&
   g.los.throughBuilding === false && g.los.openRoad === true &&

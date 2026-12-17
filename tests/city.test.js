@@ -21,7 +21,7 @@ for (const marker of [
   'var COSTS = { infector: 20, runner: 40, brutal: 60, mutator: 50 };',
   'var BIO_MAX = 100;',
   'var INFECT_RANGE = 72;',
-  'var POP_TOTAL = 150, POP_ON_FOOT = 135, POP_CIVILIANS = 122, POP_POLICE = 13, POP_DRIVERS = 15;',
+  'var POP_TOTAL = 150, POP_ON_FOOT = 130, POP_CIVILIANS = 117, POP_POLICE = 13, POP_DRIVERS = 20;',
   'var lvl = n >= 40 ? 4 : n >= 30 ? 3 : n >= 20 ? 2 : n >= 10 ? 1 : 0;',
   'h.shotCd = 0.50;',
   "spawnShot(h.x, h.y, h.dir, 3, 'human', false, 'police');",
@@ -109,7 +109,10 @@ assert.ok(citySrc.includes('brutal: 60'), 'locked brutal:60 key unchanged');
 const tryMutateBlock = citySrc.split('function tryMutate(cls, fromAI){')[1].split('\nfunction ')[0];
 assert.ok(!/toast|popup/i.test(tryMutateBlock), 'no mutation toast/popups (Aaron rule)');
 
-// --- 2. Population composition arithmetic: 122 civ + 13 police + 15 drivers ---
+// --- 2. Population composition: 117 civ + 13 police + 20 drivers = 150
+// (Aaron 2026-12-16 drivers 15->20, foot civilians -5; Zone 2 matching
+// composition is an integration spec in docs/CITY_DRIVERS_20_2026-12-16.md,
+// Studio/Residential not edited) ---
 const scattered = Number(citySrc.match(/var POP_SCATTERED = (\d+);/)[1]);
 function spotCount(name) {
   const block = citySrc.match(new RegExp('var ' + name + ' = \\[([\\s\\S]*?)\\];'))[1];
@@ -118,11 +121,43 @@ function spotCount(name) {
 const street = spotCount('streetSpots');
 const park = spotCount('parkSpots');
 const park2 = spotCount('park2Spots');
-assert.strictEqual(scattered + street + park + park2, 122,
-  `civilians ${scattered}+${street}+${park}+${park2} !== 122`);
+assert.strictEqual(scattered, 84, 'scattered civilians 89->84');
+assert.strictEqual(scattered + street + park + park2, 117,
+  `civilians ${scattered}+${street}+${park}+${park2} !== 117`);
 assert.ok(citySrc.includes("for (var j = 0; j < POP_POLICE; j++) spawnHuman('police');"));
-assert.ok(citySrc.includes('for (var i = 0; i < 15; i++){'), 'traffic loop must spawn 15 drivers');
-assert.strictEqual(122 + 13 + 15, LOCKED.population);
+assert.ok(citySrc.includes('for (var i = 0; i < 20; i++){'), 'traffic loop must spawn 20 drivers');
+const trafficKinds = citySrc.match(/var trafficKinds = \[([^\]]+)\]; \/\* 20 drivers/)[1]
+  .match(/'[a-z]+'/g).map(x => x.slice(1, -1));
+assert.strictEqual(trafficKinds.length, 20, '20 traffic kinds/drivers');
+assert.deepStrictEqual(trafficKinds.slice(15), ['car', 'pickup', 'car', 'van', 'car'],
+  '5 added civilian vehicles appended, first 15 slots preserved');
+// Deterministic spawn distribution: recompute lane positions, no overlap.
+{
+  const RX = [180, 620, 1060, 1500, 1940, 2380, 2820, 3260, 3900];
+  const RY = [180, 600, 1020, 1440, 1860, 2280, 2880];
+  const cars = [];
+  for (let i = 0; i < 20; i++) {
+    const dir = i % 4, tLen = (dir === 0 || dir === 2) ? 4260 : 3060;
+    const rIdx = (dir === 0 || dir === 2) ? (i * 2 + 1) % RY.length : (i * 3 + 2) % RX.length;
+    let pos = 260 + ((i * 521) % (tLen - 520));
+    if ((dir === 1 || dir === 3) && RX[rIdx] === 1500 && pos > 540 && pos < 1080) pos = 1650;
+    const lane = (dir === 0 || dir === 3) ? 24 : -24;
+    cars.push((dir === 0 || dir === 2) ? { x: pos, y: RY[rIdx] + lane, dir, rIdx, pos }
+                                       : { x: RX[rIdx] + lane, y: pos, dir, rIdx, pos });
+  }
+  let minGap = 1e9;
+  for (let a = 0; a < 20; a++) for (let b = a + 1; b < 20; b++)
+    minGap = Math.min(minGap, Math.hypot(cars[a].x - cars[b].x, cars[a].y - cars[b].y));
+  assert.ok(minGap >= 120, 'traffic spawn min center gap ' + minGap + ' must avoid overlap/jam');
+  const lanes = {};
+  for (const c of cars) (lanes[c.dir + ':' + c.rIdx] ||= []).push(c.pos);
+  for (const v of Object.values(lanes)) {
+    v.sort((a, b) => a - b);
+    for (let i = 1; i < v.length; i++)
+      assert.ok(v[i] - v[i - 1] >= 500, 'same-lane spawn gap too small');
+  }
+}
+assert.strictEqual(117 + 13 + 20, LOCKED.population);
 assert.deepStrictEqual(
   { cap: LOCKED.biomassCap, costs: LOCKED.costs, threat: [...LOCKED.threat],
     range: LOCKED.infectRange, gun: LOCKED.gunDamage, interval: LOCKED.policeFireIntervalSec },
@@ -227,8 +262,8 @@ function fakeDeps(record) {
     env.requestAnimationFrame(frame);
     return {
       diagnostics: () => ({
-        totalHumans: 150, onFoot: 135, kinds: { civ: 122, police: 13 },
-        drivers: 15, traffic: 15, infected: 0, threat: 0, demo: true, running: true,
+        totalHumans: 150, onFoot: 130, kinds: { civ: 117, police: 13 },
+        drivers: 20, traffic: 20, infected: 0, threat: 0, demo: true, running: true,
         costs: { infector: 20, runner: 40, brutal: 60, mutator: 50 },
         biomassCap: 100, infectRange: 72, sceneChildren: scene.children.length,
         hasRenderer: true, hasScene: true, hasCamera: true,
@@ -341,7 +376,7 @@ async function mismatch() {
   await mismatch();
   console.log('CITY TESTS PASS: Zone 2 uniform features A1-A10 (verbatim function hashes, damage arc, LOS, police warn 2.6, unstuck, r11/slide, highlight/denied no toast, BRUTE/RUNNER, ring miss, flee radii, boundary), exact Zone 2 v1.7 character transplant ' +
     '(function hashes match Studio export, vein pulse, no recreation, ' +
-    'no classic hoodie, no beacon, YOU label), verbatim locked literals, composition 122+13+15=150 ' +
+    'no classic hoodie, no beacon, YOU label), verbatim locked literals, composition 117+13+20=150 ' +
     `(civ ${scattered}+${street}+${park}+${park2}), no locked config override, ` +
     'ownsRenderer=false/drivesRender, shell ctx renderer/camera wiring, ' +
     'honest no-browser failure + rollback, 5 repeated City transitions on ' +

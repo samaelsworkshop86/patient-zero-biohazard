@@ -35,6 +35,10 @@
 // (no toast/popups), BRUTE/RUNNER labels, infect-miss ring pulse, wider
 // flee radii, visible concrete/bollard map boundary. See
 // docs/ZONE2_TO_CITY_FEATURE_AUDIT_2026-12-16.md + port report.
+// Starting drivers 20 (Aaron 2026-12-16): City 117 foot civilians +
+// 13 police + 20 drivers = 150. Matching Zone 2 composition is a
+// recorded integration spec only — Studio/Residential not edited.
+// See docs/CITY_DRIVERS_20_2026-12-16.md.
 // Honest limit: City HUD/input/gameplay systems still live inside the
 // adapter — that is the real game, not a mock — shared-module extraction
 // of those systems is later work, and phone performance/feel (WP36/WP56)
@@ -5488,12 +5492,13 @@ function newGame(isDemo){
   scene.add(ringMarker);
   S.player.ringMarker = ringMarker;
   /* FIXED POPULATION — exactly 150 humans in the world at start, and
-     nobody new ever spawns: 135 on foot here (122 civilians: 94 scattered
-     civilians + 17 on the player's street + 11 in the park, + 13 police)
-     plus the 15 drivers in the traffic cars spawned below = 150 total.
+     nobody new ever spawns: 130 on foot here (117 civilians: 84 scattered
+     + 17 on the player's street + 11 Elmwood Park + 5 Willow Park,
+     + 13 police) plus the 20 drivers in the traffic cars spawned below
+     = 150 total (Aaron 2026-12-16: drivers 15 -> 20, foot civilians -5).
      The Humans counter (totalHumans) counts all of them. */
-  var POP_TOTAL = 150, POP_ON_FOOT = 135, POP_CIVILIANS = 122, POP_POLICE = 13, POP_DRIVERS = 15;
-  var POP_SCATTERED = 89;
+  var POP_TOTAL = 150, POP_ON_FOOT = 130, POP_CIVILIANS = 117, POP_POLICE = 13, POP_DRIVERS = 20;
+  var POP_SCATTERED = 84;
   for (var i = 0; i < POP_SCATTERED; i++) spawnHuman('civ');
   /* A busy, normal street around the player at spawn: civilians strolling the
      wide sidewalks and crossing the wide street, close enough to walk among —
@@ -5576,8 +5581,8 @@ function nextInterAhead(c){
 function spawnTraffic(){
   if (!S) return;
   var colors = [0x8a2f27, 0x2f4d8a, 0xd8dade, 0x3a3f45, 0xc9a227, 0x4a6741, 0xd96c2c, 0x5b8e7d, 0x7a4a8a, 0xb8bcc0];
-  var trafficKinds = ['car', 'pickup', 'van', 'car', 'boxtruck', 'car', 'van', 'pickup', 'car', 'boxtruck', 'car', 'pickup', 'van', 'boxtruck', 'car'];
-  for (var i = 0; i < 15; i++){
+  var trafficKinds = ['car', 'pickup', 'van', 'car', 'boxtruck', 'car', 'van', 'pickup', 'car', 'boxtruck', 'car', 'pickup', 'van', 'boxtruck', 'car', 'car', 'pickup', 'car', 'van', 'car']; /* 20 drivers, Aaron 2026-12-16 */
+  for (var i = 0; i < 20; i++){
     var dir = i % 4;
     var tLen = (dir === 0 || dir === 2) ? WORLD.w : WORLD.h;
     var rIdx = (dir === 0 || dir === 2) ? (i * 2 + 1) % ROAD_YS.length : (i * 3 + 2) % ROAD_XS.length;
@@ -9922,6 +9927,16 @@ requestAnimationFrame(frame);
           kinds: kinds,
           drivers: S ? S.traffic.filter(function (c) { return !c.driverGone; }).length : 0,
           traffic: S ? S.traffic.length : 0,
+          trafficKinds: S ? S.traffic.reduce(function (m, c) { m[c.kind] = (m[c.kind] || 0) + 1; return m; }, {}) : {},
+          trafficPositions: S ? S.traffic.map(function (c) {
+            return { kind: c.kind, dir: c.dir, roadIdx: c.roadIdx,
+              pos: Math.round(c.pos), x: Math.round(c.x), y: Math.round(c.y),
+              driverGone: !!c.driverGone, state: c.state };
+          }) : [],
+          minTrafficCenterGap: S && S.traffic.length > 1 ? Math.round(Math.min.apply(null,
+            S.traffic.flatMap(function (a, i) {
+              return S.traffic.slice(i + 1).map(function (b) { return dist(a, b); });
+            }))) : null,
           infected: S ? S.infected : null,
           threat: S ? S.threat : null,
           demo: S ? !!S.demo : null,
@@ -9984,6 +9999,38 @@ requestAnimationFrame(frame);
           if (!S) return null;
           S.player.dir = dir;
           return S.player.dir;
+        },
+        teleportPlayerNearTraffic: function () {
+          if (!S || !S.traffic.length) return null;
+          var best = null, bd = 1e18;
+          S.traffic.forEach(function (c) {
+            var d = dist(S.player, c);
+            if (d < bd) { bd = d; best = c; }
+          });
+          S.player.x = best.x + 70; S.player.y = best.y + 55;
+          S.player.dir = Math.atan2(best.y - S.player.y, best.x - S.player.x);
+          return { kind: best.kind, x: Math.round(best.x), y: Math.round(best.y),
+            traffic: S.traffic.length };
+        },
+        teleportPlayerToEmptySpot: function () {
+          if (!S) return null;
+          var best = null, bestD = -1;
+          for (var gx = 240; gx < WORLD.w - 200; gx += 160) {
+            for (var gy = 240; gy < WORLD.h - 200; gy += 160) {
+              var md = 1e18;
+              S.humans.forEach(function (h) {
+                var d = Math.hypot(h.x - gx, h.y - gy); if (d < md) md = d;
+              });
+              S.traffic.forEach(function (c) {
+                if (!c.driverGone) {
+                  var d = Math.hypot(c.x - gx, c.y - gy); if (d < md) md = d;
+                }
+              });
+              if (md > bestD) { bestD = md; best = { x: gx, y: gy }; }
+            }
+          }
+          S.player.x = best.x; S.player.y = best.y;
+          return { x: best.x, y: best.y, nearestHumanOrDriver: Math.round(bestD) };
         },
         teleportPlayerTo: function (x, y) {
           if (!S) return null;
