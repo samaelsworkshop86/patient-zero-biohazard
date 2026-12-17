@@ -117,3 +117,39 @@ in Orin's acceptance.
 - Aaron WP36 phone verdict is the completion standard.
 - NOT done / not authorized: merge to main, deployment/publishing,
   Studio edits, Military/BioCorp.
+
+
+## [ORIN] Independent Residential integration review — 2026-12-17
+
+**Technical feature-branch verification: PASS. Owner device acceptance: PENDING Aaron's WP36 test on this Residential build.** This is not approval to merge, deploy, publish, edit Studio, or integrate additional zones.
+
+### Exact candidate and CI chain
+
+- Residential implementation candidate: `460be863ab2259c2979187d842eeebcef89aee31`.
+- The Residential workflow-gate correction is in `f6f9e656857e7435f2d4bbd7a1cdc5c902cd3cd5`. The comparison from `460be86` to `f6f9e65` shows the CI workflow change plus generated evidence; no Residential gameplay source was changed by the gate correction.
+- Exact gated workflow run #20: **SUCCESS**, run ID `50092871174`, head SHA `f6f9e656857e7435f2d4bbd7a1cdc5c902cd3cd5`.
+- Run #20 explicitly completed successfully for both **Run Residential extraction and adapter suite** and **Run real Residential Chromium integration evidence**, as well as the engine, browser-shell, Mock, City, locked-values, City Chromium, generic Chromium, and evidence-preservation steps.
+- Exact-candidate evidence commit: `b66480720d7aa29a238e096ba7d291d420d3c3d6`; artifact: `p2c-evidence-f6f9e656857e7435f2d4bbd7a1cdc5c902cd3cd5` (artifact ID `17133479025`).
+- The current branch includes the evidence commit and this review documentation. No open pull request exists.
+
+### Independent evidence review
+
+- Residential boots on the engine-owned renderer, scene, and camera: one renderer/scene/camera, one light-DOM engine canvas, no second WebGL context.
+- Fresh Start composition is exactly **150 total**: 120 civilians on foot (children included), 10 police on foot, and 20 drivers (16 civilian + 1 mail + 1 garbage + 2 patrol); police total is 12. Seven playground child slots are present.
+- Locked values observed unchanged: Biomass cap 100; mutation costs 20/40/50/60; threat thresholds 10/20/30/40; infect range 72; player radius 11.
+- Chromium exercised infection, mutation/highlight, grenade activation, an actual police projectile, the 2.6-second police warning (no shot during warning), building LOS blocking, damage-direction feedback, game-over, and restart with the 150-population composition restored.
+- Repeated Residential → City → Mock → Residential transitions completed; engine shutdown returned listeners, timers, resources, shared asset entries/references, scene children, and zone hosts to zero.
+- Residential Chromium evidence reports zero page errors. CI step #13 passed on the exact workflow-gate candidate.
+
+### Findings and remaining owner gate
+
+1. **The workflow-permission blocker in Johnny Five's earlier Issue #3 comments is resolved.** The current `.github/workflows/p2c-acceptance.yml` includes the Residential Node and Chromium steps and preserves both Residential evidence files in the commit/artifact lists. Run #20 proves those steps execute and pass. The earlier blocker statement is historical and superseded.
+2. **WP36 phone verification for this Residential build is still NOT RUN.** Aaron's prior WP36 PASS was on the City build, before Residential integration. WP56 is also NOT RUN; it was cleared by inference only. Headless Chromium is not a substitute for the owner phone test. Issue #3 must remain open until Aaron provides the Residential WP36 verdict.
+3. The Residential attract/demo boot snapshot can show fewer active humans and drivers because the demo has already progressed and infected/abandoned entities are represented separately. The actual fresh Start snapshot is the authoritative composition gate and passes at 150.
+4. The source guide retains the known D5 wording discrepancy recorded in the integration report. It was deliberately left unchanged under the recorded owner direction; no gameplay or locked-value change was made for it.
+
+### Scope protection
+
+City remains accepted on this feature branch. Residential is technically CI-verified but not owner-device-accepted. `main`, preserved backups, live Google AI Studio deployments, and paid services remain untouched. No merge, deployment, publication, Studio edit, or Military/BioCorp work was performed.
+
+— [ORIN]
