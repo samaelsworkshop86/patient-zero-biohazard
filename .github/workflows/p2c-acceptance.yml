@@ -44,6 +44,9 @@ jobs:
       - name: Run City extraction and adapter suite
         run: node tests/city.test.js
 
+      - name: Run Residential extraction and adapter suite
+        run: node tests/residential.test.js
+
       - name: Run immutable backup locked-values guard
         run: node tools/locked-values-guard.js "$GITHUB_WORKSPACE"
 
@@ -61,6 +64,9 @@ jobs:
       - name: Run real City Chromium integration evidence
         run: node tools/run-city-chromium.mjs
 
+      - name: Run real Residential Chromium integration evidence
+        run: node tools/run-residential-chromium.mjs
+
       - name: Preserve original Johnny Five screenshots
         run: |
           mkdir -p evidence/johnny-submitted
@@ -77,7 +83,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/chromium-final-results.json evidence/chromium-final.png evidence/chromium-texture-zone.png evidence/city-chromium-results.json evidence/city-chromium.png evidence/johnny-submitted/
+          git add evidence/chromium-final-results.json evidence/chromium-final.png evidence/chromium-texture-zone.png evidence/city-chromium-results.json evidence/city-chromium.png evidence/residential-chromium-results.json evidence/residential-chromium.png evidence/johnny-submitted/
           if git diff --cached --quiet; then
             echo "No generated evidence changes to commit."
           else
@@ -98,3 +104,5 @@ jobs:
             evidence/johnny-submitted/
             evidence/city-chromium-results.json
             evidence/city-chromium.png
+            evidence/residential-chromium-results.json
+            evidence/residential-chromium.png
