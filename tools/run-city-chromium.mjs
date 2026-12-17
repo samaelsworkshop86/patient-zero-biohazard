@@ -202,18 +202,23 @@ results.gameplay.grenade = await waitFor('grenade',
   diagExpr(`d.biomass <= ${bioBeforeGrenade} - 5 || d.grenades > 0 || d.gasClouds > 0`));
 results.gameplay.bioBeforeGrenade = bioBeforeGrenade;
 
-// Police response: deterministic test-only setup removes zombie distractions,
-// places the player in clear LOS and forces an officer's first shot cooldown ready.
+// Police response: isolate a real police shot from test-runner timing and
+// player death. The game uses a 2.6-second warning hold before officers fire;
+// under SwiftShader, wall-clock time can advance much faster than simulation dt.
+// Keep the player alive while waiting, but do not alter police AI or shot counts.
 stage = 'police';
+await evalJs(`window.PatientZeroShell.currentTestHooks().setPlayerHp(10000)`);
 results.gameplay.teleportPolice = await evalJs(
   `window.PatientZeroShell.currentTestHooks().teleportPlayerToNearest('police')`);
 try {
   results.gameplay.police = await waitFor('police shots',
-    diagExpr('d.humanShots > 0'), 12000);
+    diagExpr('d.humanShots > 0'), 30000);
   results.gameplay.policeShotsObserved = true;
 } catch {
   results.gameplay.police = (await snap()).diag;
   results.gameplay.policeShotsObserved = false;
+} finally {
+  await evalJs(`window.PatientZeroShell.currentTestHooks().setPlayerHp(100)`);
 }
 
 // A2 LOS probe + shot through a building dies, player unhurt.

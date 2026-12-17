@@ -59,3 +59,18 @@ ORIN corrected the **test-only** police setup:
 - Retains a hard acceptance requirement for at least one actual police projectile; the test does not fake or increment the shot counter.
 
 The police AI/gameplay code itself is unchanged. Re-run exact-commit Chromium evidence is required. Mobile tests remain NOT RUN.
+
+
+## Follow-up correction after exact run #16
+
+Run #16 (`e372cea`) passed the engine lifecycle, browser-shell, mock-zone, City Node, and immutable-backup locked-value checks, but the City Chromium job still failed the police-shot assertion. The exact evidence clarifies the failure: `policeShotsObserved` remained false at the end of the 12-second wall-clock wait, while a later snapshot recorded `humanShots: 1`. The police projectile appeared after the harness had already moved on to its later LOS/damage/game-over stages.
+
+This is a **test timing defect**, not proof that police AI cannot fire. City police intentionally hold fire during the 2.6-second police-warning window. Under headless SwiftShader, the simulation advances slowly relative to wall-clock time; the 12-second timeout did not reliably allow enough simulation frames for that warning window to expire. The later diagnostic confirms a real projectile was eventually created.
+
+ORIN's next correction is test-only:
+- Temporarily raises player HP to 10,000 during the police observation window so the probe cannot end due to player death.
+- Extends the wall-clock wait to 30 seconds to allow the actual simulation time to pass the existing warning hold.
+- Continues to require `humanShots > 0`; no shot counter is fabricated and police AI/gameplay code is not changed.
+- Restores player HP to 100 in a `finally` block before the remaining LOS and game-over checks.
+
+The exact-commit CI rerun must prove this correction. The full City gate remains NOT ACCEPTED until that run passes. Aaron's device verdict is recorded separately in Issue #1; CI evidence is still pending. No Residential, `main`, backup, or live Studio changes are included.
