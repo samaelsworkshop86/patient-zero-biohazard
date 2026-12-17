@@ -3,7 +3,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 const chrome=process.env.CHROME||(process.env.HOME+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
-const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json'};
+const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png'};
 const server=http.createServer((req,res)=>{const p=path.join(root,req.url==='/'?'index.html':req.url.split('?')[0]);fs.readFile(p,(e,d)=>{if(e){res.writeHead(404);res.end('nf');}else{res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'text/plain'});res.end(d);}});});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url=`http://127.0.0.1:${server.address().port}/index.html`;
@@ -29,6 +29,7 @@ out.militaryHidden=!(await vis('camp-military'));
 out.biocorpHidden=!(await vis('camp-biocorp'));
 out.visibleZonesStart=await evl(`window.PatientZeroCampaign.visibleZones().join(',')`);
 out.version=await evl(`window.PatientZeroCampaign.version`);
+out.menuBg=await evl(`getComputedStyle(document.getElementById('campaign')).backgroundImage`);
 out.devHidden=await evl(`getComputedStyle(document.getElementById('controls')).display==='none'`);
 await shot('campaign-menu.png');
 await evl(`document.getElementById('camp-city').click()`);await sleep(4000);
@@ -55,6 +56,6 @@ out.devShowsAll=await evl(`['camp-city','camp-residential','camp-military','camp
 out.pageErrors=pageErrors;
 fs.writeFileSync(path.join(root,'evidence/campaign-chromium-results.json'),JSON.stringify(out,null,2));
 console.log(JSON.stringify(out));
-const ok=out.menuVisible&&out.cityVisible&&out.resHidden&&out.militaryHidden&&out.biocorpHidden&&out.visibleZonesStart==='city'&&out.version==='1.5'&&out.devHidden&&out.cityZone==='city'&&out.cityHumans>=140&&out.cityHumans<=150&&out.resUnlocked&&out.resVisibleAfterUnlock&&out.militaryStillHidden&&out.biocorpStillHidden&&out.persisted&&out.resZone==='residential'&&out.resHumans>=140&&out.resHumans<=150&&out.persistAfterReload&&out.resVisibleAfterReload&&out.militaryHiddenAfterReload&&out.devVisibleZones==='city,residential,military,biocorp'&&out.devShowsAll&&pageErrors.length===0;
+const ok=out.menuVisible&&out.cityVisible&&out.resHidden&&out.militaryHidden&&out.biocorpHidden&&out.visibleZonesStart==='city'&&out.version==='1.5'&&out.menuBg.includes('menu-bg.jpg')&&out.devHidden&&out.cityZone==='city'&&out.cityHumans>=140&&out.cityHumans<=150&&out.resUnlocked&&out.resVisibleAfterUnlock&&out.militaryStillHidden&&out.biocorpStillHidden&&out.persisted&&out.resZone==='residential'&&out.resHumans>=140&&out.resHumans<=150&&out.persistAfterReload&&out.resVisibleAfterReload&&out.militaryHiddenAfterReload&&out.devVisibleZones==='city,residential,military,biocorp'&&out.devShowsAll&&pageErrors.length===0;
 console.log(ok?'CAMPAIGN CHROMIUM PASS':'CAMPAIGN CHROMIUM FAIL');
 proc.kill();server.close();process.exit(ok?0:1);
