@@ -1,9 +1,10 @@
 <!doctype html>
+<!-- [JOHNNY FIVE] Engine shell + City zone wiring (Load City / ?zone=city). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Patient Zero Engine Shell</title>
 <style>
   html,body{margin:0;padding:0;background:#0b0f0c;color:#e8f5e9;font-family:system-ui,sans-serif;overflow-x:hidden}
@@ -11,6 +12,9 @@
   #hud{position:fixed;top:8px;left:8px;right:8px;background:rgba(0,0,0,.65);padding:10px;border-radius:8px;font-size:16px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
   #status{font-weight:700}
   #controls{position:fixed;bottom:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
+  #zoneMount{position:fixed;inset:0;z-index:1}
+  body.city-active #hud,body.city-active #controls,body.city-active #c{display:none}
+  #hud{z-index:10} #controls{z-index:10}
   button{padding:14px 16px;margin:0;font-size:16px;border-radius:8px;border:1px solid #4caf50;background:#14251a;color:#e8f5e9;touch-action:manipulation}
 </style>
 <script src="engine/three.min.js"
@@ -25,10 +29,13 @@
   <button id="f" type="button">Failure test</button>
   <button id="recover" type="button">Recover</button>
   <button id="pause" type="button">Pause/Resume</button>
+  <button id="city" type="button">Load City</button>
 </div>
+<div id="zoneMount"></div>
 <canvas id="c"></canvas>
 <script src="engine/core.js"></script>
 <script src="zones/mock.js"></script>
+<script src="zones/city.js"></script>
 <script src="engine/shell.js"></script>
 </body>
 </html>

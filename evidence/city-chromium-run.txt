@@ -1,0 +1,144 @@
+{
+  "url": "http://127.0.0.1:37759/index.html?zone=city",
+  "chrome": "Chrome/159.0.8154.6",
+  "files": {
+    "index.html": "e24db463b0f3d5af5bff85cebe9452fb97dbe94c2b6acf2815f33f3349a0bf16",
+    "engine/core.js": "30fe6ac4d8de0347164bea4cac67b281b7d53b0e09fc42d8fc28b89da3769663",
+    "engine/shell.js": "eb77469d6f54336a5f750e9e1b334316b4dd2bf2d897164a6b65fa28a74b5c97",
+    "zones/mock.js": "8c988170ede333f6a566aab8ddc31c6248dbbaa7da1b51e55721d54517987b98",
+    "zones/city.js": "44865021f90f4e4a59ff0d7c9fd9e83fb4e965581db9c31ba3f5c25cad40ac09"
+  },
+  "cityBoot": {
+    "status": "Loaded city state=active",
+    "state": "active",
+    "zone": "city",
+    "diag": {
+      "totalHumans": 147,
+      "onFoot": 132,
+      "kinds": {
+        "civ": 119,
+        "police": 13
+      },
+      "drivers": 15,
+      "traffic": 15,
+      "infected": 3,
+      "threat": 0,
+      "demo": true,
+      "running": true,
+      "costs": {
+        "infector": 20,
+        "runner": 40,
+        "brutal": 60,
+        "mutator": 50
+      },
+      "biomassCap": 100,
+      "infectRange": 72,
+      "hasRenderer": true,
+      "hasScene": true,
+      "hasCamera": true,
+      "frames": 9,
+      "listeners": 6,
+      "renderers": 1
+    },
+    "engineDiag": {
+      "state": "active",
+      "generation": 1,
+      "zoneId": "city",
+      "listeners": 0,
+      "timers": 0,
+      "cleanups": 1,
+      "resources": 1,
+      "lastError": null
+    },
+    "cityActiveClass": true,
+    "shadowStartCard": " Patient Zero: Biohazard It starts as a completely normal day in the city — until you infect your first person. Build yo",
+    "shadowHumans": "147"
+  },
+  "afterMockA": {
+    "status": "Loaded mock-a state=active",
+    "state": "active",
+    "zone": "mock-a",
+    "diag": null,
+    "engineDiag": {
+      "state": "active",
+      "generation": 3,
+      "zoneId": "mock-a",
+      "listeners": 1,
+      "timers": 1,
+      "cleanups": 1,
+      "resources": 2,
+      "lastError": null
+    },
+    "cityActiveClass": false,
+    "shadowStartCard": null,
+    "shadowHumans": null
+  },
+  "cityReload": {
+    "status": "Loaded city state=active",
+    "state": "active",
+    "zone": "city",
+    "diag": {
+      "totalHumans": 150,
+      "onFoot": 135,
+      "kinds": {
+        "civ": 122,
+        "police": 13
+      },
+      "drivers": 15,
+      "traffic": 15,
+      "infected": 0,
+      "threat": 0,
+      "demo": true,
+      "running": true,
+      "costs": {
+        "infector": 20,
+        "runner": 40,
+        "brutal": 60,
+        "mutator": 50
+      },
+      "biomassCap": 100,
+      "infectRange": 72,
+      "hasRenderer": true,
+      "hasScene": true,
+      "hasCamera": true,
+      "frames": 14,
+      "listeners": 6,
+      "renderers": 1
+    },
+    "engineDiag": {
+      "state": "active",
+      "generation": 5,
+      "zoneId": "city",
+      "listeners": 0,
+      "timers": 0,
+      "cleanups": 1,
+      "resources": 1,
+      "lastError": null
+    },
+    "cityActiveClass": true,
+    "shadowStartCard": " Patient Zero: Biohazard It starts as a completely normal day in the city — until you infect your first person. Build yo",
+    "shadowHumans": "150"
+  },
+  "shutdown": "ok",
+  "afterShutdown": {
+    "state": "shutdown",
+    "shell": {
+      "shut": true,
+      "shellListeners": 0,
+      "engine": {
+        "state": "shutdown",
+        "generation": 6,
+        "zoneId": null,
+        "listeners": 0,
+        "timers": 0,
+        "cleanups": 0,
+        "resources": 0,
+        "lastError": null
+      }
+    },
+    "hosts": 0,
+    "hostHtmlLengths": []
+  },
+  "pageErrors": []
+}
+CITY CHROMIUM PASS

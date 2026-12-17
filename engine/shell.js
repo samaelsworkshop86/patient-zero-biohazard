@@ -1,4 +1,6 @@
 // [JOHNNY FIVE] Browser shell — one engine, one renderer/scene/camera/loop.
+// City wiring: zones/city.js (ownsRenderer) mounts in #zoneMount; the shell
+// loop drives engine.update(dt) and skips its own render while City is active.
 // [ORIN] consolidated audit items 1, 6, 14, 17-28. No scene.clear() anywhere:
 // zone objects are removed/disposed by their owning lifecycle (14, 15).
 (function () {
@@ -84,12 +86,19 @@
       }
     };
   }
+  var zoneMount = document.getElementById('zoneMount');
   function wrap(def) {
     return {
-      id: def.id, config: def.config,
-      build: function (ctx) { ctx.scene = scene; ctx.audio = audioFor(ctx); return def.build(ctx); },
+      id: def.id, config: def.config, ownsRenderer: !!def.ownsRenderer,
+      build: function (ctx) {
+        ctx.scene = scene; ctx.audio = audioFor(ctx);
+        ctx.mount = zoneMount; ctx.document = document;
+        ctx.window = window; ctx.THREE = THREE;
+        return def.build(ctx);
+      },
       update: function (dt, ctx) { ctx.scene = scene; if (def.update) def.update(dt, ctx); },
-      cleanup: function (ctx) { ctx.scene = scene; if (def.cleanup) return def.cleanup(ctx); }
+      cleanup: function (ctx) { ctx.scene = scene; if (def.cleanup) return def.cleanup(ctx); },
+      diagnostics: function () { return def.diagnostics ? def.diagnostics() : null; }
     };
   }
   function restoreBaseline() {
@@ -108,10 +117,12 @@
         await engine.load(wrap(def));
         if (shut) return;
         current = def; lastError = null;
+        if (document.body && document.body.classList) document.body.classList.toggle('city-active', !!def.ownsRenderer);
         if (statusEl) statusEl.textContent = 'Loaded ' + def.id + ' state=' + engine.state;
       } catch (e) {
         if (shut) return;
         lastError = e.message; restoreBaseline();
+        if (document.body && document.body.classList) document.body.classList.remove('city-active');
         if (statusEl) statusEl.textContent = 'Rollback: ' + e.message + ' state=' + engine.state + ' — use Recover (Load A).';
       }
       if (!shut) renderDiag();
@@ -123,6 +134,10 @@
   bind('r', function () { if (current) load(current); });
   bind('f', function () { load(window.MockZones.Fail); });
   bind('recover', function () { load(window.MockZones.A); });
+  bind('city', function () {
+    if (window.CityZone) load(window.CityZone);
+    else if (statusEl) statusEl.textContent = 'ERROR: CityZone missing — zones/city.js failed to load.';
+  });
   bind('pause', function () { paused = !paused; renderDiag(); });
 
   // Item 26: one keyboard listener + one pointer listener for shell lifetime;
@@ -130,7 +145,9 @@
   listen(window, 'keydown', function (e) {
     if (shut) return;
     inputCount++;
+    if (current && current.ownsRenderer) { renderDiag(); return; }
     if (e.key === '1') load(window.MockZones.A);
+    else if (e.key === '3' && window.CityZone) load(window.CityZone);
     else if (e.key === '2') load(window.MockZones.B);
     else if (e.key === 'r' || e.key === 'R') { if (current) load(current); }
     else if (e.key === 'f' || e.key === 'F') load(window.MockZones.Fail);
@@ -163,7 +180,7 @@
     if (paused || contextLost) return;
     var t0 = performance.now();
     engine.update(dt);
-    renderer.render(scene, camera);
+    if (!(current && current.ownsRenderer)) renderer.render(scene, camera);
     frameMs = performance.now() - t0;
     frames++;
     if (now - fpsWindowStart >= 500) {
@@ -172,7 +189,9 @@
     }
   }
   rafId=requestAnimationFrame(loop);
-  load(window.MockZones.A);
+  var bootZone = /[?&]zone=city\b/.test((window.location && window.location.search) || '') && window.CityZone
+    ? window.CityZone : window.MockZones.A;
+  load(bootZone);
   // Exposed for browser integration tests / manual inspection.
   var shutdownPromise = null;
   function shellShutdown() {
@@ -205,6 +224,8 @@
     return shutdownPromise;
   }
   window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene, renderer: renderer,
+    currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },
+    currentZoneId: function () { return current ? current.id : null; },
     shutdown: shellShutdown,
     diagnostics: function () { return { shut: shut, shellListeners: shellListeners.length, engine: engine.diagnostics() }; } };
 })();
