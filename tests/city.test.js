@@ -75,6 +75,40 @@ const buildPlayerBlock = citySrc.split('function buildPlayerVisual(){')[1].split
 assert.ok(!buildPlayerBlock.includes('beacon'), 'no beacon (exact Zone 2 match)');
 assert.ok(buildPlayerBlock.includes("makeLabelSprite('YOU'"), 'YOU label retained');
 
+// --- 1c. Zone 2 uniform features port A1-A10 (Aaron 2026-12-16) ---
+for (const [name, hash] of [
+  ['_segHitsBox2D', 'fcb1524ec518ca0242f23b4e41ddb6094e604cde9f67aee85f816d5551b515e2'],
+  ['hasBuildingLOS', '8b3bb4a0ddf93dc13f7b3d4d24d670ab650971ffac94af862a8c7cd34580e336'],
+  ['flashMutDenied', '435438339b5c13f3cf181cfebe7847ed169ce8a979453b451385595b158f3f82'],
+  ['attachMutateHighlight', 'c62ecb0f77e9a7306336aea43ec3589a62deeaffb414a1f97b5e5882cb8af232'],
+  ['_trafficBlockedAhead', '5187c2a8ef5fac6befaaaa0892a92c81dcca8034da5002c7e346bcd4ea6706a4'],
+  ['clampWorldBounds', '70e0e417bd9be0f6b55fdd451ea76b21c2c55a9e68d94a22cabacef2b34d53a7'],
+  ['clampWorld', '571dad7b61d2f12f52eee8976fd92c19adb77bd74247712085eb9d476a8d1d3e'],
+  ['moveWithSlide', '727a2cbae322e9cdfcfbf49ce24e0226070753d1ecea766cf4142722f32b103c'],
+  ['tryMutate', 'b67b593d97d697d8e7ed3fe89b409b34bdb7c31385ecb636f77540cd82788160'],
+  ['hurtPlayer', '9471764bc36bc37423e739458fbb7ab7d9ed6d60cafb874ec589c28311e43993'],
+]) assert.strictEqual(fnHash(citySrc, name), hash, name + ' must match Zone 2 v1.7 verbatim');
+for (const marker of [
+  'id=\\"dmgDirWrap\\"', '#dmgDirArrow', '.mut.denied', // A1+A6 CSS/markup (JSON-escaped)
+  'S.policeWarnT = 2.6;', 'var policeHold =', 'var canSee = hasBuildingLOS(h.x, h.y, target.x, target.y);',
+  'var canSeeTgt = hasBuildingLOS(v.x, v.y, t.x, t.y);',
+  '!hasBuildingLOS(px0, py0, s.x, s.y)', // A2 shot dies on building
+  '_relocateTrafficCar(c)', 'c.blockedT >= 4.2', 'c.blockedT >= 1.8', '_nudgePedOutOfCar(c);', // A4
+  'player: { x: startX, y: startY, r: 11,', 'var EDGE_BOUND = 28;', // A5+A10
+  'attachMutateHighlight(nz);', 'flashMutDenied(cls);', // A6
+  "makeLabelSprite('BRUTE', '#ff8a7a')", "makeLabelSprite('RUNNER', '#ffe27a')", // A7
+  'p.ringMissT = 0.45;', // A8
+  'if (td < 210) fleeFrom = threat;', 'else if (pd < 150 && h.kind === \'civ\') fleeFrom = tp;',
+  'panicNearby(h.x, h.y, 160, 3);', // A9
+  'buildCityBoundary();', "concrete.name = 'city-boundary-concrete';", // A10
+  'ringMarker', 'humansRemaining <= 25', // last-humans marker preserved
+]) assert.ok(citySrc.includes(marker), 'missing uniform-port marker: ' + marker);
+assert.ok(!citySrc.includes("makeLabelSprite('BRUTAL'"), 'BRUTAL floating label must be gone');
+assert.ok(!citySrc.includes("makeLabelSprite('STRIDER'"), 'STRIDER floating label must be gone');
+assert.ok(citySrc.includes('brutal: 60'), 'locked brutal:60 key unchanged');
+const tryMutateBlock = citySrc.split('function tryMutate(cls, fromAI){')[1].split('\nfunction ')[0];
+assert.ok(!/toast|popup/i.test(tryMutateBlock), 'no mutation toast/popups (Aaron rule)');
+
 // --- 2. Population composition arithmetic: 122 civ + 13 police + 15 drivers ---
 const scattered = Number(citySrc.match(/var POP_SCATTERED = (\d+);/)[1]);
 function spotCount(name) {
@@ -305,7 +339,7 @@ async function mismatch() {
   await lifecycle();
   await noEngineRenderer();
   await mismatch();
-  console.log('CITY TESTS PASS: exact Zone 2 v1.7 character transplant ' +
+  console.log('CITY TESTS PASS: Zone 2 uniform features A1-A10 (verbatim function hashes, damage arc, LOS, police warn 2.6, unstuck, r11/slide, highlight/denied no toast, BRUTE/RUNNER, ring miss, flee radii, boundary), exact Zone 2 v1.7 character transplant ' +
     '(function hashes match Studio export, vein pulse, no recreation, ' +
     'no classic hoodie, no beacon, YOU label), verbatim locked literals, composition 122+13+15=150 ' +
     `(civ ${scattered}+${street}+${park}+${park2}), no locked config override, ` +

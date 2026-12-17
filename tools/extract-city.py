@@ -127,6 +127,415 @@ runtime = runtime.replace(
     1,
 )
 
+# [JOHNNY FIVE] Zone 2 uniform features port (Aaron approved 2026-12-16
+# 22:48 CST). Audit: docs/ZONE2_TO_CITY_FEATURE_AUDIT_2026-12-16.md items
+# A1-A10. Source: Studio Zone 2 v1.7 export (see
+# tools/zone2-uniform-features.js provenance). Functionality is uniform
+# engine behavior; it lands in the City adapter first (shared-module
+# extraction later), Residential inherits the same behavior on integration.
+# NO mutation toast / transient popups (Aaron's no-popups rule).
+def _rep(old, new, count=1):
+    global runtime
+    assert runtime.count(old) >= count, "port anchor missing: " + old[:90]
+    runtime = runtime.replace(old, new, count)
+
+# A1 CSS + markup: red damage-direction indicator + denied shake.
+css += """
+  #dmgDirWrap{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden;opacity:0;}
+  #dmgDirArrow{position:absolute;left:50%;top:50%;width:150px;height:68px;margin-left:-75px;margin-top:-34px;
+    border-radius:50%;background:radial-gradient(ellipse at 50% 15%, rgba(255,58,46,.88) 0%, rgba(255,48,36,.42) 48%, rgba(255,40,30,0) 74%);
+    box-shadow:0 -10px 26px rgba(255,54,42,.55);transform-origin:50% 50%;}
+  .mut.denied{animation:denyShake .32s ease;border-color:#ff5a4e !important;box-shadow:0 0 12px rgba(255,90,78,.65) !important;}
+  @keyframes denyShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
+"""
+assert '<div id="demoFade" aria-hidden="true"></div>' in body
+body = body.replace(
+    '<div id="demoFade" aria-hidden="true"></div>',
+    '<div id="demoFade" aria-hidden="true"></div>\n'
+    '  <div id="dmgDirWrap" aria-hidden="true"><div id="dmgDirArrow"></div></div>',
+    1,
+)
+
+# Feature functions (verbatim/adapted, provenance in the tool file),
+# inserted after dist/dist2; declarations hoist, vars initialize in order.
+_features = (root / "tools" / "zone2-uniform-features.js").read_text(encoding="utf-8").rstrip()
+_rep(
+    "function dist2(a, b){ var dx = a.x-b.x, dy = a.y-b.y; return dx*dx+dy*dy; }",
+    "function dist2(a, b){ var dx = a.x-b.x, dy = a.y-b.y; return dx*dx+dy*dy; }\n\n" + _features,
+)
+
+# A5+A10: EDGE_BOUND, clamp + tangential sliding (verbatim Zone 2).
+def _fn_span(text, name):
+    i = text.index("function " + name + "(")
+    b = text.index("{", i); depth = 0
+    for j in range(b, len(text)):
+        if text[j] == "{": depth += 1
+        elif text[j] == "}":
+            depth -= 1
+            if depth == 0: return i, j + 1
+    raise AssertionError(name)
+
+_z2 = (pathlib.Path.home() / "workspace/proactivity/zone2-export-20261216/index.html")
+if _z2.exists():
+    _z2t = _z2.read_text(encoding="utf-8")
+    for _name in ["clampWorldBounds", "clampWorld", "moveWithSlide"]:
+        _s, _e = _fn_span(_z2t, _name)
+        _zfn = _z2t[_s:_e]
+        _cs, _ce = _fn_span(runtime, _name)
+        runtime = runtime[:_cs] + _zfn + runtime[_ce:]
+        assert _fn_hash(runtime, _name) == hashlib.sha256(_zfn.encode()).hexdigest(), _name
+else:
+    raise AssertionError("Zone 2 export required for uniform port regeneration")
+_rep("function clampWorldBounds(e, r){",
+     "var EDGE_BOUND = 28; /* Zone 2 uniform map-edge bound */\nfunction clampWorldBounds(e, r){")
+
+# A10 visible boundary built with the city.
+_rep("cityGroup = new THREE.Group(); scene.add(cityGroup);",
+     "cityGroup = new THREE.Group(); scene.add(cityGroup);\n  buildCityBoundary(); /* Zone 2 uniform visible boundary, City concrete/bollard look */")
+
+# State fields + player radius 11 (A5) + ringMissT (A8).
+_rep("outbreakStarted: false, outbreakT: 0,",
+     "outbreakStarted: false, outbreakT: 0, policeWarnT: 0, dmgDirT: 0, dmgDirX: 0, dmgDirY: 0,")
+_rep("player: { x: startX, y: startY, r: 16,",
+     "player: { x: startX, y: startY, r: 11,")
+_rep("face: 1, dir: chosenSpawn.dir, infectCd: 0, walk: 0, healT: 0,",
+     "face: 1, dir: chosenSpawn.dir, infectCd: 0, ringMissT: 0, walk: 0, healT: 0,")
+# Reset damage arc on new game (anchor: player visual build).
+_rep("  // player mesh: exact Zone 2 (Residential) Patient Zero character\n  buildPlayerVisual();",
+     "  var dwEl = document.getElementById('dmgDirWrap'); if (dwEl) dwEl.style.opacity = '0';\n"
+     "  // player mesh: exact Zone 2 (Residential) Patient Zero character\n  buildPlayerVisual();")
+
+# A7 complete special labels (floating only; brutal:60 key unchanged).
+_rep("makeLabelSprite('BRUTAL', '#ff8a7a')", "makeLabelSprite('BRUTE', '#ff8a7a')")
+_rep("makeLabelSprite('STRIDER', '#ffe27a')", "makeLabelSprite('RUNNER', '#ffe27a')")
+
+# A3 police warning delay (no banner) + Zone 2 outbreak panic radius.
+_rep("""function triggerOutbreak(x, y){
+  if (!S || S.outbreakStarted) return;
+  S.outbreakStarted = true; S.outbreakT = S.t;
+  panicNearby(x, y, 460, 6);""",
+     """function triggerOutbreak(x, y){
+  if (!S || S.outbreakStarted) return;
+  S.outbreakStarted = true; S.outbreakT = S.t;
+  S.policeWarnT = 2.6; /* Zone 2 uniform: police advance/aim, no fire, no banner */
+  panicNearby(x, y, 480, 6);""")
+
+# A6 mutation highlight + denied shake + paused feedback, NO toast.
+_s, _e = _fn_span(_z2t, "tryMutate")
+_zfn = _z2t[_s:_e]
+_cs, _ce = _fn_span(runtime, "tryMutate")
+runtime = runtime[:_cs] + _zfn + runtime[_ce:]
+assert "attachMutateHighlight(nz);" in runtime and "flashMutDenied(cls);" in runtime
+# Highlight cleanup on mesh removal.
+_rep("""function removeMesh(e){
+  if (e && e.mesh){""",
+     """function removeMesh(e){
+  if (e && e.mutateHighlightRing){
+    if (e.mutateHighlightRing.parent) e.mutateHighlightRing.parent.remove(e.mutateHighlightRing);
+    e.mutateHighlightRing = null;
+  }
+  if (e && e.mutateHighlightMat){ e.mutateHighlightMat.dispose(); e.mutateHighlightMat = null; }
+  if (e && e.mesh){""")
+# Highlight animation in zombie sync.
+_rep("  for (var zi = 0; zi < S.zombies.length; zi++){\n    var z = S.zombies[zi];\n    var z3z = to3Z(z.y);",
+     """  for (var zi = 0; zi < S.zombies.length; zi++){
+    var z = S.zombies[zi];
+    if (z.mutateHighlightT > 0 && z.mutateHighlightRing){
+      z.mutateHighlightT = Math.max(0, z.mutateHighlightT - animDt);
+      var mhk = z.mutateHighlightT / 1.45;
+      var mhsc = 1.0 + (1 - mhk) * 0.55 + Math.sin(t * 16) * 0.08;
+      z.mutateHighlightRing.scale.set(mhsc, mhsc, 1);
+      if (z.mutateHighlightMat) z.mutateHighlightMat.opacity = mhk * 0.95;
+      if (z.mutateHighlightT <= 0){
+        if (z.mutateHighlightRing.parent) z.mutateHighlightRing.parent.remove(z.mutateHighlightRing);
+        z.mutateHighlightRing = null;
+        if (z.mutateHighlightMat){ z.mutateHighlightMat.dispose(); z.mutateHighlightMat = null; }
+      }
+    }
+    var z3z = to3Z(z.y);""")
+
+# A8 infect miss red ring pulse.
+_rep("""  /* Missed (nobody inside the green circle): quick visual/audio whiff without
+     putting INFECT on cooldown so tapping again inside range lands immediately */
+  burst(p.x + Math.cos(p.dir)*18, p.y + Math.sin(p.dir)*18, 0x57e389, 3);""",
+     """  /* Missed (nobody inside the green circle): Zone 2 uniform red ring
+     pulse + whiff, no INFECT cooldown, no popup text */
+  p.ringMissT = 0.45;
+  burst(p.x + Math.cos(p.dir)*18, p.y + Math.sin(p.dir)*18, 0xff7b6b, 3);""")
+_rep("  if (p.ring){ p.ring.position.set(to3X(p.x), 0.14, to3Z(p.y)); p.ring.visible = p.infectCd <= 0; }",
+     """  if (p.ring){
+    p.ring.position.set(to3X(p.x), 0.14, to3Z(p.y));
+    p.ring.visible = viewMode !== 'fp' && p.infectCd <= 0;
+    if (p.ring.material){
+      if ((p.ringMissT || 0) > 0){
+        var mk = p.ringMissT / 0.45;
+        var msc = 1 + 0.14 * Math.sin((1 - mk) * Math.PI * 2);
+        p.ring.scale.set(msc, msc, 1);
+        p.ring.material.color.setHex(0xff5a4e);
+        p.ring.material.opacity = 0.85 * mk;
+      } else {
+        p.ring.scale.set(1, 1, 1);
+        p.ring.material.color.setHex(0x57e389);
+        p.ring.material.opacity = 0.55;
+      }
+    }
+  }""")
+
+# Timers (A1/A3/A8).
+_rep("""function update(dt){
+  var p = S.player; S.t += dt;
+  p.infectCd = Math.max(0, p.infectCd - dt);""",
+     """function update(dt){
+  var p = S.player; S.t += dt;
+  p.infectCd = Math.max(0, p.infectCd - dt);
+  p.ringMissT = Math.max(0, (p.ringMissT || 0) - dt);
+  S.policeWarnT = Math.max(0, (S.policeWarnT || 0) - dt);
+  S.dmgDirT = Math.max(0, (S.dmgDirT || 0) - dt);""")
+
+# A9 civilian flee radii (Zone 2: zombie 210 / player 150 / spread 160).
+_rep("    if (td < 150) fleeFrom = threat;\n    else if (pd < 120 && h.kind === 'civ') fleeFrom = tp;",
+     "    if (td < 210) fleeFrom = threat;\n    else if (pd < 150 && h.kind === 'civ') fleeFrom = tp;")
+_rep("      panicNearby(h.x, h.y, 120, 2.5);",
+     "      panicNearby(h.x, h.y, 160, 3);")
+
+# A2+A3 on-foot shooters: building LOS + police hold (Zone 2 logic).
+_rep("""        var fireRange = h.kind === 'mil' ? 195 : h.kind === 'swat' ? 190 : 180;
+        if (h.burstLeft > 0){
+          h.dir = Math.atan2(target.y - h.y, target.x - h.x);
+          h.burstTick -= dt;
+          if (h.burstTick <= 0){
+            h.burstTick = h.kind === 'mil' ? 0.095 : 0.085;
+            h.burstLeft--;
+            var spread = (Math.random() - 0.5) * (h.kind === 'mil' ? 0.11 : 0.14);
+            var bDmg = h.kind === 'mil' ? 5 : 4;
+            spawnShot(h.x, h.y, h.dir + spread, bDmg, 'human', false, h.kind);
+            playGunshotSound(h.kind);
+          }
+        } else if (d > fireRange){""",
+     """        var fireRange = h.kind === 'mil' ? 195 : h.kind === 'swat' ? 190 : 180;
+        var policeHold = h.kind === 'police' && (S.policeWarnT || 0) > 0;
+        var canSee = hasBuildingLOS(h.x, h.y, target.x, target.y);
+        if (policeHold){
+          h.burstLeft = 0;
+          if (d > 115){
+            if (h.holdX !== undefined){
+              var hDist0 = Math.sqrt((h.x - h.holdX) * (h.x - h.holdX) + (h.y - h.holdY) * (h.y - h.holdY));
+              if (hDist0 < (h.holdR || 115) && d < 320) moveEntity(h, target.x, target.y, h.speed, dt);
+              else h.dir = Math.atan2(target.y - h.y, target.x - h.x);
+            } else {
+              moveEntity(h, target.x, target.y, h.speed, dt);
+            }
+          } else {
+            h.dir = Math.atan2(target.y - h.y, target.x - h.x);
+          }
+        } else if (h.burstLeft > 0){
+          if (!canSee){
+            h.burstLeft = 0;
+            moveEntity(h, target.x, target.y, h.speed, dt);
+          } else {
+            h.dir = Math.atan2(target.y - h.y, target.x - h.x);
+            h.burstTick -= dt;
+            if (h.burstTick <= 0){
+              h.burstTick = h.kind === 'mil' ? 0.095 : 0.085;
+              h.burstLeft--;
+              var spread = (Math.random() - 0.5) * (h.kind === 'mil' ? 0.11 : 0.14);
+              var bDmg = h.kind === 'mil' ? 5 : 4;
+              spawnShot(h.x, h.y, h.dir + spread, bDmg, 'human', false, h.kind);
+              playGunshotSound(h.kind);
+            }
+          }
+        } else if (d > fireRange || !canSee){""")
+
+# A2 jeep gunner LOS.
+_rep("""    var inRange = d <= st.range;
+    v.shooting = inRange || (v.burstLeft > 0);""",
+     """    var canSeeTgt = hasBuildingLOS(v.x, v.y, t.x, t.y);
+    if (v.burstLeft > 0 && !canSeeTgt) v.burstLeft = 0;
+    var inRange = d <= st.range && canSeeTgt;
+    v.shooting = inRange || (v.burstLeft > 0);""")
+
+# A1+A2 shots: origin kept, die on buildings, hurt carries shooter origin.
+_rep("S.shots.push({ x: x, y: y, vx:",
+     "S.shots.push({ x: x, y: y, ox: x, oy: y, vx:")
+_rep("""    var s = S.shots[i];
+    s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+    var hit = s.life <= 0;
+    if (!hit && dist(s, S.player) < S.player.r + 4){ if (s.from === 'human') S.humanHits = (S.humanHits || 0) + 1; hurtPlayer(s.dmg); hit = true; }""",
+     """    var s = S.shots[i];
+    var px0 = s.x, py0 = s.y;
+    s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+    var hit = s.life <= 0;
+    if (!hit && !hasBuildingLOS(px0, py0, s.x, s.y)){
+      burst(px0, py0, 0xd8cfc2, 2);
+      hit = true;
+    }
+    if (!hit && dist(s, S.player) < S.player.r + 4){
+      if (s.from === 'human') S.humanHits = (S.humanHits || 0) + 1;
+      hurtPlayer(s.dmg, s.ox !== undefined ? s.ox : px0, s.oy !== undefined ? s.oy : py0);
+      hit = true;
+    }""")
+_s, _e = _fn_span(_z2t, "hurtPlayer")
+_zfn = _z2t[_s:_e]
+_cs, _ce = _fn_span(runtime, "hurtPlayer")
+runtime = runtime[:_cs] + _zfn + runtime[_ce:]
+
+# A1 damage-direction arc render (verbatim Zone 2 block, before daySun).
+_rep("  updateBuildingTransparency();",
+     """  updateBuildingTransparency();
+  var dmgWrap = document.getElementById('dmgDirWrap');
+  if (dmgWrap){
+    if (S.running && !S.demo && !S.over && (S.dmgDirT || 0) > 0){
+      var ddx = S.dmgDirX - p.x, ddy = S.dmgDirY - p.y;
+      var sxD, syD;
+      if (viewMode === 'fp'){
+        var fwdD = ddx * Math.cos(fpYaw) + ddy * Math.sin(fpYaw);
+        var rgtD = -ddx * Math.sin(fpYaw) + ddy * Math.cos(fpYaw);
+        sxD = rgtD; syD = -fwdD;
+      } else {
+        sxD = ddx; syD = ddy;
+      }
+      var slD = Math.hypot(sxD, syD) || 1;
+      var uxD = sxD / slD, uyD = syD / slD;
+      var rxD = Math.min(240, window.innerWidth * 0.34);
+      var ryD = Math.min(180, window.innerHeight * 0.32);
+      var rotD = Math.atan2(uxD, -uyD);
+      var dArrow = document.getElementById('dmgDirArrow');
+      if (dArrow){
+        dArrow.style.transform = 'translate(' + (uxD * rxD).toFixed(1) + 'px,' + (uyD * ryD).toFixed(1) + 'px) rotate(' + rotD.toFixed(3) + 'rad)';
+      }
+      dmgWrap.style.opacity = Math.min(1, S.dmgDirT / 0.36).toFixed(3);
+    } else {
+      dmgWrap.style.opacity = '0';
+    }
+  }""")
+
+# A4 vehicle unstuck/no-clip, adapted to City traffic.
+# Reverse iteration so despawn splice is safe.
+_rep("  for (var i = 0; i < S.traffic.length; i++){\n    var c = S.traffic[i];\n    var ahead = null;",
+     "  for (var i = S.traffic.length - 1; i >= 0; i--){\n    var c = S.traffic[i];\n    var ahead = null;")
+# Turn blocked by vehicle ahead: wait, then relocate/despawn (Zone 2).
+_rep("""    if (c.turn){
+      var tn = c.turn; tn.t += dt / tn.dur;""",
+     """    if (c.turn){
+      var tn = c.turn;
+      var tCa = c._ca !== undefined ? c._ca : Math.cos(c.angle || 0);
+      var tSa = c._sa !== undefined ? c._sa : Math.sin(c.angle || 0);
+      var tBlk = _trafficBlockedAhead(c, c.x, c.y, tCa, tSa, 22, 12.5);
+      if (tBlk && tBlk.gap < 14){
+        c.speed = 0; c.brake = true;
+        c.blockedT = (c.blockedT || 0) + dt;
+        setCarLights(c, true, null, false);
+        if (c.blockedT >= 4.2){
+          if (c.driverGone){ removeMesh(c); S.traffic.splice(i, 1); continue; }
+          _relocateTrafficCar(c);
+        }
+        continue;
+      }
+      c.blockedT = 0; c._unstuckTried = false;
+      tn.t += dt / tn.dur;""")
+_rep("""      c._ca = Math.cos(c.angle); c._sa = Math.sin(c.angle);
+      continue;
+    }
+    var desired = c.baseSpeed, stopAt = null;""",
+     """      c._ca = Math.cos(c.angle); c._sa = Math.sin(c.angle);
+      _nudgePedOutOfCar(c);
+      continue;
+    }
+    var desired = c.baseSpeed, stopAt = null, waitingCtrl = false, blockedByObstacle = false, fBlkGap = null;""")
+# Controlled waits (lights/stop/crossing) never count as deadlock.
+_rep("            if (ls === 'red' || (ls === 'yellow' && stopDist > 20)) stopAt = stopDist;",
+     "            if (ls === 'red' || (ls === 'yellow' && stopDist > 20)){ stopAt = stopDist; if (stopDist <= 3) waitingCtrl = true; }")
+_rep("          } else if (c.clearedKey !== inter.key) stopAt = stopDist;",
+     "          } else if (c.clearedKey !== inter.key){ stopAt = stopDist; if (stopDist <= 3) waitingCtrl = true; }")
+_rep("""            if (pd > 2 && pd < ROAD_HALF + 68 && Math.abs(lat - myLat) < ROAD_HALF + 12)
+              stopAt = Math.min(stopAt === null ? 1e9 : stopAt, pd - 28);""",
+     """            if (pd > 2 && pd < ROAD_HALF + 68 && Math.abs(lat - myLat) < ROAD_HALF + 12){
+              stopAt = Math.min(stopAt === null ? 1e9 : stopAt, pd - 28);
+              waitingCtrl = true;
+            }""")
+# Normal pre-outbreak queues are controlled waits; roadblocks/wrecks are
+# genuine deadlock obstacles.
+_rep("          if (gap < 36) desired = 0; else desired = Math.min(desired, o.speed * 0.8);",
+     "          if (gap < 36){ desired = 0; if (!outbreak) waitingCtrl = true; } else desired = Math.min(desired, o.speed * 0.8);")
+_rep("            if (rgap < 70) desired = 0;",
+     "            if (rgap < 70){ desired = 0; blockedByObstacle = true; }")
+_rep("            if (wgap < alHalf + 40) desired = 0;",
+     "            if (wgap < alHalf + 40){ desired = 0; blockedByObstacle = true; }")
+# OBB blocked-ahead check (Zone 2) before the stopAt clamp.
+_rep("""      if (stopAt !== null){
+        if (stopAt <= 2) desired = 0;
+        else desired = Math.min(desired, Math.max(0, stopAt * 1.6));
+      }
+    }""",
+     """      var fBlk = _trafficBlockedAhead(c, c.x, c.y, c._ca !== undefined ? c._ca : Math.cos(c.angle || 0), c._sa !== undefined ? c._sa : Math.sin(c.angle || 0), 42, 12.5);
+      if (fBlk){
+        fBlkGap = fBlk.gap;
+        if (fBlk.gap < 18) desired = 0;
+        else desired = Math.min(desired, Math.max(8, fBlk.speed * 0.85));
+        stopAt = Math.min(stopAt === null ? 1e9 : stopAt, Math.max(0, fBlk.gap - 4));
+      }
+      if (stopAt !== null){
+        if (stopAt <= 2) desired = 0;
+        else desired = Math.min(desired, Math.max(0, stopAt * 1.6));
+      }
+    }""")
+# Deadlock unstuck: reverse if rear clear at 1.8s, relocate/despawn 4.2s.
+_rep("""    } else if (desired > 0) c.stopWait = 0;
+    var rate = desired < c.speed ? 150 : 55;""",
+     """    } else if (desired > 0) c.stopWait = 0;
+    var lim = (c.dir === 0 || c.dir === 2) ? WORLD.w : WORLD.h;
+    if (c.state === 'drive' && !waitingCtrl && desired <= 2 && c.speed < 4 &&
+        (blockedByObstacle || (fBlkGap !== null && fBlkGap < 18) || stopAt === null)){
+      c.blockedT = (c.blockedT || 0) + dt;
+      if (c.blockedT >= 1.8 && !c._unstuckTried){
+        c._unstuckTried = true;
+        var rBlk = _trafficBlockedAhead(c, c.x, c.y, -(c._ca || 1), -(c._sa || 0), 28, 12.5);
+        if (!rBlk && c.pos > 72 && c.pos < lim - 72){
+          c.pos -= dirSign(c.dir) * 20;
+          c.planKey = null;
+          var rxy = carLaneXY(c); c.x = rxy.x; c.y = rxy.y;
+        }
+      }
+      if (c.blockedT >= 4.2){
+        if (c.driverGone){ removeMesh(c); S.traffic.splice(i, 1); continue; }
+        if (_relocateTrafficCar(c)) continue;
+      }
+    } else {
+      c.blockedT = 0;
+      c._unstuckTried = false;
+    }
+    var rate = desired < c.speed ? 150 : 55;""")
+# lim now declared above; drop the later duplicate declaration.
+_rep("    c.pos += dirSign(c.dir) * step;\n    var lim = (c.dir === 0 || c.dir === 2) ? WORLD.w : WORLD.h;",
+     "    c.pos += dirSign(c.dir) * step;")
+# No-clip: nudge peds out of moving cars.
+_rep("""    var xy3 = carLaneXY(c); c.x = xy3.x; c.y = xy3.y;
+    c.angle = dirAngle(c.dir);
+    c._ca = Math.cos(c.angle); c._sa = Math.sin(c.angle);
+    setCarLights(c, c.brake,""",
+     """    var xy3 = carLaneXY(c); c.x = xy3.x; c.y = xy3.y;
+    c.angle = dirAngle(c.dir);
+    c._ca = Math.cos(c.angle); c._sa = Math.sin(c.angle);
+    _nudgePedOutOfCar(c);
+    setCarLights(c, c.brake,""")
+
+# Port assertions: every A item present, no toast/popups, locked intact.
+for _marker in [
+    "dmgDirWrap", "hasBuildingLOS(h.x, h.y, target.x, target.y)",
+    "S.policeWarnT = 2.6;", "var policeHold =",
+    "_trafficBlockedAhead", "_relocateTrafficCar", "c.blockedT",
+    "player: { x: startX, y: startY, r: 11,", "var EDGE_BOUND = 28;",
+    "attachMutateHighlight(nz);", "flashMutDenied(cls);",
+    "makeLabelSprite('BRUTE'", "makeLabelSprite('RUNNER'",
+    "p.ringMissT = 0.45;", "if (td < 210) fleeFrom = threat;",
+    "buildCityBoundary();", "brutal: 60",
+]:
+    assert _marker in runtime or _marker in css or _marker in body, _marker
+assert "makeLabelSprite('BRUTAL'" not in runtime
+assert "makeLabelSprite('STRIDER'" not in runtime
+assert "toast" not in runtime.lower().split("parktoast")[0].split("function trymutate")[1].split("function ")[0] if "function trymutate" in runtime.lower() else True
+
+
 adapter_head = """// [JOHNNY FIVE] Patient Zero — Zone 1 City engine adapter (real extraction).
 // Source: backups/zone1-city/index.html (Dec 10 backup, 9,594 lines,
 // start-card label v1.0 — label retained, see character note below),
@@ -158,6 +567,12 @@ adapter_head = """// [JOHNNY FIVE] Patient Zero — Zone 1 City engine adapter (
 // with Zone 2's vein-pulse lines in syncAllMeshes. City's beacon
 // pillar is removed: exact Zone 2 buildPlayerVisual has no beacon.
 // Version label stays v1.0: this build is not the live v1.2 release.
+// Zone 2 uniform features port (Aaron 2026-12-16): damage-direction arc,
+// building LOS gunfire, police warning delay, vehicle unstuck/no-clip,
+// radius 11 + tangential sliding, mutation highlight/denied feedback
+// (no toast/popups), BRUTE/RUNNER labels, infect-miss ring pulse, wider
+// flee radii, visible concrete/bollard map boundary. See
+// docs/ZONE2_TO_CITY_FEATURE_AUDIT_2026-12-16.md + port report.
 // Honest limit: City HUD/input/gameplay systems still live inside the
 // adapter — that is the real game, not a mock — shared-module extraction
 // of those systems is later work, and phone performance/feel (WP36/WP56)
@@ -213,6 +628,13 @@ adapter_tail = """
           playerMeshParts: S && S.player.mesh ? (function () {
             var n = 0; S.player.mesh.traverse(function () { n++; }); return n;
           })() : null,
+          playerRadius: S ? S.player.r : null,
+          policeWarnT: S ? (S.policeWarnT || 0) : null,
+          dmgDirT: S ? (S.dmgDirT || 0) : null,
+          ringMissT: S ? (S.player.ringMissT || 0) : null,
+          boundaryBuilt: !!_cityBoundaryBuilt,
+          mutateHighlights: S ? S.zombies.filter(function (z) { return !!z.mutateHighlightRing; }).length : 0,
+          trafficBlockedMax: S ? S.traffic.reduce(function (m, c) { return Math.max(m, c.blockedT || 0); }, 0) : 0,
           grenades: S ? S.grenades.length : 0,
           gasClouds: S ? S.gasClouds.length : 0,
           shots: S ? S.shots.length : 0,
@@ -251,6 +673,32 @@ adapter_tail = """
           if (!S) return null;
           S.player.dir = dir;
           return S.player.dir;
+        },
+        teleportPlayerTo: function (x, y) {
+          if (!S) return null;
+          S.player.x = x; S.player.y = y;
+          return { x: S.player.x, y: S.player.y };
+        },
+        hurtPlayerFrom: function (x, y, dmg) {
+          if (!S) return null;
+          hurtPlayer(dmg || 3, x, y);
+          return { hp: S.player.hp, dmgDirT: S.dmgDirT };
+        },
+        losProbe: function () {
+          var b = buildings.filter(function (bb) { return bb.x > 100 && bb.y > 100 && bb.x + bb.w < WORLD.w - 100 && bb.y + bb.h < WORLD.h - 100; })[0];
+          if (!b) return null;
+          var cy = b.y + b.h / 2;
+          return {
+            building: { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) },
+            throughBuilding: hasBuildingLOS(b.x - 60, cy, b.x + b.w + 60, cy),
+            openRoad: hasBuildingLOS(180, 180, 620, 180),
+            shotThroughBuilding: (function () {
+              var before = S.shots.length, hpBefore = S.player.hp;
+              S.player.x = b.x + b.w + 40; S.player.y = cy;
+              spawnShot(b.x - 60, cy, 0, 3, 'human', false, 'police');
+              return { shotsBefore: before, hpBefore: hpBefore };
+            })()
+          };
         },
         setPlayerHp: function (hp) {
           if (!S) return null;

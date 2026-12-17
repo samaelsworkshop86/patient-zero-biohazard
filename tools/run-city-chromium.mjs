@@ -147,12 +147,29 @@ fs.mkdirSync(path.join(root, 'evidence'), { recursive: true });
 fs.writeFileSync(path.join(root, 'evidence', 'city-character.png'),
   Buffer.from(charShot.result.data, 'base64'));
 
+// A6 denied feedback (biomass 0) + A8 infect miss, before outbreak.
+stage = 'denied-miss';
+await clickShadow('btnRunner');
+results.gameplay.deniedClass = await evalJs(
+  `document.querySelector('.city-zone-host').shadowRoot.getElementById('btnRunner').classList.contains('denied')`);
+await evalJs(`window.PatientZeroShell.currentTestHooks().teleportPlayerTo(3580, 2609)`);
+results.gameplay.infectMiss = await evalJs(`(() => {
+  document.querySelector('.city-zone-host').shadowRoot.getElementById('btnInfect').click();
+  const d = window.PatientZeroShell.currentDiagnostics();
+  return { ringMissT: d.ringMissT, infected: d.infected };
+})()`);
+
 results.gameplay.teleportHuman = await evalJs(
   `window.PatientZeroShell.currentTestHooks().teleportPlayerToNearest('human')`);
 stage = 'infect';
 await clickShadow('btnInfect');
 results.gameplay.infected = await waitFor('infection',
   diagExpr('d.infected >= 1 && d.outbreakStarted === true'));
+// A3 police warning: timer running, no police shots yet.
+results.gameplay.policeWarning = await evalJs(`(() => {
+  const d = window.PatientZeroShell.currentDiagnostics();
+  return { policeWarnT: d.policeWarnT, humanShots: d.humanShots };
+})()`);
 
 results.gameplay.grantForMutate = await evalJs(
   `window.PatientZeroShell.currentTestHooks().grantBiomass(30)`);
@@ -161,7 +178,7 @@ results.gameplay.teleportZombie = await evalJs(
 stage = 'mutate';
 await clickShadow('btnInfector');
 results.gameplay.mutated = await waitFor('infector mutation',
-  diagExpr('(d.zombieClasses.infector || 0) >= 1'));
+  diagExpr('(d.zombieClasses.infector || 0) >= 1 && d.mutateHighlights >= 1'));
 
 await evalJs(`window.PatientZeroShell.currentTestHooks().grantBiomass(20)`);
 const bioBeforeGrenade = (await snap()).diag.biomass;
@@ -184,6 +201,30 @@ try {
   results.gameplay.police = (await snap()).diag;
   results.gameplay.policeShotsObserved = false;
 }
+
+// A2 LOS probe + shot through a building dies, player unhurt.
+stage = 'los';
+await evalJs(`window.PatientZeroShell.currentTestHooks().setPlayerHp(100)`);
+results.gameplay.los = await evalJs(`window.PatientZeroShell.currentTestHooks().losProbe()`);
+await sleep(2500);
+results.gameplay.losAfter = await evalJs(`(() => {
+  const d = window.PatientZeroShell.currentDiagnostics();
+  return { shots: d.shots, playerHp: d.playerHp, humanHits: d.humanHits };
+})()`);
+
+// A1 damage-direction arc: hurt from north, screenshot while visible.
+stage = 'damage-arc';
+results.gameplay.damageArc = await evalJs(`(() => {
+  const h = window.PatientZeroShell.currentTestHooks();
+  const d0 = window.PatientZeroShell.currentDiagnostics();
+  return h.hurtPlayerFrom(2000, 1000, 3);
+})()`);
+await sleep(250);
+results.gameplay.damageArcOpacity = await evalJs(
+  `document.querySelector('.city-zone-host').shadowRoot.getElementById('dmgDirWrap').style.opacity`);
+const arcShot = await send('Page.captureScreenshot', { format: 'png' });
+fs.writeFileSync(path.join(root, 'evidence', 'city-damage-arc.png'),
+  Buffer.from(arcShot.result.data, 'base64'));
 
 const shot = await send('Page.captureScreenshot', { format: 'png' });
 fs.mkdirSync(path.join(root, 'evidence'), { recursive: true });
@@ -249,10 +290,15 @@ const singleContext = s => s.diag && s.diag.renderers === 1 &&
   JSON.stringify(s.shadowCanvases) === '["minimapCanvas"]';
 const ok = results.cityBoot.state === 'active' && results.cityBoot.zone === 'city' &&
   d.totalHumans + d.infected === 150 && d.drivers === 15 && d.frames > 0 &&
-  d.kinds.police === 13 && d.playerCharacter === 'zone2-exact-v1.7' &&
+  d.kinds.police === 13 && d.playerRadius === 11 && d.boundaryBuilt === true && d.playerCharacter === 'zone2-exact-v1.7' &&
   d.playerHasBeacon === false && singleContext(results.cityBoot) &&
   citySnaps.every(singleContext) &&
-  g.started.demo === false && g.infected.infected >= 1 &&
+  g.started.demo === false && g.deniedClass === true && g.infectMiss.ringMissT > 0 &&
+  g.infected.infected >= 1 && g.policeWarning.policeWarnT > 0 &&
+  g.policeWarning.humanShots === 0 &&
+  g.los.throughBuilding === false && g.los.openRoad === true &&
+  g.losAfter.playerHp === g.los.shotThroughBuilding.hpBefore &&
+  Number(g.damageArcOpacity) > 0 && g.mutated.mutateHighlights >= 1 &&
   g.infected.outbreakStarted === true &&
   (g.mutated.zombieClasses.infector || 0) >= 1 &&
   g.gameOver.over === true && g.overOverlayVisible === true &&

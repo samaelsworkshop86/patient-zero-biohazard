@@ -29,14 +29,20 @@
 // with Zone 2's vein-pulse lines in syncAllMeshes. City's beacon
 // pillar is removed: exact Zone 2 buildPlayerVisual has no beacon.
 // Version label stays v1.0: this build is not the live v1.2 release.
+// Zone 2 uniform features port (Aaron 2026-12-16): damage-direction arc,
+// building LOS gunfire, police warning delay, vehicle unstuck/no-clip,
+// radius 11 + tangential sliding, mutation highlight/denied feedback
+// (no toast/popups), BRUTE/RUNNER labels, infect-miss ring pulse, wider
+// flee radii, visible concrete/bollard map boundary. See
+// docs/ZONE2_TO_CITY_FEATURE_AUDIT_2026-12-16.md + port report.
 // Honest limit: City HUD/input/gameplay systems still live inside the
 // adapter — that is the real game, not a mock — shared-module extraction
 // of those systems is later work, and phone performance/feel (WP36/WP56)
 // is NOT verified by this file.
 (function (root) {
   'use strict';
-  var CITY_CSS = "  :host{\n    --bg:#0b0f0c; --panel:rgba(10,16,12,.86); --line:rgba(140,255,170,.28);\n    --green:#57e389; --red:#ff5a4e; --amber:#ffc857;\n    --text:#eef7f0;\n  }\n  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}\n  :host{display:block;position:fixed;inset:0;margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);\n    font-family:\"Segoe UI\",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;\n    touch-action:none; overscroll-behavior:none; user-select:none; -webkit-user-select:none;}\n  #wrap{position:fixed;inset:0;}\n  #gl{position:absolute;inset:0;}\n  #gl canvas{display:block;width:100%;height:100%;}\n  #demoFade{position:absolute;inset:0;background:#0b0f0c;opacity:0;pointer-events:none;z-index:3;}\n  #errBox{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:50;display:none;\n    background:#3a0f0c;border:1px solid #ff5a4e;color:#ffe1de;padding:10px 14px;border-radius:8px;\n    font-size:14px;max-width:90vw;text-align:center;}\n\n  #hud{position:absolute;top:0;left:0;right:0;padding:10px 178px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5;}\n  .bars{display:flex;flex-direction:column;gap:6px;width:236px;min-width:200px;flex:0 0 auto;}\n  .bar-row{display:flex;align-items:center;gap:6px;}\n  .bar-label{font-size:12px;font-weight:800;letter-spacing:.08em;width:78px;text-shadow:0 1px 3px #000;}\n  .bar-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid var(--line);border-radius:4px;overflow:hidden;}\n  .bar-fill{height:100%;transition:width .25s ease;}\n  #lifeFill{background:linear-gradient(90deg,#c62f24,#ff6a55);width:100%;}\n  #bioFill{background:linear-gradient(90deg,#1f9d55,#7dff9e);width:0%;}\n  .bar-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap;}\n  #stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;}\n  .chip{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap;}\n  .chip span{color:var(--green);}\n  #hudBtns{display:flex;gap:8px;pointer-events:auto;}\n  .hbtn{min-width:44px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);\n    background:var(--panel);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;}\n  .hbtn:active{transform:scale(.96);}\n  #minimapWrap{position:absolute;top:10px;right:12px;z-index:6;pointer-events:none;background:rgba(36,54,42,0.40);border:1px solid rgba(125,255,158,0.42);border-radius:8px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,0.35);}\n  .chip.threat span{color:var(--amber);}\n  .chip.threat[data-lvl=\"0\"] span{color:var(--green);}\n  .chip.threat[data-lvl=\"1\"] span{color:#9fc2ff;}\n  .chip.threat[data-lvl=\"2\"] span{color:var(--amber);}\n  .chip.threat[data-lvl=\"3\"] span{color:#ff9f43;}\n  .chip.threat[data-lvl=\"4\"] span{color:var(--red);}\n\n  #controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;\n    padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none;}\n  #joyBase{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;\n    background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);}\n  #joyBase::before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6);}\n  #joyKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;\n    background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);\n    transform:translate(-50%,-50%);box-shadow:0 4px 10px rgba(0,0,0,.5);}\n  #cluster{pointer-events:none;position:relative;width:232px;height:226px;}\n  .abtn{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);\n    color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;\n    text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);}\n  .abtn:active{transform:scale(.94);}\n  .abtn .cost{font-size:10.5px;font-weight:800;}\n  .abtn small{font-size:9px;font-weight:700;letter-spacing:.04em;opacity:.9;}\n  #btnInfect{right:4px;bottom:4px;width:92px;height:92px;font-size:15px;\n    background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0;}\n  #btnGrenade{right:61px;bottom:168px;width:54px;height:54px;font-size:9px;\n    background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b;}\n  #btnGrenade .cost{font-size:8.5px;margin-top:2px;color:#d9ffb8;}\n  #btnGrenade.on-cd,#btnGrenade.no-bio{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.25);}\n  .mut{width:56px;height:56px;font-size:9px;}\n  /* Four mutation bubbles wrap in a tight ~102px arc hugging INFECT; GRENADE sits outside the arc between BRUTE and MUTATOR, near the top of the cluster */\n  #btnBrutal{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12);}\n  #btnMutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c);}\n  #btnRunner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12);}\n  #btnInfector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c);}\n  .mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2);}\n  .mut.locked .cost{color:#ffb3ab;}\n  .mut.ready{border-color:var(--green);box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55);animation:pulse 1.1s infinite;}\n  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}\n\n  .overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;\n    background:rgba(4,8,5,.55);padding:16px;overflow:auto;}\n  .card{background:#101a12;border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;\n    padding:22px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.65);margin:auto;}\n  .card h1{margin:0 0 4px;font-size:30px;}\n  .card h1 em{font-style:normal;color:var(--green);}\n  .card p{font-size:16px;line-height:1.55;color:#d7e6da;margin:8px 0;}\n  .card .rule{background:rgba(87,227,137,.1);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:15px;}\n  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0;font-size:15px;line-height:1.5;}\n  .grid b{color:var(--green);}\n  .bigbtn{display:block;width:100%;min-height:54px;margin-top:14px;border:none;border-radius:10px;cursor:pointer;\n    background:linear-gradient(180deg,#2fbf71,#1c7a44);color:#fff;font-size:19px;font-weight:800;}\n  .bigbtn:active{transform:scale(.98);}\n  /* Clean start screen */\n  #startOverlay{background:rgba(4,8,5,.24);}\n  .card.start-card{max-width:520px;text-align:center;padding:32px 28px 26px;background:rgba(16,26,18,.74);text-shadow:0 1px 4px rgba(0,0,0,.85);}\n  .card.start-card h1{font-size:34px;line-height:1.05;letter-spacing:.01em;}\n  .start-tagline{font-size:18px !important;line-height:1.5 !important;color:#eef7f0 !important;margin:14px auto 4px !important;max-width:38ch;}\n  .start-sub{font-size:15px !important;color:#b9cec0 !important;margin:6px auto 6px !important;max-width:42ch;}\n  .guidebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:10px;\n    border-radius:10px;cursor:pointer;background:rgba(14,24,17,.62);border:1px solid var(--line);\n    color:var(--text);font-size:17px;font-weight:800;}\n  .guidebtn:active{transform:scale(.98);}\n  .guidebtn:hover{background:rgba(87,227,137,.18);}\n  .start-hint{font-size:13px;color:#b2cbb9;margin:14px 0 0;}\n  /* Guide overlay */\n  #guideOverlay{z-index:30;background:rgba(4,8,5,.72);}\n  .card.guide-card{max-width:680px;max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;}\n  .guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px;}\n  .guide-head h1{font-size:26px;margin:0;}\n  .guide-close{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:8px;border:1px solid var(--line);\n    background:rgba(255,255,255,.06);color:var(--text);font-size:20px;font-weight:800;cursor:pointer;line-height:1;}\n  .guide-close:active{transform:scale(.96);}\n  .guide-card h2{font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin:20px 0 6px;}\n  .guide-card h2:first-of-type{margin-top:12px;}\n  .guide-card .rule{margin:8px 0;}\n  .kbd{background:#1d2b20;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 6px;font-weight:700;font-size:13px;}\n  #overCard h1 em{color:var(--red);}\n  .hidden{display:none !important;}\n  @media (max-width:640px){\n    .grid{grid-template-columns:1fr;}\n    #hud{flex-wrap:wrap;gap:5px;padding:8px 136px 8px 8px;}\n    .bars{flex:1 1 100%;width:100%;max-width:236px;min-width:0;gap:4px;}\n    #stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px;}\n    .chip{padding:4px 6px;font-size:11px;}\n    .hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px;}\n    #hudBtns{gap:4px;width:100%;justify-content:flex-start;}\n    .bar-label{width:72px;font-size:11px;white-space:nowrap;} .bar-num{min-width:50px;font-size:11px;text-align:right;white-space:nowrap;}\n    #minimapWrap{top:8px;right:8px;padding:4px;}\n    #minimapCanvas{width:112px !important;height:80px !important;}\n    #minimapLegend{font-size:8px !important;gap:3px;}\n    #cluster{width:232px;height:226px;transform:scale(.84);transform-origin:bottom right;}\n    #joyBase{width:118px;height:118px;}\n    .card h1{font-size:25px;}\n  }\n  @media (prefers-reduced-motion:reduce){ .mut.ready{animation:none;} }";
-  var CITY_HTML = "<div id=\"wrap\">\n  <div id=\"gl\" aria-label=\"3D city battlefield\"></div>\n  <div id=\"demoFade\" aria-hidden=\"true\"></div>\n  <div id=\"errBox\" role=\"alert\"></div>\n\n  <div id=\"hud\">\n    <div class=\"bars\">\n      <div class=\"bar-row\"><div class=\"bar-label\">\u2764 LIFE</div><div class=\"bar-track\"><div class=\"bar-fill\" id=\"lifeFill\"></div></div><div class=\"bar-num\" id=\"lifeNum\">100%</div></div>\n      <div class=\"bar-row\"><div class=\"bar-label\">\u2623 BIOMASS</div><div class=\"bar-track\"><div class=\"bar-fill\" id=\"bioFill\"></div></div><div class=\"bar-num\" id=\"bioNum\">0 / 100</div></div>\n    </div>\n    <div id=\"stats\">\n      <div class=\"chip threat\" id=\"threatChip\" data-lvl=\"0\">Threat <span id=\"threatNum\">Calm</span></div>\n      <div class=\"chip\">Humans <span id=\"humansNum\">150</span></div>\n      <div class=\"chip\">Infected <span id=\"infNum\">0</span></div>\n      <div id=\"hudBtns\">\n        <button class=\"hbtn\" id=\"btnGuideHud\" aria-label=\"Open guide\">\ud83d\udcd6 Guide</button>\n        <button class=\"hbtn\" id=\"btnView\" aria-label=\"Toggle camera view\">\ud83c\udfa5 1st Person</button>\n        <button class=\"hbtn\" id=\"btnSound\" aria-label=\"Toggle sound\">\ud83d\udd0a</button>\n        <button class=\"hbtn\" id=\"btnPause\">\u23f8 Pause</button>\n      </div>\n    </div>\n  </div>\n\n  <div id=\"minimapWrap\">\n    <canvas id=\"minimapCanvas\" width=\"140\" height=\"100\" style=\"display:block; border-radius:4px;\"></canvas>\n    <div id=\"minimapLegend\" style=\"display:flex; justify-content:space-between; font-size:9px; color:#eef7f0; margin-top:4px; font-weight:800; text-shadow:0 1px 2px rgba(0,0,0,0.95);\">\n      <span style=\"color:#ffd166\">\u25cf Civ</span>\n      <span style=\"color:#60a5fa\">\u25cf Pol</span>\n      <span style=\"color:#c084fc\">\u25cf SWAT</span>\n      <span style=\"color:#86efac\">\u25cf Mil</span>\n      <span style=\"color:#39ff14\">\u25cf Zom</span>\n    </div>\n  </div>\n\n  <div id=\"controls\">\n    <div id=\"joyBase\"><div id=\"joyKnob\"></div></div>\n    <div id=\"cluster\">\n      <button class=\"abtn mut locked\" id=\"btnBrutal\">BRUTE<span class=\"cost\">60</span></button>\n      <button class=\"abtn mut locked\" id=\"btnMutator\">MUTATOR<span class=\"cost\">50</span></button>\n      <button class=\"abtn mut locked\" id=\"btnRunner\">RUNNER<span class=\"cost\">40</span></button>\n      <button class=\"abtn mut locked\" id=\"btnInfector\">INFECTOR<span class=\"cost\">20</span></button>\n      <button class=\"abtn\" id=\"btnGrenade\">GRENADE<span class=\"cost\" id=\"grenadeCdTxt\">READY</span></button>\n      <button class=\"abtn\" id=\"btnInfect\">INFECT</button>\n    </div>\n  </div>\n\n  <div class=\"overlay\" id=\"startOverlay\">\n    <div class=\"card start-card\">\n      <h1>Patient Zero: <em>Biohazard</em></h1>\n      <p class=\"start-tagline\">It starts as a completely normal day in the city \u2014 until you infect your first person.</p>\n      <p class=\"start-sub\">Build your horde, earn Biomass, mutate your zombies, and take the district.</p>\n      <button class=\"bigbtn\" id=\"btnStart\">\u25b6 &nbsp;START \u2014 A NORMAL DAY IN THE CITY</button>\n      <button class=\"guidebtn\" id=\"btnGuide\" aria-label=\"Open the guide\">\ud83d\udcd6 &nbsp;GUIDE \u2014 HOW TO PLAY</button>\n      <p class=\"start-hint\">New here? Open the Guide first \u2014 controls, Biomass and mutations are all in there.</p>\n      <p class=\"start-hint\" style=\"margin-top:6px;opacity:.75;\">v1.0</p>\n    </div>\n  </div>\n\n  <div class=\"overlay hidden\" id=\"guideOverlay\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"guideTitle\">\n    <div class=\"card guide-card\">\n      <div class=\"guide-head\">\n        <h1 id=\"guideTitle\">\ud83d\udcd6 <em style=\"font-style:normal;color:var(--green)\">GUIDE</em></h1>\n        <button class=\"guide-close\" id=\"btnGuideClose\" aria-label=\"Close guide\">\u2715</button>\n      </div>\n      <p>Everything you need to know \u2014 how the outbreak starts, the controls, Biomass, and mutations.</p>\n\n      <h2>How it starts</h2>\n      <p><b>It starts as a completely normal day.</b> The sun is out, civilians are walking the streets and sidewalks, cars are driving by, and a few officers are on relaxed patrol. You are just walking along like everyone else \u2014 nobody knows what you are. Walk around as long as you like: nothing attacks you, and nobody runs from you.</p>\n      <p class=\"rule\"><b>Then you infect your first person.</b> The moment you do, everyone who sees it <b>freaks out</b> \u2014 civilians scream, throw their arms up and run, panic spreads from person to person down the street, and only then do police turn hostile and the outbreak escalation begin. Infect <b>civilians first</b> (+2 Biomass each) to build your horde.</p>\n      <p class=\"rule\"><b>You only control the main character.</b> Your zombies are never controlled directly \u2014 infect people, mutate them, and they fan out in a pack as your autonomous army. <b>Every zombie infects on contact and never attacks or kills humans</b> \u2014 even a Standard Zombie turns anyone it touches straight into another Standard Zombie (and a quick green Biomass burst marks every turn).</p>\n      <p>As your horde grows, the people already in the city change role to fight you \u2014 citizens become police, then police become soldiers (see Escalation below). Nobody new ever arrives on foot. Keep your Life bar alive and take the district.</p>\n\n      <h2>Controls</h2>\n      <div class=\"grid\">\n        <div>\ud83d\udeb6 <b>Move</b> \u2014 left joystick (or <span class=\"kbd\">W A S D</span>) \u2014 camera follows you</div>\n        <div>\ud83c\udfa5 <b>Camera</b> \u2014 tap the <b>\ud83c\udfa5 button</b> (or <span class=\"kbd\">V</span>) to switch between <b>3rd Person</b> follow view and <b>1st Person</b> through your character's eyes \u2014 same controls in both</div>\n        <div>\ud83e\udda0 <b>Infect</b> \u2014 big green button (or <span class=\"kbd\">Space</span>) next to a human \u2014 or next to a <b>moving car</b> to turn its driver (see below)</div>\n        <div>\ud83d\udca3 <b>Grenade</b> \u2014 green bubble (or <span class=\"kbd\">G</span>) \u2014 spends <b>5 Biomass</b> (4s cooldown) to throw a Biomass grenade ahead that bursts and leaves a lingering <b>toxic gas cloud</b> infecting humans and drivers inside it</div>\n      </div>\n\n      <h2>Biomass</h2>\n      <p>Your meter holds up to <b>100</b>. What an infection pays depends on <b>who lands it</b> \u2014 you and your evolved classes (Infector, Runner, Brute) earn the full rate; a regular Standard Zombie earns less:</p>\n      <div class=\"grid\">\n        <div>\ud83e\uddcd Civilian <b>+2</b> Biomass \u00b7 <b>+1</b> from a Standard Zombie</div>\n        <div>\ud83d\udc6e Police <b>+4</b> Biomass \u00b7 <b>+3</b> from a Standard Zombie</div>\n        <div>\ud83d\ude94 SWAT <b>+5</b> Biomass \u00b7 <b>+4</b> from a Standard Zombie</div>\n        <div>\ud83e\ude96 Military <b>+6</b> Biomass \u00b7 <b>+5</b> from a Standard Zombie</div>\n        <div>\ud83d\udd12 Mutation bubbles stay <b>locked</b> until you can afford them, then light up green</div>\n      </div>\n\n      <h2>Mutations</h2>\n      <div class=\"grid\">\n        <div>\ud83e\udda0 <b>Infector \u2014 20 \u00b7 30 health</b> stands upright like the person it was \u2014 long claws, glowing Biomass sacs on its back and shoulders, exposed ribs and spine spurs (no tongue, no tail). Mutating Infector automatically launches arcing <b>Biomass grenades</b> at the nearest group of humans every few seconds, and its touch <b>infects</b> anyone it reaches \u2014 every human caught inside a grenade's detonation ring or lingering <b>toxic gas cloud</b> turns into a zombie</div>\n        <div>\ud83c\udfc3 <b>Runner \u2014 40 \u00b7 THE STRIDER \u00b7 30 health</b> the tall distance-runner form: mottled cracked skin webbed with glowing Biomass veins, raw muscle showing through torn patches, bone spikes at the shoulders, elbows, knees and heels, flat grip feet, and glowing lung sacs down its back. Its advantage is <b>TIRELESS CHASE</b> \u2014 the longer it stays locked onto one target, the faster it gets (watch the sacs flare), until nobody can outrun it. It still leaps at targets up close \u2014 and anyone it catches is <b>infected and turned</b>, never killed</div>\n        <div>\ud83d\udc79 <b>Brutal \u2014 60 \u00b7 60 health</b> huge <b style=\"color:#ff8a7a\">red</b> tank \u2014 pulsing green Biomass veins, one oversized claw arm, a spiked shoulder growth, back spikes, exposed ribs and overgrowth, heavy feet that crack the ground (all grown \u2014 no armor plates). It never jumps: it throws <b>both fists overhead</b> and slams them down. It actively hunts and slams <b>all vehicles</b> (civilian cars, squad cars, SWAT vans, jeeps and roadblocks) \u2014 <b>three slams destroy any vehicle</b> in a fiery <b>explosion</b>, leaving a <b>burning, smoking wreck</b> that blocks the road and panics nearby civilians; its burst ring damages civilians first before turning them, and deals heavy lethal damage to armed police, SWAT and military</div>\n      </div>\n\n      <h2>Turning drivers \u2014 and whole crews</h2>\n      <p class=\"rule\">\ud83d\ude97 <b>Drivers can be turned too.</b> Walk up to a car that's still <b>driving</b> and press <b>INFECT</b>: the car brakes to a stop at the curb, the driver climbs out <b>already turned</b> \u2014 a new zombie for your horde \u2014 and immediately starts chasing people down. An <b>Infector's Biomass grenade</b> does the same thing: if the detonation catches a moving car, its driver comes out turned. A turned driver pays out as a civilian infection. (Parked cars and cars whose drivers already fled have nobody inside to turn.)</p>\n      <p class=\"rule\">\ud83d\ude93 <b>Response vehicles carry crews \u2014 and crews can be turned.</b> Press <b>INFECT</b> beside a <b>squad car</b>, a <b>SWAT van</b> or a <b>military jeep</b>, or land an Infector's <b>Biomass grenade</b> on one, and it stops dead where it stands: a squad car puts out <b>TWO officers</b>, a jeep puts out its <b>driver AND gunner</b>, and a SWAT van turns its <b>driver plus any SWAT officers still inside</b> \u2014 every one a new zombie for your horde, paying the full rate for their kind.</p>\n\n      <h2>HUD counters &amp; threat</h2>\n      <p class=\"rule\"><b>Humans</b> is a true count of every living person in the city \u2014 people on foot, drivers still in their cars, and the crews inside squad cars, SWAT vans and jeeps. It starts at exactly <b>150</b> and counts <b>down</b> by one for every person infected, including a turned driver or a turned crew \u2014 when crews deploy on foot or climb out turned, each person is counted exactly once, never twice. Nobody is ever replaced or added: once someone is turned they are gone for good, and role conversions (below) do not change the count. <b>Infected</b> starts at <b>0</b> and counts <b>up</b> with every infection. <b>Threat</b> is the small indicator next to them: <b>Calm \u2192 Moderate \u2192 High \u2192 Moderately High \u2192 Severe</b>, rising as your infected count grows.</p>\n\n      <h2>Escalation \u2014 how the city answers</h2>\n      <p>The more people you infect, the harder the city pushes back. Watch the <b>Threat</b> indicator at the top of the screen \u2014 it rises through Moderate, High, Moderately High and Severe as your infected count grows. Nobody new spawns at any stage: people already in the city convert to stronger roles where they stand:</p>\n      <div class=\"grid\">\n        <div>\ud83d\ude31 <b>Panic (first infection)</b> \u2014 civilians scream and scatter, drivers floor it or abandon their cars, and police turn hostile. Tip: keep infecting <b>civilians first</b> to build Biomass and numbers</div>\n        <div>\ud83d\ude10 <b>Moderate (10 infected)</b> \u2014 up to <b>6 civilians convert to police officers</b> where they stand and start fighting back (foot police shoot at you and your zombies)</div>\n        <div>\ud83d\ude94 <b>High (20 infected)</b> \u2014 up to <b>4 more civilians convert to police</b> and up to <b>3 civilians convert to SWAT</b>, plus <b>+2 squad cars</b> (putting 2 officers on foot) and <b>+2 armoured SWAT vans</b> converted from traffic (each stops, opens its rear doors and deploys up to <b>4 SWAT officers</b>)</div>\n        <div>\ud83e\ude96 <b>Moderately High (30 infected)</b> \u2014 SWAT converts up to <b>4 civilians + 2 police</b> and military converts up to <b>6 civilians + 5 police</b>, plus <b>+4 military jeeps</b> converted from traffic (each with a rotating gunner firing mounted <b>machine gun</b> bursts at you <b>and</b> your zombies) and <b>+1 SWAT van</b></div>\n        <div>\ud83d\udea8 <b>Severe (40 infected)</b> \u2014 <b>65% of remaining on-foot people (civilians and police officers) convert to military soldiers</b> (SWAT stay SWAT and are not converted), <b>65% of remaining vehicles</b> \u2014 parked and moving alike \u2014 become hunting military jeeps, and <b>roadblocks</b> go up across key intersections (crews hold position beside parked SWAT vans and jeeps \u2014 route around or smash through)</div>\n      </div>\n      <p class=\"rule\"><b>Fixed population \u2014 exactly 150 humans.</b> The city starts with exactly <b>150 humans</b> and <b>no one new ever spawns</b>. Escalation is conversions only: the same people change role as Threat rises. <b>Winning:</b> when the <b>Humans counter reaches zero</b> \u2014 every person turned or gone \u2014 the district is yours. If your Life bar empties, the horde scatters \u2014 stay behind your army and let it do the fighting.</p>\n\n      <h2>The living city</h2>\n      <div class=\"grid\">\n        <div>\ud83d\udeb6 <b>Sidewalks &amp; crosswalks</b> \u2014 civilians stroll the sidewalks, wait at corners for the walk signal, and cross the street on the crosswalks</div>\n        <div>\ud83d\udea6 <b>Traffic lights</b> \u2014 lights cycle red \u00b7 yellow \u00b7 green at the main intersections, and the walk signals follow them</div>\n        <div>\ud83d\ude97 <b>Real traffic</b> \u2014 cars drive on the right, stop at red lights, stop signs and Severe roadblocks, queue behind each other with their brake lights on, and blink an indicator before they turn</div>\n        <div>\ud83c\udf33 <b>Street life</b> \u2014 parked cars at the curb, trees, benches, street lamps and lit storefront signs (cafe, bakery, pharmacy\u2026)</div>\n        <div>\ud83c\udfde\ufe0f <b>Elmwood Park</b> \u2014 a real park with grass, crossing paths, a pond, a fountain, a playground, benches and flower beds \u2014 and people strolling through it</div>\n      </div>\n      <p class=\"rule\"><b>Then it all breaks down.</b> The moment the outbreak starts, drivers panic \u2014 some floor it and run the lights, others abandon their cars at the curb with the hazards blinking \u2014 and pedestrians scatter off the sidewalks screaming.</p>\n\n      <h2>Combat numbers</h2>\n      <div class=\"grid\">\n        <div>\ud83d\udd2b <b>Police handgun \u2014 single shot (every 0.50s), 3 damage</b> per hit</div>\n        <div>\ud83d\udd2b <b>SWAT submachine gun \u2014 rapid 5-round bursts, 4 damage</b> per bullet that hits</div>\n        <div>\ud83d\udd2b <b>Military foot rifle \u2014 sustained 6-round automatic bursts, 5 damage</b> per bullet that hits</div>\n        <div>\ud83d\udd25 <b>Jeep mounted machine gun \u2014 rotating gunner sprays ~10-round bursts, 6 damage</b> per bullet at you or your zombies</div>\n        <div>\ud83e\udddf <b>Standard Zombie \u2014 20 health</b> (7 police hits, 5 SWAT bullets, 4 rifle bullets, or 4 MG bullets to drop one)</div>\n        <div>\ud83e\udda0 <b>Infector \u2014 30 health</b> \u00b7 \ud83c\udfc3 <b>Runner \u2014 30 health</b> \u00b7 \ud83d\udc79 <b>Brute \u2014 60 health</b></div>\n        <div>\ud83e\udda0 <b>All zombies infect, never kill</b> \u2014 Standard Zombies, Infectors, Runners and Brutes all infect humans on contact (each turn triggers a brief green Biomass burst)</div>\n        <div>\ud83d\udca5 <b>Brute vs vehicles</b> \u2014 exactly <b>three</b> slams destroy a squad car, SWAT van, jeep or roadblock with an <b>explosion</b>, leaving a persistent <b>burning, smoking wreck</b> obstacle</div>\n      </div>\n\n      <h2>Good to know</h2>\n      <p class=\"rule\"><b>Buildings fade automatically.</b> Walk behind or right in front of a building and it turns see-through, and a green beacon shows above your character \u2014 so you can always tell where you are.</p>\n\n      <button class=\"bigbtn\" id=\"btnGuideDone\">\u2713 &nbsp;GOT IT \u2014 CLOSE GUIDE</button>\n      <p style=\"text-align:center;font-size:13px;color:#8fa896;margin:12px 0 0;\">v1.0</p>\n    </div>\n  </div>\n\n  <div class=\"overlay hidden\" id=\"overOverlay\">\n    <div class=\"card\" id=\"overCard\">\n      <h1 id=\"overTitle\">YOU <em>FELL</em></h1>\n      <p id=\"overText\"></p>\n      <div class=\"grid\">\n        <div>\ud83e\udddf Total infected: <b id=\"finalInf\">0</b></div>\n        <div>\u2623 Biomass earned: <b id=\"finalBio\">0</b></div>\n        <div>\ud83d\udc79 Brutals made: <b id=\"finalBrutal\">0</b></div>\n        <div>\u23f1 Time survived: <b id=\"finalTime\">0:00</b></div>\n      </div>\n      <button class=\"bigbtn\" id=\"btnRestart\">\u21bb &nbsp;PLAY AGAIN</button>\n    </div>\n  </div>\n</div>\n";
+  var CITY_CSS = "  :host{\n    --bg:#0b0f0c; --panel:rgba(10,16,12,.86); --line:rgba(140,255,170,.28);\n    --green:#57e389; --red:#ff5a4e; --amber:#ffc857;\n    --text:#eef7f0;\n  }\n  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}\n  :host{display:block;position:fixed;inset:0;margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);\n    font-family:\"Segoe UI\",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;\n    touch-action:none; overscroll-behavior:none; user-select:none; -webkit-user-select:none;}\n  #wrap{position:fixed;inset:0;}\n  #gl{position:absolute;inset:0;}\n  #gl canvas{display:block;width:100%;height:100%;}\n  #demoFade{position:absolute;inset:0;background:#0b0f0c;opacity:0;pointer-events:none;z-index:3;}\n  #errBox{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:50;display:none;\n    background:#3a0f0c;border:1px solid #ff5a4e;color:#ffe1de;padding:10px 14px;border-radius:8px;\n    font-size:14px;max-width:90vw;text-align:center;}\n\n  #hud{position:absolute;top:0;left:0;right:0;padding:10px 178px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5;}\n  .bars{display:flex;flex-direction:column;gap:6px;width:236px;min-width:200px;flex:0 0 auto;}\n  .bar-row{display:flex;align-items:center;gap:6px;}\n  .bar-label{font-size:12px;font-weight:800;letter-spacing:.08em;width:78px;text-shadow:0 1px 3px #000;}\n  .bar-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid var(--line);border-radius:4px;overflow:hidden;}\n  .bar-fill{height:100%;transition:width .25s ease;}\n  #lifeFill{background:linear-gradient(90deg,#c62f24,#ff6a55);width:100%;}\n  #bioFill{background:linear-gradient(90deg,#1f9d55,#7dff9e);width:0%;}\n  .bar-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap;}\n  #stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;}\n  .chip{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap;}\n  .chip span{color:var(--green);}\n  #hudBtns{display:flex;gap:8px;pointer-events:auto;}\n  .hbtn{min-width:44px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);\n    background:var(--panel);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;}\n  .hbtn:active{transform:scale(.96);}\n  #minimapWrap{position:absolute;top:10px;right:12px;z-index:6;pointer-events:none;background:rgba(36,54,42,0.40);border:1px solid rgba(125,255,158,0.42);border-radius:8px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,0.35);}\n  .chip.threat span{color:var(--amber);}\n  .chip.threat[data-lvl=\"0\"] span{color:var(--green);}\n  .chip.threat[data-lvl=\"1\"] span{color:#9fc2ff;}\n  .chip.threat[data-lvl=\"2\"] span{color:var(--amber);}\n  .chip.threat[data-lvl=\"3\"] span{color:#ff9f43;}\n  .chip.threat[data-lvl=\"4\"] span{color:var(--red);}\n\n  #controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;\n    padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none;}\n  #joyBase{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;\n    background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);}\n  #joyBase::before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6);}\n  #joyKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;\n    background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);\n    transform:translate(-50%,-50%);box-shadow:0 4px 10px rgba(0,0,0,.5);}\n  #cluster{pointer-events:none;position:relative;width:232px;height:226px;}\n  .abtn{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);\n    color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;\n    text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);}\n  .abtn:active{transform:scale(.94);}\n  .abtn .cost{font-size:10.5px;font-weight:800;}\n  .abtn small{font-size:9px;font-weight:700;letter-spacing:.04em;opacity:.9;}\n  #btnInfect{right:4px;bottom:4px;width:92px;height:92px;font-size:15px;\n    background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0;}\n  #btnGrenade{right:61px;bottom:168px;width:54px;height:54px;font-size:9px;\n    background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b;}\n  #btnGrenade .cost{font-size:8.5px;margin-top:2px;color:#d9ffb8;}\n  #btnGrenade.on-cd,#btnGrenade.no-bio{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.25);}\n  .mut{width:56px;height:56px;font-size:9px;}\n  /* Four mutation bubbles wrap in a tight ~102px arc hugging INFECT; GRENADE sits outside the arc between BRUTE and MUTATOR, near the top of the cluster */\n  #btnBrutal{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12);}\n  #btnMutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c);}\n  #btnRunner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12);}\n  #btnInfector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c);}\n  .mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2);}\n  .mut.locked .cost{color:#ffb3ab;}\n  .mut.ready{border-color:var(--green);box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55);animation:pulse 1.1s infinite;}\n  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}\n\n  .overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;\n    background:rgba(4,8,5,.55);padding:16px;overflow:auto;}\n  .card{background:#101a12;border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;\n    padding:22px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.65);margin:auto;}\n  .card h1{margin:0 0 4px;font-size:30px;}\n  .card h1 em{font-style:normal;color:var(--green);}\n  .card p{font-size:16px;line-height:1.55;color:#d7e6da;margin:8px 0;}\n  .card .rule{background:rgba(87,227,137,.1);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:15px;}\n  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0;font-size:15px;line-height:1.5;}\n  .grid b{color:var(--green);}\n  .bigbtn{display:block;width:100%;min-height:54px;margin-top:14px;border:none;border-radius:10px;cursor:pointer;\n    background:linear-gradient(180deg,#2fbf71,#1c7a44);color:#fff;font-size:19px;font-weight:800;}\n  .bigbtn:active{transform:scale(.98);}\n  /* Clean start screen */\n  #startOverlay{background:rgba(4,8,5,.24);}\n  .card.start-card{max-width:520px;text-align:center;padding:32px 28px 26px;background:rgba(16,26,18,.74);text-shadow:0 1px 4px rgba(0,0,0,.85);}\n  .card.start-card h1{font-size:34px;line-height:1.05;letter-spacing:.01em;}\n  .start-tagline{font-size:18px !important;line-height:1.5 !important;color:#eef7f0 !important;margin:14px auto 4px !important;max-width:38ch;}\n  .start-sub{font-size:15px !important;color:#b9cec0 !important;margin:6px auto 6px !important;max-width:42ch;}\n  .guidebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:10px;\n    border-radius:10px;cursor:pointer;background:rgba(14,24,17,.62);border:1px solid var(--line);\n    color:var(--text);font-size:17px;font-weight:800;}\n  .guidebtn:active{transform:scale(.98);}\n  .guidebtn:hover{background:rgba(87,227,137,.18);}\n  .start-hint{font-size:13px;color:#b2cbb9;margin:14px 0 0;}\n  /* Guide overlay */\n  #guideOverlay{z-index:30;background:rgba(4,8,5,.72);}\n  .card.guide-card{max-width:680px;max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;}\n  .guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px;}\n  .guide-head h1{font-size:26px;margin:0;}\n  .guide-close{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:8px;border:1px solid var(--line);\n    background:rgba(255,255,255,.06);color:var(--text);font-size:20px;font-weight:800;cursor:pointer;line-height:1;}\n  .guide-close:active{transform:scale(.96);}\n  .guide-card h2{font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin:20px 0 6px;}\n  .guide-card h2:first-of-type{margin-top:12px;}\n  .guide-card .rule{margin:8px 0;}\n  .kbd{background:#1d2b20;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 6px;font-weight:700;font-size:13px;}\n  #overCard h1 em{color:var(--red);}\n  .hidden{display:none !important;}\n  @media (max-width:640px){\n    .grid{grid-template-columns:1fr;}\n    #hud{flex-wrap:wrap;gap:5px;padding:8px 136px 8px 8px;}\n    .bars{flex:1 1 100%;width:100%;max-width:236px;min-width:0;gap:4px;}\n    #stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px;}\n    .chip{padding:4px 6px;font-size:11px;}\n    .hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px;}\n    #hudBtns{gap:4px;width:100%;justify-content:flex-start;}\n    .bar-label{width:72px;font-size:11px;white-space:nowrap;} .bar-num{min-width:50px;font-size:11px;text-align:right;white-space:nowrap;}\n    #minimapWrap{top:8px;right:8px;padding:4px;}\n    #minimapCanvas{width:112px !important;height:80px !important;}\n    #minimapLegend{font-size:8px !important;gap:3px;}\n    #cluster{width:232px;height:226px;transform:scale(.84);transform-origin:bottom right;}\n    #joyBase{width:118px;height:118px;}\n    .card h1{font-size:25px;}\n  }\n  @media (prefers-reduced-motion:reduce){ .mut.ready{animation:none;} }\n  #dmgDirWrap{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden;opacity:0;}\n  #dmgDirArrow{position:absolute;left:50%;top:50%;width:150px;height:68px;margin-left:-75px;margin-top:-34px;\n    border-radius:50%;background:radial-gradient(ellipse at 50% 15%, rgba(255,58,46,.88) 0%, rgba(255,48,36,.42) 48%, rgba(255,40,30,0) 74%);\n    box-shadow:0 -10px 26px rgba(255,54,42,.55);transform-origin:50% 50%;}\n  .mut.denied{animation:denyShake .32s ease;border-color:#ff5a4e !important;box-shadow:0 0 12px rgba(255,90,78,.65) !important;}\n  @keyframes denyShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}\n";
+  var CITY_HTML = "<div id=\"wrap\">\n  <div id=\"gl\" aria-label=\"3D city battlefield\"></div>\n  <div id=\"demoFade\" aria-hidden=\"true\"></div>\n  <div id=\"dmgDirWrap\" aria-hidden=\"true\"><div id=\"dmgDirArrow\"></div></div>\n  <div id=\"errBox\" role=\"alert\"></div>\n\n  <div id=\"hud\">\n    <div class=\"bars\">\n      <div class=\"bar-row\"><div class=\"bar-label\">\u2764 LIFE</div><div class=\"bar-track\"><div class=\"bar-fill\" id=\"lifeFill\"></div></div><div class=\"bar-num\" id=\"lifeNum\">100%</div></div>\n      <div class=\"bar-row\"><div class=\"bar-label\">\u2623 BIOMASS</div><div class=\"bar-track\"><div class=\"bar-fill\" id=\"bioFill\"></div></div><div class=\"bar-num\" id=\"bioNum\">0 / 100</div></div>\n    </div>\n    <div id=\"stats\">\n      <div class=\"chip threat\" id=\"threatChip\" data-lvl=\"0\">Threat <span id=\"threatNum\">Calm</span></div>\n      <div class=\"chip\">Humans <span id=\"humansNum\">150</span></div>\n      <div class=\"chip\">Infected <span id=\"infNum\">0</span></div>\n      <div id=\"hudBtns\">\n        <button class=\"hbtn\" id=\"btnGuideHud\" aria-label=\"Open guide\">\ud83d\udcd6 Guide</button>\n        <button class=\"hbtn\" id=\"btnView\" aria-label=\"Toggle camera view\">\ud83c\udfa5 1st Person</button>\n        <button class=\"hbtn\" id=\"btnSound\" aria-label=\"Toggle sound\">\ud83d\udd0a</button>\n        <button class=\"hbtn\" id=\"btnPause\">\u23f8 Pause</button>\n      </div>\n    </div>\n  </div>\n\n  <div id=\"minimapWrap\">\n    <canvas id=\"minimapCanvas\" width=\"140\" height=\"100\" style=\"display:block; border-radius:4px;\"></canvas>\n    <div id=\"minimapLegend\" style=\"display:flex; justify-content:space-between; font-size:9px; color:#eef7f0; margin-top:4px; font-weight:800; text-shadow:0 1px 2px rgba(0,0,0,0.95);\">\n      <span style=\"color:#ffd166\">\u25cf Civ</span>\n      <span style=\"color:#60a5fa\">\u25cf Pol</span>\n      <span style=\"color:#c084fc\">\u25cf SWAT</span>\n      <span style=\"color:#86efac\">\u25cf Mil</span>\n      <span style=\"color:#39ff14\">\u25cf Zom</span>\n    </div>\n  </div>\n\n  <div id=\"controls\">\n    <div id=\"joyBase\"><div id=\"joyKnob\"></div></div>\n    <div id=\"cluster\">\n      <button class=\"abtn mut locked\" id=\"btnBrutal\">BRUTE<span class=\"cost\">60</span></button>\n      <button class=\"abtn mut locked\" id=\"btnMutator\">MUTATOR<span class=\"cost\">50</span></button>\n      <button class=\"abtn mut locked\" id=\"btnRunner\">RUNNER<span class=\"cost\">40</span></button>\n      <button class=\"abtn mut locked\" id=\"btnInfector\">INFECTOR<span class=\"cost\">20</span></button>\n      <button class=\"abtn\" id=\"btnGrenade\">GRENADE<span class=\"cost\" id=\"grenadeCdTxt\">READY</span></button>\n      <button class=\"abtn\" id=\"btnInfect\">INFECT</button>\n    </div>\n  </div>\n\n  <div class=\"overlay\" id=\"startOverlay\">\n    <div class=\"card start-card\">\n      <h1>Patient Zero: <em>Biohazard</em></h1>\n      <p class=\"start-tagline\">It starts as a completely normal day in the city \u2014 until you infect your first person.</p>\n      <p class=\"start-sub\">Build your horde, earn Biomass, mutate your zombies, and take the district.</p>\n      <button class=\"bigbtn\" id=\"btnStart\">\u25b6 &nbsp;START \u2014 A NORMAL DAY IN THE CITY</button>\n      <button class=\"guidebtn\" id=\"btnGuide\" aria-label=\"Open the guide\">\ud83d\udcd6 &nbsp;GUIDE \u2014 HOW TO PLAY</button>\n      <p class=\"start-hint\">New here? Open the Guide first \u2014 controls, Biomass and mutations are all in there.</p>\n      <p class=\"start-hint\" style=\"margin-top:6px;opacity:.75;\">v1.0</p>\n    </div>\n  </div>\n\n  <div class=\"overlay hidden\" id=\"guideOverlay\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"guideTitle\">\n    <div class=\"card guide-card\">\n      <div class=\"guide-head\">\n        <h1 id=\"guideTitle\">\ud83d\udcd6 <em style=\"font-style:normal;color:var(--green)\">GUIDE</em></h1>\n        <button class=\"guide-close\" id=\"btnGuideClose\" aria-label=\"Close guide\">\u2715</button>\n      </div>\n      <p>Everything you need to know \u2014 how the outbreak starts, the controls, Biomass, and mutations.</p>\n\n      <h2>How it starts</h2>\n      <p><b>It starts as a completely normal day.</b> The sun is out, civilians are walking the streets and sidewalks, cars are driving by, and a few officers are on relaxed patrol. You are just walking along like everyone else \u2014 nobody knows what you are. Walk around as long as you like: nothing attacks you, and nobody runs from you.</p>\n      <p class=\"rule\"><b>Then you infect your first person.</b> The moment you do, everyone who sees it <b>freaks out</b> \u2014 civilians scream, throw their arms up and run, panic spreads from person to person down the street, and only then do police turn hostile and the outbreak escalation begin. Infect <b>civilians first</b> (+2 Biomass each) to build your horde.</p>\n      <p class=\"rule\"><b>You only control the main character.</b> Your zombies are never controlled directly \u2014 infect people, mutate them, and they fan out in a pack as your autonomous army. <b>Every zombie infects on contact and never attacks or kills humans</b> \u2014 even a Standard Zombie turns anyone it touches straight into another Standard Zombie (and a quick green Biomass burst marks every turn).</p>\n      <p>As your horde grows, the people already in the city change role to fight you \u2014 citizens become police, then police become soldiers (see Escalation below). Nobody new ever arrives on foot. Keep your Life bar alive and take the district.</p>\n\n      <h2>Controls</h2>\n      <div class=\"grid\">\n        <div>\ud83d\udeb6 <b>Move</b> \u2014 left joystick (or <span class=\"kbd\">W A S D</span>) \u2014 camera follows you</div>\n        <div>\ud83c\udfa5 <b>Camera</b> \u2014 tap the <b>\ud83c\udfa5 button</b> (or <span class=\"kbd\">V</span>) to switch between <b>3rd Person</b> follow view and <b>1st Person</b> through your character's eyes \u2014 same controls in both</div>\n        <div>\ud83e\udda0 <b>Infect</b> \u2014 big green button (or <span class=\"kbd\">Space</span>) next to a human \u2014 or next to a <b>moving car</b> to turn its driver (see below)</div>\n        <div>\ud83d\udca3 <b>Grenade</b> \u2014 green bubble (or <span class=\"kbd\">G</span>) \u2014 spends <b>5 Biomass</b> (4s cooldown) to throw a Biomass grenade ahead that bursts and leaves a lingering <b>toxic gas cloud</b> infecting humans and drivers inside it</div>\n      </div>\n\n      <h2>Biomass</h2>\n      <p>Your meter holds up to <b>100</b>. What an infection pays depends on <b>who lands it</b> \u2014 you and your evolved classes (Infector, Runner, Brute) earn the full rate; a regular Standard Zombie earns less:</p>\n      <div class=\"grid\">\n        <div>\ud83e\uddcd Civilian <b>+2</b> Biomass \u00b7 <b>+1</b> from a Standard Zombie</div>\n        <div>\ud83d\udc6e Police <b>+4</b> Biomass \u00b7 <b>+3</b> from a Standard Zombie</div>\n        <div>\ud83d\ude94 SWAT <b>+5</b> Biomass \u00b7 <b>+4</b> from a Standard Zombie</div>\n        <div>\ud83e\ude96 Military <b>+6</b> Biomass \u00b7 <b>+5</b> from a Standard Zombie</div>\n        <div>\ud83d\udd12 Mutation bubbles stay <b>locked</b> until you can afford them, then light up green</div>\n      </div>\n\n      <h2>Mutations</h2>\n      <div class=\"grid\">\n        <div>\ud83e\udda0 <b>Infector \u2014 20 \u00b7 30 health</b> stands upright like the person it was \u2014 long claws, glowing Biomass sacs on its back and shoulders, exposed ribs and spine spurs (no tongue, no tail). Mutating Infector automatically launches arcing <b>Biomass grenades</b> at the nearest group of humans every few seconds, and its touch <b>infects</b> anyone it reaches \u2014 every human caught inside a grenade's detonation ring or lingering <b>toxic gas cloud</b> turns into a zombie</div>\n        <div>\ud83c\udfc3 <b>Runner \u2014 40 \u00b7 THE STRIDER \u00b7 30 health</b> the tall distance-runner form: mottled cracked skin webbed with glowing Biomass veins, raw muscle showing through torn patches, bone spikes at the shoulders, elbows, knees and heels, flat grip feet, and glowing lung sacs down its back. Its advantage is <b>TIRELESS CHASE</b> \u2014 the longer it stays locked onto one target, the faster it gets (watch the sacs flare), until nobody can outrun it. It still leaps at targets up close \u2014 and anyone it catches is <b>infected and turned</b>, never killed</div>\n        <div>\ud83d\udc79 <b>Brutal \u2014 60 \u00b7 60 health</b> huge <b style=\"color:#ff8a7a\">red</b> tank \u2014 pulsing green Biomass veins, one oversized claw arm, a spiked shoulder growth, back spikes, exposed ribs and overgrowth, heavy feet that crack the ground (all grown \u2014 no armor plates). It never jumps: it throws <b>both fists overhead</b> and slams them down. It actively hunts and slams <b>all vehicles</b> (civilian cars, squad cars, SWAT vans, jeeps and roadblocks) \u2014 <b>three slams destroy any vehicle</b> in a fiery <b>explosion</b>, leaving a <b>burning, smoking wreck</b> that blocks the road and panics nearby civilians; its burst ring damages civilians first before turning them, and deals heavy lethal damage to armed police, SWAT and military</div>\n      </div>\n\n      <h2>Turning drivers \u2014 and whole crews</h2>\n      <p class=\"rule\">\ud83d\ude97 <b>Drivers can be turned too.</b> Walk up to a car that's still <b>driving</b> and press <b>INFECT</b>: the car brakes to a stop at the curb, the driver climbs out <b>already turned</b> \u2014 a new zombie for your horde \u2014 and immediately starts chasing people down. An <b>Infector's Biomass grenade</b> does the same thing: if the detonation catches a moving car, its driver comes out turned. A turned driver pays out as a civilian infection. (Parked cars and cars whose drivers already fled have nobody inside to turn.)</p>\n      <p class=\"rule\">\ud83d\ude93 <b>Response vehicles carry crews \u2014 and crews can be turned.</b> Press <b>INFECT</b> beside a <b>squad car</b>, a <b>SWAT van</b> or a <b>military jeep</b>, or land an Infector's <b>Biomass grenade</b> on one, and it stops dead where it stands: a squad car puts out <b>TWO officers</b>, a jeep puts out its <b>driver AND gunner</b>, and a SWAT van turns its <b>driver plus any SWAT officers still inside</b> \u2014 every one a new zombie for your horde, paying the full rate for their kind.</p>\n\n      <h2>HUD counters &amp; threat</h2>\n      <p class=\"rule\"><b>Humans</b> is a true count of every living person in the city \u2014 people on foot, drivers still in their cars, and the crews inside squad cars, SWAT vans and jeeps. It starts at exactly <b>150</b> and counts <b>down</b> by one for every person infected, including a turned driver or a turned crew \u2014 when crews deploy on foot or climb out turned, each person is counted exactly once, never twice. Nobody is ever replaced or added: once someone is turned they are gone for good, and role conversions (below) do not change the count. <b>Infected</b> starts at <b>0</b> and counts <b>up</b> with every infection. <b>Threat</b> is the small indicator next to them: <b>Calm \u2192 Moderate \u2192 High \u2192 Moderately High \u2192 Severe</b>, rising as your infected count grows.</p>\n\n      <h2>Escalation \u2014 how the city answers</h2>\n      <p>The more people you infect, the harder the city pushes back. Watch the <b>Threat</b> indicator at the top of the screen \u2014 it rises through Moderate, High, Moderately High and Severe as your infected count grows. Nobody new spawns at any stage: people already in the city convert to stronger roles where they stand:</p>\n      <div class=\"grid\">\n        <div>\ud83d\ude31 <b>Panic (first infection)</b> \u2014 civilians scream and scatter, drivers floor it or abandon their cars, and police turn hostile. Tip: keep infecting <b>civilians first</b> to build Biomass and numbers</div>\n        <div>\ud83d\ude10 <b>Moderate (10 infected)</b> \u2014 up to <b>6 civilians convert to police officers</b> where they stand and start fighting back (foot police shoot at you and your zombies)</div>\n        <div>\ud83d\ude94 <b>High (20 infected)</b> \u2014 up to <b>4 more civilians convert to police</b> and up to <b>3 civilians convert to SWAT</b>, plus <b>+2 squad cars</b> (putting 2 officers on foot) and <b>+2 armoured SWAT vans</b> converted from traffic (each stops, opens its rear doors and deploys up to <b>4 SWAT officers</b>)</div>\n        <div>\ud83e\ude96 <b>Moderately High (30 infected)</b> \u2014 SWAT converts up to <b>4 civilians + 2 police</b> and military converts up to <b>6 civilians + 5 police</b>, plus <b>+4 military jeeps</b> converted from traffic (each with a rotating gunner firing mounted <b>machine gun</b> bursts at you <b>and</b> your zombies) and <b>+1 SWAT van</b></div>\n        <div>\ud83d\udea8 <b>Severe (40 infected)</b> \u2014 <b>65% of remaining on-foot people (civilians and police officers) convert to military soldiers</b> (SWAT stay SWAT and are not converted), <b>65% of remaining vehicles</b> \u2014 parked and moving alike \u2014 become hunting military jeeps, and <b>roadblocks</b> go up across key intersections (crews hold position beside parked SWAT vans and jeeps \u2014 route around or smash through)</div>\n      </div>\n      <p class=\"rule\"><b>Fixed population \u2014 exactly 150 humans.</b> The city starts with exactly <b>150 humans</b> and <b>no one new ever spawns</b>. Escalation is conversions only: the same people change role as Threat rises. <b>Winning:</b> when the <b>Humans counter reaches zero</b> \u2014 every person turned or gone \u2014 the district is yours. If your Life bar empties, the horde scatters \u2014 stay behind your army and let it do the fighting.</p>\n\n      <h2>The living city</h2>\n      <div class=\"grid\">\n        <div>\ud83d\udeb6 <b>Sidewalks &amp; crosswalks</b> \u2014 civilians stroll the sidewalks, wait at corners for the walk signal, and cross the street on the crosswalks</div>\n        <div>\ud83d\udea6 <b>Traffic lights</b> \u2014 lights cycle red \u00b7 yellow \u00b7 green at the main intersections, and the walk signals follow them</div>\n        <div>\ud83d\ude97 <b>Real traffic</b> \u2014 cars drive on the right, stop at red lights, stop signs and Severe roadblocks, queue behind each other with their brake lights on, and blink an indicator before they turn</div>\n        <div>\ud83c\udf33 <b>Street life</b> \u2014 parked cars at the curb, trees, benches, street lamps and lit storefront signs (cafe, bakery, pharmacy\u2026)</div>\n        <div>\ud83c\udfde\ufe0f <b>Elmwood Park</b> \u2014 a real park with grass, crossing paths, a pond, a fountain, a playground, benches and flower beds \u2014 and people strolling through it</div>\n      </div>\n      <p class=\"rule\"><b>Then it all breaks down.</b> The moment the outbreak starts, drivers panic \u2014 some floor it and run the lights, others abandon their cars at the curb with the hazards blinking \u2014 and pedestrians scatter off the sidewalks screaming.</p>\n\n      <h2>Combat numbers</h2>\n      <div class=\"grid\">\n        <div>\ud83d\udd2b <b>Police handgun \u2014 single shot (every 0.50s), 3 damage</b> per hit</div>\n        <div>\ud83d\udd2b <b>SWAT submachine gun \u2014 rapid 5-round bursts, 4 damage</b> per bullet that hits</div>\n        <div>\ud83d\udd2b <b>Military foot rifle \u2014 sustained 6-round automatic bursts, 5 damage</b> per bullet that hits</div>\n        <div>\ud83d\udd25 <b>Jeep mounted machine gun \u2014 rotating gunner sprays ~10-round bursts, 6 damage</b> per bullet at you or your zombies</div>\n        <div>\ud83e\udddf <b>Standard Zombie \u2014 20 health</b> (7 police hits, 5 SWAT bullets, 4 rifle bullets, or 4 MG bullets to drop one)</div>\n        <div>\ud83e\udda0 <b>Infector \u2014 30 health</b> \u00b7 \ud83c\udfc3 <b>Runner \u2014 30 health</b> \u00b7 \ud83d\udc79 <b>Brute \u2014 60 health</b></div>\n        <div>\ud83e\udda0 <b>All zombies infect, never kill</b> \u2014 Standard Zombies, Infectors, Runners and Brutes all infect humans on contact (each turn triggers a brief green Biomass burst)</div>\n        <div>\ud83d\udca5 <b>Brute vs vehicles</b> \u2014 exactly <b>three</b> slams destroy a squad car, SWAT van, jeep or roadblock with an <b>explosion</b>, leaving a persistent <b>burning, smoking wreck</b> obstacle</div>\n      </div>\n\n      <h2>Good to know</h2>\n      <p class=\"rule\"><b>Buildings fade automatically.</b> Walk behind or right in front of a building and it turns see-through, and a green beacon shows above your character \u2014 so you can always tell where you are.</p>\n\n      <button class=\"bigbtn\" id=\"btnGuideDone\">\u2713 &nbsp;GOT IT \u2014 CLOSE GUIDE</button>\n      <p style=\"text-align:center;font-size:13px;color:#8fa896;margin:12px 0 0;\">v1.0</p>\n    </div>\n  </div>\n\n  <div class=\"overlay hidden\" id=\"overOverlay\">\n    <div class=\"card\" id=\"overCard\">\n      <h1 id=\"overTitle\">YOU <em>FELL</em></h1>\n      <p id=\"overText\"></p>\n      <div class=\"grid\">\n        <div>\ud83e\udddf Total infected: <b id=\"finalInf\">0</b></div>\n        <div>\u2623 Biomass earned: <b id=\"finalBio\">0</b></div>\n        <div>\ud83d\udc79 Brutals made: <b id=\"finalBrutal\">0</b></div>\n        <div>\u23f1 Time survived: <b id=\"finalTime\">0:00</b></div>\n      </div>\n      <button class=\"bigbtn\" id=\"btnRestart\">\u21bb &nbsp;PLAY AGAIN</button>\n    </div>\n  </div>\n</div>\n";
 
   // ---- Verbatim City runtime (only the env bindings above it are new) ----
   function cityRuntime(env) {
@@ -421,45 +427,343 @@ function resolveCharVehicleOverlaps(){
     }
   }
 }
+var EDGE_BOUND = 28; /* Zone 2 uniform map-edge bound */
 function clampWorldBounds(e, r){
-  var nx = Math.max(r, Math.min(WORLD.w - r, e.x));
-  var ny = Math.max(r, Math.min(WORLD.h - r, e.y));
+  var bPad = Math.max(r, EDGE_BOUND + r);
+  var nx = Math.max(bPad, Math.min(WORLD.w - bPad, e.x));
+  var ny = Math.max(bPad, Math.min(WORLD.h - bPad, e.y));
   if (nx !== e.x || ny !== e.y){
     e.x = nx; e.y = ny;
     clampWorld(e, r, !!(e && e.isVeh));
   }
 }
 function clampWorld(e, r, skipVehicles){
-  for (var iter = 0; iter < 4; iter++){
-    e.x = Math.max(r, Math.min(WORLD.w - r, e.x));
-    e.y = Math.max(r, Math.min(WORLD.h - r, e.y));
+  var bPad = Math.max(r, EDGE_BOUND + r);
+  for (var iter = 0; iter < 5; iter++){
+    e.x = Math.max(bPad, Math.min(WORLD.w - bPad, e.x));
+    e.y = Math.max(bPad, Math.min(WORLD.h - bPad, e.y));
     var c = collide(e.x, e.y, r, skipVehicles);
     if (!c) break;
     e.x = c.x; e.y = c.y;
   }
-  e.x = Math.max(r, Math.min(WORLD.w - r, e.x));
-  e.y = Math.max(r, Math.min(WORLD.h - r, e.y));
+  e.x = Math.max(bPad, Math.min(WORLD.w - bPad, e.x));
+  e.y = Math.max(bPad, Math.min(WORLD.h - bPad, e.y));
 }
 function moveWithSlide(e, nx, ny){
   var r = e.r;
   var skipVeh = !!(e && e.isVeh);
-  var cx = Math.max(r, Math.min(WORLD.w - r, nx));
-  var cy = Math.max(r, Math.min(WORLD.h - r, ny));
+  var bPad = Math.max(r, EDGE_BOUND + r);
+  var cx = Math.max(bPad, Math.min(WORLD.w - bPad, nx));
+  var cy = Math.max(bPad, Math.min(WORLD.h - bPad, ny));
   var hit = collide(cx, cy, r, skipVeh);
   if (!hit){ e.x = cx; e.y = cy; return; }
-  if (e.y >= r && e.y <= WORLD.h - r && !collide(cx, e.y, r, skipVeh)){ e.x = cx; return; }
-  if (e.x >= r && e.x <= WORLD.w - r && !collide(e.x, cy, r, skipVeh)){ e.y = cy; return; }
-  if (hit){
-    var hx = Math.max(r, Math.min(WORLD.w - r, hit.x));
-    var hy = Math.max(r, Math.min(WORLD.h - r, hit.y));
-    if (!collide(hx, hy, r, skipVeh)){ e.x = hx; e.y = hy; return; }
+  var hpx = hit.x, hpy = hit.y;
+  /* Tangential sliding along collision normal: glides smoothly around poles, stop signs, grills, and vehicles */
+  var nrmX = hpx - cx, nrmY = hpy - cy;
+  var nrmL = Math.sqrt(nrmX * nrmX + nrmY * nrmY);
+  var ddx = cx - e.x, ddy = cy - e.y;
+  var stepLen = Math.sqrt(ddx * ddx + ddy * ddy);
+  if (nrmL > 1e-4 && stepLen > 1e-4){
+    nrmX /= nrmL; nrmY /= nrmL;
+    var dot = ddx * nrmX + ddy * nrmY;
+    if (dot < 0){
+      var sx = Math.max(bPad, Math.min(WORLD.w - bPad, e.x + ddx - dot * nrmX + nrmX * 0.08));
+      var sy = Math.max(bPad, Math.min(WORLD.h - bPad, e.y + ddy - dot * nrmY + nrmY * 0.08));
+      var h2 = collide(sx, sy, r, skipVeh);
+      if (!h2){ e.x = sx; e.y = sy; return; }
+      var h2x = Math.max(bPad, Math.min(WORLD.w - bPad, h2.x));
+      var h2y = Math.max(bPad, Math.min(WORLD.h - bPad, h2.y));
+      if (!collide(h2x, h2y, r, skipVeh) && Math.hypot(h2x - e.x, h2y - e.y) <= stepLen * 1.65 + 4){
+        e.x = h2x; e.y = h2y; return;
+      }
+    }
   }
-  if (e.x < r || e.x > WORLD.w - r || e.y < r || e.y > WORLD.h - r || collide(e.x, e.y, r, skipVeh)){
+  if (e.y >= bPad && e.y <= WORLD.h - bPad && !collide(cx, e.y, r, skipVeh)){ e.x = cx; return; }
+  if (e.x >= bPad && e.x <= WORLD.w - bPad && !collide(e.x, cy, r, skipVeh)){ e.y = cy; return; }
+  var hx = Math.max(bPad, Math.min(WORLD.w - bPad, hpx));
+  var hy = Math.max(bPad, Math.min(WORLD.h - bPad, hpy));
+  if (!collide(hx, hy, r, skipVeh) && Math.hypot(hx - e.x, hy - e.y) <= stepLen * 2 + 8){
+    e.x = hx; e.y = hy; return;
+  }
+  if (e.x < bPad || e.x > WORLD.w - bPad || e.y < bPad || e.y > WORLD.h - bPad || collide(e.x, e.y, r, skipVeh)){
     clampWorld(e, r, skipVeh);
   }
 }
 function dist(a, b){ var dx = a.x-b.x, dy = a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
 function dist2(a, b){ var dx = a.x-b.x, dy = a.y-b.y; return dx*dx+dy*dy; }
+
+/* [JOHNNY FIVE] Zone 2 uniform features port (Aaron approved 2026-12-16).
+   Provenance: Studio Zone 2 export snapshot Dec 13, 2026 8:14:55 PM
+   (Zone 2 v1.7, index.html sha256
+   6d23860417d13696caff54f090ec94e16ee3d477e8e6d7c9a2a846042fc06d3a).
+   Verbatim from that export unless marked ADAPTED for City:
+   _segHitsBox2D, hasBuildingLOS, flashMutDenied, attachMutateHighlight,
+   _trafficBlockedAhead. ADAPTED: _isCityRoadPosClosed (City's only closed
+   segment is x=1500 through Willow Park, y 600-1020), _relocateTrafficCar
+   and _nudgePedOutOfCar (same logic, City closed-segment/ped model),
+   buildCityBoundary (Zone 2 visible-boundary principle; City look is
+   concrete barriers + yellow bollards, NOT residential hedge/fence).
+   Applied reproducibly by tools/extract-city.py. No toast/popups. */
+
+/* verbatim Zone 2 v1.7: _segHitsBox2D sha256 fcb1524ec518ca0242f23b4e41ddb6094e604cde9f67aee85f816d5551b515e2 */
+function _segHitsBox2D(x1, y1, x2, y2, minX, maxX, minY, maxY){
+  var dx = x2 - x1, dy = y2 - y1, tmin = 0, tmax = 1, t1, t2, tmp;
+  if (Math.abs(dx) < 1e-6){ if (x1 < minX || x1 > maxX) return false; }
+  else {
+    t1 = (minX - x1) / dx; t2 = (maxX - x1) / dx;
+    if (t1 > t2){ tmp = t1; t1 = t2; t2 = tmp; }
+    tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+    if (tmin > tmax) return false;
+  }
+  if (Math.abs(dy) < 1e-6){ if (y1 < minY || y1 > maxY) return false; }
+  else {
+    t1 = (minY - y1) / dy; t2 = (maxY - y1) / dy;
+    if (t1 > t2){ tmp = t1; t1 = t2; t2 = tmp; }
+    tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+    if (tmin > tmax) return false;
+  }
+  return tmin <= tmax && tmax >= 0 && tmin <= 1;
+}
+
+/* verbatim Zone 2 v1.7: hasBuildingLOS sha256 8b3bb4a0ddf93dc13f7b3d4d24d670ab650971ffac94af862a8c7cd34580e336 */
+function hasBuildingLOS(x1, y1, x2, y2){
+  if (!buildings || !buildings.length) return true;
+  if (_bGrid && _bGridCols > 0 && _bGridRows > 0){
+    var minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+    var minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+    var gx0 = Math.max(0, Math.min(_bGridCols - 1, (minX / _bGridCell) | 0));
+    var gx1 = Math.max(0, Math.min(_bGridCols - 1, (maxX / _bGridCell) | 0));
+    var gy0 = Math.max(0, Math.min(_bGridRows - 1, (minY / _bGridCell) | 0));
+    var gy1 = Math.max(0, Math.min(_bGridRows - 1, (maxY / _bGridCell) | 0));
+    var stamp = ++_bQueryStamp;
+    for (var gy = gy0; gy <= gy1; gy++){
+      for (var gx = gx0; gx <= gx1; gx++){
+        var cell = _bGrid[gy * _bGridCols + gx];
+        if (!cell) continue;
+        for (var i = 0; i < cell.length; i++){
+          var b = cell[i];
+          if (b._losStamp === stamp) continue;
+          b._losStamp = stamp;
+          if (_segHitsBox2D(x1, y1, x2, y2, b.x, b.x + b.w, b.y, b.y + b.h)) return false;
+        }
+      }
+    }
+    return true;
+  }
+  for (var j = 0; j < buildings.length; j++){
+    var bj = buildings[j];
+    if (_segHitsBox2D(x1, y1, x2, y2, bj.x, bj.x + bj.w, bj.y, bj.y + bj.h)) return false;
+  }
+  return true;
+}
+
+/* verbatim Zone 2 v1.7: flashMutDenied sha256 435438339b5c13f3cf181cfebe7847ed169ce8a979453b451385595b158f3f82 */
+function flashMutDenied(cls){
+  var map = { infector: 'btnInfector', runner: 'btnRunner', mutator: 'btnMutator', brutal: 'btnBrutal' };
+  var el = document.getElementById(map[cls]);
+  if (!el) return;
+  el.classList.remove('denied');
+  void el.offsetWidth;
+  el.classList.add('denied');
+  clearTimeout(el._denyTimer);
+  el._denyTimer = setTimeout(function(){ el.classList.remove('denied'); }, 360);
+}
+
+/* verbatim Zone 2 v1.7: attachMutateHighlight sha256 c62ecb0f77e9a7306336aea43ec3589a62deeaffb414a1f97b5e5882cb8af232 */
+function attachMutateHighlight(z){
+  if (!z || !z.mesh) return;
+  if (!_mutRingGeo) _mutRingGeo = new THREE.RingGeometry(0.62, 0.96, 28);
+  var mat = new THREE.MeshBasicMaterial({ color: 0xe0aaff, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false });
+  var ring = new THREE.Mesh(_mutRingGeo, mat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.16;
+  ring.renderOrder = 6;
+  z.mesh.add(ring);
+  z.mutateHighlightRing = ring;
+  z.mutateHighlightMat = mat;
+  z.mutateHighlightT = 1.45;
+}
+
+/* verbatim Zone 2 v1.7: _trafficBlockedAhead sha256 5187c2a8ef5fac6befaaaa0892a92c81dcca8034da5002c7e346bcd4ea6706a4 */
+function _trafficBlockedAhead(c, cx, cy, ca, sa, lookFwd, latHalf){
+  var best = null, minGap = 1e9;
+  var chl = c.hl || 25.5, chw = (latHalf !== undefined ? latHalf : (c.hw || 12.5));
+  function checkBox(ox, oy, ohl, ohw, oca, osa, spd){
+    var dx = ox - cx, dy = oy - cy;
+    var fwd = dx * ca + dy * sa;
+    if (fwd <= 0 || fwd > chl + ohl + ohl + lookFwd) return;
+    var lat = Math.abs(-dx * sa + dy * ca);
+    var projFwd = Math.abs(ca * oca + sa * osa) * ohl + Math.abs(-ca * osa + sa * oca) * ohw;
+    var projLat = Math.abs(-sa * oca + ca * osa) * ohl + Math.abs(sa * osa + ca * oca) * ohw;
+    if (lat < chw + projLat + 3){
+      var gap = fwd - chl - projFwd;
+      if (gap > -18 && gap < lookFwd && gap < minGap){
+        minGap = gap;
+        best = { gap: gap, speed: spd || 0 };
+      }
+    }
+  }
+  if (S && S.traffic){
+    for (var oi = 0; oi < S.traffic.length; oi++){
+      var o = S.traffic[oi];
+      if (o === c) continue;
+      var oca = o._ca !== undefined ? o._ca : Math.cos(o.angle || 0);
+      var osa = o._sa !== undefined ? o._sa : Math.sin(o.angle || 0);
+      checkBox(o.x, o.y, o.hl || 25.5, o.hw || 12.5, oca, osa, o.speed || 0);
+    }
+  }
+  if (S && S.vehicles){
+    for (var vi = 0; vi < S.vehicles.length; vi++){
+      var v = S.vehicles[vi];
+      var vfa = v.moveDir !== undefined ? v.moveDir : (v.dir !== undefined ? v.dir : (v.angle || 0));
+      var vca = v._ca !== undefined ? v._ca : Math.cos(vfa);
+      var vsa = v._sa !== undefined ? v._sa : Math.sin(vfa);
+      checkBox(v.x, v.y, v.hl || 28, v.hw || 14, vca, vsa, v.speed || 0);
+    }
+  }
+  if (S && S.roadblocks){
+    for (var rbi = 0; rbi < S.roadblocks.length; rbi++){
+      var rb = S.roadblocks[rbi];
+      checkBox(rb.x, rb.y, rb.hw || 46, rb.hh || 24, 1, 0, 0);
+    }
+  }
+  if (S && S.wrecks){
+    for (var wki = 0; wki < S.wrecks.length; wki++){
+      var wk = S.wrecks[wki];
+      var wca = wk.ca !== undefined ? wk.ca : Math.cos(wk.angle || 0);
+      var wsa = wk.sa !== undefined ? wk.sa : Math.sin(wk.angle || 0);
+      checkBox(wk.x, wk.y, wk.hl || 28, wk.hw || 14, wca, wsa, 0);
+    }
+  }
+  return best;
+}
+
+/* ADAPTED for City: only closed segment is x=1500, y 600-1020 (Willow Park). */
+function _isCityRoadPosClosed(dir, roadIdx, pos){
+  return (dir === 1 || dir === 3) && ROAD_XS[roadIdx] === 1500 && pos > 600 && pos < 1020;
+}
+var _mutRingGeo = null;
+var _cityBoundaryBuilt = false;
+
+/* ADAPTED from Zone 2 _relocateTrafficCar (closed-segment check). */
+function _relocateTrafficCar(c){
+  for (var attempt = 0; attempt < 24; attempt++){
+    var ndir = Math.floor(Math.random() * 4);
+    var nrIdx = Math.floor(Math.random() * ((ndir === 0 || ndir === 2) ? ROAD_YS.length : ROAD_XS.length));
+    var lim = (ndir === 0 || ndir === 2) ? WORLD.w : WORLD.h;
+    var npos = 220 + Math.random() * (lim - 440);
+    if (_isCityRoadPosClosed(ndir, nrIdx, npos)) continue;
+    _turnTmpCar.dir = ndir; _turnTmpCar.roadIdx = nrIdx; _turnTmpCar.pos = npos; _turnTmpCar.pull = 0;
+    var pt = carLaneXY(_turnTmpCar);
+    var clear = !collide(pt.x, pt.y, (c.r || 26) + 12, true);
+    if (clear && S.player && !S.demo && Math.hypot(pt.x - S.player.x, pt.y - S.player.y) < 140) clear = false;
+    if (clear && S.traffic){
+      for (var ti = 0; ti < S.traffic.length; ti++){
+        var oc = S.traffic[ti];
+        if (oc !== c && Math.hypot(pt.x - oc.x, pt.y - oc.y) < 92){ clear = false; break; }
+      }
+    }
+    if (clear && S.vehicles){
+      for (var vi = 0; vi < S.vehicles.length; vi++){
+        var ov = S.vehicles[vi];
+        if (Math.hypot(pt.x - ov.x, pt.y - ov.y) < 92){ clear = false; break; }
+      }
+    }
+    if (clear){
+      c.dir = ndir; c.roadIdx = nrIdx; c.pos = npos; c.pull = 0;
+      c.turn = null; c.planKey = null; c.planDir = null; c.passedKey = null; c.clearedKey = null;
+      c.blockedT = 0; c._unstuckTried = false; c.speed = 32;
+      var nxy = carLaneXY(c); c.x = nxy.x; c.y = nxy.y;
+      c.angle = dirAngle(c.dir); c._ca = Math.cos(c.angle); c._sa = Math.sin(c.angle);
+      return true;
+    }
+  }
+  c.blockedT = 0;
+  return false;
+}
+
+/* ADAPTED from Zone 2 _nudgePedOutOfCar (City ped model). */
+function _nudgePedOutOfCar(c){
+  if (!S || !S.humans) return;
+  var ca = c._ca !== undefined ? c._ca : Math.cos(c.angle || 0);
+  var sa = c._sa !== undefined ? c._sa : Math.sin(c.angle || 0);
+  var chl = c.hl || 25.5, chw = c.hw || 12.5;
+  var rMax = chl + 26;
+  for (var hi = 0; hi < S.humans.length; hi++){
+    var h = S.humans[hi];
+    if (Math.abs(h.x - c.x) > rMax || Math.abs(h.y - c.y) > rMax) continue;
+    if (_collideOBB(h.x, h.y, h.r + 3, c.x, c.y, chl, chw, ca, sa)){
+      h.x = _colOut.x; h.y = _colOut.y;
+      clampWorld(h, h.r);
+      /* ADAPTED: City calm peds snap from pAxis/pPos; outbreak peds keep nudged x/y. */
+    }
+  }
+}
+
+
+/* ADAPTED visible map-edge boundary for City: low concrete barriers with
+   yellow bollards across road mouths at B=24, just outside walkable
+   EDGE_BOUND=28. Merged into two draw calls. No residential hedge/fence. */
+function buildCityBoundary(){
+  var B = 24;
+  var concreteGeos = [], bollardGeos = [];
+  function addBarrierSegment(x0, y0, x1, y1){
+    var len = Math.hypot(x1 - x0, y1 - y0);
+    if (len < 12) return;
+    var horiz = Math.abs(x1 - x0) >= Math.abs(y1 - y0);
+    var mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
+    var g = new THREE.BoxGeometry((horiz ? len : 14) * SCALE, 0.85, (horiz ? 14 : len) * SCALE);
+    g.translate(to3X(mx), 0.425, to3Z(my));
+    concreteGeos.push(g);
+    var stripe = new THREE.BoxGeometry((horiz ? len : 15) * SCALE, 0.16, (horiz ? 15 : len) * SCALE);
+    stripe.translate(to3X(mx), 0.78, to3Z(my));
+    bollardGeos.push(stripe);
+  }
+  function addRoadBollards(cx, cy, horiz){
+    for (var off = -50; off <= 50; off += 25){
+      var bx = horiz ? cx + off : cx;
+      var by = horiz ? cy : cy + off;
+      var bg = new THREE.CylinderGeometry(0.14, 0.16, 0.92, 6);
+      bg.translate(to3X(bx), 0.46, to3Z(by));
+      bollardGeos.push(bg);
+    }
+  }
+  [B, WORLD.h - B].forEach(function(ey){
+    var segStart = B;
+    for (var ri = 0; ri < ROAD_XS.length; ri++){
+      var rx = ROAD_XS[ri];
+      var rMin = rx - ROAD_HALF - 4, rMax = rx + ROAD_HALF + 4;
+      if (rMin > segStart) addBarrierSegment(segStart, ey, rMin, ey);
+      addRoadBollards(rx, ey, true);
+      segStart = rMax;
+    }
+    if (WORLD.w - B > segStart) addBarrierSegment(segStart, ey, WORLD.w - B, ey);
+  });
+  [B, WORLD.w - B].forEach(function(ex){
+    var segStartY = B;
+    for (var yi = 0; yi < ROAD_YS.length; yi++){
+      var ry = ROAD_YS[yi];
+      var rMinY = ry - ROAD_HALF - 4, rMaxY = ry + ROAD_HALF + 4;
+      if (rMinY > segStartY) addBarrierSegment(ex, segStartY, ex, rMinY);
+      addRoadBollards(ex, ry, false);
+      segStartY = rMaxY;
+    }
+    if (WORLD.h - B > segStartY) addBarrierSegment(ex, segStartY, ex, WORLD.h - B);
+  });
+  var concrete = new THREE.Mesh(
+    THREE.BufferGeometryUtils.mergeGeometries(concreteGeos),
+    new THREE.MeshLambertMaterial({ color: 0x9aa0a3 }));
+  concrete.castShadow = true; concrete.receiveShadow = true;
+  concrete.name = 'city-boundary-concrete';
+  cityGroup.add(concrete);
+  var bollards = new THREE.Mesh(
+    THREE.BufferGeometryUtils.mergeGeometries(bollardGeos),
+    new THREE.MeshStandardMaterial({ color: 0xe8a825, roughness: 0.45, metalness: 0.35 }));
+  bollards.castShadow = true;
+  bollards.name = 'city-boundary-bollards';
+  cityGroup.add(bollards);
+  _cityBoundaryBuilt = true;
+}
 
 /* ---------------- Audio ---------------- */
 var AC = null, soundOn = true, _infectNoiseBuf = null, _lastInfectSfx = 0;
@@ -1623,6 +1927,7 @@ function initThree(){
   var fill = new THREE.DirectionalLight(0xbad8ff, 1.15); fill.position.set(-30, 24, -28); scene.add(fill);
 
   cityGroup = new THREE.Group(); scene.add(cityGroup);
+  buildCityBoundary(); /* Zone 2 uniform visible boundary, City concrete/bollard look */
 
   // Ground
   var ground = new THREE.Mesh(
@@ -5135,9 +5440,9 @@ function newGame(isDemo){
     over: false, paused: false, t: 0,
     biomass: 0, bioEarned: 0, infected: 0, killedByBrute: 0, brutalsMade: 0,
     threat: 0, spawnTimer: 0, shake: 0, humanShots: 0, humanHits: 0,
-    outbreakStarted: false, outbreakT: 0, parkedConverted: false, severeParkedStats: null,
-    player: { x: startX, y: startY, r: 16, hp: 100, maxhp: 100, speed: 235,
-              face: 1, dir: chosenSpawn.dir, infectCd: 0, walk: 0, healT: 0,
+    outbreakStarted: false, outbreakT: 0, policeWarnT: 0, dmgDirT: 0, dmgDirX: 0, dmgDirY: 0, parkedConverted: false, severeParkedStats: null,
+    player: { x: startX, y: startY, r: 11, hp: 100, maxhp: 100, speed: 235,
+              face: 1, dir: chosenSpawn.dir, infectCd: 0, ringMissT: 0, walk: 0, healT: 0,
               isInfector: false, grenadeCd: 0, throwAnimT: 0, mesh: null, ring: null },
     humans: [], zombies: [], vehicles: [], roadblocks: [], wrecks: [], explosions: [], husks: [], huskBoxes: [], parts: [], shots: [], grenades: [], gasClouds: [], traffic: [], smashes: [], infectBursts: [],
     camX: to3X(startX), camZ: to3Z(startY)
@@ -5156,6 +5461,7 @@ function newGame(isDemo){
   if (typeof _lastLightPhase !== 'undefined') _lastLightPhase = -1;
   if (typeof _hGridValid !== 'undefined') _hGridValid = false;
   if (typeof _zGridValid !== 'undefined') _zGridValid = false;
+  var dwEl = document.getElementById('dmgDirWrap'); if (dwEl) dwEl.style.opacity = '0';
   // player mesh: exact Zone 2 (Residential) Patient Zero character
   buildPlayerVisual();
   var ring = new THREE.Mesh(new THREE.RingGeometry(INFECT_RANGE*SCALE*0.92, INFECT_RANGE*SCALE, 40),
@@ -5351,7 +5657,7 @@ function updateTraffic(dt){
   for (var chi = 0; chi < S.humans.length; chi++){
     if (S.humans[chi].crossing) _crossingHumans.push(S.humans[chi]);
   }
-  for (var i = 0; i < S.traffic.length; i++){
+  for (var i = S.traffic.length - 1; i >= 0; i--){
     var c = S.traffic[i];
     var ahead = null;
     if (outbreak && c.flee === null && !c.turn){
@@ -5360,7 +5666,22 @@ function updateTraffic(dt){
       else c.state = 'abandoning';
     }
     if (c.turn){
-      var tn = c.turn; tn.t += dt / tn.dur;
+      var tn = c.turn;
+      var tCa = c._ca !== undefined ? c._ca : Math.cos(c.angle || 0);
+      var tSa = c._sa !== undefined ? c._sa : Math.sin(c.angle || 0);
+      var tBlk = _trafficBlockedAhead(c, c.x, c.y, tCa, tSa, 22, 12.5);
+      if (tBlk && tBlk.gap < 14){
+        c.speed = 0; c.brake = true;
+        c.blockedT = (c.blockedT || 0) + dt;
+        setCarLights(c, true, null, false);
+        if (c.blockedT >= 4.2){
+          if (c.driverGone){ removeMesh(c); S.traffic.splice(i, 1); continue; }
+          _relocateTrafficCar(c);
+        }
+        continue;
+      }
+      c.blockedT = 0; c._unstuckTried = false;
+      tn.t += dt / tn.dur;
       var k = Math.min(1, tn.t), u = 1 - k;
       var u2 = u * u, k2 = k * k;
       c.x = u2 * u * tn.x0 + 3 * u2 * k * tn.p1x + 3 * u * k2 * tn.p2x + k2 * k * tn.x1;
@@ -5376,9 +5697,10 @@ function updateTraffic(dt){
         var xy2 = carLaneXY(c); c.x = xy2.x; c.y = xy2.y; c.angle = dirAngle(c.dir);
       }
       c._ca = Math.cos(c.angle); c._sa = Math.sin(c.angle);
+      _nudgePedOutOfCar(c);
       continue;
     }
-    var desired = c.baseSpeed, stopAt = null;
+    var desired = c.baseSpeed, stopAt = null, waitingCtrl = false, blockedByObstacle = false, fBlkGap = null;
     if (c.stunT > 0){
       c.stunT = Math.max(0, c.stunT - dt);
       desired = 0;
@@ -5424,8 +5746,8 @@ function updateTraffic(dt){
           var stopDist = ahead.delta - (SW_OFF + SW_W / 2 + 30);
           if (inter.type === 'light'){
             var ls = lightState(axis, inter);
-            if (ls === 'red' || (ls === 'yellow' && stopDist > 20)) stopAt = stopDist;
-          } else if (c.clearedKey !== inter.key) stopAt = stopDist;
+            if (ls === 'red' || (ls === 'yellow' && stopDist > 20)){ stopAt = stopDist; if (stopDist <= 3) waitingCtrl = true; }
+          } else if (c.clearedKey !== inter.key){ stopAt = stopDist; if (stopDist <= 3) waitingCtrl = true; }
         }
         if (!fleeing && _crossingHumans.length){
           for (var pi = 0; pi < _crossingHumans.length; pi++){
@@ -5434,8 +5756,10 @@ function updateTraffic(dt){
             var lat = (c.dir === 0 || c.dir === 2) ? ph.y : ph.x;
             var myLat = (c.dir === 0 || c.dir === 2) ? c.y : c.x;
             var pd = (along - c.pos) * dirSign(c.dir);
-            if (pd > 2 && pd < ROAD_HALF + 68 && Math.abs(lat - myLat) < ROAD_HALF + 12)
+            if (pd > 2 && pd < ROAD_HALF + 68 && Math.abs(lat - myLat) < ROAD_HALF + 12){
               stopAt = Math.min(stopAt === null ? 1e9 : stopAt, pd - 28);
+              waitingCtrl = true;
+            }
           }
         }
         var mustTurnNow = !isCarDirAllowedAtInter(inter, c.dir);
@@ -5460,7 +5784,7 @@ function updateTraffic(dt){
         if (o.state === 'abandoned' && (o.pull || 0) > 15) continue;
         var gap = (o.pos - c.pos) * dirSign(c.dir);
         if (gap > 0 && gap < 60){
-          if (gap < 36) desired = 0; else desired = Math.min(desired, o.speed * 0.8);
+          if (gap < 36){ desired = 0; if (!outbreak) waitingCtrl = true; } else desired = Math.min(desired, o.speed * 0.8);
           if (stopAt === null && gap < 48) stopAt = gap - 30;
         }
       }
@@ -5472,7 +5796,7 @@ function updateTraffic(dt){
           var myLat2 = (c.dir === 0 || c.dir === 2) ? c.y : c.x;
           var rgap = (rAl - c.pos) * dirSign(c.dir);
           if (rgap > 0 && rgap < 130 && Math.abs(rLat - myLat2) < 90){
-            if (rgap < 70) desired = 0;
+            if (rgap < 70){ desired = 0; blockedByObstacle = true; }
             stopAt = Math.min(stopAt === null ? 1e9 : stopAt, rgap - 62);
           }
         }
@@ -5487,10 +5811,17 @@ function updateTraffic(dt){
           var alHalf = (c.dir === 0 || c.dir === 2) ? wkl.ax : wkl.ay;
           var wgap = (wAl - c.pos) * dirSign(c.dir);
           if (wgap > 0 && wgap < 135 && Math.abs(wLat - myLat3) < latLim){
-            if (wgap < alHalf + 40) desired = 0;
+            if (wgap < alHalf + 40){ desired = 0; blockedByObstacle = true; }
             stopAt = Math.min(stopAt === null ? 1e9 : stopAt, wgap - (alHalf + 30));
           }
         }
+      }
+      var fBlk = _trafficBlockedAhead(c, c.x, c.y, c._ca !== undefined ? c._ca : Math.cos(c.angle || 0), c._sa !== undefined ? c._sa : Math.sin(c.angle || 0), 42, 12.5);
+      if (fBlk){
+        fBlkGap = fBlk.gap;
+        if (fBlk.gap < 18) desired = 0;
+        else desired = Math.min(desired, Math.max(8, fBlk.speed * 0.85));
+        stopAt = Math.min(stopAt === null ? 1e9 : stopAt, Math.max(0, fBlk.gap - 4));
       }
       if (stopAt !== null){
         if (stopAt <= 2) desired = 0;
@@ -5504,6 +5835,27 @@ function updateTraffic(dt){
         if (c.stopWait > 0.85){ c.clearedKey = ah2.inter.key; c.stopWait = 0; }
       }
     } else if (desired > 0) c.stopWait = 0;
+    var lim = (c.dir === 0 || c.dir === 2) ? WORLD.w : WORLD.h;
+    if (c.state === 'drive' && !waitingCtrl && desired <= 2 && c.speed < 4 &&
+        (blockedByObstacle || (fBlkGap !== null && fBlkGap < 18) || stopAt === null)){
+      c.blockedT = (c.blockedT || 0) + dt;
+      if (c.blockedT >= 1.8 && !c._unstuckTried){
+        c._unstuckTried = true;
+        var rBlk = _trafficBlockedAhead(c, c.x, c.y, -(c._ca || 1), -(c._sa || 0), 28, 12.5);
+        if (!rBlk && c.pos > 72 && c.pos < lim - 72){
+          c.pos -= dirSign(c.dir) * 20;
+          c.planKey = null;
+          var rxy = carLaneXY(c); c.x = rxy.x; c.y = rxy.y;
+        }
+      }
+      if (c.blockedT >= 4.2){
+        if (c.driverGone){ removeMesh(c); S.traffic.splice(i, 1); continue; }
+        if (_relocateTrafficCar(c)) continue;
+      }
+    } else {
+      c.blockedT = 0;
+      c._unstuckTried = false;
+    }
     var rate = desired < c.speed ? 150 : 55;
     c.speed += Math.max(-rate * dt, Math.min(rate * dt, desired - c.speed));
     if (c.speed < 0.5 && desired === 0) c.speed = 0;
@@ -5511,12 +5863,12 @@ function updateTraffic(dt){
     var step = c.speed * dt;
     if (stopAt !== null && desired === 0 && step > Math.max(0, stopAt)) step = Math.max(0, stopAt);
     c.pos += dirSign(c.dir) * step;
-    var lim = (c.dir === 0 || c.dir === 2) ? WORLD.w : WORLD.h;
     if (c.pos > lim - 30){ c.pos = 36; c.planKey = null; c.passedKey = null; c.clearedKey = null; }
     if (c.pos < 30){ c.pos = lim - 36; c.planKey = null; c.passedKey = null; c.clearedKey = null; }
     var xy3 = carLaneXY(c); c.x = xy3.x; c.y = xy3.y;
     c.angle = dirAngle(c.dir);
     c._ca = Math.cos(c.angle); c._sa = Math.sin(c.angle);
+    _nudgePedOutOfCar(c);
     setCarLights(c, c.brake,
       (ahead && ahead.inter && c.planKey === ahead.inter.key && ahead.delta < 150) ? c.planDir : null,
       c.state === 'abandoned');
@@ -5857,11 +6209,11 @@ function spawnVehicle(kind, atPos, meta){
 }
 function makeZombieMeshFor(cls){
   if (cls === 'brutal'){ var b = makeBrutalMesh();
-    var l1 = makeLabelSprite('BRUTAL', '#ff8a7a'); l1.position.y = 3.55; b.add(l1); return b; }
+    var l1 = makeLabelSprite('BRUTE', '#ff8a7a'); l1.position.y = 3.55; b.add(l1); return b; }
   if (cls === 'infector'){ var l = makeInfectorMesh();
     var l2 = makeLabelSprite('INFECTOR', '#a8ff6b'); l2.position.y = 2.55; l2.scale.set(2.6, .65, 1); l.add(l2); return l; }
   if (cls === 'runner'){ var r = makeStriderMesh();
-    var l3 = makeLabelSprite('STRIDER', '#ffe27a'); l3.position.y = 2.42; l3.scale.set(2.4, .6, 1); r.add(l3); return r; }
+    var l3 = makeLabelSprite('RUNNER', '#ffe27a'); l3.position.y = 2.42; l3.scale.set(2.4, .6, 1); r.add(l3); return r; }
   if (cls === 'mutator'){ var mut = buildMutator(getMutatorTextures());
     var l4 = makeLabelSprite('MUTATOR', '#5cffb0'); l4.position.y = 2.45; l4.scale.set(2.5, .62, 1); mut.group.add(l4);
     mut.group.userData.mutatorCtrl = mut; return mut.group; }
@@ -5894,6 +6246,11 @@ function makeZombie(cls, x, y){
   return z;
 }
 function removeMesh(e){
+  if (e && e.mutateHighlightRing){
+    if (e.mutateHighlightRing.parent) e.mutateHighlightRing.parent.remove(e.mutateHighlightRing);
+    e.mutateHighlightRing = null;
+  }
+  if (e && e.mutateHighlightMat){ e.mutateHighlightMat.dispose(); e.mutateHighlightMat = null; }
   if (e && e.mesh){
     if (e.mesh.userData && e.mesh.userData.mutatorCtrl && e.mesh.userData.mutatorCtrl.dispose){
       e.mesh.userData.mutatorCtrl.dispose();
@@ -5929,7 +6286,8 @@ function panicNearby(x, y, radius, dur){
 function triggerOutbreak(x, y){
   if (!S || S.outbreakStarted) return;
   S.outbreakStarted = true; S.outbreakT = S.t;
-  panicNearby(x, y, 460, 6);
+  S.policeWarnT = 2.6; /* Zone 2 uniform: police advance/aim, no fire, no banner */
+  panicNearby(x, y, 480, 6);
   playOutbreakAlarmSound();
 }
 /* Biomass awards — what an infection pays depends on WHO lands it.
@@ -6969,9 +7327,19 @@ function updateSmashes(dt){
   }
 }
 function tryMutate(cls, fromAI){
-  if (!S || !S.running || S.paused || S.over || (S.demo && !fromAI)) return;
+  if (!S || S.over || (S.demo && !fromAI)) return;
+  if (!S.running && !fromAI) return;
+  if (S.paused && !fromAI){
+    playMutateDeniedSound();
+    flashMutDenied(cls);
+    return;
+  }
   var cost = COSTS[cls];
-  if (S.biomass < cost){ playMutateDeniedSound(); return; }
+  if (S.biomass < cost){
+    playMutateDeniedSound();
+    flashMutDenied(cls);
+    return;
+  }
   var best = null, bd = 1e9;
   for (var i = 0; i < S.zombies.length; i++){
     var z = S.zombies[i];
@@ -6979,12 +7347,17 @@ function tryMutate(cls, fromAI){
     var d = dist(z, S.player);
     if (d <= INFECT_RANGE && d < bd){ bd = d; best = z; }
   }
-  if (!best){ playMutateDeniedSound(); return; }
+  if (!best){
+    playMutateDeniedSound();
+    flashMutDenied(cls);
+    return;
+  }
   S.biomass -= cost;
   var pos = { x: best.x, y: best.y };
   removeMesh(best);
   var nz = makeZombie(cls, pos.x, pos.y);
   clampWorld(nz, nz.r);
+  attachMutateHighlight(nz);
   S.zombies[S.zombies.indexOf(best)] = nz;
   burst(pos.x, pos.y, 0xc77dff, 22);
   if (cls === 'brutal'){ S.brutalsMade++; S.shake = 8; }
@@ -7282,9 +7655,10 @@ function doInfect(fromAI){
     infectDriver(bc, true);
     return;
   }
-  /* Missed (nobody inside the green circle): quick visual/audio whiff without
-     putting INFECT on cooldown so tapping again inside range lands immediately */
-  burst(p.x + Math.cos(p.dir)*18, p.y + Math.sin(p.dir)*18, 0x57e389, 3);
+  /* Missed (nobody inside the green circle): Zone 2 uniform red ring
+     pulse + whiff, no INFECT cooldown, no popup text */
+  p.ringMissT = 0.45;
+  burst(p.x + Math.cos(p.dir)*18, p.y + Math.sin(p.dir)*18, 0xff7b6b, 3);
   playInfectWhiffSound();
 }
 
@@ -7546,7 +7920,7 @@ function spawnShot(x, y, dir, dmg, from, big, kind){
   if (isBurst) m.rotation.y = -dir;
   m.position.set(to3X(x), kind === 'mg' ? 1.45 : 1.15, to3Z(y)); scene.add(m);
   if (isBurst) burst(x + Math.cos(dir) * 16, y + Math.sin(dir) * 16, col, kind === 'mg' ? 3 : 2);
-  S.shots.push({ x: x, y: y, vx: Math.cos(dir) * sp, vy: Math.sin(dir) * sp, dmg: dmg, life: kind === 'mg' ? 1.05 : big ? 1.1 : .85, from: from, big: big, kind: kind || 'police', mesh: m });
+  S.shots.push({ x: x, y: y, ox: x, oy: y, vx: Math.cos(dir) * sp, vy: Math.sin(dir) * sp, dmg: dmg, life: kind === 'mg' ? 1.05 : big ? 1.1 : .85, from: from, big: big, kind: kind || 'police', mesh: m });
 }
 function updateHumans(dt){
   for (var i = S.humans.length - 1; i >= 0; i--){
@@ -7572,12 +7946,12 @@ function updateHumans(dt){
     var nw = (h.kind === 'civ' && S.wrecks && S.wrecks.length) ? nearest(S.wrecks, h) : null;
     var wd = nw ? dist(h, nw) : 1e9;
     var fleeFrom = null;
-    if (td < 150) fleeFrom = threat;
-    else if (pd < 120 && h.kind === 'civ') fleeFrom = tp;
+    if (td < 210) fleeFrom = threat;
+    else if (pd < 150 && h.kind === 'civ') fleeFrom = tp;
     else if (wd < 210 && h.kind === 'civ') fleeFrom = nw;
     if (h.kind === 'civ' && fleeFrom && h.panicT <= 0){
       h.panicT = 3.5 + Math.random()*1.5;
-      panicNearby(h.x, h.y, 120, 2.5);
+      panicNearby(h.x, h.y, 160, 3);
     }
     if (h.kind === 'civ'){
       if (fleeFrom){
@@ -7596,18 +7970,38 @@ function updateHumans(dt){
       if (target){
         var d = bestD;
         var fireRange = h.kind === 'mil' ? 195 : h.kind === 'swat' ? 190 : 180;
-        if (h.burstLeft > 0){
-          h.dir = Math.atan2(target.y - h.y, target.x - h.x);
-          h.burstTick -= dt;
-          if (h.burstTick <= 0){
-            h.burstTick = h.kind === 'mil' ? 0.095 : 0.085;
-            h.burstLeft--;
-            var spread = (Math.random() - 0.5) * (h.kind === 'mil' ? 0.11 : 0.14);
-            var bDmg = h.kind === 'mil' ? 5 : 4;
-            spawnShot(h.x, h.y, h.dir + spread, bDmg, 'human', false, h.kind);
-            playGunshotSound(h.kind);
+        var policeHold = h.kind === 'police' && (S.policeWarnT || 0) > 0;
+        var canSee = hasBuildingLOS(h.x, h.y, target.x, target.y);
+        if (policeHold){
+          h.burstLeft = 0;
+          if (d > 115){
+            if (h.holdX !== undefined){
+              var hDist0 = Math.sqrt((h.x - h.holdX) * (h.x - h.holdX) + (h.y - h.holdY) * (h.y - h.holdY));
+              if (hDist0 < (h.holdR || 115) && d < 320) moveEntity(h, target.x, target.y, h.speed, dt);
+              else h.dir = Math.atan2(target.y - h.y, target.x - h.x);
+            } else {
+              moveEntity(h, target.x, target.y, h.speed, dt);
+            }
+          } else {
+            h.dir = Math.atan2(target.y - h.y, target.x - h.x);
           }
-        } else if (d > fireRange){
+        } else if (h.burstLeft > 0){
+          if (!canSee){
+            h.burstLeft = 0;
+            moveEntity(h, target.x, target.y, h.speed, dt);
+          } else {
+            h.dir = Math.atan2(target.y - h.y, target.x - h.x);
+            h.burstTick -= dt;
+            if (h.burstTick <= 0){
+              h.burstTick = h.kind === 'mil' ? 0.095 : 0.085;
+              h.burstLeft--;
+              var spread = (Math.random() - 0.5) * (h.kind === 'mil' ? 0.11 : 0.14);
+              var bDmg = h.kind === 'mil' ? 5 : 4;
+              spawnShot(h.x, h.y, h.dir + spread, bDmg, 'human', false, h.kind);
+              playGunshotSound(h.kind);
+            }
+          }
+        } else if (d > fireRange || !canSee){
           if (h.holdX !== undefined){
             var hDist = Math.sqrt((h.x - h.holdX) * (h.x - h.holdX) + (h.y - h.holdY) * (h.y - h.holdY));
             if (hDist < (h.holdR || 115) && d < 320) moveEntity(h, target.x, target.y, h.speed, dt);
@@ -8325,7 +8719,9 @@ function updateVehicles(dt){
       _syncVehHeading(v);
       continue;
     }
-    var inRange = d <= st.range;
+    var canSeeTgt = hasBuildingLOS(v.x, v.y, t.x, t.y);
+    if (v.burstLeft > 0 && !canSeeTgt) v.burstLeft = 0;
+    var inRange = d <= st.range && canSeeTgt;
     v.shooting = inRange || (v.burstLeft > 0);
     if (v.shooting){
       v.aimAngle = v.angle;
@@ -8366,9 +8762,18 @@ function updateVehicles(dt){
 function updateProjectiles(dt){
   for (var i = S.shots.length - 1; i >= 0; i--){
     var s = S.shots[i];
+    var px0 = s.x, py0 = s.y;
     s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
     var hit = s.life <= 0;
-    if (!hit && dist(s, S.player) < S.player.r + 4){ if (s.from === 'human') S.humanHits = (S.humanHits || 0) + 1; hurtPlayer(s.dmg); hit = true; }
+    if (!hit && !hasBuildingLOS(px0, py0, s.x, s.y)){
+      burst(px0, py0, 0xd8cfc2, 2);
+      hit = true;
+    }
+    if (!hit && dist(s, S.player) < S.player.r + 4){
+      if (s.from === 'human') S.humanHits = (S.humanHits || 0) + 1;
+      hurtPlayer(s.dmg, s.ox !== undefined ? s.ox : px0, s.oy !== undefined ? s.oy : py0);
+      hit = true;
+    }
     if (!hit){ for (var j = 0; j < S.zombies.length; j++){ if (dist(s, S.zombies[j]) < S.zombies[j].r + 4){ if (s.from === 'human') S.humanHits = (S.humanHits || 0) + 1; damageZombie(S.zombies[j], s.dmg); hit = true; break; } } }
     if (hit){ removeMesh(s); S.shots.splice(i, 1); }
     else if (s.mesh) s.mesh.position.set(to3X(s.x), 1.15, to3Z(s.y));
@@ -8421,9 +8826,12 @@ function updateProjectiles(dt){
     }
   }
 }
-function hurtPlayer(dmg){
+function hurtPlayer(dmg, fromX, fromY){
   var p = S.player;
   p.hp -= dmg; burst(p.x, p.y, 0xff5a4e, 4); updateHUD();
+  if (fromX !== undefined && fromY !== undefined && !S.demo){
+    S.dmgDirX = fromX; S.dmgDirY = fromY; S.dmgDirT = 0.72;
+  }
   if (p.hp <= 0 && !S.over){
     if (S.demo){
       p.hp = 0;
@@ -8793,6 +9201,9 @@ function updateDemoAI(dt){
 function update(dt){
   var p = S.player; S.t += dt;
   p.infectCd = Math.max(0, p.infectCd - dt);
+  p.ringMissT = Math.max(0, (p.ringMissT || 0) - dt);
+  S.policeWarnT = Math.max(0, (S.policeWarnT || 0) - dt);
+  S.dmgDirT = Math.max(0, (S.dmgDirT || 0) - dt);
   if (S.demo){
     if (!S.demoEnding) updateDemoAI(dt);
   } else {
@@ -8876,7 +9287,23 @@ function syncAllMeshes(t, dt){
       pud.parts.armR.rotation.x = parmRot;
     }
   }
-  if (p.ring){ p.ring.position.set(to3X(p.x), 0.14, to3Z(p.y)); p.ring.visible = p.infectCd <= 0; }
+  if (p.ring){
+    p.ring.position.set(to3X(p.x), 0.14, to3Z(p.y));
+    p.ring.visible = viewMode !== 'fp' && p.infectCd <= 0;
+    if (p.ring.material){
+      if ((p.ringMissT || 0) > 0){
+        var mk = p.ringMissT / 0.45;
+        var msc = 1 + 0.14 * Math.sin((1 - mk) * Math.PI * 2);
+        p.ring.scale.set(msc, msc, 1);
+        p.ring.material.color.setHex(0xff5a4e);
+        p.ring.material.opacity = 0.85 * mk;
+      } else {
+        p.ring.scale.set(1, 1, 1);
+        p.ring.material.color.setHex(0x57e389);
+        p.ring.material.opacity = 0.55;
+      }
+    }
+  }
   var cullX = S.camX, cullZ = S.camZ;
   var CULL_X = viewMode === 'fp' ? 45 : 23, CULL_Z_F = viewMode === 'fp' ? 45 : 26, CULL_Z_B = viewMode === 'fp' ? 45 : 15;
   for (var hi = 0; hi < S.humans.length; hi++){
@@ -8913,6 +9340,18 @@ function syncAllMeshes(t, dt){
   updateDayLighting();
   for (var zi = 0; zi < S.zombies.length; zi++){
     var z = S.zombies[zi];
+    if (z.mutateHighlightT > 0 && z.mutateHighlightRing){
+      z.mutateHighlightT = Math.max(0, z.mutateHighlightT - animDt);
+      var mhk = z.mutateHighlightT / 1.45;
+      var mhsc = 1.0 + (1 - mhk) * 0.55 + Math.sin(t * 16) * 0.08;
+      z.mutateHighlightRing.scale.set(mhsc, mhsc, 1);
+      if (z.mutateHighlightMat) z.mutateHighlightMat.opacity = mhk * 0.95;
+      if (z.mutateHighlightT <= 0){
+        if (z.mutateHighlightRing.parent) z.mutateHighlightRing.parent.remove(z.mutateHighlightRing);
+        z.mutateHighlightRing = null;
+        if (z.mutateHighlightMat){ z.mutateHighlightMat.dispose(); z.mutateHighlightMat = null; }
+      }
+    }
     var z3z = to3Z(z.y);
     var zIn = Math.abs(to3X(z.x) - cullX) <= CULL_X && z3z >= cullZ - CULL_Z_F && z3z <= cullZ + CULL_Z_B;
     if (z.mesh) z.mesh.visible = zIn;
@@ -9217,6 +9656,32 @@ function syncAllMeshes(t, dt){
     }
   }
   updateBuildingTransparency();
+  var dmgWrap = document.getElementById('dmgDirWrap');
+  if (dmgWrap){
+    if (S.running && !S.demo && !S.over && (S.dmgDirT || 0) > 0){
+      var ddx = S.dmgDirX - p.x, ddy = S.dmgDirY - p.y;
+      var sxD, syD;
+      if (viewMode === 'fp'){
+        var fwdD = ddx * Math.cos(fpYaw) + ddy * Math.sin(fpYaw);
+        var rgtD = -ddx * Math.sin(fpYaw) + ddy * Math.cos(fpYaw);
+        sxD = rgtD; syD = -fwdD;
+      } else {
+        sxD = ddx; syD = ddy;
+      }
+      var slD = Math.hypot(sxD, syD) || 1;
+      var uxD = sxD / slD, uyD = syD / slD;
+      var rxD = Math.min(240, window.innerWidth * 0.34);
+      var ryD = Math.min(180, window.innerHeight * 0.32);
+      var rotD = Math.atan2(uxD, -uyD);
+      var dArrow = document.getElementById('dmgDirArrow');
+      if (dArrow){
+        dArrow.style.transform = 'translate(' + (uxD * rxD).toFixed(1) + 'px,' + (uyD * ryD).toFixed(1) + 'px) rotate(' + rotD.toFixed(3) + 'rad)';
+      }
+      dmgWrap.style.opacity = Math.min(1, S.dmgDirT / 0.36).toFixed(3);
+    } else {
+      dmgWrap.style.opacity = '0';
+    }
+  }
   if (p.beaconTip) p.beaconTip.position.y = 8.7 + Math.sin(t * 2.4) * 0.22;
   if (daySun){ daySun.position.set(S.camX + 38, 55, S.camZ + 22); daySun.target.position.set(S.camX, 0, S.camZ); }
   if (window.__lampBulbMat && !REDUCED){
@@ -9474,6 +9939,13 @@ requestAnimationFrame(frame);
           playerMeshParts: S && S.player.mesh ? (function () {
             var n = 0; S.player.mesh.traverse(function () { n++; }); return n;
           })() : null,
+          playerRadius: S ? S.player.r : null,
+          policeWarnT: S ? (S.policeWarnT || 0) : null,
+          dmgDirT: S ? (S.dmgDirT || 0) : null,
+          ringMissT: S ? (S.player.ringMissT || 0) : null,
+          boundaryBuilt: !!_cityBoundaryBuilt,
+          mutateHighlights: S ? S.zombies.filter(function (z) { return !!z.mutateHighlightRing; }).length : 0,
+          trafficBlockedMax: S ? S.traffic.reduce(function (m, c) { return Math.max(m, c.blockedT || 0); }, 0) : 0,
           grenades: S ? S.grenades.length : 0,
           gasClouds: S ? S.gasClouds.length : 0,
           shots: S ? S.shots.length : 0,
@@ -9512,6 +9984,32 @@ requestAnimationFrame(frame);
           if (!S) return null;
           S.player.dir = dir;
           return S.player.dir;
+        },
+        teleportPlayerTo: function (x, y) {
+          if (!S) return null;
+          S.player.x = x; S.player.y = y;
+          return { x: S.player.x, y: S.player.y };
+        },
+        hurtPlayerFrom: function (x, y, dmg) {
+          if (!S) return null;
+          hurtPlayer(dmg || 3, x, y);
+          return { hp: S.player.hp, dmgDirT: S.dmgDirT };
+        },
+        losProbe: function () {
+          var b = buildings.filter(function (bb) { return bb.x > 100 && bb.y > 100 && bb.x + bb.w < WORLD.w - 100 && bb.y + bb.h < WORLD.h - 100; })[0];
+          if (!b) return null;
+          var cy = b.y + b.h / 2;
+          return {
+            building: { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) },
+            throughBuilding: hasBuildingLOS(b.x - 60, cy, b.x + b.w + 60, cy),
+            openRoad: hasBuildingLOS(180, 180, 620, 180),
+            shotThroughBuilding: (function () {
+              var before = S.shots.length, hpBefore = S.player.hp;
+              S.player.x = b.x + b.w + 40; S.player.y = cy;
+              spawnShot(b.x - 60, cy, 0, 3, 'human', false, 'police');
+              return { shotsBefore: before, hpBefore: hpBefore };
+            })()
+          };
         },
         setPlayerHp: function (hp) {
           if (!S) return null;
