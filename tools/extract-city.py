@@ -47,8 +47,89 @@ for marker in [
 ]:
     assert marker in runtime, marker
 
+# [JOHNNY FIVE] Exact character transplant (Aaron, 2026-12-16): Aaron
+# chose the exact Studio Zone 2 character over the recreation.
+# tools/zone2-character-exact.js is verbatim from the Studio Zone 2
+# export snapshot Dec 13, 2026 8:14:55 PM (Zone 2 v1.7, index.html
+# sha256 6d23860417d13696caff54f090ec94e16ee3d477e8e6d7c9a2a846042fc06d3a),
+# lines 4862-5108. Function hashes asserted below so a hand-edit or a
+# stale recreation fails regeneration. Dependencies
+# buildArticulatedRig/V3/_bakePart/_mergeParts are byte-identical in
+# City and Zone 2 (hash-verified 2026-12-16). Diffs vs City backup:
+# classic comment+makePatientZeroMesh -> exact Zone 2 block, City
+# beacon pillar/tip removed (exact Zone 2 buildPlayerVisual has only
+# the YOU label and is byte-identical after removal), Zone 2 vein-pulse
+# lines added to syncAllMeshes, and the player-mesh comment.
+_character = (root / "tools" / "zone2-character-exact.js").read_text(encoding="utf-8").rstrip()
+def _fn_hash(text, name):
+    i = text.index("function " + name + "(")
+    b = text.index("{", i); depth = 0
+    for j in range(b, len(text)):
+        if text[j] == "{": depth += 1
+        elif text[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return hashlib.sha256(text[i:j + 1].encode()).hexdigest()
+    raise AssertionError(name + " brace match failed")
+assert _fn_hash(_character, "makeNeutralCharcoalSuitMat") == \
+    "328762be73e83061983165d5a35699d469f554ccca5e0231a8d4be28dc8b6392"
+assert _fn_hash(_character, "getPatientZeroAssets") == \
+    "17b16f195546be6ef0f1fe9ccd94fff543cc153d4854710e1bd814e2d0c9c2cd"
+assert _fn_hash(_character, "makePatientZeroMesh") == \
+    "4adbba9dfee6a5b464dd4013d39063f7307764ecbbea16eb527670f430c5b323"
+assert "residential-zone2-look" not in _character, "recreation must be gone"
+_cstart = runtime.index("/* ============================================================\n   PATIENT ZERO — Classic hooded")
+_fstart = runtime.index("function makePatientZeroMesh(){", _cstart)
+_brace = runtime.index("{", _fstart)
+_depth = 0
+_fend = None
+for _i in range(_brace, len(runtime)):
+    if runtime[_i] == "{":
+        _depth += 1
+    elif runtime[_i] == "}":
+        _depth -= 1
+        if _depth == 0:
+            _fend = _i + 1
+            break
+assert _fend, "makePatientZeroMesh brace match failed"
+_classic = runtime[_cstart:_fend]
+assert "hoodieMat" in _classic and "sacMat" in _classic
+runtime = runtime[:_cstart] + _character + runtime[_fend:]
+assert "Classic hooded" not in runtime and "hoodieMat" not in runtime
+assert "PATIENT ZERO — Approved Turnaround Model" in runtime
+assert _fn_hash(runtime, "makePatientZeroMesh") == \
+    "4adbba9dfee6a5b464dd4013d39063f7307764ecbbea16eb527670f430c5b323"
+# Remove City-only beacon pillar/tip (exact Zone 2 buildPlayerVisual has
+# only the YOU label); occlusion code guards S.player.beacon/beaconMat.
+_bstart = runtime.index("  /* Beacon pillar:")
+_bend = runtime.index("  var lbl = makeLabelSprite('YOU'", _bstart)
+runtime = runtime[:_bstart] + runtime[_bend:]
+assert "beaconTip" not in runtime.split("function newGame")[0].split("function buildPlayerVisual")[1]
+assert _fn_hash(runtime, "buildPlayerVisual") == \
+    "b1288ae2492ab4fc95c57dbce376fddef5d908f9205056e8a851efcc2b6b090a", \
+    "buildPlayerVisual must match exact Zone 2"
+runtime = runtime.replace(
+    "// player mesh: Classic Patient Zero (hooded infected human)",
+    "// player mesh: exact Zone 2 (Residential) Patient Zero character",
+    1,
+)
+# Exact Zone 2 vein pulse (export syncAllMeshes lines): City classic
+# pulsed sacs only; the exact character pulses vein emissive instead.
+_pulse_anchor = "    var pud = p.mesh.userData;\n    if (pud.sacs)"
+assert _pulse_anchor in runtime
+runtime = runtime.replace(
+    _pulse_anchor,
+    "    var pud = p.mesh.userData;\n"
+    "    var pVeinPulse = 0.5 + 0.5 * Math.sin(t * 3.4);\n"
+    "    if (pud.veinMat) pud.veinMat.emissiveIntensity = 1.15 + pVeinPulse * 1.05;\n"
+    "    if (pud.backNeckVeinMat) pud.backNeckVeinMat.emissiveIntensity = 1.85 + pVeinPulse * 1.30;\n"
+    "    if (pud.sacs)",
+    1,
+)
+
 adapter_head = """// [JOHNNY FIVE] Patient Zero — Zone 1 City engine adapter (real extraction).
-// Source: backups/zone1-city/index.html (City v1.2 backup, 9,594 lines),
+// Source: backups/zone1-city/index.html (Dec 10 backup, 9,594 lines,
+// start-card label v1.0 — label retained, see character note below),
 // sha256 __SHA__
 // Regenerate with: python3 tools/extract-city.py <backup index.html>
 // What this is: the verbatim City CSS, HUD/menu markup and runtime script
@@ -69,6 +150,14 @@ adapter_head = """// [JOHNNY FIVE] Patient Zero — Zone 1 City engine adapter (
 // Teardown disposes City GPU objects, removes City scene children and
 // restores renderer/camera/scene baseline state; it never disposes,
 // force-loses or removes the engine renderer/canvas.
+// Exact character transplant (Aaron, 2026-12-16): Aaron chose the
+// exact Studio Zone 2 character over the earlier recreation. The
+// player builder below is verbatim from the Studio Zone 2 export
+// snapshot Dec 13, 2026 8:14:55 PM (Zone 2 v1.7) via
+// tools/zone2-character-exact.js (hash-asserted in extract-city.py),
+// with Zone 2's vein-pulse lines in syncAllMeshes. City's beacon
+// pillar is removed: exact Zone 2 buildPlayerVisual has no beacon.
+// Version label stays v1.0: this build is not the live v1.2 release.
 // Honest limit: City HUD/input/gameplay systems still live inside the
 // adapter — that is the real game, not a mock — shared-module extraction
 // of those systems is later work, and phone performance/feel (WP36/WP56)
@@ -119,6 +208,11 @@ adapter_tail = """
           zombies: S ? S.zombies.length : 0,
           zombieClasses: zombieClasses,
           playerHp: S ? S.player.hp : null,
+          playerCharacter: S && S.player.mesh ? (S.player.mesh.userData.character || ((S.player.mesh.userData.veinMat && S.player.mesh.userData.backNeckVeinMat) ? 'zone2-exact-v1.7' : null)) : null,
+          playerHasBeacon: S ? !!S.player.beacon : null,
+          playerMeshParts: S && S.player.mesh ? (function () {
+            var n = 0; S.player.mesh.traverse(function () { n++; }); return n;
+          })() : null,
           grenades: S ? S.grenades.length : 0,
           gasClouds: S ? S.gasClouds.length : 0,
           shots: S ? S.shots.length : 0,
@@ -152,6 +246,11 @@ adapter_tail = """
           S.biomass = Math.min(BIO_MAX, S.biomass + n);
           refreshMutationButtons(); updateHUD();
           return S.biomass;
+        },
+        setPlayerDir: function (dir) {
+          if (!S) return null;
+          S.player.dir = dir;
+          return S.player.dir;
         },
         setPlayerHp: function (hp) {
           if (!S) return null;

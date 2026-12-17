@@ -139,6 +139,14 @@ await clickShadow('btnStart');
 results.gameplay.started = await waitFor('start',
   diagExpr('d.demo === false && d.running === true && d.totalHumans === 150 && d.infected === 0'));
 
+// Front-facing character evidence (exact Zone 2 character).
+await evalJs(`window.PatientZeroShell.currentTestHooks().setPlayerDir(Math.PI / 2)`);
+await sleep(700);
+const charShot = await send('Page.captureScreenshot', { format: 'png' });
+fs.mkdirSync(path.join(root, 'evidence'), { recursive: true });
+fs.writeFileSync(path.join(root, 'evidence', 'city-character.png'),
+  Buffer.from(charShot.result.data, 'base64'));
+
 results.gameplay.teleportHuman = await evalJs(
   `window.PatientZeroShell.currentTestHooks().teleportPlayerToNearest('human')`);
 stage = 'infect';
@@ -241,7 +249,8 @@ const singleContext = s => s.diag && s.diag.renderers === 1 &&
   JSON.stringify(s.shadowCanvases) === '["minimapCanvas"]';
 const ok = results.cityBoot.state === 'active' && results.cityBoot.zone === 'city' &&
   d.totalHumans + d.infected === 150 && d.drivers === 15 && d.frames > 0 &&
-  d.kinds.police === 13 && singleContext(results.cityBoot) &&
+  d.kinds.police === 13 && d.playerCharacter === 'zone2-exact-v1.7' &&
+  d.playerHasBeacon === false && singleContext(results.cityBoot) &&
   citySnaps.every(singleContext) &&
   g.started.demo === false && g.infected.infected >= 1 &&
   g.infected.outbreakStarted === true &&

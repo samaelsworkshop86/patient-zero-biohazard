@@ -1,5 +1,6 @@
 // [JOHNNY FIVE] Patient Zero — Zone 1 City engine adapter (real extraction).
-// Source: backups/zone1-city/index.html (City v1.2 backup, 9,594 lines),
+// Source: backups/zone1-city/index.html (Dec 10 backup, 9,594 lines,
+// start-card label v1.0 — label retained, see character note below),
 // sha256 180b9c48679ef8a975500f543e0fa7baff4ad4905e841f0b39bcc6feef718e6b
 // Regenerate with: python3 tools/extract-city.py <backup index.html>
 // What this is: the verbatim City CSS, HUD/menu markup and runtime script
@@ -20,6 +21,14 @@
 // Teardown disposes City GPU objects, removes City scene children and
 // restores renderer/camera/scene baseline state; it never disposes,
 // force-loses or removes the engine renderer/canvas.
+// Exact character transplant (Aaron, 2026-12-16): Aaron chose the
+// exact Studio Zone 2 character over the earlier recreation. The
+// player builder below is verbatim from the Studio Zone 2 export
+// snapshot Dec 13, 2026 8:14:55 PM (Zone 2 v1.7) via
+// tools/zone2-character-exact.js (hash-asserted in extract-city.py),
+// with Zone 2's vein-pulse lines in syncAllMeshes. City's beacon
+// pillar is removed: exact Zone 2 buildPlayerVisual has no beacon.
+// Version label stays v1.0: this build is not the live v1.2 release.
 // Honest limit: City HUD/input/gameplay systems still live inside the
 // adapter — that is the real game, not a mock — shared-module extraction
 // of those systems is later work, and phone performance/feel (WP36/WP56)
@@ -2738,154 +2747,268 @@ function buildArticulatedRig(cfg){
 }
 
 /* ============================================================
-   PATIENT ZERO — Classic hooded infected human: lean build,
-   dark hoodie sweater with hood UP, pale-green skin tint,
-   glowing pale-green eyes, clawed hands, 7 Biomass sac bulges
-   on the back under the hoodie with a few breaking through.
+   [JOHNNY FIVE] EXACT Zone 2 (Residential) Patient Zero character.
+   Aaron chose the exact Studio character over the recreation
+   (2026-12-16). Everything below this header is VERBATIM from
+   the Studio Zone 2 export snapshot "Dec 13, 2026 8:14:55 PM"
+   (Zone 2 v1.7, index.html 13,627 lines, sha256
+   6d23860417d13696caff54f090ec94e16ee3d477e8e6d7c9a2a846042fc06d3a),
+   lines 4862-5108: the Approved Turnaround Model comment,
+   _pzMats/_pzGeos, makeNeutralCharcoalSuitMat() (sha256
+   328762be73e83061983165d5a35699d469f554ccca5e0231a8d4be28dc8b6392), getPatientZeroAssets() (sha256
+   17b16f195546be6ef0f1fe9ccd94fff543cc153d4854710e1bd814e2d0c9c2cd) and makePatientZeroMesh() (sha256
+   4adbba9dfee6a5b464dd4013d39063f7307764ecbbea16eb527670f430c5b323). Do not hand-edit: regenerate from a fresh
+   Zone 2 export. Dependencies buildArticulatedRig/V3/
+   _bakePart/_mergeParts are byte-identical in City and Zone 2
+   (hash-verified), so no other transplant is needed. Zone 2
+   buildPlayerVisual() (no beacon, YOU label) is byte-identical
+   to the City build's after beacon removal.
    ============================================================ */
+/* ============================================================
+   PATIENT ZERO — Approved Turnaround Model:
+   Commanding ~13% larger scale, plain dark GRAY suit (no
+   patterns or extra gear/armor), rolled-up sleeves, V-neck
+   chest opening, folded collar, messy dark hair, half-face
+   mask with glowing green eyes, darkened infected flesh on
+   exposed skin, and pulsating green veins on arms/hands,
+   V-neck chest, neck, and brighter back-of-neck veins.
+   ============================================================ */
+var _pzMats = null, _pzGeos = null;
+function makeNeutralCharcoalSuitMat(hex, roughness, metalness){
+  var mat = new THREE.MeshStandardMaterial({ color: hex, roughness: roughness, metalness: metalness });
+  mat.customProgramCacheKey = function(){ return 'pz_neutral_charcoal_v1'; };
+  mat.onBeforeCompile = function(shader){
+    if (shader.fragmentShader.indexOf('#include <opaque_fragment>') !== -1){
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        'float _pzLuma = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );\n' +
+        'outgoingLight = mix( outgoingLight, vec3( _pzLuma ), 0.95 );\n' +
+        '#include <opaque_fragment>'
+      );
+    }
+  };
+  return mat;
+}
+function getPatientZeroAssets(){
+  if (_pzMats && _pzGeos) return { m: _pzMats, g: _pzGeos };
+  _pzMats = {
+    suitMat: makeNeutralCharcoalSuitMat(0x2f3338, 0.80, 0.04),
+    suitTrimMat: makeNeutralCharcoalSuitMat(0x23262b, 0.86, 0.05),
+    bootMat: new THREE.MeshStandardMaterial({ color: 0x2d323a, roughness: 0.72, metalness: 0.08 }),
+    soleMat: new THREE.MeshStandardMaterial({ color: 0x525863, roughness: 0.82 }),
+    skinMat: new THREE.MeshStandardMaterial({ color: 0x5b6150, roughness: 0.66, metalness: 0.02 }),
+    browMat: new THREE.MeshStandardMaterial({ color: 0x363b30, roughness: 0.75 }),
+    maskMat: new THREE.MeshStandardMaterial({ color: 0x2c313a, roughness: 0.56, metalness: 0.12 }),
+    maskTrimMat: new THREE.MeshStandardMaterial({ color: 0x454c59, roughness: 0.50, metalness: 0.16 }),
+    hairMat: new THREE.MeshStandardMaterial({ color: 0x191b20, roughness: 0.86 }),
+    eyeMat: new THREE.MeshBasicMaterial({ color: 0x6dff8c }),
+    veinMat: new THREE.MeshStandardMaterial({ color: 0x34f560, roughness: 0.24, emissive: 0x22e34d, emissiveIntensity: 1.55 }),
+    backNeckVeinMat: new THREE.MeshStandardMaterial({ color: 0x8cff9f, roughness: 0.18, emissive: 0x52ff78, emissiveIntensity: 2.30 })
+  };
+
+  var g = {};
+
+  // Torso V-neck infected chest skin + framing suit lapels + low folded collar (exposes back of neck)
+  var vShape = new THREE.Shape();
+  vShape.moveTo(-0.116, 0.552);
+  vShape.lineTo(0.116, 0.552);
+  vShape.lineTo(0.0, 0.305);
+  vShape.closePath();
+  var vGeo = new THREE.ExtrudeGeometry(vShape, {
+    depth: 0.036,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.006,
+    bevelSegments: 2
+  });
+  vGeo.rotateX(-0.045);
+  vGeo.translate(0, 0, 0.146);
+  g.vNeckSkin = vGeo;
+
+  g.torsoTrim = _mergeParts([
+    // Left & right V-neck collar lapels
+    _bakePart(new THREE.BoxGeometry(0.044, 0.265, 0.042), -0.068, 0.435, 0.153, 1, 1, 1, -0.045, 0, 0.42),
+    _bakePart(new THREE.BoxGeometry(0.044, 0.265, 0.042),  0.068, 0.435, 0.153, 1, 1, 1, -0.045, 0, -0.42),
+    // Low folded-down suit collar around neck base (dips down at back so nape is clear)
+    _bakePart(new THREE.TorusGeometry(0.138, 0.038, 6, 12), 0, 0.525, -0.006, 1.05, 1.0, 0.92, Math.PI / 2 + 0.22),
+    // Plain belt buckle (clean utility suit, no pouches/armor)
+    _bakePart(new THREE.BoxGeometry(0.072, 0.052, 0.026), 0, 0.03, 0.152)
+  ]);
+
+  // V-neck chest veins (glowing green, flush on V-neck skin)
+  g.chestVein = _mergeParts([
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0.0, 0.335, 0.172), V3(-0.012, 0.42, 0.170), V3(-0.045, 0.525, 0.164)]), 5, 0.010, 4, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0.005, 0.355, 0.172), V3(0.022, 0.44, 0.169), V3(0.058, 0.530, 0.164)]), 5, 0.0095, 4, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-0.010, 0.435, 0.170), V3(0.016, 0.485, 0.167), V3(0.004, 0.542, 0.163)]), 5, 0.0085, 4, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-0.045, 0.485, 0.166), V3(-0.082, 0.530, 0.162)]), 4, 0.008, 4, false)
+  ]);
+
+  // Muscular infected neck + front/side veins + brighter back-of-neck veins
+  g.neckSkin = _bakePart(new THREE.CylinderGeometry(0.073, 0.085, 0.175, 8), 0, 0.068, 0);
+  g.neckFrontVein = _mergeParts([
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-0.052, -0.01, 0.055), V3(-0.066, 0.055, 0.042), V3(-0.058, 0.125, 0.028)]), 5, 0.0095, 4, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0.050, -0.01, 0.055), V3(0.065, 0.055, 0.042), V3(0.056, 0.125, 0.028)]), 5, 0.0095, 4, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-0.022, 0.005, 0.076), V3(-0.036, 0.068, 0.068)]), 4, 0.008, 4, false)
+  ]);
+  g.neckBackVein = _mergeParts([
+    // Central spinal/nape trunk + bilateral branches (brighter material)
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0.0, -0.022, -0.084), V3(0.004, 0.055, -0.080), V3(-0.002, 0.132, -0.077)]), 5, 0.0135, 5, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-0.008, 0.010, -0.082), V3(-0.042, 0.068, -0.068), V3(-0.060, 0.122, -0.048)]), 5, 0.0105, 4, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0.008, 0.012, -0.082), V3(0.044, 0.070, -0.067), V3(0.062, 0.124, -0.046)]), 5, 0.0105, 4, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-0.028, 0.050, -0.074), V3(-0.018, 0.118, -0.074)]), 4, 0.009, 4, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0.028, 0.052, -0.074), V3(0.020, 0.118, -0.074)]), 4, 0.009, 4, false)
+  ]);
+
+  // Head: fierce brows, half-face mask + straps, messy dark hair (leaving back of neck clear)
+  g.brows = _mergeParts([
+    _bakePart(new THREE.BoxGeometry(0.050, 0.016, 0.022), -0.052, 0.092, 0.140, 1, 1, 1, 0, 0, 0.18),
+    _bakePart(new THREE.BoxGeometry(0.050, 0.016, 0.022),  0.052, 0.092, 0.140, 1, 1, 1, 0, 0, -0.18)
+  ]);
+  g.maskBody = _mergeParts([
+    // Wrap-around lower-face shell covering mouth, cheeks, jaw (clears eyes above)
+    _bakePart(new THREE.CylinderGeometry(0.144, 0.120, 0.126, 10, 1, false, -Math.PI * 0.44, Math.PI * 0.88), 0, -0.034, 0.028),
+    // Solid front nose/chin shell so skin never pokes through
+    _bakePart(new THREE.SphereGeometry(0.108, 8, 6), 0, -0.034, 0.064, 0.96, 0.92, 0.88),
+    // Contoured nose bridge piece
+    _bakePart(new THREE.BoxGeometry(0.048, 0.044, 0.050), 0, 0.022, 0.136, 1, 1, 1, -0.35, 0, 0)
+  ]);
+  g.maskTrim = _mergeParts([
+    // Nose bridge / center ridge & upper edge rim
+    _bakePart(new THREE.BoxGeometry(0.016, 0.092, 0.020), 0, -0.018, 0.158),
+    _bakePart(new THREE.BoxGeometry(0.122, 0.013, 0.026), 0, 0.026, 0.144, 1, 1, 1, 0.15, 0, 0),
+    // Slim wrap-around side straps hugging behind ears
+    _bakePart(new THREE.BoxGeometry(0.014, 0.022, 0.14), -0.144, 0.012, -0.025, 1, 1, 1, 0, 0.15, 0),
+    _bakePart(new THREE.BoxGeometry(0.014, 0.022, 0.14),  0.144, 0.012, -0.025, 1, 1, 1, 0, -0.15, 0),
+    _bakePart(new THREE.BoxGeometry(0.24, 0.022, 0.016), 0, 0.012, -0.142)
+  ]);
+  g.hair = _mergeParts([
+    // Upper crown hair dome
+    _bakePart(new THREE.SphereGeometry(0.163, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), 0, 0.068, -0.012, 1.0, 1.02, 1.02, -0.14),
+    // Upper-back hair volume (stops cleanly above nape so back-of-neck veins remain fully exposed)
+    _bakePart(new THREE.SphereGeometry(0.146, 8, 6), 0, 0.058, -0.052, 0.98, 0.80, 0.82),
+    // Side temple hair sweeps
+    _bakePart(new THREE.BoxGeometry(0.040, 0.088, 0.105), -0.138, 0.095, 0.015, 1, 1, 1, -0.12, 0, 0.10),
+    _bakePart(new THREE.BoxGeometry(0.040, 0.088, 0.105),  0.138, 0.095, 0.015, 1, 1, 1, -0.12, 0, -0.10),
+    // Messy parted bangs sweeping over forehead (matching turnaround)
+    _bakePart(new THREE.ConeGeometry(0.036, 0.105, 5), -0.065, 0.140, 0.125, 1, 1, 0.6, 0.88, 0, 0.35),
+    _bakePart(new THREE.ConeGeometry(0.034, 0.100, 5),  0.060, 0.142, 0.125, 1, 1, 0.6, 0.88, 0, -0.32),
+    _bakePart(new THREE.ConeGeometry(0.028, 0.088, 5), -0.018, 0.132, 0.136, 1, 1, 0.6, 1.02, 0, 0.22),
+    _bakePart(new THREE.ConeGeometry(0.026, 0.082, 5),  0.022, 0.134, 0.134, 1, 1, 0.6, 1.02, 0, -0.24)
+  ]);
+
+  // Rolled-up sleeve cuffs + exposed infected forearms + forearm/hand veins (left & right)
+  g.rolledCuff = _mergeParts([
+    _bakePart(new THREE.TorusGeometry(0.068, 0.024, 6, 10), 0, -0.020, 0, 1, 1, 1, Math.PI / 2),
+    _bakePart(new THREE.CylinderGeometry(0.072, 0.074, 0.042, 8), 0, -0.005, 0)
+  ]);
+  g.forearmSkin = _mergeParts([
+    new THREE.SphereGeometry(0.064, 6, 5),
+    _bakePart(new THREE.CylinderGeometry(0.060, 0.049, 0.255, 7), 0, -0.130, 0)
+  ]);
+  g.handSkin = _mergeParts([
+    new THREE.SphereGeometry(0.050, 6, 5),
+    _bakePart(new THREE.SphereGeometry(0.058, 7, 5), 0, -0.052, 0.008, 0.88, 1.24, 1.02)
+  ]);
+  g.bootCuff = _bakePart(new THREE.CylinderGeometry(0.072, 0.074, 0.085, 8), 0, -0.355, 0);
+
+  g.forearmVeins = [];
+  g.handVeins = [];
+  [-1, 1].forEach(function(side, idx){
+    g.forearmVeins[idx] = _mergeParts([
+      // Outer arm vein
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(side * 0.057, -0.036, 0.008), V3(side * 0.056, -0.135, 0.014), V3(side * 0.048, -0.254, 0.006)]), 5, 0.0095, 4, false),
+      // Front forearm branching vein
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(side * 0.018, -0.042, 0.055), V3(side * 0.024, -0.145, 0.052), V3(side * 0.016, -0.250, 0.045)]), 5, 0.009, 4, false),
+      // Rear-outer forearm vein (clearly visible from 3rd-person follow cam)
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(side * 0.044, -0.045, -0.038), V3(side * 0.044, -0.145, -0.036), V3(side * 0.036, -0.248, -0.030)]), 5, 0.009, 4, false),
+      // Cross-branch
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(side * 0.054, -0.115, 0.012), V3(side * 0.024, -0.175, 0.048)]), 4, 0.0075, 4, false)
+    ]);
+    g.handVeins[idx] = _mergeParts([
+      // Outer/dorsal hand veins extending down onto fingers
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(side * 0.046, 0.002, 0.005), V3(side * 0.049, -0.050, 0.016), V3(side * 0.038, -0.098, 0.022)]), 4, 0.0085, 4, false),
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(side * 0.032, -0.010, -0.028), V3(side * 0.040, -0.055, -0.022), V3(side * 0.032, -0.094, -0.010)]), 4, 0.008, 4, false),
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(side * 0.014, -0.012, 0.044), V3(side * 0.022, -0.062, 0.050), V3(side * 0.016, -0.098, 0.038)]), 4, 0.008, 4, false)
+    ]);
+  });
+
+  _pzGeos = g;
+  return { m: _pzMats, g: _pzGeos };
+}
+
 function makePatientZeroMesh(){
-  var hoodieMat = new THREE.MeshStandardMaterial({ color: 0x2b2f38, roughness: .84 });
-  var hoodShellMat = new THREE.MeshStandardMaterial({ color: 0x2b2f38, roughness: .84, side: THREE.DoubleSide });
-  var hoodieTrim = new THREE.MeshStandardMaterial({ color: 0x191c22, roughness: .9 });
-  var hoodInnerMat = new THREE.MeshStandardMaterial({ color: 0x0e1014, roughness: .95 });
-  var bulgeClothMat = new THREE.MeshStandardMaterial({ color: 0x363b47, roughness: .80 });
-  var tornRimMat = new THREE.MeshStandardMaterial({ color: 0x14161b, roughness: .92 });
-  var skinMat = new THREE.MeshStandardMaterial({ color: 0x90b383, roughness: .62 }); // infected-human pale-green tint
-  var browMat = new THREE.MeshStandardMaterial({ color: 0x5c7552, roughness: .7 });
-  var pantsMat = new THREE.MeshStandardMaterial({ color: 0x1f242d, roughness: .88 });
-  var shoeMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: .88 });
-  var soleMat = new THREE.MeshStandardMaterial({ color: 0x697078, roughness: .8 });
-  var eyeMat = new THREE.MeshBasicMaterial({ color: 0x8dffaa }); // glowing pale-green eyes
-  var clawMat = new THREE.MeshStandardMaterial({ color: 0x26231e, roughness: .3, metalness: .25 });
-  var sacMat = new THREE.MeshStandardMaterial({ color: 0x69d83b, roughness: .32, emissive: 0x39e75f, emissiveIntensity: 1.0 });
-  var stringMat = new THREE.MeshStandardMaterial({ color: 0xcfd5dc, roughness: .7 });
+  var a = getPatientZeroAssets(), m = a.m, g = a.g;
 
   var grp = buildArticulatedRig({
-    scale: 1.07,
-    wMul: 0.98,
-    armMul: 0.96,
-    legMul: 0.96,
-    torsoTilt: 0.05,
+    scale: 1.13,
+    wMul: 1.12,
+    armMul: 1.12,
+    legMul: 1.08,
+    torsoTilt: 0.04,
     neckTilt: 0,
-    baseElbowL: -0.22,
-    baseElbowR: -0.22,
-    upperMat: hoodieMat,
-    sleeveMat: hoodieMat,
-    cuffMat: hoodieTrim,
-    legMat: pantsMat,
-    skinMat: skinMat,
-    handMat: skinMat,
-    shoeMat: shoeMat,
-    soleMat: soleMat,
-    eyeMat: eyeMat,
-    belt: false,
+    baseElbowL: -0.24,
+    baseElbowR: -0.24,
+    upperMat: m.suitMat,
+    sleeveMat: m.suitMat,
+    cuffMat: m.skinMat,
+    legMat: m.suitMat,
+    skinMat: m.skinMat,
+    handMat: m.skinMat,
+    shoeMat: m.bootMat,
+    soleMat: m.soleMat,
+    beltMat: m.suitTrimMat,
+    eyeMat: m.eyeMat,
+    belt: true,
     noHeadMerge: true
   });
+
   var rig = grp.userData._rig;
-  var torso = rig.torso, headG = rig.headG;
+  var torso = rig.torso, neck = rig.neck, headG = rig.headG;
+  if (rig.chest) rig.chest.castShadow = true;
 
-  // Hide bare-head ears inside the raised hood & tuck skull slightly so hood cleanly encloses it
-  headG.children.forEach(function(ch){
-    if (ch.geometry && ch.geometry.type === 'SphereGeometry' && ch.scale && Math.abs(ch.scale.x - 0.45) < 0.02) ch.visible = false;
-  });
-  if (headG.children[0]) headG.children[0].scale.set(0.88, 0.98, 0.90);
+  // Torso: V-neck infected chest opening, suit lapels & low folded collar, chest veins
+  torso.add(new THREE.Mesh(g.vNeckSkin, m.skinMat));
+  torso.add(new THREE.Mesh(g.torsoTrim, m.suitTrimMat));
+  torso.add(new THREE.Mesh(g.chestVein, m.veinMat));
 
-  // Ribbed hoodie hem + kangaroo pocket + drawstrings + draped hood cowl
-  var hem = new THREE.Mesh(new THREE.CylinderGeometry(0.174, 0.180, 0.065, 10), hoodieTrim);
-  hem.scale.set(1.06, 1, 0.74); hem.position.set(0, 0.04, 0); torso.add(hem);
-  var pocket = new THREE.Mesh(new THREE.BoxGeometry(0.235, 0.13, 0.045), hoodieTrim);
-  pocket.position.set(0, 0.14, 0.128); torso.add(pocket);
-  var collar = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.048, 6, 12), hoodieTrim);
-  collar.rotation.x = Math.PI / 2 - 0.12; collar.position.set(0, 0.535, -0.01); torso.add(collar);
-  var hoodDrape = new THREE.Mesh(new THREE.SphereGeometry(0.185, 8, 6), hoodieMat);
-  hoodDrape.scale.set(1.16, 0.52, 0.84); hoodDrape.position.set(0, 0.50, -0.065); torso.add(hoodDrape);
-  [-0.036, 0.036].forEach(function(dx){
-    var cord = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.15, 5), stringMat);
-    cord.position.set(dx, 0.42, 0.148); cord.rotation.x = -0.14; torso.add(cord);
-  });
+  // Neck: muscular infected neck + front/side veins + brighter back-of-neck veins
+  neck.add(new THREE.Mesh(g.neckSkin, m.skinMat));
+  neck.add(new THREE.Mesh(g.neckFrontVein, m.veinMat));
+  neck.add(new THREE.Mesh(g.neckBackVein, m.backNeckVeinMat));
 
-  // Subtle dark brow ridges + mouth slit for infected-human face definition
-  [-1, 1].forEach(function(sd){
-    var brow = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.014, 0.02), browMat);
-    brow.position.set(sd * 0.052, 0.088, 0.130); brow.rotation.z = -sd * 0.18; headG.add(brow);
-  });
-  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.012, 0.016), browMat);
-  mouth.position.set(0, -0.028, 0.124); headG.add(mouth);
-
-  // Hood UP: full dark wrap-around hood shell, overhanging top brow peak, pointed rear fold & recessed dark opening
-  var hoodSideShell = new THREE.Mesh(
-    new THREE.SphereGeometry(0.214, 12, 9, Math.PI * 0.78, Math.PI * 1.44, 0, Math.PI * 0.78),
-    hoodShellMat
-  );
-  hoodSideShell.position.set(0, 0.062, -0.026);
-  hoodSideShell.scale.set(1.06, 1.12, 1.18);
-  hoodSideShell.castShadow = true;
-  headG.add(hoodSideShell);
-
-  var hoodTopPeak = new THREE.Mesh(
-    new THREE.SphereGeometry(0.218, 12, 7, 0, Math.PI * 2, 0, Math.PI * 0.44),
-    hoodShellMat
-  );
-  hoodTopPeak.position.set(0, 0.072, -0.006);
-  hoodTopPeak.rotation.x = 0.18;
-  hoodTopPeak.scale.set(1.06, 1.06, 1.24);
-  headG.add(hoodTopPeak);
-
-  var hoodPeakTip = new THREE.Mesh(new THREE.ConeGeometry(0.135, 0.22, 8), hoodShellMat);
-  hoodPeakTip.position.set(0, 0.115, -0.165);
-  hoodPeakTip.rotation.x = -1.08;
-  headG.add(hoodPeakTip);
-
-  var hoodInner = new THREE.Mesh(new THREE.TorusGeometry(0.148, 0.030, 6, 12), hoodInnerMat);
-  hoodInner.position.set(0, 0.048, 0.072);
-  hoodInner.rotation.x = -0.10;
-  hoodInner.scale.set(0.95, 1.10, 0.85);
-  headG.add(hoodInner);
-
-  var hoodRim = new THREE.Mesh(new THREE.TorusGeometry(0.160, 0.036, 7, 14), hoodieTrim);
-  hoodRim.position.set(0, 0.052, 0.095);
-  hoodRim.rotation.x = -0.12;
-  hoodRim.scale.set(0.96, 1.12, 0.85);
-  headG.add(hoodRim);
-
-  // Ribbed sleeve cuffs + clawed hands (connected at wrist pivots)
-  [rig.armL, rig.armR].forEach(function(arm){
-    var cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.051, 0.048, 0.055, 8), hoodieTrim);
-    cuff.position.set(0, -0.23, 0); arm.el.add(cuff);
-    for (var ci = 0; ci < 4; ci++){
-      var cl = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.115, 5), clawMat);
-      cl.position.set((ci - 1.5) * 0.016, -0.128, 0.026);
-      cl.rotation.x = Math.PI + 0.25;
-      arm.wrist.add(cl);
-    }
-  });
-
-  // 7 back Biomass sac bulges under the dark hoodie + 3 breaking through glowing green
-  var sacs = [];
-  function addBackSac(x, y, z, r, burstOut){
-    if (burstOut){
-      var rim = new THREE.Mesh(new THREE.SphereGeometry(r * 1.18, 7, 5), tornRimMat);
-      rim.position.set(x, y, z + 0.014); rim.scale.set(1.05, 1.0, 0.55); torso.add(rim);
-      var pod = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), sacMat);
-      pod.position.set(x, y, z - 0.008); pod.scale.set(1.0, 0.96, 1.0);
-      pod.userData.baseScale = pod.scale.clone();
-      torso.add(pod); sacs.push(pod);
-    } else {
-      var bulge = new THREE.Mesh(new THREE.SphereGeometry(r, 7, 5), bulgeClothMat);
-      bulge.position.set(x, y, z); bulge.scale.set(1.1, 1.05, 0.72);
-      torso.add(bulge);
+  // Head: adjust eyes slightly larger/proud for clear glow above mask, add brows, mask, messy dark hair
+  for (var hci = 0; hci < headG.children.length; hci++){
+    var ch = headG.children[hci];
+    if (ch.material === m.eyeMat){
+      ch.scale.set(1.18, 1.12, 1.18);
+      ch.position.z = 0.138;
     }
   }
-  addBackSac(-0.10, 0.43, -0.145, 0.052, true);
-  addBackSac( 0.10, 0.41, -0.145, 0.056, false);
-  addBackSac( 0.00, 0.34, -0.155, 0.064, false);
-  addBackSac(-0.11, 0.27, -0.142, 0.054, false);
-  addBackSac( 0.09, 0.25, -0.142, 0.050, true);
-  addBackSac(-0.04, 0.16, -0.138, 0.046, true);
-  addBackSac( 0.06, 0.13, -0.134, 0.048, false);
+  headG.add(new THREE.Mesh(g.brows, m.browMat));
+  headG.add(new THREE.Mesh(g.maskBody, m.maskMat));
+  headG.add(new THREE.Mesh(g.maskTrim, m.maskTrimMat));
+  var hairMesh = new THREE.Mesh(g.hair, m.hairMat);
+  hairMesh.castShadow = true;
+  headG.add(hairMesh);
 
-  grp.userData.sacs = sacs;
-  grp.userData.sacMat = sacMat;
+  // Arms: replace full-length forearm sleeve with rolled-up sleeve cuff + exposed infected veined forearms & hands
+  [rig.armL, rig.armR].forEach(function(arm, idx){
+    if (arm.el.children.length > 0) arm.el.remove(arm.el.children[0]);
+    arm.el.add(new THREE.Mesh(g.rolledCuff, m.suitTrimMat));
+    arm.el.add(new THREE.Mesh(g.forearmSkin, m.skinMat));
+    arm.el.add(new THREE.Mesh(g.forearmVeins[idx], m.veinMat));
+
+    while (arm.wrist.children.length > 0) arm.wrist.remove(arm.wrist.children[0]);
+    arm.wrist.add(new THREE.Mesh(g.handSkin, m.skinMat));
+    arm.wrist.add(new THREE.Mesh(g.handVeins[idx], m.veinMat));
+  });
+
+  // Boots: smooth cuff connecting dark charcoal boots into plain dark gray pants
+  rig.legL.knee.add(new THREE.Mesh(g.bootCuff, m.bootMat));
+  rig.legR.knee.add(new THREE.Mesh(g.bootCuff, m.bootMat));
+
+  grp.userData.veinMat = m.veinMat;
+  grp.userData.backNeckVeinMat = m.backNeckVeinMat;
   return grp;
 }
 
@@ -4933,15 +5056,6 @@ var INFECT_RANGE = 72; /* shared by the drawn green ring and doInfect() */
 function buildPlayerVisual(){
   var pm = makePatientZeroMesh();
   scene.add(pm); S.player.mesh = pm;
-  /* Beacon pillar: drawn through buildings (depthTest off) so the player can
-     always be located, brightening whenever a building is hiding him */
-  var beaconMat = new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: .14, side: THREE.DoubleSide, depthWrite: false, depthTest: false });
-  var beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.28, 5.6, 8, 1, true), beaconMat);
-  beacon.position.y = 5.6; beacon.renderOrder = 998; pm.add(beacon);
-  var beaconTip = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.7, 4),
-    new THREE.MeshBasicMaterial({ color: 0x7dff9e, transparent: true, opacity: .9, depthWrite: false, depthTest: false }));
-  beaconTip.rotation.x = Math.PI; beaconTip.position.y = 8.7; beaconTip.renderOrder = 999; pm.add(beaconTip);
-  S.player.beacon = beacon; S.player.beaconMat = beaconMat; S.player.beaconTip = beaconTip;
   var lbl = makeLabelSprite('YOU', '#7dff9e'); lbl.position.y = 2.6;
   lbl.material.depthTest = false; lbl.renderOrder = 999; pm.add(lbl);
   return pm;
@@ -5042,7 +5156,7 @@ function newGame(isDemo){
   if (typeof _lastLightPhase !== 'undefined') _lastLightPhase = -1;
   if (typeof _hGridValid !== 'undefined') _hGridValid = false;
   if (typeof _zGridValid !== 'undefined') _zGridValid = false;
-  // player mesh: Classic Patient Zero (hooded infected human)
+  // player mesh: exact Zone 2 (Residential) Patient Zero character
   buildPlayerVisual();
   var ring = new THREE.Mesh(new THREE.RingGeometry(INFECT_RANGE*SCALE*0.92, INFECT_RANGE*SCALE, 40),
     new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false, depthTest: true }));
@@ -8747,6 +8861,9 @@ function syncAllMeshes(t, dt){
   if (p.mesh){
     p.mesh.position.y = Math.abs(Math.sin(p.walk)) * 0.05;
     var pud = p.mesh.userData;
+    var pVeinPulse = 0.5 + 0.5 * Math.sin(t * 3.4);
+    if (pud.veinMat) pud.veinMat.emissiveIntensity = 1.15 + pVeinPulse * 1.05;
+    if (pud.backNeckVeinMat) pud.backNeckVeinMat.emissiveIntensity = 1.85 + pVeinPulse * 1.30;
     if (pud.sacs) for (var psi = 0; psi < pud.sacs.length; psi++){
       var pbs = pud.sacs[psi].userData.baseScale, psc = 1 + Math.sin(t * 2.8 + psi * 1.4) * 0.08;
       pud.sacs[psi].scale.set(pbs.x * psc, pbs.y * psc, pbs.z * psc);
@@ -9352,6 +9469,11 @@ requestAnimationFrame(frame);
           zombies: S ? S.zombies.length : 0,
           zombieClasses: zombieClasses,
           playerHp: S ? S.player.hp : null,
+          playerCharacter: S && S.player.mesh ? (S.player.mesh.userData.character || ((S.player.mesh.userData.veinMat && S.player.mesh.userData.backNeckVeinMat) ? 'zone2-exact-v1.7' : null)) : null,
+          playerHasBeacon: S ? !!S.player.beacon : null,
+          playerMeshParts: S && S.player.mesh ? (function () {
+            var n = 0; S.player.mesh.traverse(function () { n++; }); return n;
+          })() : null,
           grenades: S ? S.grenades.length : 0,
           gasClouds: S ? S.gasClouds.length : 0,
           shots: S ? S.shots.length : 0,
@@ -9385,6 +9507,11 @@ requestAnimationFrame(frame);
           S.biomass = Math.min(BIO_MAX, S.biomass + n);
           refreshMutationButtons(); updateHUD();
           return S.biomass;
+        },
+        setPlayerDir: function (dir) {
+          if (!S) return null;
+          S.player.dir = dir;
+          return S.player.dir;
         },
         setPlayerHp: function (hp) {
           if (!S) return null;

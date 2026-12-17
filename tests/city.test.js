@@ -33,6 +33,48 @@ for (const marker of [
   'function totalHumans()',
 ]) assert.ok(citySrc.includes(marker), 'missing verbatim marker: ' + marker);
 
+// --- 1b. Exact Zone 2 character transplant (Aaron 2026-12-16) ---
+// Verbatim from Studio Zone 2 export snapshot Dec 13, 2026 8:14:55 PM
+// (Zone 2 v1.7). Function hashes must match the export exactly; the
+// earlier recreation ('residential-zone2-look') must be gone.
+const crypto = require('node:crypto');
+function fnHash(src, name) {
+  const i = src.indexOf('function ' + name + '(');
+  assert.ok(i >= 0, 'missing function ' + name);
+  const b = src.indexOf('{', i); let depth = 0;
+  for (let j = b; j < src.length; j++) {
+    if (src[j] === '{') depth++;
+    else if (src[j] === '}' && --depth === 0)
+      return crypto.createHash('sha256').update(src.slice(i, j + 1)).digest('hex');
+  }
+  throw new Error('brace match failed: ' + name);
+}
+assert.strictEqual(fnHash(citySrc, 'makeNeutralCharcoalSuitMat'),
+  '328762be73e83061983165d5a35699d469f554ccca5e0231a8d4be28dc8b6392');
+assert.strictEqual(fnHash(citySrc, 'getPatientZeroAssets'),
+  '17b16f195546be6ef0f1fe9ccd94fff543cc153d4854710e1bd814e2d0c9c2cd');
+assert.strictEqual(fnHash(citySrc, 'makePatientZeroMesh'),
+  '4adbba9dfee6a5b464dd4013d39063f7307764ecbbea16eb527670f430c5b323');
+assert.strictEqual(fnHash(citySrc, 'buildPlayerVisual'),
+  'b1288ae2492ab4fc95c57dbce376fddef5d908f9205056e8a851efcc2b6b090a',
+  'buildPlayerVisual must match exact Zone 2 (no beacon, YOU label)');
+for (const marker of [
+  'PATIENT ZERO — Approved Turnaround Model:',
+  'suitMat: makeNeutralCharcoalSuitMat(0x2f3338, 0.80, 0.04),',
+  'veinMat: new THREE.MeshStandardMaterial({ color: 0x34f560',
+  'backNeckVeinMat: new THREE.MeshStandardMaterial({ color: 0x8cff9f',
+  'grp.userData.veinMat = m.veinMat;',
+  'grp.userData.backNeckVeinMat = m.backNeckVeinMat;',
+  'if (pud.veinMat) pud.veinMat.emissiveIntensity = 1.15 + pVeinPulse * 1.05;',
+  "// player mesh: exact Zone 2 (Residential) Patient Zero character",
+]) assert.ok(citySrc.includes(marker), 'missing exact character marker: ' + marker);
+assert.ok(!citySrc.includes('residential-zone2-look'), 'recreation must be gone');
+assert.ok(!citySrc.includes('Classic hooded'), 'classic hooded player must be gone');
+assert.ok(!citySrc.includes('hoodieMat'), 'hoodie materials must be gone');
+const buildPlayerBlock = citySrc.split('function buildPlayerVisual(){')[1].split('function newGame')[0];
+assert.ok(!buildPlayerBlock.includes('beacon'), 'no beacon (exact Zone 2 match)');
+assert.ok(buildPlayerBlock.includes("makeLabelSprite('YOU'"), 'YOU label retained');
+
 // --- 2. Population composition arithmetic: 122 civ + 13 police + 15 drivers ---
 const scattered = Number(citySrc.match(/var POP_SCATTERED = (\d+);/)[1]);
 function spotCount(name) {
@@ -263,7 +305,9 @@ async function mismatch() {
   await lifecycle();
   await noEngineRenderer();
   await mismatch();
-  console.log('CITY TESTS PASS: verbatim locked literals, composition 122+13+15=150 ' +
+  console.log('CITY TESTS PASS: exact Zone 2 v1.7 character transplant ' +
+    '(function hashes match Studio export, vein pulse, no recreation, ' +
+    'no classic hoodie, no beacon, YOU label), verbatim locked literals, composition 122+13+15=150 ' +
     `(civ ${scattered}+${street}+${park}+${park2}), no locked config override, ` +
     'ownsRenderer=false/drivesRender, shell ctx renderer/camera wiring, ' +
     'honest no-browser failure + rollback, 5 repeated City transitions on ' +

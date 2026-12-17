@@ -1,12 +1,12 @@
 {
-  "url": "http://127.0.0.1:40359/index.html?zone=city",
+  "url": "http://127.0.0.1:41899/index.html?zone=city",
   "chrome": "Chrome/159.0.8154.6",
   "files": {
     "index.html": "1f31eb8a3d671940572f7b398293ba904145292ebc3f8208f9a11868ea3cf75a",
     "engine/core.js": "30fe6ac4d8de0347164bea4cac67b281b7d53b0e09fc42d8fc28b89da3769663",
     "engine/shell.js": "99bb73c17966be16dbb0bb017f63aa33893d9a6b51bac85652c22fff66fd6f75",
     "zones/mock.js": "8c988170ede333f6a566aab8ddc31c6248dbbaa7da1b51e55721d54517987b98",
-    "zones/city.js": "0559d78e56f7f6f27c8983a01389ada947dda186d28d32c1a1d4a12aab7e7854"
+    "zones/city.js": "f45efd6bb0eaba7eb382e4ee477d9e859ed223476e8d816f81fc123d00573a6c"
   },
   "gameplay": {
     "started": {
@@ -30,6 +30,9 @@
       "zombies": 0,
       "zombieClasses": {},
       "playerHp": 100,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
       "grenades": 0,
       "gasClouds": 0,
       "shots": 0,
@@ -60,15 +63,15 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 6074,
-      "rendererGeometries": 261,
-      "rendererTextures": 27,
-      "rendererDrawCalls": 816,
-      "rendererTriangles": 114168
+      "gpuTracked": 6041,
+      "rendererGeometries": 135,
+      "rendererTextures": 15,
+      "rendererDrawCalls": 171,
+      "rendererTriangles": 47816
     },
     "teleportHuman": {
       "kind": "civ",
-      "distanceBefore": 63
+      "distanceBefore": 291
     },
     "infected": {
       "totalHumans": 149,
@@ -93,6 +96,9 @@
         "standard": 1
       },
       "playerHp": 100,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
       "grenades": 0,
       "gasClouds": 0,
       "shots": 0,
@@ -113,7 +119,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 12,
+      "frames": 19,
       "listeners": 6,
       "timers": 0,
       "audioContexts": 0,
@@ -123,16 +129,16 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 6077,
-      "rendererGeometries": 261,
-      "rendererTextures": 27,
-      "rendererDrawCalls": 849,
-      "rendererTriangles": 114830
+      "gpuTracked": 6046,
+      "rendererGeometries": 151,
+      "rendererTextures": 15,
+      "rendererDrawCalls": 197,
+      "rendererTriangles": 48406
     },
     "grantForMutate": 32,
     "teleportZombie": {
       "kind": "standard",
-      "distanceBefore": 34
+      "distanceBefore": 29
     },
     "mutated": {
       "totalHumans": 149,
@@ -157,6 +163,9 @@
         "infector": 1
       },
       "playerHp": 100,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
       "grenades": 0,
       "gasClouds": 0,
       "shots": 0,
@@ -177,7 +186,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 16,
+      "frames": 23,
       "listeners": 6,
       "timers": 0,
       "audioContexts": 0,
@@ -187,11 +196,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 6174,
-      "rendererGeometries": 285,
-      "rendererTextures": 28,
-      "rendererDrawCalls": 887,
-      "rendererTriangles": 116178
+      "gpuTracked": 6143,
+      "rendererGeometries": 175,
+      "rendererTextures": 16,
+      "rendererDrawCalls": 232,
+      "rendererTriangles": 49718
     },
     "grenade": {
       "totalHumans": 149,
@@ -216,6 +225,9 @@
         "infector": 1
       },
       "playerHp": 100,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
       "grenades": 1,
       "gasClouds": 0,
       "shots": 0,
@@ -236,7 +248,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 20,
+      "frames": 27,
       "listeners": 6,
       "timers": 0,
       "audioContexts": 0,
@@ -246,47 +258,49 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 6176,
-      "rendererGeometries": 287,
-      "rendererTextures": 28,
-      "rendererDrawCalls": 808,
-      "rendererTriangles": 107962
+      "gpuTracked": 6145,
+      "rendererGeometries": 177,
+      "rendererTextures": 16,
+      "rendererDrawCalls": 233,
+      "rendererTriangles": 49974
     },
     "bioBeforeGrenade": 32,
     "teleportPolice": {
       "kind": "police",
-      "distanceBefore": 174
+      "distanceBefore": 654
     },
     "police": {
-      "totalHumans": 145,
+      "totalHumans": 149,
       "onFoot": 137,
       "kinds": {
         "civ": 124,
         "police": 13
       },
-      "drivers": 8,
+      "drivers": 12,
       "traffic": 15,
-      "infected": 5,
+      "infected": 1,
       "threat": 0,
       "demo": false,
       "running": true,
       "over": false,
       "paused": false,
       "outbreakStarted": true,
-      "biomass": 35,
-      "bioEarned": 10,
-      "zombies": 5,
+      "biomass": 27,
+      "bioEarned": 2,
+      "zombies": 1,
       "zombieClasses": {
-        "infector": 1,
-        "standard": 4
+        "infector": 1
       },
       "playerHp": 97,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
       "grenades": 0,
       "gasClouds": 1,
       "shots": 0,
       "humanShots": 1,
       "humanHits": 1,
-      "sceneChildren": 180,
+      "sceneChildren": 175,
       "costs": {
         "infector": 20,
         "runner": 40,
@@ -301,7 +315,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 70,
+      "frames": 75,
       "listeners": 6,
       "timers": 0,
       "audioContexts": 0,
@@ -311,43 +325,45 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 6202,
-      "rendererGeometries": 306,
-      "rendererTextures": 28,
-      "rendererDrawCalls": 677,
-      "rendererTriangles": 96134
+      "gpuTracked": 6159,
+      "rendererGeometries": 193,
+      "rendererTextures": 21,
+      "rendererDrawCalls": 248,
+      "rendererTriangles": 53050
     },
     "policeShotsObserved": true,
     "gameOver": {
-      "totalHumans": 145,
+      "totalHumans": 149,
       "onFoot": 137,
       "kinds": {
         "civ": 124,
         "police": 13
       },
-      "drivers": 8,
+      "drivers": 12,
       "traffic": 15,
-      "infected": 5,
+      "infected": 1,
       "threat": 0,
       "demo": false,
       "running": false,
       "over": true,
       "paused": false,
       "outbreakStarted": true,
-      "biomass": 35,
-      "bioEarned": 10,
-      "zombies": 5,
+      "biomass": 27,
+      "bioEarned": 2,
+      "zombies": 1,
       "zombieClasses": {
-        "infector": 1,
-        "standard": 4
+        "infector": 1
       },
       "playerHp": -3,
-      "grenades": 1,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
+      "grenades": 0,
       "gasClouds": 1,
       "shots": 0,
       "humanShots": 2,
       "humanHits": 2,
-      "sceneChildren": 174,
+      "sceneChildren": 170,
       "costs": {
         "infector": 20,
         "runner": 40,
@@ -362,7 +378,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 86,
+      "frames": 91,
       "listeners": 6,
       "timers": 1,
       "audioContexts": 0,
@@ -372,11 +388,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 6204,
-      "rendererGeometries": 306,
-      "rendererTextures": 28,
-      "rendererDrawCalls": 696,
-      "rendererTriangles": 98302
+      "gpuTracked": 6159,
+      "rendererGeometries": 193,
+      "rendererTextures": 21,
+      "rendererDrawCalls": 244,
+      "rendererTriangles": 52912
     },
     "overOverlayVisible": true,
     "restarted": {
@@ -400,6 +416,9 @@
       "zombies": 0,
       "zombieClasses": {},
       "playerHp": 100,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
       "grenades": 0,
       "gasClouds": 0,
       "shots": 0,
@@ -420,7 +439,7 @@
       "rendererIsEngineFacade": true,
       "sceneIsEngine": true,
       "cameraIsEngine": true,
-      "frames": 89,
+      "frames": 94,
       "listeners": 6,
       "timers": 0,
       "audioContexts": 0,
@@ -430,11 +449,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 6315,
-      "rendererGeometries": 354,
-      "rendererTextures": 28,
-      "rendererDrawCalls": 347,
-      "rendererTriangles": 64276
+      "gpuTracked": 6217,
+      "rendererGeometries": 203,
+      "rendererTextures": 21,
+      "rendererDrawCalls": 652,
+      "rendererTriangles": 99534
     }
   },
   "transitions": [
@@ -506,6 +525,9 @@
           "zombies": 0,
           "zombieClasses": {},
           "playerHp": 100,
+          "playerCharacter": "zone2-exact-v1.7",
+          "playerHasBeacon": false,
+          "playerMeshParts": 60,
           "grenades": 0,
           "gasClouds": 0,
           "shots": 0,
@@ -536,11 +558,11 @@
           "sceneCreations": 1,
           "cameraCreations": 1,
           "baselineSceneChildren": 0,
-          "gpuTracked": 5952,
-          "rendererGeometries": 203,
+          "gpuTracked": 5983,
+          "rendererGeometries": 192,
           "rendererTextures": 26,
-          "rendererDrawCalls": 289,
-          "rendererTriangles": 59440
+          "rendererDrawCalls": 325,
+          "rendererTriangles": 64392
         },
         "engineDiag": {
           "state": "active",
@@ -556,10 +578,10 @@
         "sceneChildren": 158,
         "cameraFov": 55,
         "rendererInfo": {
-          "geometries": 203,
+          "geometries": 192,
           "textures": 26,
-          "drawCalls": 289,
-          "triangles": 59440
+          "drawCalls": 325,
+          "triangles": 64392
         },
         "lightDomCanvases": [
           "c"
@@ -648,6 +670,9 @@
             "standard": 1
           },
           "playerHp": 100,
+          "playerCharacter": "zone2-exact-v1.7",
+          "playerHasBeacon": false,
+          "playerMeshParts": 60,
           "grenades": 0,
           "gasClouds": 0,
           "shots": 0,
@@ -678,11 +703,11 @@
           "sceneCreations": 1,
           "cameraCreations": 1,
           "baselineSceneChildren": 0,
-          "gpuTracked": 5957,
-          "rendererGeometries": 219,
+          "gpuTracked": 5988,
+          "rendererGeometries": 201,
           "rendererTextures": 27,
-          "rendererDrawCalls": 805,
-          "rendererTriangles": 110546
+          "rendererDrawCalls": 759,
+          "rendererTriangles": 106598
         },
         "engineDiag": {
           "state": "active",
@@ -698,10 +723,10 @@
         "sceneChildren": 190,
         "cameraFov": 55,
         "rendererInfo": {
-          "geometries": 219,
+          "geometries": 201,
           "textures": 27,
-          "drawCalls": 805,
-          "triangles": 110546
+          "drawCalls": 759,
+          "triangles": 106598
         },
         "lightDomCanvases": [
           "c"
@@ -722,38 +747,39 @@
     }
   ],
   "cityBoot": {
-    "status": "Loaded city state=active",
+    "status": "WebGL context restored.",
     "state": "active",
     "zone": "city",
     "diag": {
-      "totalHumans": 147,
-      "onFoot": 132,
+      "totalHumans": 150,
+      "onFoot": 135,
       "kinds": {
-        "civ": 119,
+        "civ": 122,
         "police": 13
       },
       "drivers": 15,
       "traffic": 15,
-      "infected": 3,
+      "infected": 0,
       "threat": 0,
       "demo": true,
       "running": true,
       "over": false,
       "paused": false,
-      "outbreakStarted": true,
-      "biomass": 4,
-      "bioEarned": 4,
-      "zombies": 3,
-      "zombieClasses": {
-        "standard": 3
-      },
+      "outbreakStarted": false,
+      "biomass": 0,
+      "bioEarned": 0,
+      "zombies": 0,
+      "zombieClasses": {},
       "playerHp": 100,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
       "grenades": 0,
       "gasClouds": 0,
       "shots": 0,
       "humanShots": 0,
       "humanHits": 0,
-      "sceneChildren": 239,
+      "sceneChildren": 158,
       "costs": {
         "infector": 20,
         "runner": 40,
@@ -778,11 +804,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 5963,
-      "rendererGeometries": 219,
-      "rendererTextures": 27,
-      "rendererDrawCalls": 832,
-      "rendererTriangles": 109562
+      "gpuTracked": 5983,
+      "rendererGeometries": 116,
+      "rendererTextures": 8,
+      "rendererDrawCalls": 331,
+      "rendererTriangles": 66194
     },
     "engineDiag": {
       "state": "active",
@@ -795,13 +821,13 @@
       "lastError": null
     },
     "cityActiveClass": true,
-    "sceneChildren": 239,
+    "sceneChildren": 158,
     "cameraFov": 55,
     "rendererInfo": {
-      "geometries": 219,
-      "textures": 27,
-      "drawCalls": 832,
-      "triangles": 109562
+      "geometries": 116,
+      "textures": 8,
+      "drawCalls": 331,
+      "triangles": 66194
     },
     "lightDomCanvases": [
       "c"
@@ -817,7 +843,7 @@
     ],
     "hosts": 1,
     "shadowStartCard": " Patient Zero: Biohazard It starts as a completely normal day in the city — until you infect your first person. Build yo",
-    "shadowHumans": "147"
+    "shadowHumans": "150"
   },
   "cityReload": {
     "status": "Loaded city state=active",
@@ -846,6 +872,9 @@
         "standard": 1
       },
       "playerHp": 100,
+      "playerCharacter": "zone2-exact-v1.7",
+      "playerHasBeacon": false,
+      "playerMeshParts": 60,
       "grenades": 0,
       "gasClouds": 0,
       "shots": 0,
@@ -876,11 +905,11 @@
       "sceneCreations": 1,
       "cameraCreations": 1,
       "baselineSceneChildren": 0,
-      "gpuTracked": 5957,
-      "rendererGeometries": 219,
+      "gpuTracked": 5988,
+      "rendererGeometries": 201,
       "rendererTextures": 27,
-      "rendererDrawCalls": 805,
-      "rendererTriangles": 110546
+      "rendererDrawCalls": 759,
+      "rendererTriangles": 106598
     },
     "engineDiag": {
       "state": "active",
@@ -896,10 +925,10 @@
     "sceneChildren": 190,
     "cameraFov": 55,
     "rendererInfo": {
-      "geometries": 219,
+      "geometries": 201,
       "textures": 27,
-      "drawCalls": 805,
-      "triangles": 110546
+      "drawCalls": 759,
+      "triangles": 106598
     },
     "lightDomCanvases": [
       "c"
