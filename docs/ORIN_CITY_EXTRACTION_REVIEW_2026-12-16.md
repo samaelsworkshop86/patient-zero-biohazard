@@ -1,5 +1,8 @@
 # [ORIN] Independent review — City extraction and acceptance status
 
+> **Current-status clarification — 2026-12-17:** This is the City-only acceptance record. Residential was subsequently integrated on this same feature branch under Aaron's explicit authorization in Issue #3. The Residential review and current CI result are recorded in `docs/RESIDENTIAL_INTEGRATION_2026-12-17.md`. Any statements below that Residential was untouched or remained a future milestone describe the state at the time of the original City review and are superseded. Phone status is corrected: **WP36 tested PASS on the City build (Aaron's report); WP56 NOT RUN and cleared by inference only.** The Residential build itself has not yet received Aaron's WP36 phone test.
+
+
 Updated: 2026-12-17
 Latest code candidate verified: `2412b2a7ee8e6e5b4f87eb2e18c1d1326ad6343b`
 Latest branch evidence commit: `b06ca3ebb5dba9466dc9a061f35df8ed643ba8a5`
@@ -26,7 +29,7 @@ This review supersedes the earlier renderer-blocker assessment below. ORIN's `a8
 
 1. **Generic Chromium workflow failed for a stale AudioContext assertion.** The engine intentionally suspends the shared AudioContext during teardown rather than closing the engine-owned shared context. The shell test itself describes suspend-not-close behavior, but `tools/run-chromium-evidence.mjs` still expected `audioState === 'closed'`. ORIN corrected the assertion to expect `suspended`, matching the actual engine contract.
 2. **City gameplay harness did not enforce two checks it reported.** The grenade result was captured but omitted from the final acceptance boolean. Police firing was recorded as optional; the exact-candidate run observed no police shots, so police response was not proven. ORIN tightened the acceptance predicate to require an actual grenade and police shots, and adjusted the test-only police positioning helper to place the player within range and clear line of sight without a nearer zombie target.
-3. **Physical-device evidence:** Johnny Five recorded Aaron's Dec 17 phone verdict as PASS for both WP36 Pro and WP56 on the 20-driver / radius-11 / uniform-features City build. This is an owner-reported manual verdict, not automated device telemetry; no FPS, thermal, or memory measurements are attached. Headless Chromium/SwiftShader is separate evidence and is not being represented as a phone test.
+3. **Physical-device evidence (corrected):** Aaron reported WP36 Pro tested PASS on the City build. WP56 was NOT RUN; Aaron cleared it by inference only. This is an owner-reported manual verdict, not automated device telemetry; no FPS, thermal, or memory measurements are attached. Headless Chromium/SwiftShader is separate evidence and is not being represented as a phone test.
 4. **Residential remains untouched.** The 20-driver Residential composition is documented as a future integration specification only. No Studio edit or engine integration is claimed.
 
 ## Locked values and scope
@@ -85,9 +88,9 @@ The exact-commit CI rerun must prove this correction. The full City gate remains
 - All workflow steps passed: engine lifecycle, browser shell, mock-zone integration, City extraction/adapter suite, immutable backup guard, real City Chromium, and generic real Chromium lifecycle evidence.
 - City Chromium observed 150 initial humans (117 civilians, 13 police, 20 drivers), 20 traffic vehicles, grenade activation, one real police projectile (`policeShotsObserved=true`), LOS blocking, damage feedback, game-over, restart, and repeated City/Mock transitions.
 - Chromium reported zero page errors and zero HTTP errors. Final shutdown evidence: engine state `shutdown`; listeners, timers, cleanups, resources, shared asset entries/references, scene children, and DOM hosts all returned to zero.
-- Johnny Five recorded Aaron's WP36 Pro and WP56 phone verdict as PASS on the current City build. This is recorded as an owner-reported manual device pass; raw FPS/thermal/memory telemetry was not attached to the repository.
+- Aaron reported WP36 Pro tested PASS on the City build. WP56 was NOT RUN and was cleared by inference only. This is an owner-reported manual device verdict; raw FPS/thermal/memory telemetry was not attached to the repository.
 - Non-blocking CI toolchain warnings remain: Node package deprecation warnings and GitHub Actions Node 20-to-24 transition warnings. They did not fail the run and do not indicate a City gameplay defect.
 
-No City gameplay defect remains open from the reviewed acceptance gates. Any later implementation change must be re-tested against the exact resulting commit. Residential, `main`, preserved backups, and live Studio deployments remain unchanged.
+No City gameplay defect remains open from the reviewed acceptance gates. Any later implementation change must be re-tested against the exact resulting commit. At the time of this City acceptance, Residential, `main`, preserved backups, and live Studio deployments were unchanged. Residential was subsequently integrated on this feature branch under Issue #3; `main`, preserved backups, and live Studio deployments remain outside that work.
 
 — [ORIN]
