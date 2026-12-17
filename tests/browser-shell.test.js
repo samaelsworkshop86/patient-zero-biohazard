@@ -9,7 +9,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const counters = { geometryDispose: 0, materialDispose: 0, textureDispose: 0, audioClose: 0, sourceStop: 0, sourceDisconnect: 0, renders: 0, rendererDispose: 0, rafCancel: 0 };
+const counters = { geometryDispose: 0, materialDispose: 0, textureDispose: 0, audioClose: 0, audioSuspend: 0, sourceStop: 0, sourceDisconnect: 0, renders: 0, rendererDispose: 0, rafCancel: 0 };
 
 function makeElement(id) {
   return {
@@ -33,14 +33,27 @@ class Scene {
   remove(o) { this.children = this.children.filter(c => c !== o); }
 }
 class WebGLRenderer {
-  constructor() { this.info = { render: { calls: 1, triangles: 12 }, memory: { geometries: 1, textures: 0 } }; }
-  setPixelRatio() {} setSize() {} dispose() { counters.rendererDispose++; }
+  constructor() {
+    this.info = { render: { calls: 1, triangles: 12 }, memory: { geometries: 1, textures: 0 } };
+    this.shadowMap = { enabled: false, type: 0, autoUpdate: true, needsUpdate: false };
+    this.toneMapping = 0; this.toneMappingExposure = 1; this.outputColorSpace = 'srgb';
+    this._pixelRatio = 1;
+  }
+  setPixelRatio(v) { this._pixelRatio = v; }
+  getPixelRatio() { return this._pixelRatio; }
+  setSize() {} dispose() { counters.rendererDispose++; }
   render() { counters.renders++; }
 }
 const THREE = {
   Color, Scene, WebGLRenderer, Mesh, MeshBasicMaterial,
   BoxGeometry: class extends Geometry {}, SphereGeometry: class extends Geometry {},
-  PerspectiveCamera: class { constructor() { this.position = { set() {} }; } updateProjectionMatrix() {} }
+  PerspectiveCamera: class {
+    constructor(fov, aspect, near, far) {
+      this.fov = fov; this.aspect = aspect; this.near = near; this.far = far;
+      this.position = { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } };
+    }
+    lookAt() {} updateProjectionMatrix() {}
+  }
 };
 
 let rafCallback = null;
@@ -56,10 +69,12 @@ const sandbox = {
     querySelectorAll(sel) { return sel === 'button' ? ['a','b','r','f','recover','pause'].map(id => elements[id]) : []; }
   },
   innerWidth: 800, innerHeight: 600, devicePixelRatio: 3,
-  // [ORIN e441a4e review] counting AudioContext fake: shell must close the
-  // one engine-owned context exactly once on shutdown.
+  // [ORIN e441a4e review] counting AudioContext fake: shell suspends (does
+  // not close) the one engine-owned context on shutdown — closing with
+  // scheduled zone nodes emitted InvalidStateError in real Chromium.
   AudioContext: class {
     constructor() { this.state = 'running'; }
+    async suspend() { counters.audioSuspend++; this.state = 'suspended'; }
     async close() { counters.audioClose++; this.state = 'closed'; }
   },
   addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); },
@@ -178,13 +193,14 @@ async function main() {
   assert.equal(counters.textureDispose, 1, 'zone texture disposed exactly once');
   assert.equal(counters.sourceStop, 1, 'registered audio source stopped exactly once');
   assert.equal(counters.sourceDisconnect, 1, 'registered audio source disconnected exactly once');
-  assert.equal(counters.audioClose, 1, 'AudioContext closed exactly once on shell shutdown');
+  assert.equal(counters.audioClose, 0, 'AudioContext not closed on shell shutdown (Chromium InvalidStateError evidence)');
+  assert.ok(counters.audioSuspend >= 1, 'AudioContext suspended on shell shutdown');
   assert.ok(['a','b','r','f','recover','pause'].every(id => elements[id].disabled), 'buttons disabled');
   const d = shell.engine.diagnostics();
   assert.deepEqual([d.listeners, d.timers, d.resources, d.cleanups], [0, 0, 0, 0]);
   // Queued/keyboard actions after shutdown are no-ops.
   keydown({ key: '2' }); elements.b.click(); await tick();
   assert.equal(shell.engine.state, 'shutdown');
-  console.log('BROWSER SHELL TESTS PASS (stubbed DOM/WebGL): script order, namespace, boot A, controls B/Reload/Failure/Recover, keyboard, rapid queued clicks, diagnostics, shell shutdown RAF/listeners/buttons/disposal, held-transition queue drain with no post-shutdown mutation, texture disposal + audio source stop/disconnect + AudioContext close exactly once. NOT a real Chromium/phone run.');
+  console.log('BROWSER SHELL TESTS PASS (stubbed DOM/WebGL): script order, namespace, boot A, controls B/Reload/Failure/Recover, keyboard, rapid queued clicks, diagnostics, shell shutdown RAF/listeners/buttons/disposal, held-transition queue drain with no post-shutdown mutation, texture disposal + audio source stop/disconnect + AudioContext suspend-not-close. NOT a real Chromium/phone run.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

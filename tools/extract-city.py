@@ -54,15 +54,25 @@ adapter_head = """// [JOHNNY FIVE] Patient Zero — Zone 1 City engine adapter (
 // What this is: the verbatim City CSS, HUD/menu markup and runtime script
 // below, mounted in a shadow root and driven by the accepted P2-C engine.
 // The engine owns the frame loop: City's requestAnimationFrame is captured
-// and invoked from update(dt). Window listeners, timers, AudioContexts,
-// the WebGL renderer and the scene graph are tracked and disposed on
-// unload/rollback. Locked values are asserted against ctx.locked at build;
-// this definition carries NO locked-value config override (the engine
-// rejects those). Backup literal cost key is `brutal: 60` (= Brute 60).
-// Honest limit: City still creates its own renderer/scene/camera/HUD/input
-// inside the adapter (ownsRenderer) — that is the real game, not a mock —
-// but shared-module extraction of those systems is later work, and phone
-// performance/feel (WP36/WP56) is NOT verified by this file.
+// and invoked from update(dt). Window listeners, timers and AudioContexts
+// are tracked and disposed on unload/rollback. Locked values are asserted
+// against ctx.locked at build; this definition carries NO locked-value
+// config override (the engine rejects those). Backup literal cost key is
+// `brutal: 60` (= Brute 60).
+// Renderer correction ([ORIN] a804ce1): City does NOT create its own
+// WebGL renderer/scene/camera. The adapter injects the engine-owned
+// renderer/scene/camera (ctx.renderer/scene/camera) through the THREE
+// proxy, so exactly one WebGL context is live while City is active.
+// City's verbatim `new THREE.WebGLRenderer/Scene/PerspectiveCamera` calls
+// receive the engine objects (renderer via a facade whose domElement is a
+// placeholder, so the engine canvas is never moved into the shadow DOM).
+// Teardown disposes City GPU objects, removes City scene children and
+// restores renderer/camera/scene baseline state; it never disposes,
+// force-loses or removes the engine renderer/canvas.
+// Honest limit: City HUD/input/gameplay systems still live inside the
+// adapter — that is the real game, not a mock — shared-module extraction
+// of those systems is later work, and phone performance/feel (WP36/WP56)
+// is NOT verified by this file.
 (function (root) {
   'use strict';
   var CITY_CSS = __CSS__;
@@ -80,11 +90,17 @@ adapter_head = """// [JOHNNY FIVE] Patient Zero — Zone 1 City engine adapter (
 
 adapter_tail = """
     // [JOHNNY FIVE] Extraction epilogue (new): read-only diagnostics so the
-    // adapter/tests can prove the real City booted with locked values.
+    // adapter/tests can prove the real City booted with locked values on
+    // the engine-owned renderer/scene/camera, plus narrow test hooks used
+    // only by Chromium automation to set up scenarios (teleport/grant/hp).
+    // The hooks change no gameplay values; the mechanics under test still
+    // run through the verbatim button handlers (doInfect/tryMutate/
+    // doGrenade/gameOver/btnRestart).
     return {
       diagnostics: function () {
-        var kinds = {};
+        var kinds = {}, zombieClasses = {};
         if (S) S.humans.forEach(function (h) { kinds[h.kind] = (kinds[h.kind] || 0) + 1; });
+        if (S) S.zombies.forEach(function (z) { zombieClasses[z.cls] = (zombieClasses[z.cls] || 0) + 1; });
         return {
           totalHumans: totalHumans(),
           onFoot: S ? S.humans.length : 0,
@@ -95,11 +111,53 @@ adapter_tail = """
           threat: S ? S.threat : null,
           demo: S ? !!S.demo : null,
           running: S ? !!S.running : null,
+          over: S ? !!S.over : null,
+          paused: S ? !!S.paused : null,
+          outbreakStarted: S ? !!S.outbreakStarted : null,
+          biomass: S ? S.biomass : null,
+          bioEarned: S ? S.bioEarned : null,
+          zombies: S ? S.zombies.length : 0,
+          zombieClasses: zombieClasses,
+          playerHp: S ? S.player.hp : null,
+          grenades: S ? S.grenades.length : 0,
+          gasClouds: S ? S.gasClouds.length : 0,
+          shots: S ? S.shots.length : 0,
+          humanShots: S ? S.humanShots : 0,
+          humanHits: S ? S.humanHits : 0,
+          sceneChildren: scene && scene.children ? scene.children.length : null,
           costs: { infector: COSTS.infector, runner: COSTS.runner, brutal: COSTS.brutal, mutator: COSTS.mutator },
           biomassCap: BIO_MAX,
           infectRange: INFECT_RANGE,
-          hasRenderer: !!renderer, hasScene: !!scene, hasCamera: !!camera
+          hasRenderer: !!renderer, hasScene: !!scene, hasCamera: !!camera,
+          _renderer: renderer, _scene: scene, _camera: camera
         };
+      },
+      testHooks: {
+        teleportPlayerToNearest: function (kind) {
+          if (!S) return null;
+          var pool = kind === 'zombie' ? S.zombies
+            : S.humans.filter(function (h) { return !kind || kind === 'human' || h.kind === kind; });
+          var best = null, bd = 1e18;
+          pool.forEach(function (e) {
+            var d = dist(S.player, e);
+            if (d < bd) { bd = d; best = e; }
+          });
+          if (!best) return null;
+          S.player.x = best.x + 30; S.player.y = best.y;
+          S.player.dir = Math.atan2(best.y - S.player.y, best.x - S.player.x);
+          return { kind: best.kind || best.cls, distanceBefore: Math.round(bd) };
+        },
+        grantBiomass: function (n) {
+          if (!S) return null;
+          S.biomass = Math.min(BIO_MAX, S.biomass + n);
+          refreshMutationButtons(); updateHUD();
+          return S.biomass;
+        },
+        setPlayerHp: function (hp) {
+          if (!S) return null;
+          S.player.hp = hp;
+          return S.player.hp;
+        }
       }
     };
   }
@@ -140,27 +198,92 @@ adapter_tail = """
         try { state.win.removeEventListener(l.type, l.fn, l.opts); } catch (_) {}
       });
       state.listeners = [];
+      // Engine-owned AudioContext (shell item 49): suspend, never close —
+      // it outlives the zone and the shell closes it at shutdown. Closing
+      // a context with scheduled City nodes produced InvalidStateError
+      // page errors in Chromium; suspend stops the ambient bed cleanly
+      // and City resumes it on next start.
+      if (state.engineAudioContext && state.engineAudioContext.suspend &&
+          state.engineAudioContext.state === 'running') {
+        try {
+          var sp = state.engineAudioContext.suspend();
+          if (sp && sp.catch) sp.catch(function () {});
+        } catch (_) {}
+      }
       state.audioContexts.forEach(function (ac) {
-        try { if (ac.close && ac.state !== 'closed') ac.close(); } catch (_) {}
+        try {
+          if (ac.close && ac.state !== 'closed') {
+            var p = ac.close();
+            if (p && p.catch) p.catch(function () {});
+          }
+        } catch (_) {}
       });
       state.audioContexts = [];
-      state.scenes.forEach(function (scene) {
-        if (scene && scene.traverse) scene.traverse(function (obj) {
-          if (obj.geometry && obj.geometry.dispose) obj.geometry.dispose();
-          var mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
-          mats.forEach(function (m) {
-            if (m.map && m.map.dispose) m.map.dispose();
-            if (m.dispose) m.dispose();
-          });
+      // Engine-owned scene: dispose + remove only the children City added
+      // (baseline children, if any, are left untouched), then restore the
+      // scene background/fog snapshot. The engine renderer/canvas are
+      // NEVER disposed, force-lost or removed here — they outlive the zone.
+      if (state.engineScene) {
+        var scene = state.engineScene;
+        var baseline = state.baselineChildren || [];
+        var cityChildren = (scene.children || []).filter(function (c) {
+          return baseline.indexOf(c) === -1;
         });
-      });
-      state.scenes = [];
-      state.renderers.forEach(function (r) {
-        try { if (r.dispose) r.dispose(); } catch (_) {}
-        try { if (r.forceContextLoss) r.forceContextLoss(); } catch (_) {}
-        try { if (r.domElement && r.domElement.remove) r.domElement.remove(); } catch (_) {}
-      });
-      state.renderers = [];
+        cityChildren.forEach(function (child) {
+          if (child.traverse) child.traverse(function (obj) {
+            if (obj.geometry && obj.geometry.dispose) obj.geometry.dispose();
+            var mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
+            mats.forEach(function (m) {
+              if (m.map && m.map.dispose) m.map.dispose();
+              if (m.dispose) m.dispose();
+            });
+          });
+          else {
+            if (child.geometry && child.geometry.dispose) child.geometry.dispose();
+            if (child.material && child.material.dispose) child.material.dispose();
+          }
+          scene.remove(child);
+        });
+        if (state.snapshot) {
+          scene.background = state.snapshot.background;
+          scene.fog = state.snapshot.fog;
+        }
+      }
+      if (state.gpuResources) {
+        state.gpuResources.forEach(function (res) {
+          try { if (res.dispose) res.dispose(); } catch (_) {}
+        });
+        state.gpuResources.clear();
+      }
+      if (state.placeholder && state.placeholder.remove) state.placeholder.remove();
+      state.placeholder = null; state.facade = null;
+      // Restore engine camera + renderer settings City changed in initThree
+      // (fov/near/far, pixel ratio, tone mapping, shadow map) to baseline.
+      if (state.snapshot && state.engineCamera) {
+        var cam = state.engineCamera, cs = state.snapshot.camera;
+        cam.fov = cs.fov; cam.aspect = cs.aspect; cam.near = cs.near; cam.far = cs.far;
+        if (cs.position && cam.position) {
+          cam.position.x = cs.position.x; cam.position.y = cs.position.y; cam.position.z = cs.position.z;
+        }
+        if (cs.quaternion && cam.quaternion) {
+          cam.quaternion.x = cs.quaternion.x; cam.quaternion.y = cs.quaternion.y;
+          cam.quaternion.z = cs.quaternion.z; cam.quaternion.w = cs.quaternion.w;
+        }
+        if (cam.updateProjectionMatrix) cam.updateProjectionMatrix();
+      }
+      if (state.snapshot && state.engineRenderer) {
+        var r = state.engineRenderer, rs = state.snapshot.renderer;
+        if (rs.pixelRatio !== null && r.setPixelRatio) r.setPixelRatio(rs.pixelRatio);
+        r.toneMapping = rs.toneMapping;
+        r.toneMappingExposure = rs.toneMappingExposure;
+        r.outputColorSpace = rs.outputColorSpace;
+        if (rs.shadowMap && r.shadowMap) {
+          r.shadowMap.enabled = rs.shadowMap.enabled;
+          r.shadowMap.type = rs.shadowMap.type;
+          r.shadowMap.autoUpdate = rs.shadowMap.autoUpdate;
+          r.shadowMap.needsUpdate = true;
+        }
+      }
       if (state.shadow) state.shadow.innerHTML = '';
       if (state.host) { state.host.innerHTML = ''; if (state.host.remove) state.host.remove(); }
       if (active === state) active = null;
@@ -168,7 +291,12 @@ adapter_tail = """
 
     var definition = {
       id: 'city',
-      ownsRenderer: true,
+      // [ORIN a804ce1] City uses the engine-owned renderer/scene/camera;
+      // it renders through them inside its own frame (drivesRender) and
+      // hides the shell diagnostic UI while active (hidesShellUi).
+      ownsRenderer: false,
+      drivesRender: true,
+      hidesShellUi: true,
       // Presentation only — no locked keys (engine rejects overrides).
       config: { presentation: 'city', district: 'zone-1' },
       build: function (ctx) {
@@ -178,6 +306,12 @@ adapter_tail = """
         var THREE = deps.THREE || ctx.THREE || (root && root.THREE);
         if (!doc || !win || !THREE || typeof doc.createElement !== 'function')
           throw new Error('City zone requires a browser document/window/THREE; refusing to fake a load');
+        var engineRenderer = deps.renderer || ctx.renderer || null;
+        var engineScene = deps.scene || ctx.scene || null;
+        var engineCamera = deps.camera || ctx.camera || null;
+        if (!engineRenderer || !engineScene || !engineCamera)
+          throw new Error('City zone requires engine-owned renderer/scene/camera via ctx; ' +
+            'refusing to create a second WebGL context');
 
         var mount = deps.mount || ctx.mount || null;
         var host;
@@ -190,13 +324,47 @@ adapter_tail = """
           host.className = 'city-zone-host';
           doc.body.appendChild(host);
         }
+        // The engine canvas shows through the shadow host: City CSS paints
+        // :host opaque (it used to own the canvas), so force transparency.
+        if (host.style) host.style.background = 'transparent';
         var shadow = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
         shadow.innerHTML = '<style>' + CITY_CSS + '</style>' + CITY_HTML;
 
         var state = {
           disposed: false, host: host, shadow: shadow, win: win, runtime: null,
           listeners: [], timers: new Set(), audioContexts: [],
-          renderers: [], scenes: [], pendingFrame: null, ts: 0, frames: 0
+          engineRenderer: engineRenderer, engineScene: engineScene,
+          engineCamera: engineCamera, facade: null, placeholder: null,
+          rendererCreations: 0, sceneCreations: 0, cameraCreations: 0,
+          baselineChildren: (engineScene.children || []).slice(),
+          gpuResources: new Set(),
+          engineAudioContext: deps.audioContext ||
+            (ctx.audio && ctx.audio.context ? ctx.audio.context() : null),
+          snapshot: {
+            background: engineScene.background,
+            fog: engineScene.fog || null,
+            camera: {
+              fov: engineCamera.fov, aspect: engineCamera.aspect,
+              near: engineCamera.near, far: engineCamera.far,
+              position: engineCamera.position ? {
+                x: engineCamera.position.x, y: engineCamera.position.y,
+                z: engineCamera.position.z } : null,
+              quaternion: engineCamera.quaternion ? {
+                x: engineCamera.quaternion.x, y: engineCamera.quaternion.y,
+                z: engineCamera.quaternion.z, w: engineCamera.quaternion.w } : null
+            },
+            renderer: {
+              pixelRatio: engineRenderer.getPixelRatio ? engineRenderer.getPixelRatio() : null,
+              toneMapping: engineRenderer.toneMapping,
+              toneMappingExposure: engineRenderer.toneMappingExposure,
+              outputColorSpace: engineRenderer.outputColorSpace,
+              shadowMap: engineRenderer.shadowMap ? {
+                enabled: engineRenderer.shadowMap.enabled,
+                type: engineRenderer.shadowMap.type,
+                autoUpdate: engineRenderer.shadowMap.autoUpdate } : null
+            }
+          },
+          pendingFrame: null, ts: 0, frames: 0
         };
         active = state;
         // Register rollback BEFORE starting the runtime so a partial-build
@@ -221,6 +389,7 @@ adapter_tail = """
               var RealAC = target[prop];
               if (!RealAC) return RealAC;
               return function () {
+                if (state.engineAudioContext) return state.engineAudioContext;
                 var ac = new RealAC();
                 state.audioContexts.push(ac);
                 return ac;
@@ -253,16 +422,58 @@ adapter_tail = """
             return typeof v === 'function' ? v.bind(target) : v;
           }
         });
+        // [ORIN a804ce1] Single-context injection: City's verbatim
+        // constructor calls receive the engine-owned objects. The renderer
+        // facade delegates everything to the engine renderer except
+        // domElement, which is a hidden placeholder — City appends it to
+        // its #gl holder, and the real engine canvas must never be moved
+        // into (or removed from) the shadow DOM.
         var THREEProxy = Object.create(THREE);
-        THREEProxy.WebGLRenderer = function (opts) {
-          var r = new THREE.WebGLRenderer(opts);
-          state.renderers.push(r);
-          return r;
+        // Track every City-created geometry/material/texture so teardown
+        // disposes GPU resources even for meshes already removed from the
+        // scene during gameplay (parts pool, cleared waves, husks).
+        Object.keys(THREE).forEach(function (key) {
+          if (!/(Geometry|Material|Texture)$/.test(key)) return;
+          var Real = THREE[key];
+          if (typeof Real !== 'function') return;
+          THREEProxy[key] = function () {
+            var inst = new (Function.prototype.bind.apply(
+              Real, [null].concat([].slice.call(arguments))))();
+            state.gpuResources.add(inst);
+            return inst;
+          };
+        });
+        THREEProxy.WebGLRenderer = function () {
+          state.rendererCreations++;
+          if (!state.facade) {
+            state.placeholder = doc.createElement('div');
+            state.placeholder.className = 'city-engine-canvas-placeholder';
+            if (state.placeholder.style) state.placeholder.style.display = 'none';
+            state.facade = new Proxy(engineRenderer, {
+              get: function (target, prop) {
+                if (prop === 'domElement') return state.placeholder;
+                var v = Reflect.get(target, prop, target);
+                return typeof v === 'function' ? v.bind(target) : v;
+              },
+              set: function (target, prop, value) {
+                return Reflect.set(target, prop, value, target);
+              }
+            });
+          }
+          return state.facade;
         };
         THREEProxy.Scene = function () {
-          var s = new THREE.Scene();
-          state.scenes.push(s);
-          return s;
+          state.sceneCreations++;
+          return engineScene;
+        };
+        THREEProxy.PerspectiveCamera = function (fov, aspect, near, far) {
+          state.cameraCreations++;
+          if (fov !== undefined) engineCamera.fov = fov;
+          if (aspect !== undefined) engineCamera.aspect = aspect;
+          if (near !== undefined) engineCamera.near = near;
+          if (far !== undefined) engineCamera.far = far;
+          if (engineCamera.updateProjectionMatrix) engineCamera.updateProjectionMatrix();
+          return engineCamera;
         };
 
         var env = {
@@ -288,11 +499,14 @@ adapter_tail = """
           assertLocked(ctx, diag);
           if (!diag.hasRenderer || !diag.hasScene || !diag.hasCamera)
             throw new Error('City runtime booted without renderer/scene/camera');
+          if (diag._renderer !== state.facade || diag._scene !== engineScene ||
+              diag._camera !== engineCamera)
+            throw new Error('City runtime is not on the engine-owned renderer/scene/camera');
         } catch (e) {
           teardown(state);
           throw e;
         }
-        ctx.cityDiagnostics = function () { return state.runtime.diagnostics(); };
+        ctx.cityDiagnostics = function () { return definition.diagnostics(); };
       },
       update: function (dt) {
         if (!active || active.disposed) return;
@@ -302,12 +516,35 @@ adapter_tail = """
         if (cb) { active.frames++; cb(active.ts); }
       },
       cleanup: function () { if (active) teardown(active); },
+      testHooks: function () {
+        return active && active.runtime ? active.runtime.testHooks : null;
+      },
       diagnostics: function () {
         if (!active || !active.runtime) return null;
         var d = active.runtime.diagnostics();
+        d.rendererIsEngineFacade = d._renderer === active.facade;
+        d.sceneIsEngine = d._scene === active.engineScene;
+        d.cameraIsEngine = d._camera === active.engineCamera;
+        delete d._renderer; delete d._scene; delete d._camera;
         d.frames = active.frames;
         d.listeners = active.listeners.length;
-        d.renderers = active.renderers.length;
+        d.timers = active.timers.size;
+        d.audioContexts = active.audioContexts.length;
+        d.usesEngineAudio = !!active.engineAudioContext;
+        // Exactly one real renderer/context serves City: the engine's.
+        d.renderers = 1;
+        d.rendererCreations = active.rendererCreations;
+        d.sceneCreations = active.sceneCreations;
+        d.cameraCreations = active.cameraCreations;
+        d.baselineSceneChildren = active.baselineChildren.length;
+        d.gpuTracked = active.gpuResources ? active.gpuResources.size : 0;
+        var info = active.engineRenderer && active.engineRenderer.info;
+        if (info) {
+          d.rendererGeometries = info.memory ? info.memory.geometries : null;
+          d.rendererTextures = info.memory ? info.memory.textures : null;
+          d.rendererDrawCalls = info.render ? info.render.calls : null;
+          d.rendererTriangles = info.render ? info.render.triangles : null;
+        }
         return d;
       }
     };

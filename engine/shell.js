@@ -1,6 +1,8 @@
 // [JOHNNY FIVE] Browser shell — one engine, one renderer/scene/camera/loop.
-// City wiring: zones/city.js (ownsRenderer) mounts in #zoneMount; the shell
-// loop drives engine.update(dt) and skips its own render while City is active.
+// City wiring ([ORIN] a804ce1): zones/city.js mounts its HUD in #zoneMount
+// and renders through the engine-owned renderer/scene/camera injected via
+// ctx (drivesRender: City's frame renders, so the shell skips its own
+// render to avoid a double draw; hidesShellUi hides shell diagnostics).
 // [ORIN] consolidated audit items 1, 6, 14, 17-28. No scene.clear() anywhere:
 // zone objects are removed/disposed by their owning lifecycle (14, 15).
 (function () {
@@ -87,22 +89,64 @@
     };
   }
   var zoneMount = document.getElementById('zoneMount');
+  // Baseline engine renderer/camera state, restored between zones so a
+  // zone that reconfigures them (City: fov 55, pixel ratio cap, ACES tone
+  // mapping, shadows) cannot leak settings into the next zone.
+  var baseline = {
+    pixelRatio: renderer.getPixelRatio ? renderer.getPixelRatio() : null,
+    toneMapping: renderer.toneMapping,
+    toneMappingExposure: renderer.toneMappingExposure,
+    outputColorSpace: renderer.outputColorSpace,
+    shadowEnabled: renderer.shadowMap ? renderer.shadowMap.enabled : null,
+    shadowType: renderer.shadowMap ? renderer.shadowMap.type : null,
+    shadowAutoUpdate: renderer.shadowMap ? renderer.shadowMap.autoUpdate : null,
+    camera: { fov: camera.fov, aspect: camera.aspect, near: camera.near, far: camera.far,
+      x: camera.position.x, y: camera.position.y, z: camera.position.z }
+  };
   function wrap(def) {
     return {
-      id: def.id, config: def.config, ownsRenderer: !!def.ownsRenderer,
+      id: def.id, config: def.config,
+      drivesRender: !!def.drivesRender, hidesShellUi: !!def.hidesShellUi,
       build: function (ctx) {
-        ctx.scene = scene; ctx.audio = audioFor(ctx);
+        ctx.scene = scene; ctx.renderer = renderer; ctx.camera = camera;
+        ctx.audio = audioFor(ctx);
         ctx.mount = zoneMount; ctx.document = document;
         ctx.window = window; ctx.THREE = THREE;
         return def.build(ctx);
       },
-      update: function (dt, ctx) { ctx.scene = scene; if (def.update) def.update(dt, ctx); },
-      cleanup: function (ctx) { ctx.scene = scene; if (def.cleanup) return def.cleanup(ctx); },
-      diagnostics: function () { return def.diagnostics ? def.diagnostics() : null; }
+      update: function (dt, ctx) {
+        ctx.scene = scene; ctx.renderer = renderer; ctx.camera = camera;
+        if (def.update) def.update(dt, ctx);
+      },
+      cleanup: function (ctx) {
+        ctx.scene = scene; ctx.renderer = renderer; ctx.camera = camera;
+        if (def.cleanup) return def.cleanup(ctx);
+      },
+      diagnostics: function () { return def.diagnostics ? def.diagnostics() : null; },
+      testHooks: function () { return def.testHooks ? def.testHooks() : null; }
     };
   }
   function restoreBaseline() {
     scene.background = baselineBackground; scene.fog = null; // item 17
+    if (baseline.pixelRatio !== null && renderer.setPixelRatio)
+      renderer.setPixelRatio(baseline.pixelRatio);
+    renderer.toneMapping = baseline.toneMapping;
+    renderer.toneMappingExposure = baseline.toneMappingExposure;
+    renderer.outputColorSpace = baseline.outputColorSpace;
+    if (renderer.shadowMap) {
+      renderer.shadowMap.enabled = baseline.shadowEnabled;
+      renderer.shadowMap.type = baseline.shadowType;
+      renderer.shadowMap.autoUpdate = baseline.shadowAutoUpdate;
+      renderer.shadowMap.needsUpdate = true;
+    }
+    camera.fov = baseline.camera.fov; camera.near = baseline.camera.near;
+    camera.far = baseline.camera.far;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    if (camera.position && camera.position.set)
+      camera.position.set(baseline.camera.x, baseline.camera.y, baseline.camera.z);
+    if (camera.lookAt) camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
   }
   // Item 6 + 21 + 25: every transition serialized through one queue + engine.
   function load(def) { if(shut) return Promise.resolve();
@@ -117,7 +161,7 @@
         await engine.load(wrap(def));
         if (shut) return;
         current = def; lastError = null;
-        if (document.body && document.body.classList) document.body.classList.toggle('city-active', !!def.ownsRenderer);
+        if (document.body && document.body.classList) document.body.classList.toggle('city-active', !!def.hidesShellUi);
         if (statusEl) statusEl.textContent = 'Loaded ' + def.id + ' state=' + engine.state;
       } catch (e) {
         if (shut) return;
@@ -145,7 +189,7 @@
   listen(window, 'keydown', function (e) {
     if (shut) return;
     inputCount++;
-    if (current && current.ownsRenderer) { renderDiag(); return; }
+    if (current && current.hidesShellUi) { renderDiag(); return; }
     if (e.key === '1') load(window.MockZones.A);
     else if (e.key === '3' && window.CityZone) load(window.CityZone);
     else if (e.key === '2') load(window.MockZones.B);
@@ -180,7 +224,7 @@
     if (paused || contextLost) return;
     var t0 = performance.now();
     engine.update(dt);
-    if (!(current && current.ownsRenderer)) renderer.render(scene, camera);
+    if (!(current && current.drivesRender)) renderer.render(scene, camera);
     frameMs = performance.now() - t0;
     frames++;
     if (now - fpsWindowStart >= 500) {
@@ -214,7 +258,13 @@
         }
       });
       try {
-        if (audioContext && audioContext.close && audioContext.state !== 'closed') await audioContext.close();
+        // Suspend, do not close: closing the engine context while zone
+        // nodes are still scheduled emitted InvalidStateError page errors
+        // in real Chromium (City evidence 2026-12-16), even after suspend
+        // + destination disconnect. A suspended context is silent and is
+        // released by the page; shutdown stays error-free.
+        if (audioContext && audioContext.suspend && audioContext.state === 'running')
+          await audioContext.suspend();
       } catch (e) { errors.push(e); }
       try { if (renderer.dispose) renderer.dispose(); } catch (e) { errors.push(e); }
       current = null;
@@ -223,8 +273,10 @@
     })();
     return shutdownPromise;
   }
-  window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene, renderer: renderer,
+  window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene,
+    renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },
+    currentTestHooks: function () { return current && current.testHooks ? current.testHooks() : null; },
     currentZoneId: function () { return current ? current.id : null; },
     shutdown: shellShutdown,
     diagnostics: function () { return { shut: shut, shellListeners: shellListeners.length, engine: engine.diagnostics() }; } };

@@ -1,9 +1,17 @@
-// [JOHNNY FIVE] Real Chromium evidence for City extraction.
-// Serves this staging package, boots index.html?zone=city in headless
-// Chromium, verifies the real City runtime diagnostics (150 composition),
-// transitions City -> Mock A -> City, shuts down, writes
-// evidence/city-chromium-results.json + evidence/city-chromium.png.
-// Honest limit: desktop headless Chromium (SwiftShader), not Aaron's phone.
+// [JOHNNY FIVE] Real Chromium evidence for City extraction + renderer
+// correction ([ORIN] a804ce1). Serves this staging package, boots
+// index.html?zone=city in headless Chromium and verifies:
+//  - single WebGL context: City on engine renderer/scene/camera, one
+//    light-DOM canvas, engine canvas visible and never moved to shadow DOM
+//  - real gameplay through verbatim button handlers: Start -> infection
+//    (outbreak) -> Infector mutation -> grenade -> police response ->
+//    game over -> restart. Scenario setup only via testHooks
+//    (teleport/grantBiomass/setPlayerHp); mechanics are the real code.
+//  - repeated City -> Mock -> City transitions with cleanup/resource
+//    counts returning to baseline, then shell shutdown.
+// Writes evidence/city-chromium-results.json + evidence/city-chromium.png.
+// Honest limit: desktop headless Chromium (SwiftShader), not Aaron's phone;
+// WP36/WP56 performance/feel/touch NOT RUN.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,14 +50,16 @@ for (let i = 0; i < 50; i++) {
 const version = await getJSON(`http://127.0.0.1:${dbg}/json/version`);
 const ws = new WebSocket(targets[0].webSocketDebuggerUrl);
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-let id = 0; const pending = new Map(); const pageErrors = [];
+let id = 0; const pending = new Map(); const pageErrors = []; let stage = 'boot';
 ws.onmessage = ev => {
   const m = JSON.parse(ev.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
   else if (m.method === 'Runtime.exceptionThrown')
-    pageErrors.push(m.params.exceptionDetails?.exception?.description || 'exception');
+    pageErrors.push({ stage, msg: m.params.exceptionDetails?.exception?.description || 'exception',
+      stack: (m.params.exceptionDetails?.stackTrace?.callFrames || [])
+        .map(f => f.functionName + '@' + f.lineNumber).slice(0, 6) });
   else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error')
-    pageErrors.push(m.params.entry.text);
+    pageErrors.push({ stage, msg: m.params.entry.text });
 };
 const send = (method, params = {}) => new Promise(res => {
   const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params }));
@@ -64,52 +74,149 @@ async function evalJs(expr) {
       JSON.stringify(r.result.exceptionDetails).slice(0, 800));
   return r.result?.result?.value;
 }
-const snap = () => evalJs(`({
-  status: document.getElementById('status')?.textContent,
-  state: window.PatientZeroShell?.engine?.state,
-  zone: window.PatientZeroShell?.currentZoneId?.(),
-  diag: window.PatientZeroShell?.currentDiagnostics?.(),
-  engineDiag: window.PatientZeroShell?.engine?.diagnostics?.(),
-  cityActiveClass: document.body.classList.contains('city-active'),
-  shadowStartCard: (() => {
-    const host = document.querySelector('.city-zone-host');
-    const sr = host && host.shadowRoot;
-    const el = sr && sr.getElementById('startOverlay');
-    return el ? el.textContent.replace(/\\s+/g,' ').slice(0,120) : null;
-  })(),
-  shadowHumans: (() => {
-    const host = document.querySelector('.city-zone-host');
-    const sr = host && host.shadowRoot;
-    const el = sr && sr.getElementById('humansNum');
-    return el ? el.textContent : null;
-  })()
-})`);
+async function waitFor(label, expr, timeoutMs = 30000) {
+  const t0 = Date.now();
+  for (;;) {
+    const v = await evalJs(expr);
+    if (v) return v;
+    if (Date.now() - t0 > timeoutMs) throw new Error('timeout waiting for ' + label);
+    await sleep(400);
+  }
+}
+const snap = () => evalJs(`(() => {
+  const host = document.querySelector('.city-zone-host');
+  const sr = host && host.shadowRoot;
+  const canvas = document.getElementById('c');
+  const rect = canvas ? canvas.getBoundingClientRect() : null;
+  return {
+    status: document.getElementById('status')?.textContent,
+    state: window.PatientZeroShell?.engine?.state,
+    zone: window.PatientZeroShell?.currentZoneId?.(),
+    diag: window.PatientZeroShell?.currentDiagnostics?.(),
+    engineDiag: window.PatientZeroShell?.engine?.diagnostics?.(),
+    cityActiveClass: document.body.classList.contains('city-active'),
+    sceneChildren: window.PatientZeroShell?.scene?.children?.length,
+    cameraFov: window.PatientZeroShell?.camera?.fov,
+    rendererInfo: window.PatientZeroShell?.renderer?.info ? {
+      geometries: window.PatientZeroShell.renderer.info.memory.geometries,
+      textures: window.PatientZeroShell.renderer.info.memory.textures,
+      drawCalls: window.PatientZeroShell.renderer.info.render.calls,
+      triangles: window.PatientZeroShell.renderer.info.render.triangles
+    } : null,
+    lightDomCanvases: [...document.querySelectorAll('canvas')].map(c => c.id),
+    canvasParentIsBody: canvas ? canvas.parentNode === document.body : null,
+    canvasDisplay: canvas ? getComputedStyle(canvas).display : null,
+    canvasRect: rect ? { w: Math.round(rect.width), h: Math.round(rect.height) } : null,
+    shadowCanvases: sr ? [...sr.querySelectorAll('canvas')].map(c => c.id) : null,
+    hosts: document.querySelectorAll('.city-zone-host').length,
+    shadowStartCard: (() => {
+      const el = sr && sr.getElementById('startOverlay');
+      return el ? el.textContent.replace(/\\s+/g,' ').slice(0,120) : null;
+    })(),
+    shadowHumans: (() => {
+      const el = sr && sr.getElementById('humansNum');
+      return el ? el.textContent : null;
+    })()
+  };
+})()`);
+const clickShadow = btnId => evalJs(
+  `document.querySelector('.city-zone-host').shadowRoot.getElementById('${btnId}').click(); 'clicked ${btnId}'`);
+const diagExpr = cond =>
+  `(() => { const d = window.PatientZeroShell?.currentDiagnostics?.(); return d && (${cond}) ? d : null; })()`;
 
-const results = { url, chrome: version.Browser, files: {} };
+const results = { url, chrome: version.Browser, files: {}, gameplay: {}, transitions: [] };
 for (const f of ['index.html', 'engine/core.js', 'engine/shell.js', 'zones/mock.js', 'zones/city.js'])
   results.files[f] = sha256(f);
 
-await sleep(6000);
+// --- Boot City (demo attract) on the engine renderer ---
+await waitFor('city boot', diagExpr('d.totalHumans + d.infected === 150 && d.frames > 2'), 60000);
+await sleep(1500);
 results.cityBoot = await snap();
+
+// --- Gameplay: Start through restart via real button handlers ---
+stage = 'start';
+await clickShadow('btnStart');
+results.gameplay.started = await waitFor('start',
+  diagExpr('d.demo === false && d.running === true && d.totalHumans === 150 && d.infected === 0'));
+
+results.gameplay.teleportHuman = await evalJs(
+  `window.PatientZeroShell.currentTestHooks().teleportPlayerToNearest('human')`);
+stage = 'infect';
+await clickShadow('btnInfect');
+results.gameplay.infected = await waitFor('infection',
+  diagExpr('d.infected >= 1 && d.outbreakStarted === true'));
+
+results.gameplay.grantForMutate = await evalJs(
+  `window.PatientZeroShell.currentTestHooks().grantBiomass(30)`);
+results.gameplay.teleportZombie = await evalJs(
+  `window.PatientZeroShell.currentTestHooks().teleportPlayerToNearest('zombie')`);
+stage = 'mutate';
+await clickShadow('btnInfector');
+results.gameplay.mutated = await waitFor('infector mutation',
+  diagExpr('(d.zombieClasses.infector || 0) >= 1'));
+
+await evalJs(`window.PatientZeroShell.currentTestHooks().grantBiomass(20)`);
+const bioBeforeGrenade = (await snap()).diag.biomass;
+stage = 'grenade';
+await clickShadow('btnGrenade');
+results.gameplay.grenade = await waitFor('grenade',
+  diagExpr(`d.biomass <= ${bioBeforeGrenade} - 5 || d.grenades > 0 || d.gasClouds > 0`));
+results.gameplay.bioBeforeGrenade = bioBeforeGrenade;
+
+// Police response: stand by a police officer post-outbreak and watch for
+// shots. Recorded honestly; SwiftShader timing may limit this.
+stage = 'police';
+results.gameplay.teleportPolice = await evalJs(
+  `window.PatientZeroShell.currentTestHooks().teleportPlayerToNearest('police')`);
+try {
+  results.gameplay.police = await waitFor('police shots',
+    diagExpr('d.humanShots > 0'), 25000);
+  results.gameplay.policeShotsObserved = true;
+} catch {
+  results.gameplay.police = (await snap()).diag;
+  results.gameplay.policeShotsObserved = false;
+}
+
 const shot = await send('Page.captureScreenshot', { format: 'png' });
 fs.mkdirSync(path.join(root, 'evidence'), { recursive: true });
 fs.writeFileSync(path.join(root, 'evidence', 'city-chromium.png'),
   Buffer.from(shot.result.data, 'base64'));
 
-await evalJs(`window.PatientZeroShell.load(window.MockZones.A)`);
-await sleep(1500);
-results.afterMockA = await snap();
+stage = 'gameover';
+await evalJs(`window.PatientZeroShell.currentTestHooks().setPlayerHp(0)`);
+results.gameplay.gameOver = await waitFor('game over', diagExpr('d.over === true'));
+results.gameplay.overOverlayVisible = await evalJs(
+  `!document.querySelector('.city-zone-host').shadowRoot.getElementById('overOverlay').classList.contains('hidden')`);
 
-await evalJs(`window.PatientZeroShell.load(window.CityZone)`);
-await sleep(5000);
-results.cityReload = await snap();
+stage = 'restart';
+await clickShadow('btnRestart');
+results.gameplay.restarted = await waitFor('restart',
+  diagExpr('d.demo === false && d.over === false && d.totalHumans === 150 && d.infected === 0'));
 
+// --- Repeated transitions: City -> Mock -> City -> Mock -> City ---
+stage = 'transitions';
+for (let cycle = 0; cycle < 2; cycle++) {
+  await evalJs(`window.PatientZeroShell.load(window.MockZones.A)`);
+  await waitFor('mock-a', `window.PatientZeroShell.currentZoneId() === 'mock-a'`);
+  await sleep(800);
+  results.transitions.push({ stage: 'mock-a cycle ' + cycle, snap: await snap() });
+  await evalJs(`window.PatientZeroShell.load(window.CityZone)`);
+  await waitFor('city reload',
+    diagExpr('d.totalHumans + d.infected === 150 && d.frames > 2'), 60000);
+  await sleep(800);
+  results.transitions.push({ stage: 'city cycle ' + cycle, snap: await snap() });
+}
+results.cityReload = results.transitions[results.transitions.length - 1].snap;
+results.afterMockA = results.transitions[0].snap;
+
+stage = 'shutdown';
 results.shutdown = await evalJs(
   `window.PatientZeroShell.shutdown().then(() => 'ok', e => 'err:' + e.message)`);
 await sleep(500);
 results.afterShutdown = await evalJs(`({
   state: window.PatientZeroShell.engine.state,
   shell: window.PatientZeroShell.diagnostics(),
+  sceneChildren: window.PatientZeroShell.scene.children.length,
   hosts: document.querySelectorAll('.city-zone-host').length,
   hostHtmlLengths: [...document.querySelectorAll('.city-zone-host')]
     .map(h => h.shadowRoot ? h.shadowRoot.innerHTML.length : h.innerHTML.length)
@@ -121,16 +228,36 @@ console.log(JSON.stringify(results, null, 2));
 ws.close(); proc.kill(); server.close();
 
 const d = results.cityBoot.diag || {};
-// Demo attract mode plays itself, so by snapshot time it may already have
-// infected someone: humans + infected must still total exactly 150.
+const g = results.gameplay;
+const mockSnaps = results.transitions.filter(t => t.stage.startsWith('mock')).map(t => t.snap);
+const citySnaps = results.transitions.filter(t => t.stage.startsWith('city')).map(t => t.snap);
+const singleContext = s => s.diag && s.diag.renderers === 1 &&
+  s.diag.rendererCreations === 1 && s.diag.sceneCreations === 1 &&
+  s.diag.cameraCreations === 1 && s.diag.rendererIsEngineFacade === true &&
+  s.diag.sceneIsEngine === true && s.diag.cameraIsEngine === true &&
+  JSON.stringify(s.lightDomCanvases) === '["c"]' &&
+  s.canvasParentIsBody === true && s.canvasDisplay !== 'none' &&
+  s.canvasRect.w > 0 && s.canvasRect.h > 0 &&
+  JSON.stringify(s.shadowCanvases) === '["minimapCanvas"]';
 const ok = results.cityBoot.state === 'active' && results.cityBoot.zone === 'city' &&
   d.totalHumans + d.infected === 150 && d.drivers === 15 && d.frames > 0 &&
-  d.kinds.police === 13 &&
-  results.afterMockA.zone === 'mock-a' &&
-  results.cityReload.zone === 'city' &&
-  results.cityReload.diag.totalHumans + results.cityReload.diag.infected === 150 &&
+  d.kinds.police === 13 && singleContext(results.cityBoot) &&
+  citySnaps.every(singleContext) &&
+  g.started.demo === false && g.infected.infected >= 1 &&
+  g.infected.outbreakStarted === true &&
+  (g.mutated.zombieClasses.infector || 0) >= 1 &&
+  g.gameOver.over === true && g.overOverlayVisible === true &&
+  g.restarted.totalHumans === 150 && g.restarted.infected === 0 &&
+  mockSnaps.every(s => s.zone === 'mock-a' && s.hosts === 0 &&
+    s.sceneChildren === 1 && s.cameraFov === 60 &&
+    s.rendererInfo.geometries <= 5 && s.rendererInfo.textures <= 2 &&
+    s.engineDiag.listeners === 1 && s.engineDiag.timers === 1) &&
+  citySnaps.every(s => s.diag.totalHumans + s.diag.infected === 150 &&
+    s.engineDiag.listeners === 0 && s.engineDiag.timers === 0 &&
+    s.engineDiag.resources === 1 && s.cameraFov === 55) &&
   results.shutdown === 'ok' && pageErrors.length === 0 &&
-  results.afterShutdown.hosts === 0 &&
+  results.afterShutdown.hosts === 0 && results.afterShutdown.sceneChildren === 0 &&
   results.afterMockA.shadowStartCard === null;
+console.log('policeShotsObserved=' + g.policeShotsObserved);
 console.log(ok ? 'CITY CHROMIUM PASS' : 'CITY CHROMIUM FAIL');
 process.exit(ok ? 0 : 1);

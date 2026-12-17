@@ -1,5 +1,7 @@
 <!doctype html>
-<!-- [JOHNNY FIVE] Engine shell + City zone wiring (Load City / ?zone=city). -->
+<!-- [JOHNNY FIVE] Engine shell + City zone wiring (Load City / ?zone=city).
+     [ORIN a804ce1] City renders on the engine canvas #c (single WebGL
+     context); only shell HUD/controls hide while City is active. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -12,8 +14,9 @@
   #hud{position:fixed;top:8px;left:8px;right:8px;background:rgba(0,0,0,.65);padding:10px;border-radius:8px;font-size:16px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
   #status{font-weight:700}
   #controls{position:fixed;bottom:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
-  #zoneMount{position:fixed;inset:0;z-index:1}
-  body.city-active #hud,body.city-active #controls,body.city-active #c{display:none}
+  #zoneMount{position:fixed;inset:0;z-index:1;pointer-events:none}
+  #zoneMount .city-zone-host{pointer-events:auto}
+  body.city-active #hud,body.city-active #controls{display:none}
   #hud{z-index:10} #controls{z-index:10}
   button{padding:14px 16px;margin:0;font-size:16px;border-radius:8px;border:1px solid #4caf50;background:#14251a;color:#e8f5e9;touch-action:manipulation}
 </style>

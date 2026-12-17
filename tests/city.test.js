@@ -1,8 +1,10 @@
-// [JOHNNY FIVE] City extraction tests — composition, locked values, lifecycle.
+// [JOHNNY FIVE] City extraction + renderer-correction tests — composition,
+// locked values, single engine renderer/scene/camera, lifecycle.
 // Honest scope: Node cannot run the real City runtime (DOM/WebGL); the real
-// boot is verified in headless Chromium (tools/run-city-chromium.mjs).
-// Here the adapter lifecycle runs against an injected fake runtime, and the
-// extracted source is asserted verbatim for population/locked literals.
+// boot + gameplay is verified in headless Chromium
+// (tools/run-city-chromium.mjs). Here the adapter lifecycle runs against an
+// injected fake runtime that mimics City's verbatim constructor calls, and
+// the extracted source is asserted verbatim for population/locked literals.
 'use strict';
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -52,21 +54,27 @@ assert.deepStrictEqual(
     threat: [10, 20, 30, 40], range: 72,
     gun: { police: 3, swat: 4, military: 5, jeep: 6 }, interval: 0.5 });
 
-// --- 3. Definition shape: no locked override, ownsRenderer, real hooks ---
+// --- 3. Definition shape: no locked override, engine renderer, real hooks ---
 const def = createCityZone({});
 assert.strictEqual(def.id, 'city');
-assert.strictEqual(def.ownsRenderer, true);
+assert.strictEqual(def.ownsRenderer, false, 'City must not own a renderer [ORIN a804ce1]');
+assert.strictEqual(def.drivesRender, true);
+assert.strictEqual(def.hidesShellUi, true);
 assert.doesNotThrow(() => validateConfig(def.config));
 assert.ok(!/population|biomass|costs|threat|infectRange/.test(JSON.stringify(def.config)),
   'config must not carry locked keys');
-for (const fn of ['build', 'update', 'cleanup', 'diagnostics'])
+for (const fn of ['build', 'update', 'cleanup', 'diagnostics', 'testHooks'])
   assert.strictEqual(typeof def[fn], 'function', fn);
 
 // --- 4. Shell wiring present ---
-for (const marker of ['zoneMount', 'window.CityZone', 'ownsRenderer', 'zone=city'])
+for (const marker of ['zoneMount', 'window.CityZone', 'drivesRender', 'hidesShellUi',
+  'ctx.renderer = renderer', 'ctx.camera = camera', 'zone=city'])
   assert.ok(shellSrc.includes(marker), 'shell missing ' + marker);
+assert.ok(!shellSrc.includes('ownsRenderer'), 'shell must not carry ownsRenderer');
 for (const marker of ['id="city"', 'zones/city.js', 'id="zoneMount"'])
   assert.ok(indexSrc.includes(marker), 'index missing ' + marker);
+assert.ok(!indexSrc.includes('#c{display:none}'),
+  'engine canvas must stay visible while City is active (single context)');
 
 // --- 5. Honest failure without a browser (no placeholder success) ---
 async function noBrowser() {
@@ -75,7 +83,33 @@ async function noBrowser() {
   assert.strictEqual(engine.state, 'idle', 'rollback must return engine to idle');
 }
 
-// --- 6. Adapter lifecycle against injected runtime (3 cycles) ---
+// --- 6. Adapter lifecycle + single engine renderer (repeated transitions) ---
+function fakeEngine(record) {
+  const scene = {
+    children: [], background: 'baseline-bg', fog: null,
+    add(c) { this.children.push(c); },
+    remove(c) { this.children = this.children.filter(x => x !== c); },
+  };
+  const renderer = {
+    domElement: { remove() { record.canvasRemoved++; } },
+    shadowMap: { enabled: false, type: 0, autoUpdate: true, needsUpdate: false },
+    toneMapping: 0, toneMappingExposure: 1, outputColorSpace: 'srgb',
+    _pr: 2, info: { render: { calls: 0, triangles: 0 }, memory: { geometries: 0, textures: 0 } },
+    getPixelRatio() { return this._pr; },
+    setPixelRatio(v) { this._pr = v; },
+    setSize() {}, render() { record.renders++; },
+    dispose() { record.rendererDispose++; },
+    forceContextLoss() { record.forceContextLoss++; },
+  };
+  const camera = {
+    fov: 60, aspect: 1.6, near: 0.1, far: 100,
+    position: { x: 0, y: 2, z: 7, set(x, y, z) { this.x = x; this.y = y; this.z = z; } },
+    quaternion: { x: 0, y: 0, z: 0, w: 1 },
+    updateProjectionMatrix() {},
+  };
+  return { scene, renderer, camera };
+}
+
 function fakeDeps(record) {
   const listeners = new Map();
   const win = {
@@ -86,13 +120,33 @@ function fakeDeps(record) {
     matchMedia: () => ({ matches: false }),
   };
   const doc = {
-    createElement: () => ({ className: '', innerHTML: '', style: {} }),
+    createElement: () => ({ className: '', innerHTML: '', style: {}, remove() { record.placeholderRemoved++; } }),
     body: { appendChild() {} },
   };
   const mount = { children: [], appendChild(c) { this.children.push(c); record.host = c; } };
+  const eng = fakeEngine(record);
+  // Mimics City's verbatim initThree constructor calls + settings changes.
   const runtime = (env) => {
     env.window.addEventListener('resize', () => {});
     env.window.addEventListener('keydown', () => {});
+    const renderer = new env.THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(1);
+    renderer.toneMapping = 4; renderer.toneMappingExposure = 1.35;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = 1;
+    renderer.shadowMap.autoUpdate = false;
+    const holder = { children: [], appendChild(c) { this.children.push(c); record.holderChildren = this.children; } };
+    holder.appendChild(renderer.domElement);
+    const scene = new env.THREE.Scene();
+    scene.background = 'city-sky'; scene.fog = { near: 90, far: 210 };
+    const camera = new env.THREE.PerspectiveCamera(55, 1.6, 0.4, 225);
+    camera.position.set(10, 20, 30);
+    const mesh = {
+      geometry: { dispose() { record.geometryDispose++; } },
+      material: { dispose() { record.materialDispose++; }, map: { dispose() { record.textureDispose++; } } },
+      traverse(fn) { fn(this); },
+    };
+    scene.add(mesh);
+    renderer.render(scene, camera);
     let frame = (ts) => { record.frames.push(ts); env.requestAnimationFrame(frame); };
     env.requestAnimationFrame(frame);
     return {
@@ -100,22 +154,49 @@ function fakeDeps(record) {
         totalHumans: 150, onFoot: 135, kinds: { civ: 122, police: 13 },
         drivers: 15, traffic: 15, infected: 0, threat: 0, demo: true, running: true,
         costs: { infector: 20, runner: 40, brutal: 60, mutator: 50 },
-        biomassCap: 100, infectRange: 72,
+        biomassCap: 100, infectRange: 72, sceneChildren: scene.children.length,
         hasRenderer: true, hasScene: true, hasCamera: true,
+        _renderer: renderer, _scene: scene, _camera: camera,
       }),
+      testHooks: {},
     };
   };
-  return { window: win, document: doc, THREE: {}, mount, runtime };
+  return { window: win, document: doc, THREE: {}, mount, runtime,
+    renderer: eng.renderer, scene: eng.scene, camera: eng.camera, _eng: eng };
+}
+
+function freshRecord() {
+  return { added: [], removed: [], frames: [], host: null, holderChildren: [],
+    renders: 0, rendererDispose: 0, forceContextLoss: 0, canvasRemoved: 0,
+    placeholderRemoved: 0, geometryDispose: 0, materialDispose: 0, textureDispose: 0 };
 }
 
 async function lifecycle() {
-  for (let cycle = 0; cycle < 3; cycle++) {
-    const record = { added: [], removed: [], frames: [], host: null };
-    const engine = createEngine();
-    const zone = createCityZone(fakeDeps(record));
+  // Repeated City transitions on ONE engine + ONE engine renderer/scene/
+  // camera: cleanup/resource counts must return to baseline every cycle.
+  const record = freshRecord();
+  const deps = fakeDeps(record);
+  const engine = createEngine();
+  const zone = createCityZone(deps);
+  for (let cycle = 0; cycle < 5; cycle++) {
+    record.added = []; record.removed = []; record.frames = [];
     await engine.load(zone);
     assert.strictEqual(engine.state, 'active');
-    assert.strictEqual(zone.diagnostics().totalHumans, 150);
+    const d0 = zone.diagnostics();
+    assert.strictEqual(d0.totalHumans, 150);
+    assert.strictEqual(d0.renderers, 1, 'exactly one renderer serves City');
+    assert.strictEqual(d0.rendererCreations, 1);
+    assert.strictEqual(d0.sceneCreations, 1);
+    assert.strictEqual(d0.cameraCreations, 1);
+    assert.strictEqual(d0.rendererIsEngineFacade, true);
+    assert.strictEqual(d0.sceneIsEngine, true);
+    assert.strictEqual(d0.cameraIsEngine, true);
+    assert.strictEqual(d0._renderer, undefined, 'raw refs stripped from diagnostics');
+    assert.strictEqual(record.holderChildren.length, 1);
+    assert.notStrictEqual(record.holderChildren[0], deps.renderer.domElement,
+      'engine canvas must never be appended into City shadow DOM');
+    assert.strictEqual(deps.camera.fov, 55, 'City camera params applied to engine camera');
+    assert.strictEqual(deps.scene.children.length, 1, 'City child in engine scene');
     engine.update(0.016); engine.update(0.016); engine.update(0.016);
     assert.strictEqual(record.frames.length, 3, 'engine update must drive City frame');
     assert.ok(record.host.innerHTML.includes('id="wrap"'), 'City markup mounted');
@@ -129,12 +210,41 @@ async function lifecycle() {
     const d = engine.diagnostics();
     assert.strictEqual(d.listeners, 0); assert.strictEqual(d.timers, 0);
     assert.strictEqual(d.resources, 0); assert.strictEqual(d.cleanups, 0);
+    // Engine objects survive City teardown, restored to baseline.
+    assert.strictEqual(deps.scene.children.length, 0, 'City children removed from engine scene');
+    assert.strictEqual(deps.scene.background, 'baseline-bg');
+    assert.strictEqual(deps.scene.fog, null);
+    assert.strictEqual(deps.camera.fov, 60); assert.strictEqual(deps.camera.near, 0.1);
+    assert.strictEqual(deps.camera.far, 100);
+    assert.deepStrictEqual(
+      [deps.camera.position.x, deps.camera.position.y, deps.camera.position.z], [0, 2, 7]);
+    assert.strictEqual(deps.renderer.getPixelRatio(), 2);
+    assert.strictEqual(deps.renderer.toneMapping, 0);
+    assert.strictEqual(deps.renderer.shadowMap.enabled, false);
+    assert.strictEqual(record.rendererDispose, 0, 'engine renderer never disposed by zone');
+    assert.strictEqual(record.forceContextLoss, 0, 'engine context never force-lost by zone');
+    assert.strictEqual(record.canvasRemoved, 0, 'engine canvas never removed by zone');
   }
+  assert.strictEqual(record.geometryDispose, 5, 'City geometry disposed once per cycle');
+  assert.strictEqual(record.materialDispose, 5);
+  assert.strictEqual(record.textureDispose, 5);
+  assert.strictEqual(record.renders, 5);
+}
+
+// --- 6b. Missing engine renderer/scene/camera refuses a second context ---
+async function noEngineRenderer() {
+  const record = freshRecord();
+  const deps = fakeDeps(record);
+  delete deps.renderer; delete deps.scene; delete deps.camera;
+  const engine = createEngine();
+  await assert.rejects(engine.load(createCityZone(deps)), /second WebGL context/);
+  assert.strictEqual(engine.state, 'idle');
+  assert.strictEqual(record.host, null, 'no DOM mounted on refusal');
 }
 
 // --- 7. Locked mismatch in runtime diagnostics fails the build ---
 async function mismatch() {
-  const record = { added: [], removed: [], frames: [], host: null };
+  const record = freshRecord();
   const deps = fakeDeps(record);
   const realRuntime = deps.runtime;
   deps.runtime = (env) => {
@@ -151,10 +261,14 @@ async function mismatch() {
 (async () => {
   await noBrowser();
   await lifecycle();
+  await noEngineRenderer();
   await mismatch();
   console.log('CITY TESTS PASS: verbatim locked literals, composition 122+13+15=150 ' +
     `(civ ${scattered}+${street}+${park}+${park2}), no locked config override, ` +
-    'shell wiring, honest no-browser failure + rollback, 3 adapter lifecycle ' +
-    'cycles (mount/frame-drive/listener+DOM cleanup, registries empty), ' +
+    'ownsRenderer=false/drivesRender, shell ctx renderer/camera wiring, ' +
+    'honest no-browser failure + rollback, 5 repeated City transitions on ' +
+    'one engine renderer/scene/camera (single-context identity, placeholder ' +
+    'domElement, baseline restore, engine renderer/canvas never disposed/' +
+    'force-lost/removed, registries empty), missing-engine-renderer refusal, ' +
     'locked-mismatch build rejection.');
 })().catch((e) => { console.error('CITY TESTS FAIL:', e); process.exit(1); });
