@@ -4994,10 +4994,17 @@ function makePoliceMesh(){
   rig.headG.add(new THREE.Mesh(g.capCrown, m.capMat));
   rig.headG.add(new THREE.Mesh(g.capVisorBand, m.visorMat));
   rig.headG.add(new THREE.Mesh(g.capBadge, m.badgeMat));
+  /* Signed-off MP officer: black tactical vest, large white MP front+back */
+  var vest=new THREE.Mesh(new THREE.BoxGeometry(0.40,0.36,0.32),m.visorMat); vest.position.set(0,0.32,0); rig.torso.add(vest);
+  var mpMat=new THREE.MeshBasicMaterial({color:0xffffff});
+  [0.165,-0.165].forEach(function(zz){[-0.09,0.09].forEach(function(xx){var bar=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.16,0.012),mpMat);bar.position.set(xx,0.34,zz);rig.torso.add(bar);});
+   var diag=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.14,0.012),mpMat);diag.position.set(-0.045,0.34,zz);diag.rotation.z=0.6;rig.torso.add(diag);
+   var diag2=diag.clone();diag2.position.x=0.0;diag2.rotation.z=-0.6;rig.torso.add(diag2);
+   var pbar=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.035,0.012),mpMat);pbar.position.set(0.09,0.40,zz);rig.torso.add(pbar);});
   var gunGrp = new THREE.Group();
   gunGrp.add(new THREE.Mesh(g.gunSlide, m.gunMat));
   gunGrp.add(new THREE.Mesh(g.gunGrip, m.visorMat));
-  gunGrp.scale.set(1.7,1.7,1.7); gunGrp.position.set(0,-0.02,0.05);
+  gunGrp.scale.set(1.7,1.7,1.7); gunGrp.position.set(0,-0.02,0.05); gunGrp.rotation.x=1.55; /* counter wrist pitch: barrel horizontal forward, not up */ gunGrp.visible=false;
   rig.armR.wrist.add(gunGrp);
   grp.userData.parts.gun = gunGrp;
   return grp;
@@ -5093,7 +5100,7 @@ function getMilitaryAssets(){
    muzzle flash in attack/shooting. Source: assets/zone3/regular-soldier/
    (createSoldier.ts/createMP6Rifle.ts). Replaces old helmet/vest soldier
    in Zone 1 City + Zone 2 Residential; military conversions only, pop 150. */
-function makeMilitaryMesh(customScale){
+function makeMilitaryMesh(customScale, sergeant){
   var a = getMilitaryAssets(), m = a.m, g = a.g;
   var grp = buildArticulatedRig({
     scale: customScale || 1.04,
@@ -5121,9 +5128,17 @@ function makeMilitaryMesh(customScale){
   rig.headG.add(new THREE.Mesh(g.mouth, m.mouthMat));
   rig.headG.add(new THREE.Mesh(g.sideburns, m.faceBlackMat));
   /* camo patrol cap (not helmet) */
+  if (sergeant){ /* signed-off Sergeant: black beret + gold chevrons */
+    var beret=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.17,0.07,14),m.faceBlackMat);
+    beret.position.set(0.03,0.22,0); beret.rotation.z=-0.18; rig.headG.add(beret);
+    var gold=new THREE.MeshBasicMaterial({color:0xffc845});
+    [-1,1].forEach(function(sd){for(var ci=0;ci<3;ci++){var ch=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.035,0.09),gold);
+      ch.position.set(sd*0.30,0.42-ci*0.055,0.02); ch.rotation.x=0.5; rig.torso.add(ch);}});
+  } else {
   rig.headG.add(new THREE.Mesh(g.capCrown, m.camoMat));
   rig.headG.add(new THREE.Mesh(g.capBand, m.oliveTrimMat));
   rig.headG.add(new THREE.Mesh(g.capVisor, m.camoMat));
+  }
   /* MP6 builder: receiver/barrel/stock/sight + mag */
   function makeMP6(){
     var gun = new THREE.Group();
@@ -5134,13 +5149,13 @@ function makeMilitaryMesh(customScale){
   /* walking: MP6 diagonal on back + sling strap across chest */
   var gunBack = makeMP6();
   gunBack.position.set(0.14, 0.38, -0.30);
-  gunBack.rotation.set(-0.9, 0, 0.65); gunBack.scale.set(1.35,1.35,1.35);
+  gunBack.rotation.set(0.9, 0, 0.55); /* muzzle down at hip, stock over shoulder */ gunBack.scale.set(1.35,1.35,1.35);
   rig.torso.add(gunBack);
   var sling = new THREE.Mesh(g.sling, m.slingMat);
   rig.torso.add(sling);
   /* attack: MP6 in hands, muzzle flash */
   var gunHands = makeMP6();
-  gunHands.position.set(-0.02, -0.03, 0.10); gunHands.scale.set(1.3,1.3,1.3);
+  gunHands.position.set(-0.02, -0.03, 0.10); gunHands.scale.set(1.3,1.3,1.3); gunHands.rotation.x=1.6; /* counter wrist pitch: MP6 horizontal forward */
   var flash = new THREE.Mesh(g.flash, m.flashMat);
   flash.position.set(0, 0.01, 0.72); flash.visible = false;
   gunHands.add(flash);
@@ -5269,7 +5284,7 @@ function makeSwatMesh(){
   var smg = new THREE.Group();
   smg.add(new THREE.Mesh(g.smgBody, m.gunMat));
   smg.add(new THREE.Mesh(g.smgMag, m.plateMat));
-  rig.armR.wrist.add(smg);
+  smg.rotation.x=1.55; smg.visible=false; rig.armR.wrist.add(smg);
   grp.userData.parts.gun = smg;
   return grp;
 }
@@ -9713,7 +9728,7 @@ function infectVehicleCrew(v, byPlayer){
 function makeHumanMeshFor(kind){
   if (kind === 'police') return makePoliceMesh();
   if (kind === 'swat') return makeSwatMesh();
-  if (kind === 'mil') return makeMilitaryMesh();
+  if (kind === 'mil'){ window.__pzMilN=(window.__pzMilN||0)+1; return makeMilitaryMesh(null, window.__pzMilN%5===0); }
   return makeCivilianMesh(CIV_COLORS[Math.floor(Math.random()*CIV_COLORS.length)]);
 }
 function convertHumanRole(h, newKind){
@@ -12690,6 +12705,8 @@ function syncEntity(e, liftY, animSpeed){
   if ((e.kind === 'police' || e.kind === 'swat') && S.outbreakStarted && e.mesh.userData.parts){
     e.mesh.userData.parts.armR.rotation.x = -1.45;
     e.mesh.userData.parts.armL.rotation.x = -1.25;
+    e.mesh.userData.parts.armR.rotation.z = -0.08;
+    e.mesh.userData.parts.armL.rotation.z = 0.32; /* left hand meets right on grip */
     if (e.mesh.userData.sub){ e.mesh.userData.sub.elbowR.rotation.x = -0.1; e.mesh.userData.sub.elbowL.rotation.x = -0.35; }
     if (e.mesh.userData.parts.gun) e.mesh.userData.parts.gun.visible = true;
   }
@@ -12700,6 +12717,8 @@ function syncEntity(e, liftY, animSpeed){
     if (_atk && e.mesh.userData.parts){
       e.mesh.userData.parts.armR.rotation.x = -1.35;
       e.mesh.userData.parts.armL.rotation.x = -1.15;
+      e.mesh.userData.parts.armR.rotation.z = -0.06;
+      e.mesh.userData.parts.armL.rotation.z = 0.38; /* left hand forward on handguard */
       if (e.mesh.userData.sub){ e.mesh.userData.sub.elbowR.rotation.x = -0.25; e.mesh.userData.sub.elbowL.rotation.x = -0.55; }
     }
   }
@@ -12811,7 +12830,7 @@ function syncAllMeshes(t, dt){
       if (psub && psub.elbowL){ psub.elbowL.rotation.x = -0.2; psub.elbowR.rotation.x = -0.2; }
     } else if (h.mesh){
       var pq = h.mesh.userData.parts;
-      if (pq && pq.armL){ pq.armL.rotation.z = 0; pq.armR.rotation.z = 0; }
+      if (pq && pq.armL && !(S.outbreakStarted && (h.kind==='police'||h.kind==='swat'||h.kind==='mil'))){ pq.armL.rotation.z = 0; pq.armR.rotation.z = 0; }
     }
   }
   if (S.basketballs && S.basketballs.length){
