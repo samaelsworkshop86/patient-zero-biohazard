@@ -1,0 +1,6 @@
+{
+  "name": "Unarmed Base Personnel 3D Viewer",
+  "description": "Interactive 3D viewer featuring a procedurally modeled unarmed base personnel character with camouflage pants and patrol cap, plain tan T-shirt, brown boots, and a looping walk-and-idle animation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

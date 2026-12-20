@@ -1,0 +1,6 @@
+{
+  "name": "Regular Soldier MP6 3D Viewer",
+  "description": "Interactive 3D viewer showcasing a procedural camouflaged soldier with a black MP6 assault rifle cycling smoothly between walking with the rifle on his back and shooting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

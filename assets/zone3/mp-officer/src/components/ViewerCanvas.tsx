@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   createMilitaryPoliceOfficer,
+  type OfficerMode,
   type OfficerPhase,
 } from '../scene/createMilitaryPoliceOfficer';
 
@@ -40,11 +41,17 @@ function computeInitialDistance(width: number, height: number, fovDeg: number): 
 }
 
 interface ViewerCanvasProps {
+  mode: OfficerMode;
+  paused: boolean;
   onPhaseChange?: (phase: OfficerPhase) => void;
 }
 
-export function ViewerCanvas({ onPhaseChange }: ViewerCanvasProps) {
+export function ViewerCanvas({ mode, paused, onPhaseChange }: ViewerCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   const onPhaseChangeRef = useRef(onPhaseChange);
   onPhaseChangeRef.current = onPhaseChange;
   const [webglError, setWebglError] = useState<string | null>(null);
@@ -220,7 +227,7 @@ export function ViewerCanvas({ onPhaseChange }: ViewerCanvasProps) {
     // Animation loop paced properly for both GPU and software WebGL
     let frameId = 0;
     let disposed = false;
-    const startTime = performance.now();
+    let prevTime = performance.now();
 
     function cancelLoop() {
       cancelAnimationFrame(frameId);
@@ -254,8 +261,10 @@ export function ViewerCanvas({ onPhaseChange }: ViewerCanvasProps) {
     let lastPhase: OfficerPhase | null = null;
     function tick() {
       if (disposed) return;
-      const elapsed = (performance.now() - startTime) * 0.001;
-      const phase = officer.updateAnimation(elapsed);
+      const now = performance.now();
+      const dt = (now - prevTime) * 0.001;
+      prevTime = now;
+      const phase = officer.advance(dt, modeRef.current, pausedRef.current);
       if (phase !== lastPhase) {
         lastPhase = phase;
         onPhaseChangeRef.current?.(phase);
@@ -272,11 +281,14 @@ export function ViewerCanvas({ onPhaseChange }: ViewerCanvasProps) {
 
     function scheduleTick() {
       cancelLoop();
+      prevTime = performance.now();
       // Draw first frame immediately on next tick
       frameId = requestAnimationFrame(tick);
     }
 
     // Immediate first frame render so viewer opens populated with zero delay
+    lastPhase = officer.advance(0, modeRef.current, true);
+    onPhaseChangeRef.current?.(lastPhase);
     renderer.render(scene, camera);
     scheduleTick();
 

@@ -26,7 +26,18 @@ export interface SquadRig {
 // 4 phases x 3.0s each = 12.0s continuous squad loop
 const PHASE_DURATION = 3.0;
 const POSE_BLEND_DURATION = 0.42;
-const MOVE_TRANSITION_DURATION = 0.95;
+const MOVE_TRANSITION_DURATION = 1.25;
+
+// Shared procedural gait cycle parameters (used by Sergeant + all 3 squad soldiers)
+const GAIT_STANCE_END = 0.56; // 56% planted stance, 44% lifted swing
+const GAIT_HALF_STRIDE = 0.33; // 0.66m per step, 1.32m per full L+R cycle (model space)
+const GAIT_LIFT_HEIGHT = 0.17; // clear visible boot lift above floor during swing
+const GAIT_MARCH_CYCLE_HZ = 0.9; // ~108 steps/min authoritative military march
+const FOOT_SOLE_Y = 0.085;
+const FOOT_TOE_Z = 0.172;
+const FOOT_HEEL_Z = 0.082;
+const HIP_OFFSET_X = 0.118;
+const HIP_OFFSET_Y = -0.045;
 
 // Rapid automatic-fire burst offsets inside AIM / SHOOT phase
 const SERGEANT_SHOTS = [0.46, 0.58, 0.7, 0.82, 1.56, 1.68, 1.8, 1.92];
@@ -91,6 +102,8 @@ interface PoseState {
   rPole: THREE.Vector3;
   lPole: THREE.Vector3;
   lCarrySingleMode: number;
+  lArmFreeMode: number;
+  lFreeHandTarget: THREE.Vector3;
   browRaise: number;
   browTilt: number; // Positive value angles INNER brow corners DOWN (serious/determined!)
 }
@@ -114,6 +127,8 @@ function createPoseState(): PoseState {
     rPole: new THREE.Vector3(),
     lPole: new THREE.Vector3(),
     lCarrySingleMode: 0,
+    lArmFreeMode: 0,
+    lFreeHandTarget: new THREE.Vector3(0.28, 1.15, 0.05),
     browRaise: 0,
     browTilt: 0.24,
   };
@@ -140,6 +155,8 @@ function copyPoseState(src: PoseState, dst: PoseState) {
   dst.rPole.copy(src.rPole);
   dst.lPole.copy(src.lPole);
   dst.lCarrySingleMode = src.lCarrySingleMode;
+  dst.lArmFreeMode = src.lArmFreeMode;
+  dst.lFreeHandTarget.copy(src.lFreeHandTarget);
   dst.browRaise = src.browRaise;
   dst.browTilt = src.browTilt;
 }
@@ -167,6 +184,8 @@ function blendPoses(a: PoseState, b: PoseState, t: number, out: PoseState) {
   out.rPole.lerpVectors(a.rPole, b.rPole, t).normalize();
   out.lPole.lerpVectors(a.lPole, b.lPole, t).normalize();
   out.lCarrySingleMode = THREE.MathUtils.lerp(a.lCarrySingleMode, b.lCarrySingleMode, t);
+  out.lArmFreeMode = THREE.MathUtils.lerp(a.lArmFreeMode, b.lArmFreeMode, t);
+  out.lFreeHandTarget.lerpVectors(a.lFreeHandTarget, b.lFreeHandTarget, t);
   out.browRaise = THREE.MathUtils.lerp(a.browRaise, b.browRaise, t);
   out.browTilt = THREE.MathUtils.lerp(a.browTilt, b.browTilt, t);
 }
@@ -1254,6 +1273,11 @@ function buildSoldierRig(
     _vA.copy(weapon.leftGripLocal).applyMatrix4(weapon.group.matrixWorld);
     _vB.copy(weapon.leftCarryGripLocal).applyMatrix4(weapon.group.matrixWorld);
     _targetL.lerpVectors(_vA, _vB, pose.lCarrySingleMode);
+    if (pose.lArmFreeMode > 0.001) {
+      _vA.copy(pose.lFreeHandTarget).multiplyScalar(s).add(root.position);
+      _vA.y += model.position.y * s;
+      _targetL.lerp(_vA, pose.lArmFreeMode);
+    }
     _poleL.copy(pose.lPole);
     solveArmIK(
       leftArm.shoulder,
@@ -1277,10 +1301,12 @@ function buildSoldierRig(
       0,
       THREE.MathUtils.lerp(-0.1, 0.0, pose.rHandPointMode),
     );
+    const lHoldRx = THREE.MathUtils.lerp(-0.32, 0.14, pose.lCarrySingleMode);
+    const lHoldRz = THREE.MathUtils.lerp(0.16, 0.06, pose.lCarrySingleMode);
     leftArm.hand.rotation.set(
-      THREE.MathUtils.lerp(-0.32, 0.14, pose.lCarrySingleMode),
+      THREE.MathUtils.lerp(lHoldRx, 0.0, pose.lArmFreeMode),
       0,
-      THREE.MathUtils.lerp(0.16, 0.06, pose.lCarrySingleMode),
+      THREE.MathUtils.lerp(lHoldRz, 0.0, pose.lArmFreeMode),
     );
 
     if (flashStrength > 0.01) {
@@ -1336,43 +1362,205 @@ function computeBurstRecoil(phaseT: number, shots: number[]): { kick: number; fl
   return { kick, flash, shotIdx };
 }
 
-function evalMarchPose(elapsed: number, phaseOffset: number, out: PoseState) {
-  const strideOmega = Math.PI * 2 * 1.25;
-  const sPhase = elapsed * strideOmega + 0.65 + phaseOffset;
-  const sinS = Math.sin(sPhase);
-  const cosS = Math.cos(sPhase);
+/**
+ * Computes exact foot trajectory (z, ankleY, footPitch) in model space for a single leg
+ * at normalized gait phase p in [0, 1):
+ * - [0.00, 0.08): Heel strike -> foot flat (heel pinned at y=0, toe lowers from dorsiflexion)
+ * - [0.08, 0.39): Mid-stance flat plant (constant backward ground speed -> ZERO skating!)
+ * - [0.39, 0.56): Push-off / toe-off (toe pinned at y=0, heel lifts with plantar-flexion)
+ * - [0.56, 1.00): Swing phase (high clear arc, dorsiflexed clearance, extends into heel strike)
+ */
+const _footSample = { z: 0, ankleY: FOOT_SOLE_Y, footPitch: 0 };
 
-  // Exaggerated high-knee squad march readable from front camera
-  const lHipX = -sinS * 0.78;
-  const rHipX = sinS * 0.78;
-  const lKneeX = Math.max(0, Math.sin(sPhase + 0.45)) * 1.18 + 0.1;
-  const rKneeX = Math.max(0, Math.sin(sPhase + Math.PI + 0.45)) * 1.18 + 0.1;
+function sampleGaitFoot(pRaw: number, halfStride: number, liftHeight: number) {
+  const p = ((pRaw % 1) + 1) % 1;
+  let z: number;
+  let footPitch: number;
+  let ankleY: number;
 
-  out.pelvisPos.set(-sinS * 0.04, 0.94 + Math.abs(sinS) * 0.066, 0);
-  out.pelvisRot.set(0, -sinS * 0.12, sinS * 0.05);
-  out.spineRot.set(0.055 + Math.abs(cosS) * 0.02, sinS * 0.14, -sinS * 0.038);
-  out.neckRot.set(-0.02, -out.pelvisRot.y - out.spineRot.y, 0);
+  if (p < GAIT_STANCE_END) {
+    const t = p / GAIT_STANCE_END;
+    z = halfStride * (1 - 2 * t);
+    if (p < 0.08) {
+      const w = smoothstep01(p / 0.08);
+      footPitch = -0.26 * (1 - w); // dorsiflexion (toe UP) at heel strike
+      ankleY = FOOT_SOLE_Y * Math.cos(footPitch) - FOOT_HEEL_Z * Math.sin(footPitch);
+    } else if (p < 0.39) {
+      footPitch = 0;
+      ankleY = FOOT_SOLE_Y;
+    } else {
+      const w = smoothstep01((p - 0.39) / (GAIT_STANCE_END - 0.39));
+      footPitch = 0.48 * w; // plantar-flexion (heel UP, toe pinned on floor)
+      ankleY = FOOT_SOLE_Y * Math.cos(footPitch) + FOOT_TOE_Z * Math.sin(footPitch);
+    }
+  } else {
+    const s = (p - GAIT_STANCE_END) / (1 - GAIT_STANCE_END);
+    z = -halfStride + 2 * halfStride * smoothstep01(s);
+    if (s < 0.22) {
+      const w = smoothstep01(s / 0.22);
+      footPitch = 0.48 * (1 - w) + 0.18 * w;
+    } else if (s < 0.72) {
+      const w = smoothstep01((s - 0.22) / 0.5);
+      footPitch = 0.18 * (1 - w) + -0.2 * w;
+    } else {
+      const w = smoothstep01((s - 0.72) / 0.28);
+      footPitch = -0.2 * (1 - w) + -0.26 * w;
+    }
+    const baseAnkleY =
+      footPitch >= 0
+        ? FOOT_SOLE_Y * Math.cos(footPitch) + FOOT_TOE_Z * Math.sin(footPitch)
+        : FOOT_SOLE_Y * Math.cos(footPitch) - FOOT_HEEL_Z * Math.sin(footPitch);
+    ankleY = baseAnkleY + liftHeight * Math.pow(Math.sin(s * Math.PI), 0.76);
+  }
 
-  out.lHipRot.set(lHipX, 0.06, 0.025);
-  out.lKneeX = lKneeX;
-  out.lAnkleRot.set(-lHipX * 0.48 - lKneeX * 0.36 + Math.max(0, -sinS) * 0.22, 0, -0.025);
+  _footSample.z = z;
+  _footSample.ankleY = ankleY;
+  _footSample.footPitch = footPitch;
+  return _footSample;
+}
 
-  out.rHipRot.set(rHipX, -0.06, -0.025);
-  out.rKneeX = rKneeX;
-  out.rAnkleRot.set(-rHipX * 0.48 - rKneeX * 0.36 + Math.max(0, sinS) * 0.22, 0, 0.025);
+/** Exact analytical 2-bone sagittal leg IK (positive kneeX folds shin backward). */
+function solveSagittalLegIK(
+  hipY: number,
+  hipZ: number,
+  ankleY: number,
+  ankleZ: number,
+  footPitch: number,
+  hipOut: THREE.Vector3,
+  ankleOut: THREE.Vector3,
+  outSide: 1 | -1,
+): number {
+  const dz = ankleZ - hipZ;
+  const dy = ankleY - hipY;
+  const maxReach = THIGH_LEN + SHIN_LEN - 0.002;
+  const dist = THREE.MathUtils.clamp(Math.hypot(dz, dy), 0.28, maxReach);
 
-  const bounce = Math.abs(sinS) * 0.034;
-  const sway = -sinS * 0.036;
-  out.gunPos.set(-0.05 + sway * 0.6, 1.32 + bounce, 0.33 + Math.abs(cosS) * 0.014);
-  setGunQuatLooking(0.78, 0.38 + sinS * 0.055, 0.49 - cosS * 0.045, 0, 1, 0, -0.22 + sinS * 0.045, out.gunQuat);
+  const cosAlpha = THREE.MathUtils.clamp(
+    (THIGH_LEN * THIGH_LEN + dist * dist - SHIN_LEN * SHIN_LEN) / (2 * THIGH_LEN * dist),
+    -1,
+    1,
+  );
+  const alpha = Math.acos(cosAlpha);
 
-  out.rHandPointMode = 0;
-  out.rPointTarget.set(-0.18, 1.3, 0.45);
-  out.rPole.set(-0.95, -0.58, -0.35).normalize();
-  out.lPole.set(0.62, -0.82, -0.24).normalize();
-  out.lCarrySingleMode = 0;
-  out.browRaise = 0;
-  out.browTilt = 0.22;
+  const cosBeta = THREE.MathUtils.clamp(
+    (THIGH_LEN * THIGH_LEN + SHIN_LEN * SHIN_LEN - dist * dist) / (2 * THIGH_LEN * SHIN_LEN),
+    -1,
+    1,
+  );
+  const kneeX = Math.PI - Math.acos(cosBeta);
+  const targetAngle = Math.atan2(dz, -dy);
+  const hipX = -(targetAngle + alpha);
+  const ankleX = footPitch - hipX - kneeX;
+
+  hipOut.set(hipX, outSide * 0.04, outSide * 0.025);
+  ankleOut.set(ankleX, 0, outSide * -0.025);
+  return kneeX;
+}
+
+/**
+ * Shared procedural walk/march cycle used by the Sergeant AND all 3 squad soldiers.
+ * cycleU is normalized gait phase [0, 1): u=0 is right-foot heel strike.
+ * strideScale (0..1) allows shorter tactical steps while preserving full knee lift.
+ */
+function evalSharedWalkGait(
+  cycleU: number,
+  strideScale: number,
+  liftHeight: number,
+  leanX: number,
+  includeArms: boolean,
+  out: PoseState,
+) {
+  const uR = ((cycleU % 1) + 1) % 1;
+  const uL = (uR + 0.5) % 1;
+  const halfStride = GAIT_HALF_STRIDE * strideScale;
+  const twoPiU = Math.PI * 2 * uR;
+
+  // Opposite-phase harmonic locked directly to actual forward/lifted thigh lead:
+  // Peak RIGHT knee forward occurs near uR=0.90 -> swing = +0.98 (LEFT arm forward, RIGHT arm back).
+  // Peak LEFT knee forward occurs near uR=0.40  -> swing = -0.98 (LEFT arm back/down, RIGHT arm forward).
+  const swing = Math.cos(Math.PI * 2 * (uR - 0.93));
+  // Twice-per-cycle body bob: low at loading/double support, high at mid-stance/passing
+  const bob = Math.cos(4 * Math.PI * (uR - 0.28));
+
+  const pelX = -Math.sin(twoPiU) * 0.026; // subtle weight shift onto planted stance leg
+  const pelY = 0.938 + bob * 0.022;
+  const pelRotY = swing * 0.1 * strideScale; // +Y moves right hip (-X) forward (+Z)
+  const pelRotZ = -Math.sin(twoPiU) * 0.036; // slight hip drop on swing side
+
+  out.pelvisPos.set(pelX, pelY, 0);
+  out.pelvisRot.set(0, pelRotY, pelRotZ);
+
+  // Spine counter-rotates against hips so shoulders visibly twist opposite the legs
+  const spineRotY = -swing * 0.19 * strideScale;
+  const spineRotZ = -pelRotZ * 0.65;
+  out.spineRot.set(leanX + Math.abs(Math.cos(twoPiU)) * 0.02, spineRotY, spineRotZ);
+
+  // Stable head cancels body yaw, roll, and bob pitch so eyes stay locked straight ahead
+  out.neckRot.set(-leanX * 0.72, -(pelRotY + spineRotY), -(pelRotZ + spineRotZ) * 0.85);
+
+  const hipY = pelY + HIP_OFFSET_Y;
+  const sinPelY = Math.sin(pelRotY);
+  const rHipZ = HIP_OFFSET_X * sinPelY;
+  const lHipZ = -HIP_OFFSET_X * sinPelY;
+
+  const rFoot = sampleGaitFoot(uR, halfStride, liftHeight);
+  out.rKneeX = solveSagittalLegIK(
+    hipY,
+    rHipZ,
+    rFoot.ankleY,
+    rFoot.z,
+    rFoot.footPitch,
+    out.rHipRot,
+    out.rAnkleRot,
+    -1,
+  );
+
+  const lFoot = sampleGaitFoot(uL, halfStride, liftHeight);
+  out.lKneeX = solveSagittalLegIK(
+    hipY,
+    lHipZ,
+    lFoot.ankleY,
+    lFoot.z,
+    lFoot.footPitch,
+    out.lHipRot,
+    out.lAnkleRot,
+    1,
+  );
+
+  if (includeArms) {
+    // FREE LEFT ARM swings BIG & clearly opposite the lifted leg:
+    // forward & up toward camera when RIGHT leg lifts/steps forward; back/down at hip when LEFT leg lifts/steps forward.
+    out.lArmFreeMode = 1;
+    out.lCarrySingleMode = 0;
+    out.lFreeHandTarget.set(
+      0.28 - Math.max(0, swing) * 0.06 + Math.max(0, -swing) * 0.03,
+      1.08 + Math.max(0, swing) * 0.24 - Math.max(0, -swing) * 0.01 + bob * 0.014,
+      0.01 + swing * 0.33,
+    );
+    out.lPole.set(0.38, -0.82, -0.44).normalize();
+
+    // MP6-BEARING RIGHT ARM counter-swings opposite the left arm (smaller arc, carried at right side)
+    out.gunPos.set(-0.33, 1.12 - swing * 0.055 + bob * 0.014, 0.12 - swing * 0.1);
+    setGunQuatLooking(
+      0.08,
+      -0.32 - swing * 0.11,
+      0.937,
+      0,
+      1,
+      0,
+      -0.06 + swing * 0.04,
+      out.gunQuat,
+    );
+    out.rHandPointMode = 0;
+    out.rPointTarget.set(-0.18, 1.3, 0.45);
+    out.rPole.set(-0.42, -0.84, -0.34).normalize();
+    out.browRaise = 0;
+    out.browTilt = 0.24;
+  }
+}
+
+function evalMarchPose(cycleU: number, out: PoseState) {
+  evalSharedWalkGait(cycleU, 1.0, GAIT_LIFT_HEIGHT, 0.055, true, out);
 }
 
 function evalTrooperMoveOutPose(phaseT: number, phaseOffset: number, out: PoseState) {
@@ -1399,6 +1587,7 @@ function evalTrooperMoveOutPose(phaseT: number, phaseOffset: number, out: PoseSt
   out.rPole.set(-0.9, -0.62, -0.38).normalize();
   out.lPole.set(0.35, -0.85, -0.25).normalize();
   out.lCarrySingleMode = 0;
+  out.lArmFreeMode = 0;
   out.browRaise = -0.004;
   out.browTilt = 0.26;
 }
@@ -1428,6 +1617,7 @@ function evalTrooperAttackPose(phaseT: number, phaseOffset: number, out: PoseSta
   out.rPole.set(-0.92, -0.62, -0.4).normalize();
   out.lPole.set(0.3, -0.88, -0.22).normalize();
   out.lCarrySingleMode = 0;
+  out.lArmFreeMode = 0;
   out.browRaise = -0.007;
   out.browTilt = 0.32;
 }
@@ -1461,6 +1651,7 @@ function evalSergeantPointMoveOutPose(phaseT: number, out: PoseState) {
   out.rPole.set(-0.12, -0.98, -0.12).normalize();
   out.lPole.set(0.85, -0.5, -0.35).normalize();
   out.lCarrySingleMode = 1;
+  out.lArmFreeMode = 0;
   out.browRaise = -0.002;
   out.browTilt = 0.28;
 }
@@ -1490,6 +1681,7 @@ function evalSergeantAttackPose(phaseT: number, out: PoseState) {
   out.rPole.set(-0.76, -0.62, -0.18).normalize();
   out.lPole.set(0.75, -0.75, -0.25).normalize();
   out.lCarrySingleMode = 1;
+  out.lArmFreeMode = 0;
   out.browRaise = -0.008;
   out.browTilt = 0.34;
 }
@@ -1519,6 +1711,7 @@ function evalAimShootStandingPose(kick: number, out: PoseState) {
   out.rPole.set(-0.92, -0.62, -0.45).normalize();
   out.lPole.set(0.24, -0.88, -0.22).normalize();
   out.lCarrySingleMode = 0;
+  out.lArmFreeMode = 0;
   out.browRaise = -0.005;
   out.browTilt = 0.28;
 }
@@ -1551,6 +1744,7 @@ function evalAimShootKneelingPose(kick: number, out: PoseState) {
   out.rPole.set(-0.9, -0.62, -0.45).normalize();
   out.lPole.set(0.24, -0.88, -0.22).normalize();
   out.lCarrySingleMode = 0;
+  out.lArmFreeMode = 0;
   out.browRaise = -0.005;
   out.browTilt = 0.28;
 }
@@ -1616,15 +1810,21 @@ export function buildSquad(textures: SergeantTextures): SquadRig {
   const allSoldiers = [sergeant, ...troopers];
   allSoldiers.forEach((s) => group.add(s.root));
 
-  const trooperOffsets = [0.42, -0.35, 0.78];
+  // Small crisp cadence offsets (in gait cycles) so the whole squad marches essentially in step
+  const squadGaitOffsets = [0, 0.025, -0.02, 0.035];
   const trooperAimKneels = [true, true, false]; // Both forward flank troopers kneel so Sergeant & T2 stand clearly behind!
 
   const snapshotPoses = allSoldiers.map(() => createPoseState());
   const targetPoses = allSoldiers.map(() => createPoseState());
   const currentPoses = allSoldiers.map(() => createPoseState());
   const fromPositions: Array<[number, number]> = FORMATIONS[0].map(([x, z]) => [x, z]);
+  const prevPositions: Array<[number, number]> = FORMATIONS[0].map(([x, z]) => [x, z]);
+  // Start at uR=0.88 so initial frame shows right knee lifted forward + left free arm pumped forward
+  const walkPhases = squadGaitOffsets.map((o) => (0.88 + o + 1) % 1);
+  const moveGaitBlends = [0, 0, 0, 0];
 
   let animTime = 0;
+  let lastDt = 0;
   let phaseIdx = 0;
   let phaseT = 0;
   let isAutoLoop = true;
@@ -1643,7 +1843,7 @@ export function buildSquad(textures: SergeantTextures): SquadRig {
     if (soldierIdx === 0) {
       switch (targetPhaseIdx) {
         case 0:
-          evalMarchPose(continuousElapsed, 0, out);
+          evalMarchPose(walkPhases[0], out);
           break;
         case 1:
           evalSergeantPointMoveOutPose(localPhaseT, out);
@@ -1659,10 +1859,10 @@ export function buildSquad(textures: SergeantTextures): SquadRig {
       }
     } else {
       const ti = soldierIdx - 1;
-      const offset = trooperOffsets[ti];
+      const offset = squadGaitOffsets[soldierIdx] * 6;
       switch (targetPhaseIdx) {
         case 0:
-          evalMarchPose(continuousElapsed, offset, out);
+          evalMarchPose(walkPhases[soldierIdx], out);
           break;
         case 1:
           evalTrooperMoveOutPose(continuousElapsed, offset, out);
@@ -1711,11 +1911,47 @@ export function buildSquad(textures: SergeantTextures): SquadRig {
       const z = THREE.MathUtils.lerp(fromPositions[i][1], currZ, moveRatio);
       soldier.root.position.set(x, 0, z);
 
-      const distTotal = Math.hypot(currX - fromPositions[i][0], currZ - fromPositions[i][1]);
-      const moveWindow =
-        hasActiveTransition && distTotal > 0.2 && moveElapsed < MOVE_TRANSITION_DURATION
-          ? Math.sin((moveElapsed / MOVE_TRANSITION_DURATION) * Math.PI)
-          : 0;
+      // Measure actual ground displacement so planted stance foot NEVER skates!
+      const ds = Math.hypot(x - prevPositions[i][0], z - prevPositions[i][1]);
+      prevPositions[i][0] = x;
+      prevPositions[i][1] = z;
+      const instSpeed = lastDt > 1e-4 ? ds / lastDt : 0;
+
+      // Advance gait phase matched directly to ground speed when translating,
+      // or at crisp steady military march cadence when marching in place.
+      if (!isPaused && lastDt > 0) {
+        const strideScale = phaseIdx === 0 ? 1.0 : 0.92;
+        const strideWorld = 2 * GAIT_HALF_STRIDE * strideScale * soldier.scale;
+        if (phaseIdx === 0) {
+          if (instSpeed > 0.14) {
+            walkPhases[i] = (walkPhases[i] + (ds * GAIT_STANCE_END) / strideWorld) % 1;
+          } else {
+            walkPhases[i] = (walkPhases[i] + lastDt * GAIT_MARCH_CYCLE_HZ) % 1;
+            // Gently resync troopers back into step with the Sergeant after formation shifts
+            if (i > 0) {
+              const targetU = (walkPhases[0] + squadGaitOffsets[i] + 1) % 1;
+              let err = targetU - walkPhases[i];
+              if (err > 0.5) err -= 1;
+              if (err < -0.5) err += 1;
+              walkPhases[i] = (walkPhases[i] + err * Math.min(1, lastDt * 2.2) + 1) % 1;
+            }
+          }
+        } else if (ds > 1e-4) {
+          walkPhases[i] = (walkPhases[i] + (ds * GAIT_STANCE_END) / strideWorld) % 1;
+        }
+
+        // Smooth blend factor for stepping legs during MOVE OUT / ATTACK / AIM transitions
+        const moveTarget =
+          phaseIdx !== 0 && hasActiveTransition && moveElapsed < MOVE_TRANSITION_DURATION
+            ? smoothstep01(instSpeed / 0.16)
+            : 0;
+        const rate = moveTarget > moveGaitBlends[i] ? 10 : 7;
+        moveGaitBlends[i] = THREE.MathUtils.lerp(
+          moveGaitBlends[i],
+          moveTarget,
+          Math.min(1, lastDt * rate),
+        );
+      }
 
       // 2. Smooth pose blend from snapshot pose into target phase pose
       evalSoldierPhasePose(i, phaseIdx, phaseT, animTime, targetPoses[i]);
@@ -1726,22 +1962,24 @@ export function buildSquad(textures: SergeantTextures): SquadRig {
         copyPoseState(targetPoses[i], _poseOut);
       }
 
-      // Layer active stepping onto legs whenever a trooper is actively walking between positions
-      if (i > 0 && moveWindow > 0.05) {
-        const stepSpeed = animTime * 1.35;
-        evalMarchPose(stepSpeed, trooperOffsets[i - 1], _poseMove);
-        const strideW = Math.min(0.82, moveWindow * 0.9);
-        _poseOut.lHipRot.lerp(_poseMove.lHipRot, strideW);
-        _poseOut.lKneeX = THREE.MathUtils.lerp(_poseOut.lKneeX, _poseMove.lKneeX, strideW);
-        _poseOut.lAnkleRot.lerp(_poseMove.lAnkleRot, strideW);
-        _poseOut.rHipRot.lerp(_poseMove.rHipRot, strideW);
-        _poseOut.rKneeX = THREE.MathUtils.lerp(_poseOut.rKneeX, _poseMove.rKneeX, strideW);
-        _poseOut.rAnkleRot.lerp(_poseOut.rAnkleRot, strideW);
-        _poseOut.pelvisPos.y = THREE.MathUtils.lerp(
-          _poseOut.pelvisPos.y,
-          _poseMove.pelvisPos.y - 0.02,
-          strideW * 0.7,
-        );
+      // Layer the exact same high-quality procedural walk gait onto lower body & counter-twist
+      // whenever ANY soldier (Sergeant included) is walking/advancing into a new position.
+      if (phaseIdx !== 0 && moveGaitBlends[i] > 0.02) {
+        const gw = moveGaitBlends[i];
+        const leanX = phaseIdx === 2 ? 0.16 : 0.1;
+        evalSharedWalkGait(walkPhases[i], 0.92, GAIT_LIFT_HEIGHT * 0.88, leanX, false, _poseMove);
+        _poseOut.lHipRot.lerp(_poseMove.lHipRot, gw);
+        _poseOut.lKneeX = THREE.MathUtils.lerp(_poseOut.lKneeX, _poseMove.lKneeX, gw);
+        _poseOut.lAnkleRot.lerp(_poseMove.lAnkleRot, gw);
+        _poseOut.rHipRot.lerp(_poseMove.rHipRot, gw);
+        _poseOut.rKneeX = THREE.MathUtils.lerp(_poseOut.rKneeX, _poseMove.rKneeX, gw);
+        _poseOut.rAnkleRot.lerp(_poseOut.rAnkleRot, gw);
+        _poseOut.pelvisPos.x = THREE.MathUtils.lerp(_poseOut.pelvisPos.x, _poseMove.pelvisPos.x, gw);
+        _poseOut.pelvisPos.y = THREE.MathUtils.lerp(_poseOut.pelvisPos.y, _poseMove.pelvisPos.y, gw);
+        _poseOut.pelvisRot.lerp(_poseMove.pelvisRot, gw * 0.85);
+        _poseOut.spineRot.y = THREE.MathUtils.lerp(_poseOut.spineRot.y, _poseMove.spineRot.y, gw * 0.85);
+        _poseOut.spineRot.z = THREE.MathUtils.lerp(_poseOut.spineRot.z, _poseMove.spineRot.z, gw * 0.85);
+        _poseOut.neckRot.y = THREE.MathUtils.lerp(_poseOut.neckRot.y, _poseMove.neckRot.y, gw * 0.85);
       }
 
       copyPoseState(_poseOut, currentPoses[i]);
@@ -1772,6 +2010,7 @@ export function buildSquad(textures: SergeantTextures): SquadRig {
   function update(deltaSeconds: number): AnimationPhase {
     if (!isPaused) {
       const dt = Math.min(Math.max(deltaSeconds, 0), 0.05);
+      lastDt = dt;
       animTime += dt;
       phaseT += dt;
       if (hasActiveTransition) {
@@ -1786,19 +2025,23 @@ export function buildSquad(textures: SergeantTextures): SquadRig {
       } else if (phaseT >= PHASE_DURATION) {
         phaseT = phaseT % PHASE_DURATION;
       }
+    } else {
+      lastDt = 0;
     }
 
     renderCurrentState();
     return PHASE_LABELS[phaseIdx];
   }
 
-  // Initialize crisp first frame in starting MARCH formation
+  // Initialize crisp first frame in starting MARCH formation (mid-stride, bent knees, opposite arms)
   for (let i = 0; i < allSoldiers.length; i++) {
     soldierInit(i);
   }
   function soldierInit(i: number) {
     const [x, z] = FORMATIONS[0][i];
     allSoldiers[i].root.position.set(x, 0, z);
+    prevPositions[i][0] = x;
+    prevPositions[i][1] = z;
     evalSoldierPhasePose(i, 0, 0, 0, currentPoses[i]);
     copyPoseState(currentPoses[i], snapshotPoses[i]);
     copyPoseState(currentPoses[i], targetPoses[i]);

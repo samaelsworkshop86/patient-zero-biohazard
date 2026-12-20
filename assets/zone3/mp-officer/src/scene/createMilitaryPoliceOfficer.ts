@@ -3,6 +3,7 @@ import { createOfficerMaterials, type OfficerMaterialSet } from './materials';
 import { createProceduralTextures, type ProceduralTextureSet } from './textures';
 
 export type OfficerPhase = 'WALK' | 'AIM / SHOOT';
+export type OfficerMode = 'AUTO' | 'WALK' | 'AIM';
 
 export interface OfficerRig {
   pelvis: THREE.Group;
@@ -29,7 +30,7 @@ export interface OfficerModelHandle {
   rig: OfficerRig;
   textures: ProceduralTextureSet;
   materials: OfficerMaterialSet;
-  updateAnimation: (elapsed: number) => OfficerPhase;
+  advance: (dt: number, mode: OfficerMode, paused: boolean) => OfficerPhase;
   dispose: () => void;
 }
 
@@ -49,17 +50,116 @@ const _vZ = new THREE.Vector3();
 const _mBasis = new THREE.Matrix4();
 const _qTarget = new THREE.Quaternion();
 const _qBlend = new THREE.Quaternion();
-const _qBase = new THREE.Quaternion();
 const _eTmp = new THREE.Euler(0, 0, 0, 'XYZ');
 
 const ARM_L1 = 0.262; // shoulder -> elbow
 const ARM_L2 = 0.312; // elbow -> palm center
 const LEG_L1 = 0.395; // hip -> knee
-const LEG_L2 = 0.495; // knee -> boot sole bottom
+const LEG_L2 = 0.295; // knee -> ankle pivot
+const FOOT_SOLE_OFFSET = 0.200; // ankle pivot -> sole bottom
+const FOOT_HEEL_Z = -0.070;
+const FOOT_TOE_Z = 0.166;
 
 function smoothstep01(t: number): number {
   const x = Math.max(0, Math.min(1, t));
   return x * x * (3 - 2 * x);
+}
+
+/**
+ * Exact sagittal-plane 2-bone leg IK solver.
+ * Places the ankle at (footZ, ankleTargetY) in world coordinates and matches exact footPitch
+ * (+pitch = toe-down / toe-off, -pitch = toe-up / heel-strike) with zero floor penetration.
+ */
+function solveLegIK(
+  hip: THREE.Group,
+  knee: THREE.Group,
+  ankle: THREE.Group,
+  hipWorldY: number,
+  footZ: number,
+  footClearY: number,
+  footPitch: number,
+  hipRollZ: number,
+): void {
+  // Compute lowest point of heel/toe at requested pitch so sole rests precisely at footClearY
+  const heelY = -FOOT_SOLE_OFFSET * Math.cos(footPitch) - FOOT_HEEL_Z * Math.sin(footPitch);
+  const toeY = -FOOT_SOLE_OFFSET * Math.cos(footPitch) - FOOT_TOE_Z * Math.sin(footPitch);
+  const ankleTargetY = footClearY + Math.max(-heelY, -toeY);
+
+  const dy = ankleTargetY - hipWorldY; // negative (downward)
+  const dz = footZ;
+  const rawDist = Math.hypot(dz, dy);
+  const minDist = Math.abs(LEG_L1 - LEG_L2) + 0.04;
+  const maxDist = LEG_L1 + LEG_L2 - 0.008;
+  const dist = THREE.MathUtils.clamp(rawDist, minDist, maxDist);
+
+  // Law of cosines for forward-bending knee flexion
+  const cosKnee = THREE.MathUtils.clamp(
+    (LEG_L1 * LEG_L1 + LEG_L2 * LEG_L2 - dist * dist) / (2 * LEG_L1 * LEG_L2),
+    -1,
+    1,
+  );
+  const kneeFlex = Math.PI - Math.acos(cosKnee); // >= 0 (positive bends shin backward)
+
+  const baseAngle = Math.atan2(dz, -dy); // angle from straight down toward +Z forward
+  const cosAlpha = THREE.MathUtils.clamp(
+    (LEG_L1 * LEG_L1 + dist * dist - LEG_L2 * LEG_L2) / (2 * LEG_L1 * dist),
+    -1,
+    1,
+  );
+  const alpha = Math.acos(cosAlpha);
+  const thighAngle = baseAngle + alpha; // thigh leads forward toward +Z
+
+  // Three.js right-handed +X: negative hip.x swings forward (+Z), positive knee.x bends shin back (-Z)
+  const hipX = -thighAngle;
+  const kneeX = kneeFlex;
+  const ankleX = footPitch - (hipX + kneeX);
+
+  hip.rotation.set(hipX, 0, hipRollZ);
+  knee.rotation.set(kneeX, 0, 0);
+  ankle.rotation.set(ankleX, 0, -hipRollZ * 0.7);
+}
+
+/** Evaluates one leg's exact alternating phase-based gait target (50% stance, 50% swing). */
+function evalGaitFoot(
+  phase01: number,
+  strideHalf: number,
+  liftHeight: number,
+): { z: number; clearY: number; pitch: number } {
+  const p = ((phase01 % 1) + 1) % 1;
+
+  if (p < 0.5) {
+    // STANCE PHASE (planted foot glides steadily backward matching stride speed — zero skating!)
+    const u = p / 0.5;
+    const z = THREE.MathUtils.lerp(strideHalf, -strideHalf, u);
+    let pitch = 0;
+    if (u < 0.16) {
+      // Heel strike rolling cleanly flat
+      pitch = THREE.MathUtils.lerp(-0.18, 0.0, smoothstep01(u / 0.16));
+    } else if (u > 0.72) {
+      // Late-stance toe-off roll
+      pitch = THREE.MathUtils.lerp(0.0, 0.28, smoothstep01((u - 0.72) / 0.28));
+    }
+    return { z, clearY: 0, pitch };
+  }
+
+  // SWING PHASE (foot visibly lifts clear off floor with bent knee, then straightens for heel strike)
+  const u = (p - 0.5) / 0.5;
+  const zProg = 0.28 * u + 0.72 * smoothstep01(u);
+  const z = THREE.MathUtils.lerp(-strideHalf, strideHalf, zProg);
+  const clearY = liftHeight * Math.pow(Math.sin(u * Math.PI), 0.80);
+
+  let pitch = 0;
+  if (u < 0.28) {
+    // Release from toe-off into level clearance
+    pitch = THREE.MathUtils.lerp(0.28, -0.04, smoothstep01(u / 0.28));
+  } else if (u < 0.72) {
+    // Slight dorsiflexion so toes clear the ground cleanly
+    pitch = THREE.MathUtils.lerp(-0.04, -0.10, (u - 0.28) / 0.44);
+  } else {
+    // Prepare heel strike before touching down
+    pitch = THREE.MathUtils.lerp(-0.10, -0.18, smoothstep01((u - 0.72) / 0.28));
+  }
+  return { z, clearY, pitch };
 }
 
 /** Exact analytical 2-bone arm IK in spine local space (zero GC allocations). */
@@ -1318,325 +1418,274 @@ export function createMilitaryPoliceOfficer(maxAnisotropy: number): OfficerModel
   const _leftPole = new THREE.Vector3(0.62, -1.0, -0.35);
   const _holsterPosInSpine = new THREE.Vector3(-0.20, -0.02, 0.03);
   const _aimPosInSpine = new THREE.Vector3(0.0, 0.376, 0.482);
-  const _leftWalkRest = new THREE.Vector3();
+  const _qWalkL = new THREE.Quaternion();
+  const _qWalkR = new THREE.Quaternion();
+  const _qAimL = new THREE.Quaternion();
+  const _qAimR = new THREE.Quaternion();
+  const _qWalkHead = new THREE.Quaternion();
+  const _qAimHead = new THREE.Quaternion();
+  const _qCur = new THREE.Quaternion();
 
-  // Seamless 9.0s loop constants
-  const LOOP_DURATION = 9.0;
-  const WALK_END = 4.0;
-  const DRAW_END = 4.7;
-  const AIM_END = 7.7;
-  const AIM_YAW = 0.50; // ~29 deg turn to side so arms & pistol silhouette pop on front camera!
-  const SHOT_TIMES = [4.90, 5.70, 6.50, 7.30]; // recoil cycle every 0.8s during aim phase
+  // Gait parameters (clear alternating lift & zero-slide stance foot)
+  const WALK_STRIDE_HALF = 0.255; // 0.51m full stride travel per leg
+  const WALK_LIFT_HEIGHT = 0.142; // 14.2cm unmistakable boot air gap at mid-swing!
+  const WALK_CYCLES_PER_SEC = 0.96; // calm authoritative patrol cadence (~1.04s full L+R cycle)
 
-  const applyWalkLegsAndTorso = (walkPhase: number, blendWeight: number) => {
-    const stride = Math.sin(walkPhase);
-    const hipAmp = 0.68; // ~39 degrees clear leg swing!
-    const lSwing = stride * hipAmp;
-    const rSwing = -stride * hipAmp;
+  // Auto-loop schedule (9.0s total)
+  const AUTO_LOOP_DUR = 9.0;
+  const AUTO_WALK_END = 4.0;
+  const AUTO_AIM_START = 4.7;
+  const AUTO_AIM_END = 7.7;
 
-    // Prominent knee lift on forward/mid-swing leg so feet visibly lift off the ground
-    const lLift = Math.max(0, Math.sin(walkPhase + 0.55));
-    const rLift = Math.max(0, Math.sin(walkPhase + Math.PI + 0.55));
-    const lBackFold = Math.max(0, Math.sin(walkPhase + Math.PI)) * 0.28;
-    const rBackFold = Math.max(0, Math.sin(walkPhase)) * 0.28;
-    const lKnee = (0.08 + lLift * 0.88 + lBackFold) * blendWeight;
-    const rKnee = (0.08 + rLift * 0.88 + rBackFold) * blendWeight;
+  const AIM_YAW = 0.50; // ~29° side turn so arms, pistol & flash read cleanly from front
+  const SHOT_PERIOD = 0.80; // recoil shot every 0.8s
 
-    rig.leftHip.rotation.x = -lSwing * blendWeight;
-    rig.rightHip.rotation.x = -rSwing * blendWeight;
-    rig.leftHip.rotation.z = 0.02 * blendWeight;
-    rig.rightHip.rotation.z = -0.02 * blendWeight;
-    rig.leftKnee.rotation.x = lKnee;
-    rig.rightKnee.rotation.x = rKnee;
+  // Stateful animation clocks (supports seamless manual mode switching & PAUSE/PLAY freeze)
+  let autoTime = 0;
+  let walkCycle = 0.24; // start near crisp mid-swing so even load screenshot shows clear lifted boot!
+  let aimSeqTime = 0;
+  let aimBlend = 0; // 0 = pure WALK pose, 1 = pure AIM/SHOOT pose
+  let lastPhase: OfficerPhase = 'WALK';
 
-    // Subtle ankle pitch (heel strike / toe off)
-    rig.leftAnkle.rotation.x = (lSwing * 0.65 - lKnee * 0.82) * blendWeight;
-    rig.rightAnkle.rotation.x = (rSwing * 0.65 - rKnee * 0.82) * blendWeight;
+  const evaluateAimRecoil = (tShot: number, allowFlash: boolean): { recoil: number; flash: number } => {
+    const phaseInShot = ((tShot % SHOT_PERIOD) + SHOT_PERIOD) % SHOT_PERIOD;
+    // Slight initial steady-aim lead before first shot inside continuous cycle
+    let recoil = 0;
+    let flash = 0;
+    if (phaseInShot < 0.48) {
+      recoil =
+        phaseInShot < 0.055
+          ? smoothstep01(phaseInShot / 0.055)
+          : Math.pow(1 - (phaseInShot - 0.055) / 0.425, 2.2);
+    }
+    if (allowFlash && phaseInShot < 0.11) {
+      flash = 1 - phaseInShot / 0.11;
+    }
+    return { recoil, flash };
+  };
 
-    // Pronounced hip sway & subtle roll, restrained spine yaw so vest MP remains readable
-    rig.pelvis.position.x = Math.sin(walkPhase) * 0.026 * blendWeight;
-    rig.pelvis.rotation.z = Math.sin(walkPhase) * 0.045 * blendWeight;
-    rig.pelvis.rotation.y = Math.sin(walkPhase) * 0.09 * blendWeight;
+  const applyWalkAndBlendPose = (
+    walkP: number,
+    blend: number,
+    tAim: number,
+    isFiringWindow: boolean,
+  ): OfficerPhase => {
+    const s = smoothstep01(blend);
+    const walkWeight = 1 - s;
 
-    rig.spine.rotation.x = (0.085 + Math.abs(Math.sin(walkPhase)) * 0.025) * blendWeight;
-    rig.spine.rotation.y = -Math.sin(walkPhase) * 0.10 * blendWeight;
-    rig.spine.rotation.z = -Math.sin(walkPhase) * 0.032 * blendWeight;
+    // --- 1. WALK POSE VALUES ---
+    const fL = evalGaitFoot(walkP, WALK_STRIDE_HALF, WALK_LIFT_HEIGHT);
+    const fR = evalGaitFoot(walkP + 0.5, WALK_STRIDE_HALF, WALK_LIFT_HEIGHT);
 
-    // Clear breathing / chest bounce
-    const breath = (Math.sin(walkPhase * 0.5) + 1) * 0.5;
-    rig.chestBreath.scale.set(
-      1.0 + breath * 0.008,
-      1.0 + breath * 0.010,
-      1.0 + breath * 0.018,
-    );
+    // Textbook double-frequency vertical body bob (lowest at heel-strike, highest at mid-stance)
+    const walkPelvisY = 0.892 - 0.020 * Math.cos(walkP * Math.PI * 4);
+    const walkPelvisX = -Math.sin(walkP * Math.PI * 2) * 0.022;
+    const walkHipYaw = Math.cos(walkP * Math.PI * 2) * 0.095;
+    const walkHipRoll = Math.sin(walkP * Math.PI * 2) * 0.036;
 
-    // Big opposite arm swing with dynamic elbow bends (clear of vest & hips)
-    const armAmp = 0.64; // ~37 degrees opposite arm swing!
-    _eTmp.set(stride * armAmp * blendWeight, 0, 0.21);
-    rig.leftShoulder.quaternion.setFromEuler(_eTmp);
-    rig.leftElbow.rotation.set(-(0.28 + Math.max(0, -stride) * 0.58) * blendWeight - 0.14 * (1 - blendWeight), 0, 0);
+    // --- 2. AIM / STAGGERED STANCE VALUES ---
+    const aimPelvisY = 0.865;
+    const aimPelvisX = -0.015;
+    const leftStanceZ = 0.21;
+    const rightStanceZ = -0.18;
 
-    _eTmp.set(-stride * armAmp * blendWeight, 0, -0.21);
-    rig.rightShoulder.quaternion.setFromEuler(_eTmp);
-    rig.rightElbow.rotation.set(-(0.28 + Math.max(0, stride) * 0.58) * blendWeight - 0.14 * (1 - blendWeight), 0, 0);
-
-    // Head stabilizes forward
-    rig.headGroup.rotation.set(
-      -0.05 * blendWeight,
-      Math.sin(walkPhase) * 0.035 * blendWeight,
+    // Blend root turn & pelvis cleanly between WALK and AIM/SHOOT
+    root.rotation.y = AIM_YAW * s;
+    const pelvisY = THREE.MathUtils.lerp(walkPelvisY, aimPelvisY, s);
+    rig.pelvis.position.set(
+      THREE.MathUtils.lerp(walkPelvisX, aimPelvisX, s),
+      pelvisY,
       0,
     );
-  };
+    rig.pelvis.rotation.set(0, walkHipYaw * walkWeight, walkHipRoll * walkWeight);
 
-  const applyGroundSnap = () => {
-    const lDrop =
-      LEG_L1 * Math.cos(rig.leftHip.rotation.x) +
-      LEG_L2 * Math.cos(rig.leftHip.rotation.x + rig.leftKnee.rotation.x);
-    const rDrop =
-      LEG_L1 * Math.cos(rig.rightHip.rotation.x) +
-      LEG_L2 * Math.cos(rig.rightHip.rotation.x + rig.rightKnee.rotation.x);
-    rig.pelvis.position.y = 0.05 + Math.max(lDrop, rDrop);
-  };
+    const hipWorldY = pelvisY - 0.05;
 
-  const updateAnimation = (elapsed: number): OfficerPhase => {
-    const t = ((elapsed % LOOP_DURATION) + LOOP_DURATION) % LOOP_DURATION;
-    // Exactly 4 full left-right strides during the 4.0s walk phase (loops cleanly at 0 and 4.0!)
-    const walkPhase = t * (Math.PI * 2);
+    // Blend exact world foot targets & solve analytical 2-bone leg IK!
+    const lFootZ = THREE.MathUtils.lerp(fL.z, leftStanceZ, s);
+    const rFootZ = THREE.MathUtils.lerp(fR.z, rightStanceZ, s);
+    const lClearY = THREE.MathUtils.lerp(fL.clearY, 0, s);
+    const rClearY = THREE.MathUtils.lerp(fR.clearY, 0, s);
+    const lPitch = THREE.MathUtils.lerp(fL.pitch, 0, s);
+    const rPitch = THREE.MathUtils.lerp(fR.pitch, 0, s);
 
-    if (t < WALK_END) {
-      // 1) EXAGGERATED WALK CYCLE (0.0s – 4.0s)
+    solveLegIK(rig.leftHip, rig.leftKnee, rig.leftAnkle, hipWorldY, lFootZ, lClearY, lPitch, 0.05 * s);
+    solveLegIK(rig.rightHip, rig.rightKnee, rig.rightAnkle, hipWorldY, rFootZ, rClearY, rPitch, -0.05 * s);
+
+    // --- 3. TORSO, BREATH & RECOIL ---
+    const { recoil, flash } =
+      isFiringWindow && s > 0.92
+        ? evaluateAimRecoil(tAim, true)
+        : { recoil: 0, flash: 0 };
+
+    const walkSpineX = 0.075 + Math.abs(Math.sin(walkP * Math.PI * 2)) * 0.02;
+    const walkSpineY = -walkHipYaw * 0.92; // restrained twist keeps chest MP clearly readable
+    const walkSpineZ = -walkHipRoll * 0.72;
+
+    rig.spine.rotation.set(
+      THREE.MathUtils.lerp(walkSpineX, 0.055 - recoil * 0.075, s),
+      THREE.MathUtils.lerp(walkSpineY, 0.04, s),
+      THREE.MathUtils.lerp(walkSpineZ, 0, s),
+    );
+
+    const breath = (Math.sin(walkP * Math.PI * 2) + 1) * 0.5;
+    rig.chestBreath.scale.set(
+      1.0 + breath * 0.006 * walkWeight,
+      1.0 + breath * 0.008,
+      1.0 + breath * 0.015,
+    );
+
+    // --- 4. HEAD ---
+    _qWalkHead.setFromEuler(_eTmp.set(-0.04, -walkSpineY * 0.45, 0));
+    _qAimHead.setFromEuler(_eTmp.set(-0.04 + recoil * 0.045, -0.04, 0));
+    rig.headGroup.quaternion.copy(_qWalkHead).slerp(_qAimHead, s);
+
+    // --- 5. OPPOSITE ARM SWING (WALK) ---
+    // cos(2πp) > 0 when LEFT leg is forward (fL.z > 0):
+    //   -> left arm swings BACK (+X rotation), right arm swings FORWARD (-X rotation)!
+    const armWave = Math.cos(walkP * Math.PI * 2);
+    const armAmp = 0.58; // ~33° crisp opposite swing
+    _qWalkL.setFromEuler(_eTmp.set(armWave * armAmp, 0, 0.21));
+    _qWalkR.setFromEuler(_eTmp.set(-armWave * armAmp, 0, -0.21));
+    const walkElbowL = -(0.30 + Math.max(0, -armWave) * 0.56);
+    const walkElbowR = -(0.30 + Math.max(0, armWave) * 0.56);
+
+    // --- 6. DRAW / AIM / HOLSTER ARMS & PISTOL PROP ---
+    if (s < 0.02) {
+      // Pure WALK
       rig.holsteredPistol.visible = true;
       rig.drawnPistol.visible = false;
       rig.muzzleFlash.visible = false;
-      root.rotation.y = 0;
-
-      // Ease smoothly into full walk energy on very first 0.2s and ease down at 3.7..4.0s
-      const easeIn = t < 0.2 ? smoothstep01(t / 0.2) : 1;
-      const easeOut = t > 3.65 ? smoothstep01((WALK_END - t) / 0.35) : 1;
-      const w = easeIn * easeOut;
-
-      applyWalkLegsAndTorso(walkPhase, w);
-      applyGroundSnap();
+      rig.leftShoulder.quaternion.copy(_qWalkL);
+      rig.rightShoulder.quaternion.copy(_qWalkR);
+      rig.leftElbow.rotation.set(walkElbowL, 0, 0);
+      rig.rightElbow.rotation.set(walkElbowR, 0, 0);
       return 'WALK';
     }
 
-    if (t < DRAW_END) {
-      // 2) TRANSITION & DRAW (4.0s – 4.7s)
-      const u = (t - WALK_END) / (DRAW_END - WALK_END); // 0..1
-      const s = smoothstep01(u);
-
-      // Turn body smoothly ~29° to side so extended arms & pistol silhouette read clearly from front
-      root.rotation.y = AIM_YAW * s;
-
-      // Settle smoothly into staggered braced stance
-      rig.leftHip.rotation.set(-0.30 * s, 0, 0.07 * s);
-      rig.rightHip.rotation.set(0.24 * s, 0, -0.07 * s);
-      rig.leftKnee.rotation.set(0.32 * s, 0, 0);
-      rig.rightKnee.rotation.set(0.12 * s, 0, 0);
-      rig.leftAnkle.rotation.set(-0.02 * s, 0, -0.05 * s);
-      rig.rightAnkle.rotation.set(-0.34 * s, 0, 0.05 * s);
-
-      rig.pelvis.position.x = THREE.MathUtils.lerp(0, -0.015, s);
-      rig.pelvis.rotation.set(0, 0, 0);
-      rig.spine.rotation.set(0.06 * s, 0.04 * s, 0);
-      rig.headGroup.rotation.set(-0.04 * s, -0.04 * s, 0);
-      rig.chestBreath.scale.set(1, 1, 1);
-
-      // Right hand snaps to holster (0..0.38), draws pistol up to two-handed aim (0.38..1.0)
-      if (u < 0.38) {
-        const d = smoothstep01(u / 0.38);
-        rig.holsteredPistol.visible = true;
-        rig.drawnPistol.visible = false;
-        rig.muzzleFlash.visible = false;
-
-        _rightHandTarget.set(
-          THREE.MathUtils.lerp(-0.26, _holsterPosInSpine.x, d),
-          THREE.MathUtils.lerp(-0.14, _holsterPosInSpine.y, d),
-          THREE.MathUtils.lerp(0.02, _holsterPosInSpine.z, d),
-        );
-        solveArmIK(rig.rightShoulder, rig.rightElbow, _rightHandTarget, _rightPole, _qTarget);
-
-        // Left arm rises slightly ready across waist
-        _leftHandTarget.set(
-          THREE.MathUtils.lerp(0.26, 0.14, d),
-          THREE.MathUtils.lerp(-0.12, 0.14, d),
-          THREE.MathUtils.lerp(0.04, 0.28, d),
-        );
-        solveArmIK(rig.leftShoulder, rig.leftElbow, _leftHandTarget, _leftPole, _qBlend);
-      } else {
-        const d = smoothstep01((u - 0.38) / 0.62);
-        rig.holsteredPistol.visible = false;
-        rig.drawnPistol.visible = true;
-        rig.muzzleFlash.visible = false;
-
-        _rightHandTarget.lerpVectors(_holsterPosInSpine, _aimPosInSpine, d);
-        solveArmIK(rig.rightShoulder, rig.rightElbow, _rightHandTarget, _rightPole, _qTarget);
-
-        // Left hand meets right hand right at grip
-        _leftHandTarget.set(
-          THREE.MathUtils.lerp(0.14, _aimPosInSpine.x + 0.015, d),
-          THREE.MathUtils.lerp(0.14, _aimPosInSpine.y - 0.008, d),
-          THREE.MathUtils.lerp(0.28, _aimPosInSpine.z - 0.008, d),
-        );
-        solveArmIK(rig.leftShoulder, rig.leftElbow, _leftHandTarget, _leftPole, _qBlend);
-
-        rig.drawnPistol.position.copy(_rightHandTarget);
-        rig.drawnPistol.rotation.set(THREE.MathUtils.lerp(0.42, 0.0, d), 0, 0);
-      }
-
-      applyGroundSnap();
-      return u > 0.55 ? 'AIM / SHOOT' : 'WALK';
-    }
-
-    if (t < AIM_END) {
-      // 3) AIM / SHOOT POSE CYCLE (4.7s – 7.7s) — sharp recoil every ~0.8s + brief muzzle flash
-      rig.holsteredPistol.visible = false;
-      rig.drawnPistol.visible = true;
-      root.rotation.y = AIM_YAW;
-
-      // Compute strongest active shot impulse
-      let recoilAmt = 0;
-      let flashAmt = 0;
-      for (const shotT of SHOT_TIMES) {
-        const dt = t - shotT;
-        if (dt >= 0 && dt < 0.48) {
-          // Sharp instant kick up (0..0.06s), crisp damped recovery (0.06..0.48s)
-          const kick =
-            dt < 0.055
-              ? smoothstep01(dt / 0.055)
-              : Math.pow(1 - (dt - 0.055) / 0.425, 2.2);
-          if (kick > recoilAmt) recoilAmt = kick;
-        }
-        if (dt >= 0 && dt < 0.11) {
-          flashAmt = Math.max(flashAmt, 1 - dt / 0.11);
-        }
-      }
-
-      // Staggered braced tactical stance (slight recoil absorb on shoulders/knees)
-      rig.leftHip.rotation.set(-0.30, 0, 0.07);
-      rig.rightHip.rotation.set(0.24, 0, -0.07);
-      rig.leftKnee.rotation.set(0.32 + recoilAmt * 0.03, 0, 0);
-      rig.rightKnee.rotation.set(0.12 + recoilAmt * 0.02, 0, 0);
-      rig.leftAnkle.rotation.set(-0.02 - recoilAmt * 0.02, 0, -0.05);
-      rig.rightAnkle.rotation.set(-0.34 - recoilAmt * 0.02, 0, 0.05);
-
-      rig.pelvis.position.x = -0.015;
-      rig.pelvis.rotation.set(0, 0, 0);
-
-      // Slight torso jolt back on each shot
-      rig.spine.rotation.set(0.06 - recoilAmt * 0.075, 0.04, 0);
-      rig.headGroup.rotation.set(-0.04 + recoilAmt * 0.045, -0.04, 0);
-
-      const aimBreath = Math.sin(t * 2.2) * 0.005;
-      rig.chestBreath.scale.set(1, 1 + aimBreath, 1 + aimBreath * 2);
-
-      // Recoil snaps pistol & both hands sharply UP and BACK
-      _rightHandTarget.set(
-        _aimPosInSpine.x,
-        _aimPosInSpine.y + recoilAmt * 0.058 + aimBreath,
-        _aimPosInSpine.z - recoilAmt * 0.052,
-      );
-      _leftHandTarget.set(
-        _rightHandTarget.x + 0.015,
-        _rightHandTarget.y - 0.008,
-        _rightHandTarget.z - 0.008,
-      );
-
-      solveArmIK(rig.rightShoulder, rig.rightElbow, _rightHandTarget, _rightPole, _qTarget);
-      solveArmIK(rig.leftShoulder, rig.leftElbow, _leftHandTarget, _leftPole, _qBlend);
-
-      rig.drawnPistol.position.copy(_rightHandTarget);
-      rig.drawnPistol.rotation.set(-recoilAmt * 0.36, 0, 0);
-
-      // Brief crisp muzzle flash starburst at barrel tip
-      if (flashAmt > 0.02) {
-        rig.muzzleFlash.visible = true;
-        const fScale = 0.75 + flashAmt * 0.85;
-        rig.muzzleFlash.scale.set(fScale, fScale, fScale * 1.15);
-        rig.muzzleFlash.rotation.z = t * 23.0;
-        flashOuterMat.opacity = Math.min(1, flashAmt * 1.2);
-        flashCoreMat.opacity = Math.min(1, flashAmt * 1.4);
-      } else {
-        rig.muzzleFlash.visible = false;
-      }
-
-      applyGroundSnap();
-      return 'AIM / SHOOT';
-    }
-
-    // 4) HOLSTER & TURN BACK TO FRONT (7.7s – 9.0s)
-    const h = (t - AIM_END) / (LOOP_DURATION - AIM_END); // 0..1
-    const s = smoothstep01(h);
-    rig.muzzleFlash.visible = false;
-
-    // Return turn smoothly back to dead-front for seamless walk resumption
-    root.rotation.y = AIM_YAW * (1 - s);
-
-    // Smoothly return legs & torso to upright neutral
-    rig.leftHip.rotation.set(-0.30 * (1 - s), 0, 0.07 * (1 - s));
-    rig.rightHip.rotation.set(0.24 * (1 - s), 0, -0.07 * (1 - s));
-    rig.leftKnee.rotation.set(THREE.MathUtils.lerp(0.32, 0.04, s), 0, 0);
-    rig.rightKnee.rotation.set(THREE.MathUtils.lerp(0.12, 0.04, s), 0, 0);
-    rig.leftAnkle.rotation.set(-0.02 * (1 - s), 0, -0.05 * (1 - s));
-    rig.rightAnkle.rotation.set(-0.34 * (1 - s), 0, 0.05 * (1 - s));
-    rig.pelvis.position.x = THREE.MathUtils.lerp(-0.015, 0, s);
-    rig.pelvis.rotation.set(0, 0, 0);
-    rig.spine.rotation.set(0.06 * (1 - s), 0.04 * (1 - s), 0);
-    rig.headGroup.rotation.set(-0.04 * (1 - s), -0.04 * (1 - s), 0);
-    rig.chestBreath.scale.set(1, 1, 1);
-
-    if (h < 0.55) {
-      // Lower pistol back to hip holster
-      const d = smoothstep01(h / 0.55);
-      rig.holsteredPistol.visible = false;
-      rig.drawnPistol.visible = true;
-
-      _rightHandTarget.lerpVectors(_aimPosInSpine, _holsterPosInSpine, d);
-      solveArmIK(rig.rightShoulder, rig.rightElbow, _rightHandTarget, _rightPole, _qTarget);
-
-      _leftHandTarget.set(
-        THREE.MathUtils.lerp(_aimPosInSpine.x + 0.015, 0.24, d),
-        THREE.MathUtils.lerp(_aimPosInSpine.y - 0.008, -0.06, d),
-        THREE.MathUtils.lerp(_aimPosInSpine.z - 0.008, 0.04, d),
-      );
-      solveArmIK(rig.leftShoulder, rig.leftElbow, _leftHandTarget, _leftPole, _qBlend);
-
-      rig.drawnPistol.position.copy(_rightHandTarget);
-      rig.drawnPistol.rotation.set(THREE.MathUtils.lerp(0.0, 0.42, d), 0, 0);
-    } else {
-      // Swap back to holstered pistol & relax both arms smoothly to neutral side ready
-      const d = smoothstep01((h - 0.55) / 0.45);
+    if (s < 0.36) {
+      // Early draw / late holster: right hand reaches to hip holster, left arm glides smoothly
+      const d = smoothstep01((s - 0.02) / 0.34);
       rig.holsteredPistol.visible = true;
       rig.drawnPistol.visible = false;
+      rig.muzzleFlash.visible = false;
 
       _rightHandTarget.set(
-        THREE.MathUtils.lerp(_holsterPosInSpine.x, -0.28, d),
-        THREE.MathUtils.lerp(_holsterPosInSpine.y, -0.16, d),
-        THREE.MathUtils.lerp(_holsterPosInSpine.z, 0.01, d),
+        THREE.MathUtils.lerp(-0.28, _holsterPosInSpine.x, d),
+        THREE.MathUtils.lerp(-0.14, _holsterPosInSpine.y, d),
+        THREE.MathUtils.lerp(0.02, _holsterPosInSpine.z, d),
       );
-      solveArmIK(rig.rightShoulder, rig.rightElbow, _rightHandTarget, _rightPole, _qTarget);
+      solveArmIK(rig.rightShoulder, rig.rightElbow, _rightHandTarget, _rightPole, _qAimR);
+      const aimElbowR = rig.rightElbow.rotation.x;
 
-      _leftWalkRest.set(0.28, -0.16, 0.01);
       _leftHandTarget.set(
-        THREE.MathUtils.lerp(0.24, _leftWalkRest.x, d),
-        THREE.MathUtils.lerp(-0.06, _leftWalkRest.y, d),
-        THREE.MathUtils.lerp(0.04, _leftWalkRest.z, d),
+        THREE.MathUtils.lerp(0.28, 0.16, d),
+        THREE.MathUtils.lerp(-0.12, 0.12, d),
+        THREE.MathUtils.lerp(0.02, 0.25, d),
       );
-      solveArmIK(rig.leftShoulder, rig.leftElbow, _leftHandTarget, _leftPole, _qBlend);
+      solveArmIK(rig.leftShoulder, rig.leftElbow, _leftHandTarget, _leftPole, _qAimL);
+      const aimElbowL = rig.leftElbow.rotation.x;
 
-      // Blend cleanly to walk start Euler pose on final quarter
-      _qBase.setFromEuler(_eTmp.set(0, 0, -0.21));
-      rig.rightShoulder.quaternion.slerp(_qBase, d * 0.6);
-      _qBase.setFromEuler(_eTmp.set(0, 0, 0.21));
-      rig.leftShoulder.quaternion.slerp(_qBase, d * 0.6);
+      rig.rightShoulder.quaternion.copy(_qWalkR).slerp(_qAimR, d);
+      rig.leftShoulder.quaternion.copy(_qWalkL).slerp(_qAimL, d);
+      rig.rightElbow.rotation.set(THREE.MathUtils.lerp(walkElbowR, aimElbowR, d), 0, 0);
+      rig.leftElbow.rotation.set(THREE.MathUtils.lerp(walkElbowL, aimElbowL, d), 0, 0);
+      return 'WALK';
     }
 
-    applyGroundSnap();
-    return h < 0.22 ? 'AIM / SHOOT' : 'WALK';
+    // Pistol drawn out of holster -> sweeps into locked two-handed aim + recoil!
+    const d = smoothstep01((s - 0.36) / 0.64);
+    rig.holsteredPistol.visible = false;
+    rig.drawnPistol.visible = true;
+
+    const aimBreath = Math.sin(tAim * 2.1) * 0.004;
+    const gx = _aimPosInSpine.x;
+    const gy = _aimPosInSpine.y + recoil * 0.058 + aimBreath;
+    const gz = _aimPosInSpine.z - recoil * 0.052;
+
+    _rightHandTarget.set(
+      THREE.MathUtils.lerp(_holsterPosInSpine.x, gx, d),
+      THREE.MathUtils.lerp(_holsterPosInSpine.y, gy, d),
+      THREE.MathUtils.lerp(_holsterPosInSpine.z, gz, d),
+    );
+    _leftHandTarget.set(
+      THREE.MathUtils.lerp(0.16, gx + 0.015, d),
+      THREE.MathUtils.lerp(0.12, gy - 0.008, d),
+      THREE.MathUtils.lerp(0.25, gz - 0.008, d),
+    );
+
+    solveArmIK(rig.rightShoulder, rig.rightElbow, _rightHandTarget, _rightPole, _qCur);
+    solveArmIK(rig.leftShoulder, rig.leftElbow, _leftHandTarget, _leftPole, _qCur);
+
+    rig.drawnPistol.position.copy(_rightHandTarget);
+    rig.drawnPistol.rotation.set(THREE.MathUtils.lerp(0.42, -recoil * 0.36, d), 0, 0);
+
+    if (flash > 0.02) {
+      rig.muzzleFlash.visible = true;
+      const fScale = 0.75 + flash * 0.85;
+      rig.muzzleFlash.scale.set(fScale, fScale, fScale * 1.15);
+      rig.muzzleFlash.rotation.z = tAim * 23.0;
+      flashOuterMat.opacity = Math.min(1, flash * 1.2);
+      flashCoreMat.opacity = Math.min(1, flash * 1.4);
+    } else {
+      rig.muzzleFlash.visible = false;
+    }
+
+    return s > 0.55 ? 'AIM / SHOOT' : 'WALK';
   };
 
-  // Initialize pose at t = 0 cleanly grounded
-  updateAnimation(0);
+  const advance = (dt: number, mode: OfficerMode, paused: boolean): OfficerPhase => {
+    const safeDt = paused ? 0 : Math.min(Math.max(dt, 0), 0.1);
+
+    let targetBlend = 0;
+    let isFiringWindow = false;
+
+    if (mode === 'AUTO') {
+      autoTime = (autoTime + safeDt) % AUTO_LOOP_DUR;
+      if (autoTime < AUTO_WALK_END) {
+        targetBlend = 0;
+        isFiringWindow = false;
+        if (!paused) walkCycle = (walkCycle + safeDt * WALK_CYCLES_PER_SEC) % 1;
+      } else if (autoTime < AUTO_AIM_START) {
+        targetBlend = (autoTime - AUTO_WALK_END) / (AUTO_AIM_START - AUTO_WALK_END);
+        isFiringWindow = false;
+        aimSeqTime = 0.62; // slight pause before first shot once raised
+      } else if (autoTime < AUTO_AIM_END) {
+        targetBlend = 1;
+        isFiringWindow = true;
+        if (!paused) aimSeqTime += safeDt;
+      } else {
+        targetBlend = 1 - (autoTime - AUTO_AIM_END) / (AUTO_LOOP_DUR - AUTO_AIM_END);
+        isFiringWindow = false;
+      }
+      // Smoothly follow auto timeline target without jumps when toggling into AUTO
+      const autoSpeed = 3.2;
+      aimBlend = THREE.MathUtils.damp(aimBlend, targetBlend, autoSpeed * 2.2, safeDt);
+    } else if (mode === 'WALK') {
+      targetBlend = 0;
+      isFiringWindow = false;
+      if (!paused) {
+        walkCycle = (walkCycle + safeDt * WALK_CYCLES_PER_SEC) % 1;
+        aimBlend = Math.max(0, aimBlend - safeDt * 1.65);
+      }
+    } else {
+      // mode === 'AIM' — continuous aim/shoot loop (no walking)
+      targetBlend = 1;
+      isFiringWindow = true;
+      if (!paused) {
+        aimBlend = Math.min(1, aimBlend + safeDt * 1.85);
+        if (aimBlend > 0.92) {
+          aimSeqTime += safeDt;
+        }
+      }
+    }
+
+    lastPhase = applyWalkAndBlendPose(walkCycle, aimBlend, aimSeqTime, isFiringWindow);
+    return lastPhase;
+  };
+
+  // Initialize first frame cleanly in mid-swing walk pose showing clear lifted boot & bent knee
+  advance(0, 'AUTO', true);
 
   const dispose = (): void => {
     const geometries = new Set<THREE.BufferGeometry>();
@@ -1659,5 +1708,5 @@ export function createMilitaryPoliceOfficer(maxAnisotropy: number): OfficerModel
     textures.dispose();
   };
 
-  return { root, rig, textures, materials, updateAnimation, dispose };
+  return { root, rig, textures, materials, advance, dispose };
 }
