@@ -1,4 +1,19 @@
-# Patient Zero: Biohazard — private backup
+# Patient Zero: Biohazard — Campaign v1.6
+
+Play free in your browser: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/
+
+You are Patient Zero. Infect the City, build your horde, earn Biomass, and mutate your infected (Infector 20 / Runner 40 / Mutator 50 / Brute 60). Zone 1 City first; completing it unlocks Zone 2 Residential. 150 humans per zone, no respawns, threat thresholds 10/20/30/40.
+
+## v1.6 (2026-12-20)
+Signed-off models now in Zone 1/2: army brownish-green military jeep (white star hood, driver + standing turret gunner, spinning wheels), full-camo regular soldier with MP6, Military Police officer replacing police, Sergeant beret/chevrons on every 5th soldier. Gun-pose fix: weapons aim horizontally forward two-handed. Social preview updated to Campaign v1.6. Full notes: `docs/VERSION_1.6_NOTES_2026-12-20.md`.
+
+Zone 3 Military assets (signed off, gameplay not yet integrated) live in `assets/zone3/`: MP vehicle, MP officer, Sergeant + squad, unarmed personnel, regular soldier, military jeep.
+
+Source repo working branch: `engine/phase2-foundation`. Public game repo: `samaelsworkshop86/patient-zero-biohazard-game` (GitHub Pages). Plain JavaScript + Three.js, no build step.
+
+---
+
+## Backup history (2026-12-10)
 
 Step 1 backup created 2026-12-10 at Aaron's explicit go-ahead (Option D first, Option C destination).
 Original Google AI Studio projects were exported read-only and remain untouched.
