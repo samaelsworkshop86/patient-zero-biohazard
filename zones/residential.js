@@ -9102,64 +9102,143 @@ function makeSquadCarMesh(){
   grp.userData.barMats = [redMat, blueMat];
   return grp;
 }
+/* Signed-off Studio military jeep (Dec 20 2026) ported intact:
+   army brownish-green olive drab #3d3e21, white circle-star hood,
+   seated driver, standing rear gunner + rotating turret, spinning wheels.
+   Source: assets/zone3/military-jeep/ (buildJeep.ts/buildSoldiers.ts). */
 var _jeepShared = null;
 function getJeepShared(){
   if (_jeepShared) return _jeepShared;
-  var wGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 12);
-  var pGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.75, 6);
+  function cnv(w,h,fn){ var c=document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d'),w,h);
+    var t=new THREE.CanvasTexture(c); return t; }
+  var camoTex = cnv(128,128,function(g){ g.fillStyle='#3a3d28'; g.fillRect(0,0,128,128);
+    var cols=['#2e3018','#4a4830','#241e10','#55523a','#363a22'];
+    for(var i=0;i<70;i++){ g.fillStyle=cols[i%cols.length]; g.beginPath();
+      g.ellipse((i*37)%128,(i*53)%128,8+(i%5)*5,5+(i%4)*4,i,0,7); g.fill(); } });
+  camoTex.wrapS=camoTex.wrapT=THREE.RepeatWrapping;
+  var starTex = cnv(256,256,function(g){ g.clearRect(0,0,256,256); g.strokeStyle='#fafaf5'; g.lineWidth=13;
+    g.beginPath(); g.arc(128,128,104,0,7); g.stroke(); g.fillStyle='#fafaf5'; g.beginPath();
+    for(var i=0;i<10;i++){ var r=i%2?42:102, a=-Math.PI/2+i*Math.PI/5;
+      var x=128+Math.cos(a)*r, y=128+Math.sin(a)*r; if(i===0)g.moveTo(x,y); else g.lineTo(x,y); }
+    g.closePath(); g.fill(); });
   _jeepShared = {
-    olive: new THREE.MeshStandardMaterial({ color: 0x4c5540, roughness: .6, metalness: .25 }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x333a2c, roughness: .8 }),
-    shieldMat: new THREE.MeshStandardMaterial({ color: 0x9fb4bd, roughness: .2, metalness: .3, transparent: true, opacity: .55 }),
-    barMatJ: new THREE.MeshStandardMaterial({ color: 0x2c3324, roughness: .5, metalness: .5 }),
-    wheelMat: new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: .9 }),
-    mgMat: new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: .32, metalness: .72 }),
-    bodyHoodGeo: _mergeParts([
-      _bakePart(new THREE.BoxGeometry(2.5, 0.5, 1.2), 0, 0.55, 0),
-      _bakePart(new THREE.BoxGeometry(0.8, 0.28, 1.1), 1.0, 0.9, 0)
-    ]),
-    bedGeo: _bakePart(new THREE.BoxGeometry(1.1, 0.3, 1.1), -0.65, 0.85, 0),
-    shieldGeo: _bakePart(new THREE.BoxGeometry(0.06, 0.5, 1.1), 0.42, 1.05, 0, 1, 1, 1, 0, 0, -0.18),
-    rollbarGeo: _mergeParts([
-      _bakePart(pGeo.clone(), -0.15, 1.15, -0.5),
-      _bakePart(pGeo.clone(), -0.15, 1.15,  0.5),
-      _bakePart(new THREE.CylinderGeometry(0.045, 0.045, 1.05, 6), -0.15, 1.52, 0, 1, 1, 1, Math.PI / 2)
-    ]),
-    wheelsGeo: _mergeParts([[-0.85,-0.62],[0.85,-0.62],[-0.85,0.62],[0.85,0.62]].map(function(p){
-      return _bakePart(wGeo.clone(), p[0], 0.3, p[1], 1, 1, 1, Math.PI/2);
-    })),
-    mgBarGeo: _mergeParts([
-      _bakePart(new THREE.CylinderGeometry(0.032, 0.04, 0.42, 6), 0, -0.22, 0),
-      _bakePart(new THREE.BoxGeometry(0.15, 0.14, 0.13), 0.10, -0.02, 0.11)
-    ]),
-    mgMetalGeo: _mergeParts([
-      _bakePart(new THREE.BoxGeometry(0.46, 0.11, 0.10), 0.14, 0, 0),
-      _bakePart(new THREE.CylinderGeometry(0.022, 0.026, 0.46, 6), 0.56, 0.015, 0, 1, 1, 1, 0, 0, -Math.PI / 2)
-    ])
+    olive: new THREE.MeshStandardMaterial({ color: 0x3d3e21, roughness: .9, metalness: .08 }),
+    oliveDark: new THREE.MeshStandardMaterial({ color: 0x2c2d17, roughness: .88, metalness: .12 }),
+    chassis: new THREE.MeshStandardMaterial({ color: 0x262924, roughness: .65, metalness: .52 }),
+    tire: new THREE.MeshStandardMaterial({ color: 0x1e2022, roughness: .92 }),
+    rim: new THREE.MeshStandardMaterial({ color: 0x464827, roughness: .7, metalness: .3 }),
+    rimDark: new THREE.MeshStandardMaterial({ color: 0x252725, roughness: .6, metalness: .4 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0xd9edf7, roughness: .15, metalness: .2, transparent: true, opacity: .5 }),
+    seat: new THREE.MeshStandardMaterial({ color: 0x6f6741, roughness: .95 }),
+    light: new THREE.MeshStandardMaterial({ color: 0xfff8dc, emissive: 0xfff0c0, emissiveIntensity: .5 }),
+    camo: new THREE.MeshStandardMaterial({ map: camoTex, roughness: .95 }),
+    skin: new THREE.MeshStandardMaterial({ color: 0xd9aa7d, roughness: .65 }),
+    boot: new THREE.MeshStandardMaterial({ color: 0x2a1e16, roughness: .85 }),
+    gun: new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: .34, metalness: .78 }),
+    gunDark: new THREE.MeshStandardMaterial({ color: 0x1d2023, roughness: .46, metalness: .68 }),
+    star: new THREE.MeshBasicMaterial({ map: starTex, transparent: true, depthWrite: false }),
+    flash: new THREE.MeshBasicMaterial({ color: 0xffc845, transparent: true, opacity: .95 })
   };
   return _jeepShared;
 }
+function _jeepBox(parent,mat,w,h,d,x,y,z,rz){ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z); if(rz)m.rotation.z=rz; m.castShadow=true; parent.add(m); return m; }
+function _jeepSoldierHead(parent,js,x,y,z){
+  var head=new THREE.Mesh(new THREE.SphereGeometry(0.145,14,12),js.skin);
+  head.scale.set(0.92,1.05,0.95); head.position.set(x,y,z); parent.add(head);
+  var helm=new THREE.Mesh(new THREE.SphereGeometry(0.165,14,10,0,Math.PI*2,0,Math.PI*0.55),js.oliveDark);
+  helm.position.set(x,y+0.035,z); parent.add(helm);
+  var brim=new THREE.Mesh(new THREE.CylinderGeometry(0.185,0.185,0.025,16),js.oliveDark);
+  brim.position.set(x,y+0.045,z); parent.add(brim);
+  /* eyes + mouth on +X face */
+  [-0.05,0.05].forEach(function(dz){ var e=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.035,0.045),
+    new THREE.MeshBasicMaterial({color:0x141414})); e.position.set(x+0.13,y+0.01,z+dz); parent.add(e); });
+  var mouth=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.018,0.07),
+    new THREE.MeshBasicMaterial({color:0x6b3a2a})); mouth.position.set(x+0.135,y-0.07,z); parent.add(mouth);
+}
+function _jeepArm(parent,js,x,y,z,rz,rx,len){
+  var a=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.05,len||0.42,8),js.camo);
+  a.position.set(x,y,z); a.rotation.z=rz||0; if(rx)a.rotation.x=rx; parent.add(a); return a;
+}
 function makeJeepMesh(){
-  var js = getJeepShared();
-  var grp = new THREE.Group();
-  grp.add(new THREE.Mesh(js.bodyHoodGeo, js.olive));
-  grp.add(new THREE.Mesh(js.bedGeo, js.dark));
-  grp.add(new THREE.Mesh(js.shieldGeo, js.shieldMat));
-  grp.add(new THREE.Mesh(js.rollbarGeo, js.barMatJ));
-  grp.add(new THREE.Mesh(js.wheelsGeo, js.wheelMat));
-  var turret = new THREE.Group();
-  turret.position.set(-0.62, 0.92, 0);
-  grp.add(turret);
-  var gunner = makeJeepGunnerMesh();
-  gunner.position.set(-0.08, 0, 0); gunner.rotation.y = Math.PI / 2;
-  turret.add(gunner);
-  var mgMount = new THREE.Group();
-  mgMount.position.set(0.24, 1.24, 0);
-  mgMount.add(new THREE.Mesh(js.mgBarGeo, js.barMatJ));
-  mgMount.add(new THREE.Mesh(js.mgMetalGeo, js.mgMat));
-  turret.add(mgMount);
-  grp.userData.gunner = gunner;
-  grp.userData.gunnerTurret = turret;
+  var js=getJeepShared();
+  var grp=new THREE.Group();
+  /* chassis + tub + hood (forward = +X, as game vehicles) */
+  _jeepBox(grp,js.chassis,2.45,0.16,1.18,0,0.42,0);
+  _jeepBox(grp,js.olive,2.55,0.42,1.34,-0.05,0.68,0);
+  _jeepBox(grp,js.olive,0.95,0.34,1.16,0.88,0.82,0);           /* hood block */
+  _jeepBox(grp,js.olive,0.98,0.07,1.2,0.88,1.0,0);             /* hood top */
+  var star=new THREE.Mesh(new THREE.PlaneGeometry(0.82,0.82),js.star);
+  star.rotation.set(-Math.PI/2,0,-Math.PI/2); star.position.set(0.88,1.045,0); star.renderOrder=2; grp.add(star);
+  /* grille + headlights + bumper */
+  _jeepBox(grp,js.oliveDark,0.08,0.52,1.16,1.38,0.72,0);
+  for(var gi=-3;gi<=3;gi++) _jeepBox(grp,js.olive,0.05,0.4,0.045,1.43,0.72,gi*0.14);
+  [-0.48,0.48].forEach(function(z){ var hl=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.07,12),js.light);
+    hl.rotation.z=Math.PI/2; hl.position.set(1.44,0.86,z); grp.add(hl); });
+  _jeepBox(grp,js.chassis,0.12,0.14,1.3,1.46,0.4,0);
+  /* fenders */
+  [-0.72,0.72].forEach(function(z){ _jeepBox(grp,js.olive,0.85,0.07,0.3,0.9,0.92,z);
+    _jeepBox(grp,js.olive,0.9,0.07,0.26,-0.88,0.92,z); });
+  /* windshield frame + glass */
+  var shield=new THREE.Group(); shield.position.set(0.38,0.92,0); shield.rotation.z=-0.1; grp.add(shield);
+  _jeepBox(shield,js.olive,0.06,0.58,0.07,0,0.29,-0.62); _jeepBox(shield,js.olive,0.06,0.58,0.07,0,0.29,0.62);
+  _jeepBox(shield,js.olive,0.06,0.07,1.3,0,0.58,0); _jeepBox(shield,js.olive,0.06,0.07,1.3,0,0.02,0);
+  _jeepBox(shield,js.glass,0.03,0.5,1.18,0,0.3,0);
+  /* seats + rear bed walls */
+  [-0.34,0.34].forEach(function(z){ _jeepBox(grp,js.seat,0.46,0.1,0.46,0.02,0.82,z);
+    _jeepBox(grp,js.seat,0.1,0.48,0.46,-0.22,1.05,z); });
+  _jeepBox(grp,js.olive,1.05,0.34,0.08,-0.82,0.95,-0.63);
+  _jeepBox(grp,js.olive,1.05,0.34,0.08,-0.82,0.95,0.63);
+  _jeepBox(grp,js.olive,0.08,0.42,1.34,-1.34,0.9,0);
+  /* wheels: clean olive rims, aligned spokes, spin as rigid groups */
+  var wheels=[];
+  [[0.9,-0.66],[0.9,0.66],[-0.88,-0.66],[-0.88,0.66]].forEach(function(p){
+    var wg=new THREE.Group(); wg.position.set(p[0],0.34,p[1]); grp.add(wg);
+    var tire=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.24,20),js.tire);
+    tire.rotation.x=Math.PI/2; tire.castShadow=true; wg.add(tire);
+    var dish=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.26,16),js.rimDark);
+    dish.rotation.x=Math.PI/2; wg.add(dish);
+    for(var s=0;s<5;s++){ var sp=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.34,0.27),js.rim);
+      sp.rotation.z=s*Math.PI*2/5; wg.add(sp); }
+    var hub=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.3,12),js.rimDark);
+    hub.rotation.x=Math.PI/2; wg.add(hub);
+    wheels.push(wg);
+  });
+  grp.userData.wheels=wheels;
+  /* driver: seated camo soldier, hands to steering wheel */
+  var driver=new THREE.Group(); driver.position.set(0.02,0.88,-0.34); grp.add(driver);
+  _jeepBox(driver,js.camo,0.34,0.52,0.4,0,0.32,0);
+  _jeepSoldierHead(driver,js,0.02,0.78,0);
+  _jeepArm(driver,js,0.22,0.42,-0.24,1.15); _jeepArm(driver,js,0.22,0.42,0.24,1.15);
+  [-0.12,0.12].forEach(function(z){ _jeepBox(driver,js.camo,0.42,0.13,0.14,0.2,0.02,z);
+    _jeepBox(driver,js.boot,0.2,0.09,0.12,0.46,-0.16,z); });
+  var sw=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.028,8,20),js.chassis);
+  sw.position.set(0.34,1.28,-0.34); sw.rotation.y=Math.PI/2; sw.rotation.x=0.25; grp.add(sw);
+  grp.userData.driver=driver;
+  /* turret: pedestal + standing gunner + M2-style gun, rotates to aim */
+  var turret=new THREE.Group(); turret.position.set(-0.78,0.82,0); grp.add(turret);
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.28,0.08,16),js.gunDark);
+  base.position.y=0.04; turret.add(base);
+  var post=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.1,0.85,12),js.gunDark);
+  post.position.set(0.18,0.48,0); turret.add(post);
+  var gunner=new THREE.Group(); gunner.position.set(-0.22,0,0); turret.add(gunner);
+  [-0.11,0.11].forEach(function(z){ _jeepBox(gunner,js.camo,0.15,0.62,0.15,0,0.36,z);
+    _jeepBox(gunner,js.boot,0.24,0.09,0.13,0.04,0.05,z); });
+  _jeepBox(gunner,js.camo,0.36,0.55,0.42,0,0.95,0);
+  _jeepSoldierHead(gunner,js,0.02,1.42,0);
+  _jeepArm(gunner,js,0.28,1.02,-0.24,1.25); _jeepArm(gunner,js,0.28,1.02,0.24,1.25);
+  var gun=new THREE.Group(); gun.position.set(0.18,0.95,0); turret.add(gun);
+  _jeepBox(gun,js.gun,0.62,0.16,0.15,0.1,0,0);
+  _jeepBox(gun,js.gunDark,0.4,0.05,0.13,0.12,0.11,0);
+  var barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.04,0.62,10),js.gunDark);
+  barrel.rotation.z=Math.PI/2; barrel.position.set(0.68,0.02,0); gun.add(barrel);
+  _jeepBox(gun,js.oliveDark,0.22,0.24,0.1,0.05,-0.18,0.14); /* ammo box */
+  var flash=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.34,8),js.flash);
+  flash.rotation.z=-Math.PI/2; flash.position.set(1.12,0.02,0); flash.visible=false; gun.add(flash);
+  grp.userData.gunner=gunner;
+  grp.userData.driverCrew=driver;
+  grp.userData.gunnerTurret=turret;
+  grp.userData.muzzleFlash=flash;
   return grp;
 }
 var _swatVanShared = null;
@@ -9257,7 +9336,7 @@ function spawnVehicle(kind, atPos, meta){
   else if (edge === 2){ v.x = Math.random()*WORLD.w; v.y = 80; }
   else { v.x = Math.random()*WORLD.w; v.y = WORLD.h-80; }
   v.mesh = kind === 'squad' ? makeSquadCarMesh() : kind === 'swatvan' ? makeSwatVanMesh() : makeJeepMesh();
-  if (crewCount <= 0 && v.mesh && v.mesh.userData && v.mesh.userData.gunner) v.mesh.userData.gunner.visible = false;
+  if (crewCount <= 0 && v.mesh && v.mesh.userData && v.mesh.userData.gunner) v.mesh.userData.gunner.visible = false; if (v.mesh.userData.driverCrew) v.mesh.userData.driverCrew.visible = false;
   scene.add(v.mesh);
   var lbl = makeLabelSprite(st.label, st.color); lbl.position.y = st.lblY; v.mesh.add(lbl);
   var hb = makeHpBar(st.barW); hb.position.y = st.barY; v.mesh.add(hb); v.hpBar = hb;
@@ -9447,7 +9526,7 @@ function leaveHusk(v){
   }
   if (v.mesh){
     v.mesh.traverse(function(o){ if (o.isSprite) o.visible = false; });
-    if (v.mesh.userData.gunner) v.mesh.userData.gunner.visible = false;
+    if (v.mesh.userData.gunner) v.mesh.userData.gunner.visible = false; if (v.mesh.userData.driverCrew) v.mesh.userData.driverCrew.visible = false;
     if (v.mesh.userData.doorL) v.mesh.userData.doorL.rotation.y = -2.0;
     if (v.mesh.userData.doorR) v.mesh.userData.doorR.rotation.y = 2.0;
     S.husks.push(v.mesh);
@@ -9639,7 +9718,7 @@ function makeRoadblockMesh(rb){
     if (veh.userData.doorL) veh.userData.doorL.rotation.y = -1.95;
     if (veh.userData.doorR) veh.userData.doorR.rotation.y = 1.95;
   } else if (veh.userData.gunner){
-    veh.userData.gunner.visible = false; /* roadblock crew gets out and holds position outside */
+    veh.userData.gunner.visible = false; if (veh.userData.driverCrew) veh.userData.driverCrew.visible = false; /* roadblock crew gets out and holds position outside */
   }
   veh.rotation.y = rb.vehRot;
   grp.add(veh);
@@ -9749,7 +9828,7 @@ function convertVehicleToMilitary(v){
   v.convertedAtSevere = true;
   v.mesh = makeJeepMesh();
   if ((v.crewCount !== undefined && v.crewCount <= 0) && v.mesh && v.mesh.userData && v.mesh.userData.gunner){
-    v.mesh.userData.gunner.visible = false;
+    v.mesh.userData.gunner.visible = false; if (v.mesh.userData.driverCrew) v.mesh.userData.driverCrew.visible = false;
   }
   scene.add(v.mesh);
   var lbl = makeLabelSprite(st.label, st.color); lbl.position.y = st.lblY; v.mesh.add(lbl);
@@ -11976,7 +12055,7 @@ function updateVehicles(dt){
     }
     if (v.crewCount !== undefined && v.crewCount <= 0){
       v.shooting = false;
-      if (v.mesh && v.mesh.userData.gunner) v.mesh.userData.gunner.visible = false;
+      if (v.mesh && v.mesh.userData.gunner) v.mesh.userData.gunner.visible = false; if (v.mesh.userData.driverCrew) v.mesh.userData.driverCrew.visible = false;
       _syncVehHeading(v);
       continue;
     }
@@ -12867,6 +12946,14 @@ function syncAllMeshes(t, dt){
     if (v.mesh.userData.gunnerTurret){
       var relAim = (v.aimAngle !== undefined ? v.aimAngle : faceA) - (faceA || 0);
       v.mesh.userData.gunnerTurret.rotation.y = -relAim;
+      if (v.mesh.userData.wheels){
+        var _px=v.mesh.userData._px, _pz=v.mesh.userData._pz;
+        if (_px!==undefined){ var _dd=Math.sqrt((vx3-_px)*(vx3-_px)+(vz3-_pz)*(vz3-_pz));
+          v.mesh.userData._wheelA=(v.mesh.userData._wheelA||0)-_dd/0.34;
+          for(var _wi=0;_wi<v.mesh.userData.wheels.length;_wi++) v.mesh.userData.wheels[_wi].rotation.z=v.mesh.userData._wheelA; }
+        v.mesh.userData._px=vx3; v.mesh.userData._pz=vz3;
+      }
+      if (v.mesh.userData.muzzleFlash) v.mesh.userData.muzzleFlash.visible = (v.burstLeft>0);
     }
     if (v.mesh.userData.doorL && v.mesh.userData.doorR){
       var dTarget = v.doorsOpen ? 2.0 : 0;

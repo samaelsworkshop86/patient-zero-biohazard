@@ -1,0 +1,6 @@
+{
+  "name": "Military Jeep — Driver & Gunner",
+  "description": "Interactive procedural Three.js 3D viewer featuring an olive drab military jeep with white star hood marking, seated camo driver, standing gunner on a rotating machine-gun turret, and animated target zombies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
