@@ -366,7 +366,7 @@
     })();
     return shutdownPromise;
   }
-  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.5', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode)v.push('military','biocorp');return v;} };
+  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.6', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode)v.push('military','biocorp');return v;} };
   window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene,
     renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },

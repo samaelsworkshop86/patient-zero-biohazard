@@ -3465,6 +3465,7 @@ function makePoliceMesh(){
   var gunGrp = new THREE.Group();
   gunGrp.add(new THREE.Mesh(g.gunSlide, m.gunMat));
   gunGrp.add(new THREE.Mesh(g.gunGrip, m.visorMat));
+  gunGrp.scale.set(1.7,1.7,1.7); gunGrp.position.set(0,-0.02,0.05);
   rig.armR.wrist.add(gunGrp);
   grp.userData.parts.gun = gunGrp;
   return grp;
@@ -3600,14 +3601,14 @@ function makeMilitaryMesh(customScale){
   }
   /* walking: MP6 diagonal on back + sling strap across chest */
   var gunBack = makeMP6();
-  gunBack.position.set(0.03, 0.34, -0.21);
-  gunBack.rotation.set(-1.15, 0, 0.5);
+  gunBack.position.set(0.14, 0.38, -0.30);
+  gunBack.rotation.set(-0.9, 0, 0.65); gunBack.scale.set(1.35,1.35,1.35);
   rig.torso.add(gunBack);
   var sling = new THREE.Mesh(g.sling, m.slingMat);
   rig.torso.add(sling);
   /* attack: MP6 in hands, muzzle flash */
   var gunHands = makeMP6();
-  gunHands.position.set(-0.02, -0.03, 0.06);
+  gunHands.position.set(-0.02, -0.03, 0.10); gunHands.scale.set(1.3,1.3,1.3);
   var flash = new THREE.Mesh(g.flash, m.flashMat);
   flash.position.set(0, 0.01, 0.72); flash.visible = false;
   gunHands.add(flash);
@@ -9446,10 +9447,16 @@ function syncEntity(e, liftY, animSpeed){
   if (e.dir !== undefined) faceDir(e.mesh, e.dir);
   animatePerson(e.mesh, e.walk || 0, animSpeed || 1);
   /* Signed-off soldier: MP6 on back walking, in hands + flash attacking */
+  if ((e.kind === 'police' || e.kind === 'swat') && S.outbreakStarted && e.mesh.userData.parts){
+    e.mesh.userData.parts.armR.rotation.x = -1.45;
+    e.mesh.userData.parts.armL.rotation.x = -1.25;
+    if (e.mesh.userData.sub){ e.mesh.userData.sub.elbowR.rotation.x = -0.1; e.mesh.userData.sub.elbowL.rotation.x = -0.35; }
+    if (e.mesh.userData.parts.gun) e.mesh.userData.parts.gun.visible = true;
+  }
   if (e.kind === 'mil' && e.mesh.userData.soldier){
-    var _sd = e.mesh.userData.soldier, _atk = (e.burstLeft || 0) > 0;
+    var _sd = e.mesh.userData.soldier, _atk = (e.burstLeft || 0) > 0 || !!S.outbreakStarted;
     _sd.gunBack.visible = !_atk; _sd.sling.visible = !_atk; _sd.gunHands.visible = _atk;
-    _sd.flash.visible = _atk && ((e.burstTick || 0) > 0.03);
+    _sd.flash.visible = (e.burstLeft||0)>0 && ((e.burstTick || 0) > 0.03);
     if (_atk && e.mesh.userData.parts){
       e.mesh.userData.parts.armR.rotation.x = -1.35;
       e.mesh.userData.parts.armL.rotation.x = -1.15;
