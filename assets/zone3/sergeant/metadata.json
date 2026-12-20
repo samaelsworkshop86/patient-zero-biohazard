@@ -1,0 +1,6 @@
+{
+  "name": "Sergeant 3D Viewer",
+  "description": "Interactive low-poly 3D Sergeant character viewer with procedural woodland camo uniform, gold chevrons, detailed rifle, and looping walk-to-aim animation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

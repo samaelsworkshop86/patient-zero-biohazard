@@ -1,0 +1,6 @@
+{
+  "name": "Military Police Officer 3D Viewer",
+  "description": "Interactive 3D viewer showcasing a procedurally modeled standing Military Police officer in dark navy uniform and tactical vest.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

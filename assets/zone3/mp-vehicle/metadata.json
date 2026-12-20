@@ -1,0 +1,6 @@
+{
+  "name": "Military Police SUV 3D Viewer",
+  "description": "Interactive procedural 3D model viewer of a white Military Police SUV with MP decals, blue-and-red roof light bar, black trim, and detailed wheels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
