@@ -3482,7 +3482,17 @@ function getMilitaryAssets(){
     skinMat: new THREE.MeshStandardMaterial({ color: 0xd9a878, roughness: .62 }),
     gloveMat: new THREE.MeshStandardMaterial({ color: 0x262b1f, roughness: .82 }),
     bootMat: new THREE.MeshStandardMaterial({ color: 0x1c1d18, roughness: .75 }),
-    gunMat: new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: .38, metalness: .62 })
+    gunMat: new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: .38, metalness: .62 }),
+    faceSkinMat: new THREE.MeshStandardMaterial({ color: 0xe3baa0, roughness: .72 }),
+    faceBlackMat: new THREE.MeshStandardMaterial({ color: 0x101114, roughness: .65 }),
+    eyeWhiteMat: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    mouthMat: new THREE.MeshStandardMaterial({ color: 0x261712, roughness: .75 }),
+    bootBrownMat: new THREE.MeshStandardMaterial({ color: 0x2c2017, roughness: .48 }),
+    oliveTrimMat: new THREE.MeshStandardMaterial({ color: 0x3b412c, roughness: .84 }),
+    beltWebMat: new THREE.MeshStandardMaterial({ color: 0x2f2a22, roughness: .82 }),
+    buckleMat: new THREE.MeshStandardMaterial({ color: 0x33373b, roughness: .32, metalness: .82 }),
+    slingMat: new THREE.MeshStandardMaterial({ color: 0x22251d, roughness: .86 }),
+    flashMat: new THREE.MeshBasicMaterial({ color: 0xffc845, transparent: true, opacity: .95 })
   };
   _milGeos = {
     vest: _mergeParts([
@@ -3502,37 +3512,109 @@ function getMilitaryAssets(){
       _bakePart(new THREE.BoxGeometry(0.052, 0.075, 0.44), 0, -0.015, 0.18),
       _bakePart(new THREE.CylinderGeometry(0.014, 0.016, 0.26, 6), 0, -0.005, 0.50, 1, 1, 1, Math.PI / 2)
     ]),
-    rifleMag: _bakePart(new THREE.BoxGeometry(0.036, 0.11, 0.055), 0, -0.085, 0.24, 1, 1, 1, 0.22)
+    rifleMag: _bakePart(new THREE.BoxGeometry(0.036, 0.11, 0.055), 0, -0.085, 0.24, 1, 1, 1, 0.22),
+    collar: _bakePart(new THREE.TorusGeometry(0.105, 0.026, 6, 14), 0, 0.55, 0.01, 1, 1, 1, Math.PI/2),
+    chestPockets: _mergeParts([
+      _bakePart(new THREE.BoxGeometry(0.11, 0.12, 0.022), -0.105, 0.36, 0.145),
+      _bakePart(new THREE.BoxGeometry(0.11, 0.12, 0.022),  0.105, 0.36, 0.145)]),
+    pocketFlaps: _mergeParts([
+      _bakePart(new THREE.BoxGeometry(0.115, 0.032, 0.026), -0.105, 0.425, 0.148),
+      _bakePart(new THREE.BoxGeometry(0.115, 0.032, 0.026),  0.105, 0.425, 0.148)]),
+    buckle: _bakePart(new THREE.BoxGeometry(0.08, 0.06, 0.028), 0, 0.03, 0.145),
+    hipPouches: _mergeParts([
+      _bakePart(new THREE.BoxGeometry(0.07, 0.11, 0.09), -0.21, -0.02, 0),
+      _bakePart(new THREE.BoxGeometry(0.07, 0.11, 0.09),  0.21, -0.02, 0)]),
+    cargoPocket: new THREE.BoxGeometry(0.03, 0.16, 0.13),
+    brows: _mergeParts([
+      _bakePart(new THREE.BoxGeometry(0.055, 0.016, 0.018), -0.055, 0.108, 0.132),
+      _bakePart(new THREE.BoxGeometry(0.055, 0.016, 0.018),  0.055, 0.108, 0.132)]),
+    eyeWhites: _mergeParts([
+      _bakePart(new THREE.BoxGeometry(0.052, 0.032, 0.016), -0.055, 0.062, 0.134),
+      _bakePart(new THREE.BoxGeometry(0.052, 0.032, 0.016),  0.055, 0.062, 0.134)]),
+    pupils: _mergeParts([
+      _bakePart(new THREE.BoxGeometry(0.018, 0.018, 0.01), -0.055, 0.062, 0.145),
+      _bakePart(new THREE.BoxGeometry(0.018, 0.018, 0.01),  0.055, 0.062, 0.145)]),
+    mouth: _bakePart(new THREE.BoxGeometry(0.045, 0.009, 0.016), 0, -0.038, 0.126),
+    sideburns: _mergeParts([
+      _bakePart(new THREE.BoxGeometry(0.016, 0.09, 0.04), -0.144, 0.07, 0.03),
+      _bakePart(new THREE.BoxGeometry(0.016, 0.09, 0.04),  0.144, 0.07, 0.03)]),
+    capCrown: _bakePart(new THREE.CylinderGeometry(0.163, 0.168, 0.11, 16), 0, 0.20, 0, 0.95, 1, 1.04),
+    capBand: _bakePart(new THREE.CylinderGeometry(0.17, 0.17, 0.032, 16), 0, 0.148, 0, 0.95, 1, 1.04),
+    capVisor: _bakePart(new THREE.BoxGeometry(0.24, 0.018, 0.15), 0, 0.138, 0.19, 1, 1, 1, 0.12),
+    sling: _bakePart(new THREE.BoxGeometry(0.045, 0.52, 0.016), 0, 0.30, 0.165, 1, 1, 1, 0, 0, 0.65),
+    mp6Body: _mergeParts([
+      _bakePart(new THREE.BoxGeometry(0.055, 0.085, 0.46), 0, 0, 0.16),
+      _bakePart(new THREE.CylinderGeometry(0.015, 0.017, 0.30, 6), 0, 0.012, 0.52, 1, 1, 1, Math.PI/2),
+      _bakePart(new THREE.BoxGeometry(0.045, 0.07, 0.20), 0, -0.01, -0.16),
+      _bakePart(new THREE.BoxGeometry(0.04, 0.10, 0.05), 0, -0.08, 0.02, 1, 1, 1, 0.3),
+      _bakePart(new THREE.BoxGeometry(0.02, 0.06, 0.03), 0, 0.07, 0.30),
+      _bakePart(new THREE.BoxGeometry(0.05, 0.05, 0.16), 0, 0.055, 0.10)]),
+    mp6Mag: _bakePart(new THREE.BoxGeometry(0.04, 0.15, 0.06), 0, -0.11, 0.24, 1, 1, 1, 0.25),
+    flash: _bakePart(new THREE.ConeGeometry(0.07, 0.22, 6), 0, 0, 0, 1, 1, 1, Math.PI/2)
   };
   return { m: _milMats, g: _milGeos };
 }
+/* Signed-off regular soldier (Dec 20 2026, Aaron sign-off) ported intact:
+   full camo jacket/pants/patrol cap, rounded face (thick brows, white eyes,
+   nose, mouth, sideburns), MP6 on back while walking, MP6 in hands +
+   muzzle flash in attack/shooting. Source: assets/zone3/regular-soldier/
+   (createSoldier.ts/createMP6Rifle.ts). Replaces old helmet/vest soldier
+   in Zone 1 City + Zone 2 Residential; military conversions only, pop 150. */
 function makeMilitaryMesh(customScale){
   var a = getMilitaryAssets(), m = a.m, g = a.g;
   var grp = buildArticulatedRig({
     scale: customScale || 1.04,
-    wMul: 1.08,
-    armMul: 1.06,
-    legMul: 1.06,
-    baseElbowL: -0.45,
-    baseElbowR: -0.92,
-    upperMat: m.camoMat,
-    sleeveMat: m.camoMat,
-    legMat: m.camoMat,
-    skinMat: m.skinMat,
-    handMat: m.gloveMat,
-    shoeMat: m.bootMat,
-    beltMat: m.pouchMat
+    wMul: 1.04, armMul: 1.0, legMul: 1.04,
+    baseElbowL: -0.18, baseElbowR: -0.18,
+    upperMat: m.camoMat, sleeveMat: m.camoMat, legMat: m.camoMat,
+    skinMat: m.faceSkinMat, handMat: m.faceSkinMat,
+    shoeMat: m.bootBrownMat, beltMat: m.beltWebMat, eyeMat: m.faceBlackMat
   });
   var rig = grp.userData._rig;
-  rig.torso.add(new THREE.Mesh(g.vest, m.vestMat));
-  rig.torso.add(new THREE.Mesh(g.pouches, m.pouchMat));
-  rig.headG.add(new THREE.Mesh(g.helm, m.helmetMat));
-  rig.headG.add(new THREE.Mesh(g.helmBand, m.pouchMat));
-  var rifle = new THREE.Group();
-  rifle.add(new THREE.Mesh(g.rifleBody, m.gunMat));
-  rifle.add(new THREE.Mesh(g.rifleMag, m.pouchMat));
-  rig.armR.wrist.add(rifle);
-  grp.userData.parts.gun = rifle;
+  /* jacket details: collar, chest pockets+flaps, buckle, hip pouches */
+  rig.torso.add(new THREE.Mesh(g.collar, m.camoMat));
+  rig.torso.add(new THREE.Mesh(g.chestPockets, m.camoMat));
+  rig.torso.add(new THREE.Mesh(g.pocketFlaps, m.oliveTrimMat));
+  rig.torso.add(new THREE.Mesh(g.buckle, m.buckleMat));
+  rig.hips.add(new THREE.Mesh(g.hipPouches, m.oliveTrimMat));
+  [-1,1].forEach(function(sd){
+    var cargo = new THREE.Mesh(g.cargoPocket, m.camoMat);
+    cargo.position.set(sd*0.105,-0.22,0); (sd<0?rig.legL:rig.legR).hip.add(cargo);
+  });
+  /* rounded face: brows, white eyes+pupils, mouth, sideburns (nose/ears in rig) */
+  rig.headG.add(new THREE.Mesh(g.brows, m.faceBlackMat));
+  rig.headG.add(new THREE.Mesh(g.eyeWhites, m.eyeWhiteMat));
+  rig.headG.add(new THREE.Mesh(g.pupils, m.faceBlackMat));
+  rig.headG.add(new THREE.Mesh(g.mouth, m.mouthMat));
+  rig.headG.add(new THREE.Mesh(g.sideburns, m.faceBlackMat));
+  /* camo patrol cap (not helmet) */
+  rig.headG.add(new THREE.Mesh(g.capCrown, m.camoMat));
+  rig.headG.add(new THREE.Mesh(g.capBand, m.oliveTrimMat));
+  rig.headG.add(new THREE.Mesh(g.capVisor, m.camoMat));
+  /* MP6 builder: receiver/barrel/stock/sight + mag */
+  function makeMP6(){
+    var gun = new THREE.Group();
+    gun.add(new THREE.Mesh(g.mp6Body, m.gunMat));
+    gun.add(new THREE.Mesh(g.mp6Mag, m.pouchMat));
+    return gun;
+  }
+  /* walking: MP6 diagonal on back + sling strap across chest */
+  var gunBack = makeMP6();
+  gunBack.position.set(0.03, 0.34, -0.21);
+  gunBack.rotation.set(-1.15, 0, 0.5);
+  rig.torso.add(gunBack);
+  var sling = new THREE.Mesh(g.sling, m.slingMat);
+  rig.torso.add(sling);
+  /* attack: MP6 in hands, muzzle flash */
+  var gunHands = makeMP6();
+  gunHands.position.set(-0.02, -0.03, 0.06);
+  var flash = new THREE.Mesh(g.flash, m.flashMat);
+  flash.position.set(0, 0.01, 0.72); flash.visible = false;
+  gunHands.add(flash);
+  gunHands.visible = false;
+  rig.armR.wrist.add(gunHands);
+  grp.userData.parts.gun = gunHands;
+  grp.userData.soldier = { gunBack: gunBack, gunHands: gunHands, sling: sling, flash: flash };
   return grp;
 }
 
@@ -9363,6 +9445,17 @@ function syncEntity(e, liftY, animSpeed){
   e.mesh.position.set(to3X(e.x), (liftY || 0) + Math.max(0, bob), to3Z(e.y));
   if (e.dir !== undefined) faceDir(e.mesh, e.dir);
   animatePerson(e.mesh, e.walk || 0, animSpeed || 1);
+  /* Signed-off soldier: MP6 on back walking, in hands + flash attacking */
+  if (e.kind === 'mil' && e.mesh.userData.soldier){
+    var _sd = e.mesh.userData.soldier, _atk = (e.burstLeft || 0) > 0;
+    _sd.gunBack.visible = !_atk; _sd.sling.visible = !_atk; _sd.gunHands.visible = _atk;
+    _sd.flash.visible = _atk && ((e.burstTick || 0) > 0.03);
+    if (_atk && e.mesh.userData.parts){
+      e.mesh.userData.parts.armR.rotation.x = -1.35;
+      e.mesh.userData.parts.armL.rotation.x = -1.15;
+      if (e.mesh.userData.sub){ e.mesh.userData.sub.elbowR.rotation.x = -0.25; e.mesh.userData.sub.elbowL.rotation.x = -0.55; }
+    }
+  }
   if (e.hpBar && e.maxhp) setHpBar(e.hpBar, e.hp / e.maxhp, e.hp / e.maxhp < .3 ? 0xff5a4e : 0x57e389);
 }
 function syncAllMeshes(t, dt){
