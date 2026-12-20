@@ -188,7 +188,7 @@
   });
   bind('pause', function () { paused = !paused; renderDiag(); });
 
-  // [JOHNNY FIVE] Campaign v1.5 (Aaron Dec 17): GitHub engine build is
+  // [JOHNNY FIVE] Campaign v1.6 (Aaron Dec 17): GitHub engine build is
   // primary; Studio is backup. Zones locked until previous completed,
   // and locked/unbuilt zones are HIDDEN from players (Aaron Dec 17
   // 14:21) — only unlocked zones appear in the menu. ?dev=1 test mode
@@ -211,13 +211,13 @@
     if(res) res.disabled=!camp.city;
     if(cs) cs.textContent=camp.city?'Completed — play again':'Start the outbreak';
     if(rs) rs.textContent=camp.residential?'Completed — play again':(camp.city?'Unlocked — continue the outbreak':'Locked — complete Zone 1');
-    if(st) st.textContent=msg||(camp.residential?'Campaign v1.5 — Zones 1-2 complete.':'Campaign v1.5');
+    if(st) st.textContent=msg||(camp.residential?'Campaign v1.6 — Zones 1-2 complete.':'Campaign v1.6');
   }
   function campCard(){var m=campEl('campaign');return m&&m.querySelector?m.querySelector('.camp-card'):null;}
   function campShow(msg){var m=campEl('campaign');if(m&&m.classList)m.classList.remove('hidden');var c=campCard();if(c&&c.classList)c.classList.remove('win-mode');campRender(msg);}
   function campHide(){var m=campEl('campaign');if(m&&m.classList)m.classList.add('hidden');}
   // [JOHNNY FIVE] Win flow (Aaron Dec 17): end of every zone offers
-  // CONTINUE — NEXT ZONE and PLAY AGAIN. Residential is the v1.5 end:
+  // CONTINUE — NEXT ZONE and PLAY AGAIN. Residential is the v1.6 end:
   // CAMPAIGN COMPLETE + PLAY AGAIN + BACK TO MENU (no next zone yet;
   // unbuilt zones stay hidden from players).
   var campWinZone=null;
@@ -235,11 +235,11 @@
       if(asub)asub.textContent='Replay Zone 1 — City';
     }else{
       if(title)title.textContent='CAMPAIGN COMPLETE';
-      if(msg)msg.textContent='Zone 2 has fallen. The outbreak is total — campaign v1.5 complete.';
+      if(msg)msg.textContent='Zone 2 has fallen. The outbreak is total — campaign v1.6 complete.';
       if(next&&next.classList)next.classList.add('hidden');
       if(asub)asub.textContent='Replay Zone 2 — Residential';
     }
-    campRender(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':'Zone 2 complete — campaign v1.5 complete.');
+    campRender(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':'Zone 2 complete — campaign v1.6 complete.');
   }
   var campWinShown={};
   function campComplete(zoneId){
@@ -269,7 +269,7 @@
     else if(window.CityZone)campStart(window.CityZone);
   });
   bind('camp-menu',function(){campShow();});
-  bind('campReset',function(){camp={city:false,residential:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v1.5');});
+  bind('campReset',function(){camp={city:false,residential:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v1.6');});
 
 
   // Item 26: one keyboard listener + one pointer listener for shell lifetime;
