@@ -60,7 +60,7 @@
   body:not(.dev) #hud,body:not(.dev) #controls{display:none}
 </style>
 <script src="engine/three.min.js"
-  onerror="document.addEventListener('DOMContentLoaded',function(){var s=document.getElementById('status');if(s)s.textContent='ERROR: Three.js r158 CDN failed to load.';})"></script>
+  onerror="document.addEventListener('DOMContentLoaded',function(){var m='ERROR: Three.js r158 failed to load — check connection and reload.';var s=document.getElementById('status');if(s)s.textContent=m;var c=document.getElementById('camp-status');if(c)c.textContent=m;})"></script>
 </head>
 <body>
 <div id="hud"><span id="status">Engine shell booting…</span><br><span id="diag">diagnostics pending</span></div>
@@ -96,11 +96,16 @@
 </div>
 <div id="zoneMount"></div>
 <canvas id="c"></canvas>
-<script src="engine/core.js?v=20261223l"></script>
-<script src="zones/mock.js?v=20261223l"></script>
-<script src="zones/city.js?v=20261223l"></script>
-<script src="zones/residential.js?v=20261223l"></script>
-<script src="zones/military.js?v=20261223l"></script>
-<script src="engine/shell.js?v=20261223l"></script>
+<script src="engine/core.js?v=20261223m"></script>
+<script src="zones/mock.js?v=20261223m"></script>
+<script src="zones/city.js?v=20261223m"></script>
+<script src="zones/residential.js?v=20261223m"></script>
+<script src="zones/military.js?v=20261223m"></script>
+<script src="engine/shell.js?v=20261223m"></script>
+<script>
+// Visible boot failure: if shell.js (or a script it needs) failed, the
+// player still sees why instead of a dead menu. #status is dev-only.
+if(!window.PatientZeroShell){var cs=document.getElementById('camp-status');if(cs)cs.textContent='ERROR: game failed to load — check connection and reload.';}
+</script>
 </body>
 </html>

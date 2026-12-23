@@ -1,4 +1,6 @@
-// [JOHNNY FIVE] Patient Zero — Zone 1 City engine adapter (real extraction).
+// [JOHNNY FIVE] Patient Zero — Zone 3 Military: independent base environment
+// (ring road, barracks/HQ/motor pool/range/helipad) on shared engine mechanics.
+// Recovery rebuild 2026-12-23: City street grid/parks/facades removed.
 // Source: backups/zone1-city/index.html (Dec 10 backup, 9,594 lines,
 // start-card label v1.0 — label retained, see character note below),
 // sha256 180b9c48679ef8a975500f543e0fa7baff4ad4905e841f0b39bcc6feef718e6b
@@ -72,12 +74,14 @@ var SCALE = 0.045;
 function to3X(x){ return (x - WORLD.w/2) * SCALE; }
 function to3Z(y){ return (y - WORLD.h/2) * SCALE; }
 /* ---- Living-city street network (shared by rendering, traffic & pedestrians) ---- */
-var ROAD_XS = [180, 620, 1060, 1500, 1940, 2380, 2820, 3260, 3900, 4620, 5220];
-var ROAD_YS = [180, 600, 1020, 1440, 1860, 2280, 2880, 3560];
+/* Independent base road network: perimeter ring road + center spur to HQ/gate.
+   No city street grid. */
+var ROAD_XS = [420, 2700, 4980];
+var ROAD_YS = [420, 1900, 3380];
 /* ---- Elmwood Park: one big block in the south-east district,
    bordered by the roads at x 3260 / 3900 and y 2280 / 2880. No buildings
    and no through-road inside it — grass, paths, a pond and a fountain. ---- */
-var PARK = { x: 3392, y: 2412, w: 376, h: 336 };
+var PARK = { x: -9000, y: -9000, w: 1, h: 1 }; /* no parks on base */
 PARK.cx = PARK.x + PARK.w / 2; PARK.cy = PARK.y + PARK.h / 2;
 var PARK_POND = { x: PARK.cx - 98, y: PARK.cy, rx: 64, ry: 42 };
 var PARK_FOUNTAIN = { x: PARK.cx, y: PARK.cy, r: 30 };
@@ -89,7 +93,7 @@ function isInPark(x, y, pad){
    roads x 1060 / 1940 and y 600 / 1020 (~1.365x Elmwood's area).
    The x=1500 segment through the park is closed to vehicles and turned
    into the north-south gravel park path. ---- */
-var PARK2 = { x: 1192, y: 670, w: 616, h: 280 };
+var PARK2 = { x: -9000, y: -9000, w: 1, h: 1 };
 PARK2.cx = PARK2.x + PARK2.w / 2; PARK2.cy = PARK2.y + PARK2.h / 2;
 var PARK2_POND = { x: PARK2.cx - 148, y: PARK2.cy, rx: 82, ry: 48 };
 var PARK2_FOUNTAIN = { x: PARK2.cx, y: PARK2.cy, r: 35 };
@@ -124,40 +128,20 @@ function walkAllowed(moveAxis, inter){
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 var buildings = [];
 (function buildMilitaryData(){
-  var rng = mulberry(1337);
-  /* Buildings live INSIDE the city blocks — never on the wide roads
-     (ROAD_HALF 68) or wide sidewalks (reaches SW_OFF + SW_W/2 = 122 out from
-     each road centre). CLEAR = 136 keeps every facade pushed well back. */
-  var CLEAR = 136;
-  function spans(roads, limit){
-    var out = [], prev = 24;
-    for (var i = 0; i < roads.length; i++){ out.push([prev, roads[i] - CLEAR]); prev = roads[i] + CLEAR; }
-    out.push([prev, limit - 24]);
-    return out;
-  }
-  var xSpans = spans(ROAD_XS, WORLD.w), ySpans = spans(ROAD_YS, WORLD.h);
-  for (var xi = 0; xi < xSpans.length; xi++){
-    for (var yi = 0; yi < ySpans.length; yi++){
-      var sx = xSpans[xi], sy = ySpans[yi];
-      var iw = sx[1] - sx[0], ih = sy[1] - sy[0];
-      if (iw < 115 || ih < 105) continue;   /* sliver beside the map edge — leave it open */
-      if (rng() < 0.18) continue;           /* some blocks stay open lots */
-      var bw = Math.min(iw - 14, 155 + rng() * 55);
-      var bh = Math.min(ih - 14, 135 + rng() * 45);
-      var bxp = sx[0] + 7 + rng() * Math.max(1, iw - 14 - bw);
-      var byp = sy[0] + 7 + rng() * Math.max(1, ih - 14 - bh);
-      /* Keep Elmwood Park and Willow Park clear — no buildings in or right up against them */
-      if (bxp < PARK.x + PARK.w + 30 && bxp + bw > PARK.x - 30 && byp < PARK.y + PARK.h + 30 && byp + bh > PARK.y - 30) continue;
-      if (bxp < PARK2.x + PARK2.w + 30 && bxp + bw > PARK2.x - 30 && byp < PARK2.y + PARK2.h + 30 && byp + bh > PARK2.y - 30) continue;
-      /* Edge buildings sit flush against the world boundary so nothing can slip behind them */
-      if (xi === 0){ bw += bxp; bxp = 0; }
-      if (xi === xSpans.length - 1){ bw = WORLD.w - bxp; }
-      if (yi === 0){ bh += byp; byp = 0; }
-      if (yi === ySpans.length - 1){ bh = WORLD.h - byp; }
-      buildings.push({ x: bxp, y: byp, w: bw, h: bh,
-        tone: 26 + Math.floor(rng()*22), win: rng(), height: 7 + rng()*11, hue: rng() });
-    }
-  }
+  /* Independent military compound layout (expanded map refs): west brick
+     barracks, north HQ, NE warehouse, medical, fuel, gatehouses, towers.
+     Open districts (parade, motor pool, range, helipad) have no buildings.
+     Every entry is a real collision/LOS building. No armory, mess hall,
+     hangar, or armored vehicle. */
+  function add(x,y,w,h,height,color,label){ buildings.push({x:x,y:y,w:w,h:h,tone:30,win:0.5,height:height,hue:0,color:color,label:label}); }
+  for (var i=0;i<6;i++) add(760, 760+i*400, 520, 240, 5.5, 0x8a4a3a, 'BARRACKS '+(i+1));
+  add(2250, 180, 900, 300, 8, 0x6a5a4a, 'HQ');
+  add(4250, 980, 900, 280, 5, 0x7a6a52, 'SUPPLY WAREHOUSE');
+  add(1500, 2520, 460, 300, 4.5, 0xe8e8e0, 'MEDICAL');
+  add(760, 3020, 560, 300, 3, 0x8a7a4a, 'FUEL DEPOT');
+  add(2280, 3220, 300, 180, 3.5, 0x5a6a72, 'MP CHECKPOINT');
+  add(2820, 3220, 300, 180, 3.5, 0x5a6a72, 'MP CHECKPOINT');
+  [[180,180],[5130,180],[180,3530],[5130,3530],[2610,60]].forEach(function(t){ add(t[0],t[1],90,90,11,0x6a5a42,'WATCHTOWER'); });
 })();
 var _bGrid = null, _bGridCols = 0, _bGridRows = 0, _bGridCell = 400, _bQueryStamp = 1;
 (function buildBuildingGrid(){
@@ -1819,7 +1803,7 @@ function setHpBar(grp, frac, color){
 function groundTexture(){
   var c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
   var g = c.getContext('2d');
-  g.fillStyle = '#768074'; g.fillRect(0,0,1024,1024);
+  g.fillStyle = '#6a725e'; g.fillRect(0,0,1024,1024);
   // city blocks (sidewalk / lots)
   g.fillStyle = '#858f82';
   for (var i=0;i<40;i++){ g.fillRect(Math.random()*1024, Math.random()*1024, 60+Math.random()*120, 60+Math.random()*120); }
@@ -1978,14 +1962,7 @@ function initThree(){
       allDashGeos.push(dg);
     }
   }
-  ROAD_XS.forEach(function(gx){
-    if (gx === 1500){
-      addRoadSegment(true, to3X(gx), 0, 600 + ROAD_HALF);
-      addRoadSegment(true, to3X(gx), 1020 - ROAD_HALF, WORLD.h);
-    } else {
-      addRoadSegment(true, to3X(gx), 0, WORLD.h);
-    }
-  });
+  ROAD_XS.forEach(function(gx){ addRoadSegment(true, to3X(gx), 0, WORLD.h); });
   ROAD_YS.forEach(function(gy){ addRoadSegment(false, to3Z(gy), 0, WORLD.w); });
   if (THREE.BufferGeometryUtils){
     if (allRoadGeos.length){
@@ -2023,8 +2000,7 @@ function initThree(){
   var sharedAcGeo = new THREE.BoxGeometry(1.4, 0.7, 1.1);
   var sharedRoofMats = {};
   buildings.forEach(function(b, bi){
-    var matIdx = (Math.floor(b.hue * 8) + bi) % 8;
-    var baseSide = sharedMats[matIdx];
+    var baseSide = new THREE.MeshLambertMaterial({ color: b.color || 0x7a7a72 });
     var shadeBucket = b.tone % 12;
     var baseRoof = sharedRoofMats[shadeBucket];
     if (!baseRoof){
@@ -2091,7 +2067,7 @@ function initThree(){
     }
   };
   window.__rebuildParkedCarsMesh(null);
-  buildSidewalks(); buildCrosswalks(); buildTrafficLights(); buildStopSigns(); buildFurniture(); buildPark(); buildPark2(); buildMilitaryDistricts();
+  buildMilitaryDistricts(); /* base only: no sidewalks/crosswalks/lights/stop signs/parks */
   prewarmMutatorShaders();
   window.addEventListener('resize', function(){
     camera.aspect = window.innerWidth/window.innerHeight;
@@ -2109,26 +2085,43 @@ function initThree(){
 function buildMilitaryDistricts(){
   var g=militaryGroup; if(!g) return;
   function box(x,y,w,h,ht,c){var m=new THREE.Mesh(new THREE.BoxGeometry(w*SCALE,ht,h*SCALE),new THREE.MeshLambertMaterial({color:c}));m.position.set(to3X(x),ht/2,to3Z(y));m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
-  function label(t,x,y,c){try{var sp=makeLabelSprite(t,c||'#e8f5e9');sp.position.set(to3X(x),7,to3Z(y));sp.scale.set(14,3.5,1);g.add(sp);}catch(e){}}
-  // South MP gate, center parade, west barracks, east motor pool, NW training, NE helipad/warehouse, north HQ, fuel, medical, towers
-  box(2700,3560,500,90,2.2,0x8a8a7a); label('MP GATE',2700,3420,'#9fc2ff');
-  box(2700,1860,900,620,0.25,0x9a9a8a); label('PARADE GROUND',2700,1500);
-  for(var i=0;i<6;i++){box(620,700+i*430,360,240,5,0x8a4a3a);label('BARRACKS '+(i+1),620,560+i*430);}
-  box(4620,1860,900,900,0.3,0x6a6a62); label('MOTOR POOL',4620,1320);
-  box(1060,600,760,520,0.3,0xb8a878); label('RANGE / OBSTACLE / PT',1060,300);
-  box(4620,600,760,520,0.3,0x7a7a72); label('HELIPAD',4620,300);
-  var heli=box(4620,600,220,70,2,0x4a5a42); heli.position.y=2.2; box(4620,600,40,320,0.4,0x3a4a36);
-  box(4620,1020,700,260,5,0x7a6a52); label('SUPPLY WAREHOUSE',4620,860);
-  box(2700,420,800,420,8,0x6a5a4a); label('HQ — FINAL HOLDOUT',2700,180,'#ffd166');
-  box(620,3300,620,420,3,0x8a7a4a); label('FUEL DEPOT',620,3020,'#ffb347');
-  box(1700,2600,420,300,4.5,0xe8e8e0); label('MEDICAL',1700,2380,'#ff8a8a');
-  [[220,220],[5180,220],[220,3580],[5180,3580],[2700,220]].forEach(function(t){box(t[0],t[1],90,90,11,0x6a5a42);});
-  label('WATCHTOWERS / COMMS',2700,90);
-  // tents west, containers east (no armory/mess/hangar/armored vehicle)
-  for(var k=0;k<5;k++) box(1150,900+k*360,180,180,2.6,0x5a6a4a);
-  for(var q=0;q<6;q++) box(4200+(q%3)*300,2500+Math.floor(q/3)*260,220,110,2.4,[0x6a7a5a,0x8a6a4a,0x5a6a7a][q%3]);
+  function slab(x,y,w,h,c){var m=box(x,y,w,h,0.18,c);m.position.y=0.09;return m;}
+  function label(t,x,y,c,ht){try{var sp=makeLabelSprite(t,c||'#e8f5e9');sp.position.set(to3X(x),ht||7,to3Z(y));sp.scale.set(16,4,1);g.add(sp);}catch(e){}}
+  function cyl(x,y,r,ht,c){var m=new THREE.Mesh(new THREE.CylinderGeometry(r*SCALE,r*SCALE,ht,14),new THREE.MeshLambertMaterial({color:c}));m.position.set(to3X(x),ht/2,to3Z(y));m.castShadow=true;g.add(m);return m;}
+  // Building labels sit on their buildings (collision registered in buildMilitaryData)
+  buildings.forEach(function(b){ if(b.label) label(b.label, b.x+b.w/2, b.y+b.h/2, '#ffffff', b.height+2.2); });
+  // South MP gate: checkpoint booths are buildings; barrier arms + bollards, spawn stays open
+  label('SOUTH GATE — MP CHECKPOINT',2700,3120,'#9fc2ff',6);
+  box(2520,3310,260,26,0.5,0xd8d8d8); box(2880,3310,260,26,0.5,0xc03a2e);
+  for(var bi=0;bi<7;bi++) cyl(2380+bi*105,3440,16,1.1,0xd8b13a);
+  // Center parade ground (open, marchable)
+  slab(2700,1900,1500,900,0x9a9a8a); label('PARADE GROUND',2700,1900,'#ffffff',5);
+  for(var pi=0;pi<8;pi++) slab(2050+pi*185,1900,8,860,0xd8d8c8);
+  // West tents beside barracks
+  for(var k=0;k<5;k++){ var tent=box(1560,880+k*400,240,240,2.4,0x5a6a4a); tent.rotation.y=0.0; }
+  label('TENTS',1560,620,'#cfe8cf',5);
+  // East motor pool: open slab, containers, parked jeep silhouettes are gameplay vehicles only
+  slab(4250,1900,1300,1100,0x6a6a62); label('MOTOR POOL',4250,1420,'#ffffff',5);
+  for(var q=0;q<6;q++) box(3800+(q%3)*420,2250+Math.floor(q/3)*300,300,130,2.4,[0x6a7a5a,0x8a6a4a,0x5a6a7a][q%3]);
+  // NW shooting range + obstacle course + PT court
+  slab(1400,760,1500,560,0xb8a878); label('SHOOTING RANGE',1400,560,'#ffffff',5);
+  for(var ti=0;ti<6;ti++){ box(850+ti*220,620,90,18,1.8,0xe8e8e0); box(850+ti*220,620,44,20,1.0,0xc03a2e); }
+  slab(1400,1250,1500,300,0xa89878); label('OBSTACLE COURSE / PT COURT',1400,1250,'#ffffff',5);
+  for(var oi=0;oi<5;oi++){ box(850+oi*280,1250,180,40,1.6,0x6a5a42); cyl(850+oi*280,1150,26,2.2,0x4a4a42); }
+  // NE helipad + static helicopter
+  slab(4600,620,900,560,0x555a55); label('HELIPAD',4600,380,'#ffffff',5);
+  var pad=cyl(4600,620,240,0.22,0x3f4440); pad.position.y=0.11;
+  label('H',4600,620,'#ffd166',3);
+  var heli=box(4600,620,300,90,2,0x4a5a42); heli.position.y=2.0;
+  box(4600,620,50,420,0.35,0x3a4a36).position.y=3.4;
+  box(4420,620,70,300,1.2,0x3a4a36).position.y=2.0;
+  // Perimeter fence posts (visual wire line; boundary collision is engine boundary)
+  for(var fx=240;fx<=5160;fx+=240){ cyl(fx,240,10,2.6,0x8a929a); cyl(fx,3560,10,2.6,0x8a929a); }
+  for(var fy=240;fy<=3560;fy+=240){ cyl(240,fy,10,2.6,0x8a929a); cyl(5160,fy,10,2.6,0x8a929a); }
+  label('PERIMETER — WATCHTOWERS',2700,240,'#cfe8cf',13);
+  // Comms mast by HQ
+  cyl(3350,330,14,16,0x8a929a); box(3350,330,150,20,0.4,0x8a929a).position.y=14;
 }
-
 function buildSidewalks(){
   var geos = [], curbGeos = [];
   function slab(cx, cz, w, d){
@@ -5560,18 +5553,9 @@ function newGame(isDemo){
   /* Safe open sidewalk spawn points spread across every district and quadrant
      (including near Willow Park in the NW and near Elmwood Park in the SE) */
   var PLAYER_SPAWNS = [
-    { x: 1595, y: 1230, dir: -Math.PI / 2 }, /* Mid-District: x=1500 east sidewalk */
-    { x: 1155, y: 745,  dir: 0 },            /* North-West: beside Willow Park (x=1060 east sidewalk) */
-    { x: 715,  y: 390,  dir: Math.PI / 2 },  /* Far North-West: x=620 east sidewalk */
-    { x: 2475, y: 390,  dir: Math.PI / 2 },  /* North-Central: x=2380 east sidewalk */
-    { x: 3580, y: 275,  dir: Math.PI },      /* Far North-East: y=180 south sidewalk */
-    { x: 275,  y: 1730, dir: -Math.PI / 2 }, /* West-Central: x=180 east sidewalk */
-    { x: 2725, y: 1230, dir: Math.PI / 2 },  /* Central-East: x=2820 west sidewalk */
-    { x: 3355, y: 1650, dir: 0 },            /* East-Central: x=3260 east sidewalk */
-    { x: 525,  y: 2580, dir: -Math.PI / 2 }, /* South-West: x=620 west sidewalk */
-    { x: 2035, y: 2490, dir: -Math.PI / 2 }, /* South-Central: x=1940 east sidewalk */
-    { x: 3355, y: 2580, dir: 0 },            /* South-East: beside Elmwood Park (x=3260 east sidewalk) */
-    { x: 3580, y: 2785, dir: -Math.PI / 2 }  /* Far South-East: beside Elmwood Park (y=2880 north sidewalk) */
+    { x: 2700, y: 3050, dir: -Math.PI / 2 }, /* South gate, inside checkpoint, parade ahead */
+    { x: 2700, y: 2500, dir: -Math.PI / 2 }, /* Parade ground south edge */
+    { x: 1900, y: 1900, dir: 0 }             /* Parade ground west edge */
   ];
   var chosenSpawn = demoMode
     ? PLAYER_SPAWNS[[0, 1, 10][Math.floor(Math.random() * 3)]]
@@ -5653,12 +5637,12 @@ function newGame(isDemo){
     [3500, 2462],[3660, 2680],[3515, 2692],[3710, 2610],[3625, 2458],[3445, 2684],[3580, 2545],[3720, 2495],
     [3430, 2460],[3730, 2450],[3655, 2520]
   ];
-  parkSpots.forEach(function(sp){ spawnHuman('civ', { x: sp[0], y: sp[1], park: true, parkRect: PARK }); });
+  parkSpots.forEach(function(sp){ spawnHuman('civ', { x: sp[0], y: sp[1] }); });
   /* Willow Park also starts with 5 existing civilians reassigned as strollers */
   var park2Spots = [
     [1260, 725],[1610, 730],[1715, 865],[1340, 890],[1560, 885]
   ];
-  park2Spots.forEach(function(sp){ spawnHuman('civ', { x: sp[0], y: sp[1], park: true, parkRect: PARK2 }); });
+  park2Spots.forEach(function(sp){ spawnHuman('civ', { x: sp[0], y: sp[1] }); });
   for (var j = 0; j < POP_POLICE; j++) spawnHuman('police');
   for (var sj = 0; sj < 15; sj++) spawnHuman('mil');
   for (var gj = 0; gj < 10; gj++) spawnHuman('mil', null, true); /* Sergeants */

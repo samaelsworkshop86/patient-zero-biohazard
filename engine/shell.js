@@ -149,78 +149,108 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
   }
   // Item 6 + 21 + 25: every transition serialized through one queue + engine.
-  function load(def) { if(shut) return Promise.resolve();
+  function load(def) { if(shut) return Promise.resolve(null);
     return queue.enqueue(async function () {
-      if (shut) return;
+      if (shut) return null;
+      var failure = null;
       try {
         if (engine.state === 'active') await engine.unload();
         // [ORIN 7782516122] An active transition held across shutdown must
         // not do post-shutdown scene/UI/engine work when it resumes.
-        if (shut) return;
+        if (shut) return null;
         restoreBaseline();
         await engine.load(wrap(def));
-        if (shut) return;
+        if (shut) return null;
         current = def; lastError = null;
         if (document.body && document.body.classList) document.body.classList.toggle('city-active', !!def.hidesShellUi);
         if (statusEl) statusEl.textContent = 'Loaded ' + def.id + ' state=' + engine.state;
       } catch (e) {
-        if (shut) return;
+        if (shut) return null;
+        // Failure is NOT swallowed: callers awaiting the transition
+        // (loadZoneById) must learn it failed so they can keep/reopen
+        // the menu with a visible error instead of hiding it over a
+        // dead zone. Fire-and-forget callers use safeLoad below.
+        failure = e; current = null;
         lastError = e.message; restoreBaseline();
         if (document.body && document.body.classList) document.body.classList.remove('city-active');
         if (statusEl) statusEl.textContent = 'Rollback: ' + e.message + ' state=' + engine.state + ' — use Recover (Load A).';
       }
       if (!shut) renderDiag();
+      if (failure) throw failure;
+      return def;
     });
   }
+  // Dev/mock buttons + keyboard: error already surfaced in #status
+  // (dev HUD); swallow here only to avoid unhandled rejections.
+  function safeLoad(def) { return load(def).catch(function () { return null; }); }
 
   var zoneScripts={city:'zones/city.js',residential:'zones/residential.js',military:'zones/military.js'};
   var zoneGlobals={city:'CityZone',residential:'ResidentialZone',military:'MilitaryZone'};
   var zoneLoading={};
   function ensureZone(id){
+    if(!zoneScripts[id])return Promise.reject(new Error('unknown zone: '+id));
     if(window[zoneGlobals[id]])return Promise.resolve(window[zoneGlobals[id]]);
     if(zoneLoading[id])return zoneLoading[id];
     if(statusEl)statusEl.textContent='Loading '+id+'...';
     zoneLoading[id]=new Promise(function(resolve,reject){
       var sc=document.createElement('script');
-      sc.src=zoneScripts[id]+'?v=20261223l';
-      sc.onload=function(){if(window[zoneGlobals[id]])resolve(window[zoneGlobals[id]]);else{delete zoneLoading[id];reject(new Error(id+' script loaded but zone missing'));}};
-      sc.onerror=function(){delete zoneLoading[id];reject(new Error(id+' script failed to load — check connection and retry'));};
+      sc.src=zoneScripts[id]+'?v=20261223m';
+      function drop(){delete zoneLoading[id];if(sc.parentNode&&sc.parentNode.removeChild)sc.parentNode.removeChild(sc);}
+      sc.onload=function(){if(window[zoneGlobals[id]])resolve(window[zoneGlobals[id]]);else{drop();reject(new Error(id+' script loaded but zone missing'));}};
+      sc.onerror=function(){drop();reject(new Error(id+' script failed to load — check connection and retry'));};
       document.head.appendChild(sc);
     });
     return zoneLoading[id];
   }
   // [JOHNNY FIVE] Menu selection lock (Aaron Dec 23): first tap wins.
-  // Menu stays visible while a zone script loads on phone; without a lock
-  // extra taps queue a different zone (City/Military taps landed in Zone 2).
+  // The lock is held for the WHOLE load — zone script fetch AND the
+  // awaited engine unload/load transition — and the campaign menu stays
+  // visible until the zone is actually active. Releasing the lock (or
+  // hiding the menu) right after calling load() let extra taps queue a
+  // different zone behind the transition and hid load failures behind
+  // a blank canvas. On failure the menu reopens with a visible ERROR
+  // in #camp-status (the dev #status HUD is hidden for players).
   var zoneSelecting=null;
   function setZoneButtonsDisabled(disabled){
-    ['camp-city','camp-residential','camp-military','city','residential','military'].forEach(function(bid){
+    ['camp-city','camp-residential','camp-military','camp-next','camp-again',
+     'camp-menu','campReset','city','residential','military',
+     'a','b','r','f','recover'].forEach(function(bid){
       var b=document.getElementById(bid); if(b) b.disabled=disabled;
     });
   }
   function loadZoneById(id){
-    if(zoneSelecting) return Promise.resolve(null);
+    if(zoneSelecting||shut) return Promise.resolve(null);
     zoneSelecting=id; setZoneButtonsDisabled(true);
     var st=document.getElementById('camp-status');
     if(st) st.textContent='Loading '+id+'...';
-    return ensureZone(id).then(function(def){
-      campHide(); load(def); zoneSelecting=null; setZoneButtonsDisabled(false);
-      if(typeof campRender==='function') campRender();
-      return def;
-    }).catch(function(e){
-      zoneSelecting=null; setZoneButtonsDisabled(false);
-      campShow('ERROR: '+e.message); throw e;
-    });
+    return ensureZone(id)
+      .then(function(def){ return load(def); }) // await engine transition
+      .then(function(def){
+        zoneSelecting=null;
+        if(shut) return def;
+        setZoneButtonsDisabled(false);
+        campHide(); campRender(); // re-applies locked-zone disabled state
+        return def;
+      })
+      .catch(function(e){
+        zoneSelecting=null;
+        if(shut) return null;
+        setZoneButtonsDisabled(false);
+        campShow('ERROR: '+e.message+' — tap a zone to retry.');
+        throw e;
+      });
   }
+  // Click/keyboard/boot callers: failure already shown in the menu.
+  function startZone(id){ return loadZoneById(id).catch(function(){ return null; }); }
   function bind(id, fn) { var el = document.getElementById(id); if (el) listen(el, 'click', fn); }
-  bind('a', function () { load(window.MockZones.A); });
-  bind('b', function () { load(window.MockZones.B); });
-  bind('r', function () { if (current) load(current); });
-  bind('f', function () { load(window.MockZones.Fail); });
-  bind('recover', function () { load(window.MockZones.A); });
-  bind('city', function () { loadZoneById('city'); });
-  bind('residential', function () { loadZoneById('residential'); });
-  bind('military', function () { loadZoneById('military'); });
+  bind('a', function () { safeLoad(window.MockZones.A); });
+  bind('b', function () { safeLoad(window.MockZones.B); });
+  bind('r', function () { if (current) safeLoad(current); });
+  bind('f', function () { safeLoad(window.MockZones.Fail); });
+  bind('recover', function () { safeLoad(window.MockZones.A); });
+  bind('city', function () { startZone('city'); });
+  bind('residential', function () { startZone('residential'); });
+  bind('military', function () { startZone('military'); });
   bind('pause', function () { paused = !paused; renderDiag(); });
 
   // [JOHNNY FIVE] Campaign v1.8 (Aaron Dec 17): GitHub engine build is
@@ -237,14 +267,23 @@
   function campEl(id){return document.getElementById(id);}
   function campRender(msg){
     var menu=campEl('campaign'); if(!menu) return;
-    var res=campEl('camp-residential'), mil=campEl('camp-military'), cs=campEl('camp-city-sub'), rs=campEl('camp-residential-sub'), ms=campEl('camp-military-sub'), st=campEl('camp-status');
-    var mil=campEl('camp-military'), bio=campEl('camp-biocorp');
+    var city=campEl('camp-city'), res=campEl('camp-residential'), mil=campEl('camp-military'), bio=campEl('camp-biocorp');
+    var cs=campEl('camp-city-sub'), rs=campEl('camp-residential-sub'), ms=campEl('camp-military-sub'), st=campEl('camp-status');
     function campVis(el,show){if(el&&el.classList)el.classList[show?'remove':'add']('hidden');}
+    // Hidden zones (Aaron Dec 17): players see only unlocked zones;
+    // ?dev=1 test mode shows all. City is always visible.
+    campVis(city, true);
     campVis(res, devMode || camp.city);
     campVis(mil, devMode || camp.residential);
     campVis(bio, devMode);
+    // Selection lock wins over unlock state on every render, so a
+    // campRender mid-load (win timer, completion) cannot re-enable taps.
+    if(city) city.disabled=!!zoneSelecting;
     if(res) res.disabled=!!zoneSelecting||!(devMode||camp.city);
     if(mil) mil.disabled=!!zoneSelecting||!(devMode||camp.residential);
+    ['camp-next','camp-again','camp-menu','campReset'].forEach(function(bid){
+      var b=campEl(bid); if(b) b.disabled=!!zoneSelecting;
+    });
     if(cs) cs.textContent=camp.city?'Completed — play again':'Start the outbreak';
     if(rs) rs.textContent=camp.residential?'Completed — play again':(camp.city?'Unlocked — continue the outbreak':'Locked — complete Zone 1');
     if(ms) ms.textContent=camp.military?'Completed — play again':(camp.residential?'Unlocked — breach the base':'Locked — complete Zone 2');
@@ -307,15 +346,14 @@
     // CONTINUE — NEXT ZONE + PLAY AGAIN (Aaron Dec 17).
     setTimeout(function(){ campShowWin(zid); },2500);
   }
-  function campStart(def){campWinShown[def.id]=false;campHide();load(def);}
-  function campStartId(id){campWinShown[id]=false;loadZoneById(id);}
+  function campStartId(id){if(zoneSelecting)return;campWinShown[id]=false;startZone(id);}
   bind('camp-city',function(){campStartId('city');});
   bind('camp-residential',function(){if(devMode||camp.city)campStartId('residential');});
   bind('camp-military',function(){if(devMode||camp.residential)campStartId('military');});
   bind('camp-next',function(){if(campWinZone==='city'&&camp.city)campStartId('residential');else if(campWinZone==='residential'&&camp.residential)campStartId('military');});
   bind('camp-again',function(){campStartId(campWinZone||'city');});
-  bind('camp-menu',function(){campShow();});
-  bind('campReset',function(){camp={city:false,residential:false,military:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v1.8');});
+  bind('camp-menu',function(){if(!zoneSelecting)campShow();});
+  bind('campReset',function(){if(zoneSelecting)return;camp={city:false,residential:false,military:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v1.8');});
 
 
   // Item 26: one keyboard listener + one pointer listener for shell lifetime;
@@ -323,14 +361,17 @@
   listen(window, 'keydown', function (e) {
     if (shut) return;
     inputCount++;
+    // Selection lock covers the keyboard too: no mock/zone load may
+    // queue behind an in-flight zone transition.
+    if (zoneSelecting) { renderDiag(); return; }
     if (current && current.hidesShellUi) { renderDiag(); return; }
-    if (e.key === '1') load(window.MockZones.A);
-    else if (e.key === '3') loadZoneById('city');
-    else if (e.key === '4') loadZoneById('residential');
-    else if (e.key === '5') loadZoneById('military');
-    else if (e.key === '2') load(window.MockZones.B);
-    else if (e.key === 'r' || e.key === 'R') { if (current) load(current); }
-    else if (e.key === 'f' || e.key === 'F') load(window.MockZones.Fail);
+    if (e.key === '1') safeLoad(window.MockZones.A);
+    else if (e.key === '3') startZone('city');
+    else if (e.key === '4') startZone('residential');
+    else if (e.key === '5') startZone('military');
+    else if (e.key === '2') safeLoad(window.MockZones.B);
+    else if (e.key === 'r' || e.key === 'R') { if (current) safeLoad(current); }
+    else if (e.key === 'f' || e.key === 'F') safeLoad(window.MockZones.Fail);
     renderDiag();
   });
   listen(canvas, 'pointerdown', function () { if (shut) return; inputCount++; renderDiag(); });
@@ -379,8 +420,12 @@
   // the campaign menu / zone intro behave exactly as before.
   var bootPlay = /[?&]play=1\b/.test(bootSearch);
   function autoStartZone(){
-    var tries = 0;
+    // Called only AFTER the awaited zone transition resolves, so the
+    // start button/handler already exist: click once, then just poll
+    // for the overlay to hide (repeated clicks could re-enter start).
+    var tries = 0, clicked = false;
     var iv = setInterval(function () {
+      if (shut) { clearInterval(iv); return; }
       tries++;
       var btn = null, overlay = null;
       var hosts = zoneMount ? zoneMount.querySelectorAll('*') : [];
@@ -390,13 +435,20 @@
       }
       if (!btn) { btn = document.getElementById('btnStart'); overlay = document.getElementById('startOverlay'); }
       if (overlay && overlay.classList.contains('hidden')) { clearInterval(iv); return; }
-      if (btn) btn.click();
+      if (btn && !clicked) { clicked = true; btn.click(); }
       if (tries >= 75) clearInterval(iv);
     }, 200);
   }
   campRender();
-  if (bootReq) { loadZoneById(bootReq); if (bootPlay) autoStartZone(); }
-  else if (devMode) { campHide(); load(window.MockZones.A); }
+  if (bootReq) {
+    // Direct link: menu stays up (locked, "Loading …") until the zone
+    // is active; play=1 auto-start runs only on success. On failure
+    // loadZoneById has already reopened the menu with a visible ERROR.
+    var bootLoad = loadZoneById(bootReq);
+    if (bootPlay) bootLoad.then(function (def) { if (def) autoStartZone(); }).catch(function () {});
+    else bootLoad.catch(function () {});
+  }
+  else if (devMode) { campHide(); safeLoad(window.MockZones.A); }
   else { campShow(); }
   // Exposed for browser integration tests / manual inspection.
   var shutdownPromise = null;
@@ -436,11 +488,11 @@
     return shutdownPromise;
   }
   window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential,military:camp.military};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.8', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode||camp.residential)v.push('military');if(devMode)v.push('biocorp');return v;} };
-  window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene,
+  window.PatientZeroShell = { engine: engine, queue: queue, load: load, loadZoneById: loadZoneById, scene: scene,
     renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },
     currentTestHooks: function () { return current && current.testHooks ? current.testHooks() : null; },
     currentZoneId: function () { return current ? current.id : null; },
     shutdown: shellShutdown,
-    diagnostics: function () { return { shut: shut, shellListeners: shellListeners.length, engine: engine.diagnostics() }; } };
+    diagnostics: function () { return { shut: shut, zoneSelecting: zoneSelecting, shellListeners: shellListeners.length, engine: engine.diagnostics() }; } };
 })();

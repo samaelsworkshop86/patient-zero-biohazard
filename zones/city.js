@@ -2269,11 +2269,15 @@ function buildFurniture(){
     }
     return false;
   }
-  ROAD_XS.forEach(function(rx){ for (var y = 380; y < WORLD.h - 160; y += 340 + rng() * 110) spots.push({ x: rx + (rng() < .5 ? -1 : 1) * treeOff, y: y + (rng() * 36 - 18) }); });
-  ROAD_YS.forEach(function(ry){ for (var x = 400; x < WORLD.w - 160; x += 410 + rng() * 110) spots.push({ x: x + (rng() * 36 - 18), y: ry + (rng() < .5 ? -1 : 1) * treeOff }); });
+  /* Thinned ~50% (Aaron, Dec 23 2026): trees were blocking the view at
+     parks and sidewalks. Spacing doubled on both axes; corner and
+     park-edge clearances widened below so no canopy covers a crosswalk,
+     stop/traffic sign or park entrance. */
+  ROAD_XS.forEach(function(rx){ for (var y = 380; y < WORLD.h - 160; y += 680 + rng() * 220) spots.push({ x: rx + (rng() < .5 ? -1 : 1) * treeOff, y: y + (rng() * 36 - 18) }); });
+  ROAD_YS.forEach(function(ry){ for (var x = 400; x < WORLD.w - 160; x += 820 + rng() * 220) spots.push({ x: x + (rng() * 36 - 18), y: ry + (rng() < .5 ? -1 : 1) * treeOff }); });
   spots.forEach(function(sp){
-    if (isInPark(sp.x, sp.y, 20) || isInPark2(sp.x, sp.y, 20)) return;
-    if (tooCloseTo(INT, sp.x, sp.y, 152)) return;
+    if (isInPark(sp.x, sp.y, 60) || isInPark2(sp.x, sp.y, 60)) return;
+    if (tooCloseTo(INT, sp.x, sp.y, 185)) return;
     if (tooCloseTo(window.__lampSpots, sp.x, sp.y, 44)) return;
     if (tooCloseTo(window.__parkedSpots, sp.x, sp.y, 52)) return;
     if (tooCloseTo(placedTrees, sp.x, sp.y, 54)) return;
@@ -2407,18 +2411,29 @@ function buildPark(){
   var fTop = new THREE.Mesh(new THREE.SphereGeometry(0.27, 10, 8),
     new THREE.MeshStandardMaterial({ color: 0x7fb8dd, roughness: .15, emissive: 0x1d4a66, emissiveIntensity: .6 }));
   fTop.position.set(to3X(PARK_FOUNTAIN.x), 1.5, to3Z(PARK_FOUNTAIN.y)); parkGroup.add(fTop);
-  /* Park trees — denser and darker than the street trees, kept off the
-     paths, the pond, the fountain and the playground corner */
+  /* Park trees — darker than the street trees, kept off the paths, the
+     pond, the fountain, the playground corner and the entrance sign.
+     Thinned 16 -> 8 (Aaron, Dec 23 2026: trees blocked the view), with
+     wider clearances and a minimum tree-to-tree spacing so the rest
+     spread out instead of clustering over the paths. */
   var rng = mulberry(2024);
-  var trunkGeos = [], leafGeos = [], planted = 0, guard = 0;
-  while (planted < 16 && guard++ < 90){
+  var trunkGeos = [], leafGeos = [], planted = 0, guard = 0, plantedSpots = [];
+  while (planted < 8 && guard++ < 400){
     var tx = PARK.x + 30 + rng() * (PARK.w - 60), ty = PARK.y + 30 + rng() * (PARK.h - 60);
-    if (Math.abs(tx - PARK.cx) < 32 || Math.abs(ty - PARK.cy) < 32) continue;
+    if (Math.abs(tx - PARK.cx) < 44 || Math.abs(ty - PARK.cy) < 44) continue;
     var pdx = tx - PARK_POND.x, pdy = ty - PARK_POND.y;
-    if ((pdx * pdx) / 11000 + (pdy * pdy) / 5200 < 1) continue;
+    if ((pdx * pdx) / 13500 + (pdy * pdy) / 7000 < 1) continue;
     var fdx = tx - PARK_FOUNTAIN.x, fdy = ty - PARK_FOUNTAIN.y;
-    if (fdx * fdx + fdy * fdy < 62 * 62) continue;
+    if (fdx * fdx + fdy * fdy < 72 * 72) continue;
     if (tx > PARK.cx + 62 && ty < PARK.cy - 48) continue;
+    if (Math.abs(tx - PARK.cx) < 84 && Math.abs(ty - (PARK.y + PARK.h - 26)) < 52) continue;
+    var clustered = false;
+    for (var pi = 0; pi < plantedSpots.length; pi++){
+      var ddx = tx - plantedSpots[pi].x, ddy = ty - plantedSpots[pi].y;
+      if (ddx * ddx + ddy * ddy < 64 * 64){ clustered = true; break; }
+    }
+    if (clustered) continue;
+    plantedSpots.push({ x: tx, y: ty });
     var sc = 0.95 + rng() * 0.55;
     var tg = new THREE.CylinderGeometry(0.1 * sc, 0.15 * sc, 1.1 * sc, 5); tg.translate(to3X(tx), 0.55 * sc, to3Z(ty)); trunkGeos.push(tg);
     var lg = new THREE.IcosahedronGeometry(1.05 * sc, 1); lg.scale(1, 1.18, 1); lg.translate(to3X(tx), 2.0 * sc, to3Z(ty)); leafGeos.push(lg);
@@ -2523,18 +2538,28 @@ function buildPark2(){
   fTop.position.set(to3X(PARK2_FOUNTAIN.x), 1.5, to3Z(PARK2_FOUNTAIN.y)); parkGroup.add(fTop);
   /* Entrance sign near the north-west corner, inside the park rect and clear of any road */
   var signX = PARK2.x + 148, signY = PARK2.y + 30;
-  /* Park trees — same density & look as Elmwood, proportioned to Willow Park */
+  /* Park trees — same look as Elmwood, proportioned to Willow Park.
+     Thinned 22 -> 11 (Aaron, Dec 23 2026: trees blocked the view), with
+     wider path/pond/fountain/sign clearances and a minimum
+     tree-to-tree spacing so the rest spread out over the grass. */
   var rng = mulberry(2025);
-  var trunkGeos = [], leafGeos = [], planted = 0, guard = 0;
-  while (planted < 22 && guard++ < 150){
+  var trunkGeos = [], leafGeos = [], planted = 0, guard = 0, plantedSpots = [];
+  while (planted < 11 && guard++ < 400){
     var tx = PARK2.x + 30 + rng() * (PARK2.w - 60), ty = PARK2.y + 30 + rng() * (PARK2.h - 60);
-    if (Math.abs(tx - PARK2.cx) < 32 || Math.abs(ty - PARK2.cy) < 32) continue;
+    if (Math.abs(tx - PARK2.cx) < 44 || Math.abs(ty - PARK2.cy) < 44) continue;
     var pdx = tx - PARK2_POND.x, pdy = ty - PARK2_POND.y;
-    if ((pdx * pdx) / 16000 + (pdy * pdy) / 6400 < 1) continue;
+    if ((pdx * pdx) / 19000 + (pdy * pdy) / 8200 < 1) continue;
     var fdx = tx - PARK2_FOUNTAIN.x, fdy = ty - PARK2_FOUNTAIN.y;
-    if (fdx * fdx + fdy * fdy < 68 * 68) continue;
+    if (fdx * fdx + fdy * fdy < 78 * 78) continue;
     if (tx > PARK2.cx + 80 && ty < PARK2.cy - 28) continue;
-    if (Math.abs(tx - signX) < 68 && Math.abs(ty - signY) < 40) continue;
+    if (Math.abs(tx - signX) < 84 && Math.abs(ty - signY) < 52) continue;
+    var clustered = false;
+    for (var pi = 0; pi < plantedSpots.length; pi++){
+      var ddx = tx - plantedSpots[pi].x, ddy = ty - plantedSpots[pi].y;
+      if (ddx * ddx + ddy * ddy < 56 * 56){ clustered = true; break; }
+    }
+    if (clustered) continue;
+    plantedSpots.push({ x: tx, y: ty });
     var sc = 0.95 + rng() * 0.55;
     var tg = new THREE.CylinderGeometry(0.1 * sc, 0.15 * sc, 1.1 * sc, 5); tg.translate(to3X(tx), 0.55 * sc, to3Z(ty)); trunkGeos.push(tg);
     var lg = new THREE.IcosahedronGeometry(1.05 * sc, 1); lg.scale(1, 1.18, 1); lg.translate(to3X(tx), 2.0 * sc, to3Z(ty)); leafGeos.push(lg);
