@@ -182,7 +182,7 @@
     if(statusEl)statusEl.textContent='Loading '+id+'...';
     zoneLoading[id]=new Promise(function(resolve,reject){
       var sc=document.createElement('script');
-      sc.src=zoneScripts[id]+'?v=20261223j';
+      sc.src=zoneScripts[id]+'?v=20261223l';
       sc.onload=function(){if(window[zoneGlobals[id]])resolve(window[zoneGlobals[id]]);else{delete zoneLoading[id];reject(new Error(id+' script loaded but zone missing'));}};
       sc.onerror=function(){delete zoneLoading[id];reject(new Error(id+' script failed to load — check connection and retry'));};
       document.head.appendChild(sc);
@@ -374,8 +374,28 @@
   // never fall through to City/menu. Campaign menu unlock logic unchanged.
   var bootReq = (/[?&]zone=(military|zone3|residential|city)\b/.exec(bootSearch)||[])[1] || null;
   if (bootReq==='zone3') bootReq='military';
+  // [JOHNNY FIVE] Direct-to-gameplay links (Aaron Dec 23): ?zone=military&play=1
+  // skips menu AND zone intro, landing straight in gameplay. Without play=1
+  // the campaign menu / zone intro behave exactly as before.
+  var bootPlay = /[?&]play=1\b/.test(bootSearch);
+  function autoStartZone(){
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var btn = null, overlay = null;
+      var hosts = zoneMount ? zoneMount.querySelectorAll('*') : [];
+      for (var i = 0; i < hosts.length; i++) {
+        var sr = hosts[i].shadowRoot;
+        if (sr) { btn = sr.getElementById('btnStart'); overlay = sr.getElementById('startOverlay'); if (btn) break; }
+      }
+      if (!btn) { btn = document.getElementById('btnStart'); overlay = document.getElementById('startOverlay'); }
+      if (overlay && overlay.classList.contains('hidden')) { clearInterval(iv); return; }
+      if (btn) btn.click();
+      if (tries >= 75) clearInterval(iv);
+    }, 200);
+  }
   campRender();
-  if (bootReq) { loadZoneById(bootReq); }
+  if (bootReq) { loadZoneById(bootReq); if (bootPlay) autoStartZone(); }
   else if (devMode) { campHide(); load(window.MockZones.A); }
   else { campShow(); }
   // Exposed for browser integration tests / manual inspection.
