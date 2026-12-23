@@ -99,7 +99,7 @@ async function main() {
   assert.ok(sandbox.PatientZeroShell, 'shell booted');
   await tick();
   const shell = sandbox.PatientZeroShell;
-  assert.equal(sandbox.PatientZeroCampaign.version, '1.5', 'campaign v1.5 exposed');
+  assert.equal(sandbox.PatientZeroCampaign.version, '1.6', 'campaign v1.6 exposed');
   assert.equal(sandbox.PatientZeroCampaign.state().city, false, 'campaign starts locked'); assert.equal(sandbox.PatientZeroCampaign.state().residential, false);
   // Hidden zones (Aaron Dec 17): player menu shows only unlocked zones;
   // this sandbox is ?dev=1, so dev/test mode shows all. Index defaults
