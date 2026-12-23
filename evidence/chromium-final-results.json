@@ -7,20 +7,20 @@
     "devicePixelRatio": 1,
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36"
   },
-  "baseCommitUnderTest": "054cbaf488d731271257d5e0e988bb724bc0cf3e",
-  "testedPackage": "local correction package built on branch head 054cbaf488d731271257d5e0e988bb724bc0cf3e (engine/phase2-foundation); sha256 below identify the exact tested files",
+  "baseCommitUnderTest": "b9297583c70c8a294ee0da915731d2176732bb97",
+  "testedPackage": "local correction package built on branch head b9297583c70c8a294ee0da915731d2176732bb97 (engine/phase2-foundation); sha256 below identify the exact tested files",
   "testedFiles": {
-    "index.html": "f17f4566b848eaf44ee60ff6b9d4d06f9c07e06e6e7861567020d5c094d96512",
+    "index.html": "cf731fa8d3e0c79d29f49332a11bbf8a58b7a452a84cec67c2c0ed9cf9b89ef8",
     "engine/core.js": "ac2a7c5130babe739dcca2a0a2a3e9a59516899dd9061ec08f72a081c3bcd398",
     "engine/shell.js": "c2a2491d6650eaa736d0826476eae208c298e9abfb2ff161636bf5f555845b33",
     "engine/three.min.js": "3b3a1c97de3ce65ec5b28c28d9f2805a738e9651622691ba771aa95c79d41d51",
     "zones/mock.js": "8c988170ede333f6a566aab8ddc31c6248dbbaa7da1b51e55721d54517987b98"
   },
-  "url": "http://127.0.0.1:40601/index.html?dev=1",
+  "url": "http://127.0.0.1:40779/index.html?dev=1",
   "results": {
     "boot": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=1 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=1 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -36,7 +36,7 @@
     },
     "RELOAD": {
       "status": "Loaded mock-b state=active",
-      "diag": "zone=mock-b state=active gen=5 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=720 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-b state=active gen=5 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=720 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -44,7 +44,7 @@
     },
     "FAILURE": {
       "status": "Rollback: intentional partial-build failure state=idle — use Recover (Load A).",
-      "diag": "zone=none state=idle gen=8 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=0 tris=0 geometries=0 textures=0\nlisteners=0 timers=0 resources=0 inputs=0 lastError=intentional partial-build failure",
+      "diag": "zone=none state=idle gen=8 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=0 tris=0 geometries=0 textures=0\nlisteners=0 timers=0 resources=0 inputs=0 lastError=intentional partial-build failure",
       "three": "object",
       "rev": "158",
       "state": "idle",
@@ -52,7 +52,7 @@
     },
     "RECOVER": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=9 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=9 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -60,7 +60,7 @@
     },
     "LOAD_A": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=11 pending=0 paused=false\nfps=60 frameMs=0.0 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=11 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -124,22 +124,22 @@
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x152c00366600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x303400379600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x152c00366600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x303400379600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x152c00366600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x303400379600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x152c00366600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      "text": "[.WebGL-0x303400379600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
     },
     {
       "method": "Log.entryAdded",
