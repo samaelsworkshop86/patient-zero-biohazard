@@ -33,3 +33,12 @@ Aaron reported he could not pass Zone 1. Johnny Five bot playthrough (headless C
 
 ## Phone test
 Aaron to phone-test: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/?v=20261223a
+
+## Severe 55% adjustment (Aaron, later Dec 23)
+- Aaron phone verdict on 35%: too easy, do not want it that easy. Severe conversion 35% -> 55% both zones (originally 65% before Dec 23 rebalance). On-foot soldier conversion and vehicle-to-jeep conversion both 0.55.
+- Unchanged: jeep burst 6 / damage 5, soldier burst 5 / damage 5, soldier scale 1.00, mutation range 72, all Dec 23 bug fixes, version 1.6, population 150.
+- Guide text both zones updated 35% -> 55%; test markers updated to 0.55; cache-bust 20261223b.
+- Playthrough at 55% (same mutation-proximity bot, no teleports/grants, 480s cap):
+  - Zone 1 City: WIN 150/150 in 369s, HP 100 (min 100, zero damage events), Severe 54 soldiers + 7 SWAT + 9 jeeps vs 31 zombies, zero page errors.
+  - Zone 2 Residential: timeout at 112/150 infected (481s), HP 100 (min 100, zero damage events), Severe 48 soldiers + 4 SWAT + 9 jeeps vs 40 zombies, 38 humans left, zero page errors. No WIN claim; bot variance is real (at 35% it died 94/150) — Aaron phone test governs.
+- Phone test: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/?v=20261223b
