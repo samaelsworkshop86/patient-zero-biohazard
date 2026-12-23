@@ -337,14 +337,18 @@
   }
   rafId=requestAnimationFrame(loop);
   if (devMode && document.body && document.body.classList) document.body.classList.add('dev');
-  var bootZone = /[?&]zone=military\b/.test(bootSearch) && window.MilitaryZone
-    ? window.MilitaryZone
-    : /[?&]zone=residential\b/.test(bootSearch) && window.ResidentialZone
-    ? window.ResidentialZone
-    : /[?&]zone=city\b/.test(bootSearch) && window.CityZone
-      ? window.CityZone : (devMode ? window.MockZones.A : null);
+  // [JOHNNY FIVE] Direct zone links (?zone=military) must open that zone,
+  // never fall through to City/menu. Campaign menu unlock logic unchanged.
+  var bootReq = (/[?&]zone=(military|zone3|residential|city)\b/.exec(bootSearch)||[])[1] || null;
+  if (bootReq==='zone3') bootReq='military';
+  var bootZone = bootReq==='military' ? window.MilitaryZone
+    : bootReq==='residential' ? window.ResidentialZone
+    : bootReq==='city' ? window.CityZone
+    : (devMode ? window.MockZones.A : null);
   campRender();
-  if (bootZone) { campHide(); load(bootZone); } else { campShow(); }
+  if (bootZone) { campHide(); load(bootZone); }
+  else if (bootReq) { campShow('ERROR: Zone "'+bootReq+'" failed to load — hard-refresh the page.'); }
+  else { campShow(); }
   // Exposed for browser integration tests / manual inspection.
   var shutdownPromise = null;
   function shellShutdown() {
