@@ -1,8 +1,11 @@
-# Patient Zero: Biohazard — Campaign v1.6
+# Patient Zero: Biohazard — Campaign v1.8
 
 Play free in your browser: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/
 
 You are Patient Zero. Infect the City, build your horde, earn Biomass, and mutate your infected (Infector 20 / Runner 40 / Mutator 50 / Brute 60). Zone 1 City first; completing it unlocks Zone 2 Residential. 150 humans per zone, no respawns, threat thresholds 10/20/30/40.
+
+## v1.8 (2026-12-23)
+Aaron version bump 1.6 to 1.8. Includes Dec 23 rebalance (Severe 55%, jeep 6-round/6 damage, soldier 5-round/5 damage), bug fixes, and same-height adults (1.00; Zone 2 kids stay 0.74, Brute larger). Notes: `docs/VERSION_1.8_NOTES_2026-12-23.md`.
 
 ## v1.6 (2026-12-20)
 Signed-off models now in Zone 1/2: army brownish-green military jeep (white star hood, driver + standing turret gunner, spinning wheels), full-camo regular soldier with MP6, Military Police officer replacing police, Sergeant beret/chevrons on every 5th soldier. Gun-pose fix: weapons aim horizontally forward two-handed. Social preview updated to Campaign v1.6. Full notes: `docs/VERSION_1.6_NOTES_2026-12-20.md`.
