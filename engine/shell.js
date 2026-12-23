@@ -196,22 +196,24 @@
   var bootSearch = (window.location && window.location.search) || '';
   var devMode = /[?&]dev=1\b/.test(bootSearch);
   var CAMP_KEY='pz_campaign_v15';
-  var camp={city:false,residential:false};
-  try{var saved=JSON.parse(window.localStorage.getItem(CAMP_KEY)||'null');if(saved){camp.city=!!saved.city;camp.residential=!!saved.residential;}}catch(e){}
+  var camp={city:false,residential:false,military:false};
+  try{var saved=JSON.parse(window.localStorage.getItem(CAMP_KEY)||'null');if(saved){camp.city=!!saved.city;camp.residential=!!saved.residential;camp.military=!!saved.military;}}catch(e){}
   function campSave(){try{window.localStorage.setItem(CAMP_KEY,JSON.stringify(camp));}catch(e){}}
   function campEl(id){return document.getElementById(id);}
   function campRender(msg){
     var menu=campEl('campaign'); if(!menu) return;
-    var res=campEl('camp-residential'), cs=campEl('camp-city-sub'), rs=campEl('camp-residential-sub'), st=campEl('camp-status');
+    var res=campEl('camp-residential'), mil=campEl('camp-military'), cs=campEl('camp-city-sub'), rs=campEl('camp-residential-sub'), ms=campEl('camp-military-sub'), st=campEl('camp-status');
     var mil=campEl('camp-military'), bio=campEl('camp-biocorp');
     function campVis(el,show){if(el&&el.classList)el.classList[show?'remove':'add']('hidden');}
     campVis(res, devMode || camp.city);
-    campVis(mil, devMode);
+    campVis(mil, devMode || camp.residential);
     campVis(bio, devMode);
     if(res) res.disabled=!camp.city;
+    if(mil) mil.disabled=!camp.residential;
     if(cs) cs.textContent=camp.city?'Completed — play again':'Start the outbreak';
     if(rs) rs.textContent=camp.residential?'Completed — play again':(camp.city?'Unlocked — continue the outbreak':'Locked — complete Zone 1');
-    if(st) st.textContent=msg||(camp.residential?'Campaign v1.8 — Zones 1-2 complete.':'Campaign v1.8');
+    if(ms) ms.textContent=camp.military?'Completed — play again':(camp.residential?'Unlocked — breach the base':'Locked — complete Zone 2');
+    if(st) st.textContent=msg||(camp.military?'Campaign v1.8 — Zones 1-3 complete.':camp.residential?'Campaign v1.8 — Zone 3 unlocked.':'Campaign v1.8');
   }
   function campCard(){var m=campEl('campaign');return m&&m.querySelector?m.querySelector('.camp-card'):null;}
   function campShow(msg){var m=campEl('campaign');if(m&&m.classList)m.classList.remove('hidden');var c=campCard();if(c&&c.classList)c.classList.remove('win-mode');campRender(msg);}
@@ -227,7 +229,16 @@
     var c=campCard();if(c&&c.classList)c.classList.add('win-mode');
     var title=campEl('camp-win-title'),msg=campEl('camp-win-msg'),next=campEl('camp-next'),
         nsub=campEl('camp-next-sub'),asub=campEl('camp-again-sub');
-    if(zid==='city'){
+    if(zid==='residential'){
+      if(title)title.textContent='ZONE 2 COMPLETE!';
+      if(msg)msg.textContent='The neighborhood has fallen. Ahead: a fortified military base.';
+      if(next){next.classList.remove('hidden');}
+      if(nsub)nsub.textContent='Zone 3 — Military Base'; if(asub)asub.textContent='Replay Zone 2 — Residential';
+    } else if(zid==='military'){
+      if(title)title.textContent='ZONE 3 COMPLETE!';
+      if(msg)msg.textContent='The base has fallen. Campaign v1.8 complete.';
+      if(next)next.classList.add('hidden');
+    } else if(zid==='city'){
       if(title)title.textContent='ZONE 1 COMPLETE!';
       if(msg)msg.textContent='The City has fallen. The outbreak spreads to the next zone.';
       if(next&&next.classList)next.classList.remove('hidden');
@@ -239,12 +250,13 @@
       if(next&&next.classList)next.classList.add('hidden');
       if(asub)asub.textContent='Replay Zone 2 — Residential';
     }
-    campRender(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':'Zone 2 complete — campaign v1.8 complete.');
+    campRender(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':zid==='residential'?'Zone 2 complete — Zone 3 Military unlocked!':'Zone 3 complete — campaign v1.8 complete.');
   }
   var campWinShown={};
   function campComplete(zoneId){
     if(zoneId==='city') camp.city=true;
     if(zoneId==='residential') camp.residential=true;
+    if(zoneId==='military') camp.military=true;
     campSave(); campRender();
     return camp;
   }
@@ -263,13 +275,15 @@
   function campStart(def){campWinShown[def.id]=false;campHide();load(def);}
   bind('camp-city',function(){if(window.CityZone)campStart(window.CityZone);});
   bind('camp-residential',function(){if(camp.city&&window.ResidentialZone)campStart(window.ResidentialZone);});
-  bind('camp-next',function(){if(campWinZone==='city'&&camp.city&&window.ResidentialZone)campStart(window.ResidentialZone);});
+  bind('camp-military',function(){if((devMode||camp.residential)&&window.MilitaryZone)campStart(window.MilitaryZone);});
+  bind('camp-next',function(){if(campWinZone==='city'&&camp.city&&window.ResidentialZone)campStart(window.ResidentialZone);else if(campWinZone==='residential'&&camp.residential&&window.MilitaryZone)campStart(window.MilitaryZone);});
   bind('camp-again',function(){
-    if(campWinZone==='residential'&&window.ResidentialZone)campStart(window.ResidentialZone);
+    if(campWinZone==='military'&&window.MilitaryZone)campStart(window.MilitaryZone);
+    else if(campWinZone==='residential'&&window.ResidentialZone)campStart(window.ResidentialZone);
     else if(window.CityZone)campStart(window.CityZone);
   });
   bind('camp-menu',function(){campShow();});
-  bind('campReset',function(){camp={city:false,residential:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v1.8');});
+  bind('campReset',function(){camp={city:false,residential:false,military:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v1.8');});
 
 
   // Item 26: one keyboard listener + one pointer listener for shell lifetime;
@@ -323,7 +337,9 @@
   }
   rafId=requestAnimationFrame(loop);
   if (devMode && document.body && document.body.classList) document.body.classList.add('dev');
-  var bootZone = /[?&]zone=residential\b/.test(bootSearch) && window.ResidentialZone
+  var bootZone = /[?&]zone=military\b/.test(bootSearch) && window.MilitaryZone
+    ? window.MilitaryZone
+    : /[?&]zone=residential\b/.test(bootSearch) && window.ResidentialZone
     ? window.ResidentialZone
     : /[?&]zone=city\b/.test(bootSearch) && window.CityZone
       ? window.CityZone : (devMode ? window.MockZones.A : null);
@@ -366,7 +382,7 @@
     })();
     return shutdownPromise;
   }
-  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.8', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode)v.push('military','biocorp');return v;} };
+  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential,military:camp.military};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.8', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode||camp.residential)v.push('military');if(devMode)v.push('biocorp');return v;} };
   window.PatientZeroShell = { engine: engine, queue: queue, load: load, scene: scene,
     renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },

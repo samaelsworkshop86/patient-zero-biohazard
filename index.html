@@ -29,7 +29,7 @@
   #status{font-weight:700}
   #controls{position:fixed;bottom:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
   #zoneMount{position:fixed;inset:0;z-index:1;pointer-events:none}
-  #zoneMount .city-zone-host,#zoneMount .residential-zone-host{pointer-events:auto}
+  #zoneMount .city-zone-host,#zoneMount .residential-zone-host,#zoneMount .military-zone-host{pointer-events:auto}
   body.city-active #hud,body.city-active #controls{display:none}
   #hud{z-index:10} #controls{z-index:10}
   button{padding:14px 16px;margin:0;font-size:16px;border-radius:8px;border:1px solid #4caf50;background:#14251a;color:#e8f5e9;touch-action:manipulation}
@@ -73,6 +73,7 @@
   <button id="pause" type="button">Pause/Resume</button>
   <button id="city" type="button">Load City</button>
   <button id="residential" type="button">Load Residential</button>
+  <button id="military" type="button">Load Military</button>
 </div>
 <div id="campaign">
   <div class="camp-card">
@@ -87,7 +88,7 @@
     </div>
     <button class="zone-btn" id="camp-city" type="button">Zone 1 — City<small id="camp-city-sub">Start the outbreak</small></button>
     <button class="zone-btn hidden" id="camp-residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
-    <button class="zone-btn hidden" id="camp-military" type="button" disabled>Zone 3 — Military Base<small>Locked — coming soon</small></button>
+    <button class="zone-btn hidden" id="camp-military" type="button">Zone 3 — Military Base<small id="camp-military-sub">Locked — complete Zone 2</small></button>
     <button class="zone-btn hidden" id="camp-biocorp" type="button" disabled>Zone 4 — Bio Corporation<small>Locked — coming soon</small></button>
     <div class="camp-ver" id="camp-status">Campaign v1.8</div>
     <button id="campReset" type="button">Reset campaign progress</button>
@@ -95,10 +96,11 @@
 </div>
 <div id="zoneMount"></div>
 <canvas id="c"></canvas>
-<script src="engine/core.js?v=20261223e"></script>
-<script src="zones/mock.js?v=20261223e"></script>
-<script src="zones/city.js?v=20261223e"></script>
-<script src="zones/residential.js?v=20261223e"></script>
-<script src="engine/shell.js?v=20261223e"></script>
+<script src="engine/core.js?v=20261223f"></script>
+<script src="zones/mock.js?v=20261223f"></script>
+<script src="zones/city.js?v=20261223f"></script>
+<script src="zones/residential.js?v=20261223f"></script>
+<script src="zones/military.js?v=20261223f"></script>
+<script src="engine/shell.js?v=20261223f"></script>
 </body>
 </html>
