@@ -172,20 +172,32 @@
       if (!shut) renderDiag();
     });
   }
+
+  var zoneScripts={city:'zones/city.js',residential:'zones/residential.js',military:'zones/military.js'};
+  var zoneGlobals={city:'CityZone',residential:'ResidentialZone',military:'MilitaryZone'};
+  var zoneLoading={};
+  function ensureZone(id){
+    if(window[zoneGlobals[id]])return Promise.resolve(window[zoneGlobals[id]]);
+    if(zoneLoading[id])return zoneLoading[id];
+    if(statusEl)statusEl.textContent='Loading '+id+'...';
+    zoneLoading[id]=new Promise(function(resolve,reject){
+      var sc=document.createElement('script');
+      sc.src=zoneScripts[id]+'?v=20261223h';
+      sc.onload=function(){window[zoneGlobals[id]]?resolve(window[zoneGlobals[id]]):reject(new Error(id+' script loaded but zone missing'));};
+      sc.onerror=function(){delete zoneLoading[id];reject(new Error(id+' script failed to load — check connection and retry'));};
+      document.head.appendChild(sc);
+    });
+    return zoneLoading[id];
+  }
+  function loadZoneById(id){return ensureZone(id).then(function(def){campHide();load(def);return def;}).catch(function(e){campShow('ERROR: '+e.message);throw e;});}
   function bind(id, fn) { var el = document.getElementById(id); if (el) listen(el, 'click', fn); }
   bind('a', function () { load(window.MockZones.A); });
   bind('b', function () { load(window.MockZones.B); });
   bind('r', function () { if (current) load(current); });
   bind('f', function () { load(window.MockZones.Fail); });
   bind('recover', function () { load(window.MockZones.A); });
-  bind('city', function () {
-    if (window.CityZone) load(window.CityZone);
-    else if (statusEl) statusEl.textContent = 'ERROR: CityZone missing — zones/city.js failed to load.';
-  });
-  bind('residential', function () {
-    if (window.ResidentialZone) load(window.ResidentialZone);
-    else if (statusEl) statusEl.textContent = 'ERROR: ResidentialZone missing — zones/residential.js failed to load.';
-  });
+  bind('city', function () { loadZoneById('city'); });
+  bind('residential', function () { loadZoneById('residential'); });
   bind('pause', function () { paused = !paused; renderDiag(); });
 
   // [JOHNNY FIVE] Campaign v1.8 (Aaron Dec 17): GitHub engine build is
@@ -273,15 +285,12 @@
     setTimeout(function(){ campShowWin(zid); },2500);
   }
   function campStart(def){campWinShown[def.id]=false;campHide();load(def);}
-  bind('camp-city',function(){if(window.CityZone)campStart(window.CityZone);});
-  bind('camp-residential',function(){if(camp.city&&window.ResidentialZone)campStart(window.ResidentialZone);});
-  bind('camp-military',function(){if((devMode||camp.residential)&&window.MilitaryZone)campStart(window.MilitaryZone);});
-  bind('camp-next',function(){if(campWinZone==='city'&&camp.city&&window.ResidentialZone)campStart(window.ResidentialZone);else if(campWinZone==='residential'&&camp.residential&&window.MilitaryZone)campStart(window.MilitaryZone);});
-  bind('camp-again',function(){
-    if(campWinZone==='military'&&window.MilitaryZone)campStart(window.MilitaryZone);
-    else if(campWinZone==='residential'&&window.ResidentialZone)campStart(window.ResidentialZone);
-    else if(window.CityZone)campStart(window.CityZone);
-  });
+  function campStartId(id){campWinShown[id]=false;loadZoneById(id);}
+  bind('camp-city',function(){campStartId('city');});
+  bind('camp-residential',function(){if(camp.city)campStartId('residential');});
+  bind('camp-military',function(){if(devMode||camp.residential)campStartId('military');});
+  bind('camp-next',function(){if(campWinZone==='city'&&camp.city)campStartId('residential');else if(campWinZone==='residential'&&camp.residential)campStartId('military');});
+  bind('camp-again',function(){campStartId(campWinZone||'city');});
   bind('camp-menu',function(){campShow();});
   bind('campReset',function(){camp={city:false,residential:false,military:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v1.8');});
 
@@ -293,8 +302,8 @@
     inputCount++;
     if (current && current.hidesShellUi) { renderDiag(); return; }
     if (e.key === '1') load(window.MockZones.A);
-    else if (e.key === '3' && window.CityZone) load(window.CityZone);
-    else if (e.key === '4' && window.ResidentialZone) load(window.ResidentialZone);
+    else if (e.key === '3') loadZoneById('city');
+    else if (e.key === '4') loadZoneById('residential');
     else if (e.key === '2') load(window.MockZones.B);
     else if (e.key === 'r' || e.key === 'R') { if (current) load(current); }
     else if (e.key === 'f' || e.key === 'F') load(window.MockZones.Fail);
@@ -341,13 +350,9 @@
   // never fall through to City/menu. Campaign menu unlock logic unchanged.
   var bootReq = (/[?&]zone=(military|zone3|residential|city)\b/.exec(bootSearch)||[])[1] || null;
   if (bootReq==='zone3') bootReq='military';
-  var bootZone = bootReq==='military' ? window.MilitaryZone
-    : bootReq==='residential' ? window.ResidentialZone
-    : bootReq==='city' ? window.CityZone
-    : (devMode ? window.MockZones.A : null);
   campRender();
-  if (bootZone) { campHide(); load(bootZone); }
-  else if (bootReq) { campShow('ERROR: Zone "'+bootReq+'" failed to load — hard-refresh the page.'); }
+  if (bootReq) { loadZoneById(bootReq); }
+  else if (devMode) { campHide(); load(window.MockZones.A); }
   else { campShow(); }
   // Exposed for browser integration tests / manual inspection.
   var shutdownPromise = null;
