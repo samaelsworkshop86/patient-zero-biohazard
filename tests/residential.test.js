@@ -39,7 +39,7 @@ for (const marker of [
   'h.shotCd = 0.50;',
   "spawnShot(h.x, h.y, h.dir, 3, 'human', false, 'police');",
   "var bDmg = h.kind === 'mil' ? 5 : 4;",
-  'jeep:    { hp: 390, r: 30, speed: 106, range: 235, dmg: 5,',
+  'jeep:    { hp: 390, r: 30, speed: 106, range: 235, dmg: 6,',
   'var targetJeeps = Math.round(totalVehicles * 0.55);',
   'var soldierTarget = Math.round(convPool.length * 0.55);',
   "v.burstLeft = v.kind === 'jeep' ? 6 : 10;",

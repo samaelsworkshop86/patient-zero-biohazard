@@ -42,3 +42,14 @@ Aaron to phone-test: https://samaelsworkshop86.github.io/patient-zero-biohazard-
   - Zone 1 City: WIN 150/150 in 369s, HP 100 (min 100, zero damage events), Severe 54 soldiers + 7 SWAT + 9 jeeps vs 31 zombies, zero page errors.
   - Zone 2 Residential: timeout at 112/150 infected (481s), HP 100 (min 100, zero damage events), Severe 48 soldiers + 4 SWAT + 9 jeeps vs 40 zombies, 38 humans left, zero page errors. No WIN claim; bot variance is real (at 35% it died 94/150) — Aaron phone test governs.
 - Phone test: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/?v=20261223b
+
+## Jeep damage 6 adjustment (Aaron, later Dec 23)
+- Aaron: "Change the Jeep to damage six and keep the soldier five rounds per burst. And five damage."
+- Jeep gunner damage 5 -> 6 both zones; jeep burst stays 6 rounds (max burst 30 -> 36).
+- Soldier unchanged: 5-round burst, 5 damage/bullet. Severe stays 55%, soldier scale 1.00, mutation range 72, all Dec 23 bug fixes, version 1.6, population 150.
+- Guide text both zones updated to jeep 6-round bursts / 6 damage; soldier Guide stays 5-round / 5 damage; test markers updated jeep dmg 6; cache-bust 20261223c.
+- Tests: all Node suites PASS.
+- Playthrough at jeep dmg 6 / Severe 55% (same bot, sequential runs, no teleports/grants, 480s cap):
+  - Zone 1 City: DIED at 75/150 infected in 256s, HP -4, Severe reached, 29 soldiers + 3 SWAT + 9 jeeps at death, zero page errors. Bot stood in fire at Severe; variance vs prior City WIN at jeep dmg 5 — Aaron phone test governs, no winnable claim from this run.
+  - Zone 2 Residential: timeout at 41/150 infected (481s), HP 100, Severe just reached (47 soldiers + 14 SWAT + 9 jeeps), zero page errors. No WIN claim; slow bot spread this run — Aaron phone test governs.
+- Phone test: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/?v=20261223c
