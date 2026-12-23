@@ -80,7 +80,7 @@ function fnHash(s, name) {
 for (const [name, hash] of [
   ['makeNeutralCharcoalSuitMat', '328762be73e83061983165d5a35699d469f554ccca5e0231a8d4be28dc8b6392'],
   ['getPatientZeroAssets', '17b16f195546be6ef0f1fe9ccd94fff543cc153d4854710e1bd814e2d0c9c2cd'],
-  ['makePatientZeroMesh', '4adbba9dfee6a5b464dd4013d39063f7307764ecbbea16eb527670f430c5b323'],
+  ['makePatientZeroMesh', 'fe51661e73fc1e58b8020b3d5ed2448b2374c59d8766de2bb7833531b0f71311'],
   ['buildPlayerVisual', 'b1288ae2492ab4fc95c57dbce376fddef5d908f9205056e8a851efcc2b6b090a'],
   ['hasBuildingLOS', '8b3bb4a0ddf93dc13f7b3d4d24d670ab650971ffac94af862a8c7cd34580e336'],
   ['tryMutate', 'b67b593d97d697d8e7ed3fe89b409b34bdb7c31385ecb636f77540cd82788160'],

@@ -3266,7 +3266,7 @@ function makePatientZeroMesh(){
   var a = getPatientZeroAssets(), m = a.m, g = a.g;
 
   var grp = buildArticulatedRig({
-    scale: 1.13,
+    scale: 1.00, /* Aaron 2026-12-23: everyone same height */
     wMul: 1.12,
     armMul: 1.12,
     legMul: 1.08,
@@ -3440,7 +3440,7 @@ function getPoliceAssets(){
 function makePoliceMesh(){
   var a = getPoliceAssets(), m = a.m, g = a.g;
   var grp = buildArticulatedRig({
-    scale: 1.02,
+    scale: 1.00, /* Aaron 2026-12-23: everyone same height */
     wMul: 1.04,
     armMul: 1.02,
     legMul: 1.02,
@@ -3666,7 +3666,7 @@ function makeJeepGunnerMesh(){
     };
   }
   var grp = new THREE.Group();
-  grp.scale.set(0.95, 0.95, 0.95);
+  grp.scale.set(1.00, 1.00, 1.00) /* Aaron 2026-12-23: gunner human height */;
   grp.add(new THREE.Mesh(_gunnerMergedGeos.camo, m.camoMat));
   grp.add(new THREE.Mesh(_gunnerMergedGeos.vest, m.vestMat));
   grp.add(new THREE.Mesh(_gunnerMergedGeos.pouch, m.pouchMat));
@@ -3726,7 +3726,7 @@ function getSwatAssets(){
 function makeSwatMesh(){
   var a = getSwatAssets(), m = a.m, g = a.g;
   var grp = buildArticulatedRig({
-    scale: 1.03,
+    scale: 1.00, /* Aaron 2026-12-23: everyone same height */
     wMul: 1.06,
     armMul: 1.04,
     legMul: 1.04,
@@ -4272,7 +4272,7 @@ function getStriderAssets(){
 function makeStriderMesh(){
   var a = getStriderAssets(), m = a.m, g = a.g;
   var grp = new THREE.Group();
-  var inner = new THREE.Group(); inner.scale.set(1.08, 1.08, 1.08); grp.add(inner); grp.userData.inner = inner;
+  var inner = new THREE.Group(); inner.scale.set(1.00, 1.00, 1.00) /* Aaron 2026-12-23: Runner human height */; grp.add(inner); grp.userData.inner = inner;
   var sacMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: .35, emissive: 0x39e75f, emissiveIntensity: 1.5 });
   var sacs = [];
   function sacBall(r, x, y, z, parent){

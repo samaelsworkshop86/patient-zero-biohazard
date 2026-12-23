@@ -58,7 +58,7 @@ assert.strictEqual(fnHash(citySrc, 'makeNeutralCharcoalSuitMat'),
 assert.strictEqual(fnHash(citySrc, 'getPatientZeroAssets'),
   '17b16f195546be6ef0f1fe9ccd94fff543cc153d4854710e1bd814e2d0c9c2cd');
 assert.strictEqual(fnHash(citySrc, 'makePatientZeroMesh'),
-  '4adbba9dfee6a5b464dd4013d39063f7307764ecbbea16eb527670f430c5b323');
+  'fe51661e73fc1e58b8020b3d5ed2448b2374c59d8766de2bb7833531b0f71311');
 assert.strictEqual(fnHash(citySrc, 'buildPlayerVisual'),
   'b1288ae2492ab4fc95c57dbce376fddef5d908f9205056e8a851efcc2b6b090a',
   'buildPlayerVisual must match exact Zone 2 (no beacon, YOU label)');
