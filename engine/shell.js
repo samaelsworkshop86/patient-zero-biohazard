@@ -182,14 +182,36 @@
     if(statusEl)statusEl.textContent='Loading '+id+'...';
     zoneLoading[id]=new Promise(function(resolve,reject){
       var sc=document.createElement('script');
-      sc.src=zoneScripts[id]+'?v=20261223i';
-      sc.onload=function(){window[zoneGlobals[id]]?resolve(window[zoneGlobals[id]]):reject(new Error(id+' script loaded but zone missing'));};
+      sc.src=zoneScripts[id]+'?v=20261223j';
+      sc.onload=function(){if(window[zoneGlobals[id]])resolve(window[zoneGlobals[id]]);else{delete zoneLoading[id];reject(new Error(id+' script loaded but zone missing'));}};
       sc.onerror=function(){delete zoneLoading[id];reject(new Error(id+' script failed to load — check connection and retry'));};
       document.head.appendChild(sc);
     });
     return zoneLoading[id];
   }
-  function loadZoneById(id){return ensureZone(id).then(function(def){campHide();load(def);return def;}).catch(function(e){campShow('ERROR: '+e.message);throw e;});}
+  // [JOHNNY FIVE] Menu selection lock (Aaron Dec 23): first tap wins.
+  // Menu stays visible while a zone script loads on phone; without a lock
+  // extra taps queue a different zone (City/Military taps landed in Zone 2).
+  var zoneSelecting=null;
+  function setZoneButtonsDisabled(disabled){
+    ['camp-city','camp-residential','camp-military','city','residential','military'].forEach(function(bid){
+      var b=document.getElementById(bid); if(b) b.disabled=disabled;
+    });
+  }
+  function loadZoneById(id){
+    if(zoneSelecting) return Promise.resolve(null);
+    zoneSelecting=id; setZoneButtonsDisabled(true);
+    var st=document.getElementById('camp-status');
+    if(st) st.textContent='Loading '+id+'...';
+    return ensureZone(id).then(function(def){
+      campHide(); load(def); zoneSelecting=null; setZoneButtonsDisabled(false);
+      if(typeof campRender==='function') campRender();
+      return def;
+    }).catch(function(e){
+      zoneSelecting=null; setZoneButtonsDisabled(false);
+      campShow('ERROR: '+e.message); throw e;
+    });
+  }
   function bind(id, fn) { var el = document.getElementById(id); if (el) listen(el, 'click', fn); }
   bind('a', function () { load(window.MockZones.A); });
   bind('b', function () { load(window.MockZones.B); });
@@ -198,6 +220,7 @@
   bind('recover', function () { load(window.MockZones.A); });
   bind('city', function () { loadZoneById('city'); });
   bind('residential', function () { loadZoneById('residential'); });
+  bind('military', function () { loadZoneById('military'); });
   bind('pause', function () { paused = !paused; renderDiag(); });
 
   // [JOHNNY FIVE] Campaign v1.8 (Aaron Dec 17): GitHub engine build is
@@ -220,8 +243,8 @@
     campVis(res, devMode || camp.city);
     campVis(mil, devMode || camp.residential);
     campVis(bio, devMode);
-    if(res) res.disabled=!camp.city;
-    if(mil) mil.disabled=!camp.residential;
+    if(res) res.disabled=!!zoneSelecting||!(devMode||camp.city);
+    if(mil) mil.disabled=!!zoneSelecting||!(devMode||camp.residential);
     if(cs) cs.textContent=camp.city?'Completed — play again':'Start the outbreak';
     if(rs) rs.textContent=camp.residential?'Completed — play again':(camp.city?'Unlocked — continue the outbreak':'Locked — complete Zone 1');
     if(ms) ms.textContent=camp.military?'Completed — play again':(camp.residential?'Unlocked — breach the base':'Locked — complete Zone 2');
@@ -287,7 +310,7 @@
   function campStart(def){campWinShown[def.id]=false;campHide();load(def);}
   function campStartId(id){campWinShown[id]=false;loadZoneById(id);}
   bind('camp-city',function(){campStartId('city');});
-  bind('camp-residential',function(){if(camp.city)campStartId('residential');});
+  bind('camp-residential',function(){if(devMode||camp.city)campStartId('residential');});
   bind('camp-military',function(){if(devMode||camp.residential)campStartId('military');});
   bind('camp-next',function(){if(campWinZone==='city'&&camp.city)campStartId('residential');else if(campWinZone==='residential'&&camp.residential)campStartId('military');});
   bind('camp-again',function(){campStartId(campWinZone||'city');});
@@ -304,6 +327,7 @@
     if (e.key === '1') load(window.MockZones.A);
     else if (e.key === '3') loadZoneById('city');
     else if (e.key === '4') loadZoneById('residential');
+    else if (e.key === '5') loadZoneById('military');
     else if (e.key === '2') load(window.MockZones.B);
     else if (e.key === 'r' || e.key === 'R') { if (current) load(current); }
     else if (e.key === 'f' || e.key === 'F') load(window.MockZones.Fail);
