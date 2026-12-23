@@ -86,9 +86,9 @@
       <button class="win-btn" id="camp-again" type="button">PLAY AGAIN<small id="camp-again-sub">Replay this zone</small></button>
       <button class="win-btn" id="camp-menu" type="button">BACK TO MENU</button>
     </div>
-    <button class="zone-btn" id="camp-city" type="button">Zone 1 — City<small id="camp-city-sub">Start the outbreak</small></button>
-    <button class="zone-btn hidden" id="camp-residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
-    <button class="zone-btn hidden" id="camp-military" type="button">Zone 3 — Military Base<small id="camp-military-sub">Locked — complete Zone 2</small></button>
+    <button class="zone-btn" id="camp-city" data-zone="city" type="button">Zone 1 — City<small id="camp-city-sub">Start the outbreak</small></button>
+    <button class="zone-btn hidden" id="camp-residential" data-zone="residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
+    <button class="zone-btn hidden" id="camp-military" data-zone="military" type="button">Zone 3 — Military Base<small id="camp-military-sub">Locked — complete Zone 2</small></button>
     <button class="zone-btn hidden" id="camp-biocorp" type="button" disabled>Zone 4 — Bio Corporation<small>Locked — coming soon</small></button>
     <div class="camp-ver" id="camp-status">Campaign v1.8</div>
     <button id="campReset" type="button">Reset campaign progress</button>
@@ -96,8 +96,8 @@
 </div>
 <div id="zoneMount"></div>
 <canvas id="c"></canvas>
-<script src="engine/core.js?v=20261223h"></script>
-<script src="zones/mock.js?v=20261223h"></script>
-<script src="engine/shell.js?v=20261223h"></script>
+<script src="engine/core.js?v=20261223i"></script>
+<script src="zones/mock.js?v=20261223i"></script>
+<script src="engine/shell.js?v=20261223i"></script>
 </body>
 </html>

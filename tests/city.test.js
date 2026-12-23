@@ -185,12 +185,13 @@ for (const fn of ['build', 'update', 'cleanup', 'diagnostics', 'testHooks'])
   assert.strictEqual(typeof def[fn], 'function', fn);
 
 // --- 4. Shell wiring present ---
-for (const marker of ['zoneMount', 'window.CityZone', 'drivesRender', 'hidesShellUi',
-  'ctx.renderer = renderer', 'ctx.camera = camera', 'zone=city'])
+for (const marker of ['zoneMount', 'CityZone', 'drivesRender', 'hidesShellUi',
+  'ctx.renderer = renderer', 'ctx.camera = camera', 'bootReq'])
   assert.ok(shellSrc.includes(marker), 'shell missing ' + marker);
 assert.ok(!shellSrc.includes('ownsRenderer'), 'shell must not carry ownsRenderer');
-for (const marker of ['id="city"', 'zones/city.js', 'id="zoneMount"'])
+for (const marker of ['id="city"', 'id="zoneMount"'])
   assert.ok(indexSrc.includes(marker), 'index missing ' + marker);
+assert.ok(shellSrc.includes("city:'zones/city.js'"), 'shell missing lazy city script');
 assert.ok(!indexSrc.includes('#c{display:none}'),
   'engine canvas must stay visible while City is active (single context)');
 

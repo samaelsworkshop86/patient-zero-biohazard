@@ -128,10 +128,11 @@ assert.ok(!/population|biomass|costs|threat|infectRange/.test(JSON.stringify(def
   'config must not carry locked keys');
 for (const fn of ['build', 'update', 'cleanup', 'diagnostics', 'testHooks'])
   assert.strictEqual(typeof def[fn], 'function', fn);
-for (const marker of ['window.ResidentialZone', 'zone=residential', "bind('residential'"])
+for (const marker of ['ResidentialZone', 'bootReq', "bind('residential'"])
   assert.ok(shellSrc.includes(marker), 'shell missing ' + marker);
-for (const marker of ['id="residential"', 'zones/residential.js', 'residential-zone-host'])
+for (const marker of ['id="residential"', 'residential-zone-host'])
   assert.ok(indexSrc.includes(marker), 'index missing ' + marker);
+assert.ok(shellSrc.includes("residential:'zones/residential.js'"), 'shell missing lazy residential script');
 
 // --- 5. Honest failure without a browser ---
 async function noBrowser() {
