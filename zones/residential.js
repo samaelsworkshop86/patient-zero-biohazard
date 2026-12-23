@@ -13605,6 +13605,35 @@ requestAnimationFrame(frame);
           var pool = kind === 'zombie' ? S.zombies
             : S.humans.filter(function (h) { return !kind || kind === 'human' || h.kind === kind; });
           var best = null, bd = 1e18;
+          if (kind === 'police') {
+            // Test-only police probe: find a clear player position around an
+            // officer; the original player spawn may be behind a building.
+            var removedZombies = S.zombies.length;
+            S.zombies.forEach(function (z) { removeMesh(z); });
+            S.zombies.length = 0;
+            var bestPos = null;
+            pool.forEach(function (h) {
+              for (var radius of [100, 130, 160]) {
+                for (var step = 0; step < 16; step++) {
+                  var angle = step * Math.PI / 8;
+                  var px = h.x + Math.cos(angle) * radius;
+                  var py = h.y + Math.sin(angle) * radius;
+                  if (px < 32 || py < 32 || px > WORLD.w - 32 || py > WORLD.h - 32) continue;
+                  if (!hasBuildingLOS(h.x, h.y, px, py)) continue;
+                  var d = Math.hypot(S.player.x - px, S.player.y - py);
+                  if (d < bd) { best = h; bestPos = { x: px, y: py }; bd = d; }
+                }
+              }
+            });
+            if (!best || !bestPos) return { kind: 'police', lineOfSight: false, found: false, removedZombies: removedZombies };
+            S.player.x = bestPos.x; S.player.y = bestPos.y;
+            S.player.dir = Math.atan2(best.y - S.player.y, best.x - S.player.x);
+            best.holdX = undefined; best.holdY = undefined;
+            best.shotCd = 0; best.burstLeft = 0;
+            return { kind: 'police', distance: Math.round(dist(S.player, best)),
+              lineOfSight: hasBuildingLOS(best.x, best.y, S.player.x, S.player.y),
+              found: true, removedZombies: removedZombies };
+          }
           pool.forEach(function (e) {
             var d = dist(S.player, e);
             if (d < bd) { bd = d; best = e; }
