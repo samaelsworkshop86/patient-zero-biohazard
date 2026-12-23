@@ -1,26 +1,26 @@
 {
   "browser": "Chrome/161.0.8219.4",
-  "os": "Linux 7.0.0-1021-aws x64",
+  "os": "Linux 7.0.0-1024-azure x64",
   "viewport": {
     "innerWidth": 1280,
     "innerHeight": 600,
     "devicePixelRatio": 1,
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36"
   },
-  "baseCommitUnderTest": "45e5edcf9ca2f0d32fa06487cd762c2a39d3db52",
-  "testedPackage": "local correction package built on branch head 45e5edcf9ca2f0d32fa06487cd762c2a39d3db52 (engine/phase2-foundation); sha256 below identify the exact tested files",
+  "baseCommitUnderTest": "dd29be9752bfcd3280bd51c3533891b521fe2bb6",
+  "testedPackage": "local correction package built on branch head dd29be9752bfcd3280bd51c3533891b521fe2bb6 (engine/phase2-foundation); sha256 below identify the exact tested files",
   "testedFiles": {
-    "index.html": "207db7e2ec40923cc4baf823f88d152a8d8801a30585d640a84660dbace96fef",
+    "index.html": "645145d3e0eeb21f8e3bef6f4638d827d52413af398e0c3a3351cd989db76829",
     "engine/core.js": "ac2a7c5130babe739dcca2a0a2a3e9a59516899dd9061ec08f72a081c3bcd398",
-    "engine/shell.js": "842c2e26c3917d6ef2507ec68b497b111170e21707ee0f4bd2bdc5a799cb938d",
+    "engine/shell.js": "91756586d5eea345dce8c1374aeec68ac6397f58984fa1d254d79c67adf1f026",
     "engine/three.min.js": "3b3a1c97de3ce65ec5b28c28d9f2805a738e9651622691ba771aa95c79d41d51",
     "zones/mock.js": "8c988170ede333f6a566aab8ddc31c6248dbbaa7da1b51e55721d54517987b98"
   },
-  "url": "http://127.0.0.1:36857/index.html?dev=1",
+  "url": "http://127.0.0.1:37447/index.html?dev=1",
   "results": {
     "boot": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=1 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=1 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -60,7 +60,7 @@
     },
     "LOAD_A": {
       "status": "Loaded mock-a state=active",
-      "diag": "zone=mock-a state=active gen=11 pending=0 paused=false\nfps=60 frameMs=0.2 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
+      "diag": "zone=mock-a state=active gen=11 pending=0 paused=false\nfps=60 frameMs=0.1 drawCalls=1 tris=12 geometries=1 textures=0\nlisteners=1 timers=1 resources=2 inputs=0 lastError=none",
       "three": "object",
       "rev": "158",
       "state": "active",
@@ -123,22 +123,22 @@
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x1f400383800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x131400370e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x1f400383800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x131400370e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x1f400383800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x131400370e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "method": "Log.entryAdded",
       "type": null,
-      "text": "[.WebGL-0x1f400383800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      "text": "[.WebGL-0x131400370e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
     },
     {
       "method": "Log.entryAdded",
