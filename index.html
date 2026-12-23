@@ -36,7 +36,7 @@
   #campaign{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(3,10,5,.55),rgba(3,10,5,.72)),url('menu-bg.jpg') #070d08;background-size:cover,102% auto;background-position:center,72% 10px;background-repeat:no-repeat,no-repeat;padding:16px;box-sizing:border-box}
   @media (orientation:portrait){#campaign{background-size:cover,auto 100%;background-position:center,80% 12px}}
   #campaign.hidden{display:none}
-  .camp-card{max-width:560px;width:100%;text-align:center;background:rgba(8,18,11,.88);border:1px solid #2e7d32;border-radius:18px;padding:28px 22px;box-shadow:0 18px 60px rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+  .camp-card{max-height:100dvh;overflow-y:auto;max-width:560px;width:100%;text-align:center;background:rgba(8,18,11,.88);border:1px solid #2e7d32;border-radius:18px;padding:28px 22px;box-shadow:0 18px 60px rgba(0,0,0,.6);backdrop-filter:blur(3px)}
   .camp-card h1{margin:0 0 6px;font-size:34px;line-height:1.15}.camp-card h1 em{color:#39ff14;font-style:normal}
   .camp-sub{font-size:17px;line-height:1.55;color:#c8e6c9;margin:8px 0 20px}
   .zone-btn{display:block;width:100%;margin:10px 0;padding:18px;font-size:19px;font-weight:800;text-align:left}
@@ -56,7 +56,7 @@
   #camp-menu{text-align:center}
   .camp-ver{margin-top:16px;font-size:15px;color:#81c784}
   #campReset{background:none;border:none;color:#81c784;font-size:14px;text-decoration:underline;padding:8px}
-  @media (orientation:landscape) and (max-height:500px){#campaign{justify-content:flex-start}.camp-card{max-width:470px;padding:18px}.camp-card h1{font-size:28px}}
+  @media (orientation:landscape) and (max-height:500px){#campaign{justify-content:flex-start}.camp-card{max-width:470px;padding:10px 16px}.camp-card h1{font-size:24px;margin:0}.camp-sub{font-size:14px;margin:2px 0 6px}.zone-btn{margin:6px 0;padding:9px 14px;font-size:17px}.zone-btn small{font-size:13px}.camp-ver{margin-top:6px;font-size:13px}}
   body:not(.dev) #hud,body:not(.dev) #controls{display:none}
 </style>
 <script src="engine/three.min.js"
@@ -86,9 +86,9 @@
       <button class="win-btn" id="camp-again" type="button">PLAY AGAIN<small id="camp-again-sub">Replay this zone</small></button>
       <button class="win-btn" id="camp-menu" type="button">BACK TO MENU</button>
     </div>
-    <button class="zone-btn" id="camp-city" data-zone="city" type="button">Zone 1 — City<small id="camp-city-sub">Start the outbreak</small></button>
-    <button class="zone-btn hidden" id="camp-residential" data-zone="residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
-    <button class="zone-btn hidden" id="camp-military" data-zone="military" type="button">Zone 3 — Military Base<small id="camp-military-sub">Locked — complete Zone 2</small></button>
+    <button class="zone-btn" id="camp-city" type="button">Zone 1 — City<small id="camp-city-sub">Start the outbreak</small></button>
+    <button class="zone-btn hidden" id="camp-residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
+    <button class="zone-btn hidden" id="camp-military" type="button">Zone 3 — Military Base<small id="camp-military-sub">Locked — complete Zone 2</small></button>
     <button class="zone-btn hidden" id="camp-biocorp" type="button" disabled>Zone 4 — Bio Corporation<small>Locked — coming soon</small></button>
     <div class="camp-ver" id="camp-status">Campaign v1.8</div>
     <button id="campReset" type="button">Reset campaign progress</button>
@@ -98,6 +98,9 @@
 <canvas id="c"></canvas>
 <script src="engine/core.js?v=20261223i"></script>
 <script src="zones/mock.js?v=20261223i"></script>
+<script src="zones/city.js?v=20261223i"></script>
+<script src="zones/residential.js?v=20261223i"></script>
+<script src="zones/military.js?v=20261223i"></script>
 <script src="engine/shell.js?v=20261223i"></script>
 </body>
 </html>
