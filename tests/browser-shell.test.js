@@ -105,6 +105,11 @@ async function main() {
   // this sandbox is ?dev=1, so dev/test mode shows all. Index defaults
   // hide Zone 2/3/4 buttons before any JS runs.
   const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const mixedSource = fs.readFileSync(path.join(root, 'zones/procedural-zone3-mixed.js'), 'utf8');
+  assert.match(mixedSource, /S\.player\.dead = true; S\.frozen = true/, 'Zone 3 zero health is terminal');
+  assert.match(mixedSource, /p\.hp > 0 && !p\.dead/, 'dead player cannot regenerate health');
+  assert.match(mixedSource, /YOU WERE ELIMINATED/, 'Zone 3 presents a visible elimination state');
+  assert.match(mixedSource, /sergeant: 'visual only, rules undefined, excluded from combat'/, 'sergeant remains noncombat until rules are defined');
   for (const id of ['camp-residential', 'camp-military', 'camp-biocorp'])
     assert.ok(indexHtml.includes('class="zone-btn hidden" id="' + id + '"'), id + ' hidden by default for players');
   assert.ok(!indexHtml.includes('Four zones'), 'menu does not reveal unbuilt zones');
