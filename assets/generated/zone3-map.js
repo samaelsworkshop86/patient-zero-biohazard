@@ -3072,6 +3072,7 @@
       colliders,
       heliRotor,
       beacons,
+      patrolStates,
       updateVehicles,
       setOverviewMode,
       dispose: () => {
