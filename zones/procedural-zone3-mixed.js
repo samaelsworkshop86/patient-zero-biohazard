@@ -1129,18 +1129,18 @@
     return true;
   }
   function stepCombat(dt) {
-    // LOCKED damage values unchanged: MP 3 dmg / 0.50 s; soldier
-    // 5-round burst x 5 dmg; jeep gunner 6 x 6; Severe >=55% halves
-    // intervals; threat 10/20/30/40; heal +2/2 s (in stepWorld).
-    // Sergeant excluded (rules undefined, visual only).
-    // STAGING APPROXIMATION fixing WP36 instant-death/959 shots:
-    // every armed human in 26 m used to hitscan the player at 100%.
-    // Now: range MP 18 m / soldier 22 m / jeep 24 m, distance accuracy,
-    // LOS check, reaction delay on acquire, concurrent-shooter cap
-    // 2+threat (max 6) shared across player+horde targets, horde
-    // sharing (nearest infected in 14 m preferred over player),
-    // soldier burst cooldown 2.4 s. Infected hp 30 staging value.
-    var threat = threatLevel(), severe = severeActive();
+    // LOCKED legacy damage/cadence: MP 3 dmg every 0.50 s; soldier
+    // 5 rounds x 5 dmg (0.095 s burst spacing, 1.35 s next-burst cooldown);
+    // jeep gunner 6 rounds x 6 dmg (0.065 s spacing, 1.35 s cooldown).
+    // Severe is the legacy 55% conversion threshold, NOT a fire-rate buff.
+    // Ranges are legacy units x 0.045 m: MP 8.10 m, soldier 8.775 m,
+    // jeep 10.575 m. Sergeant excluded (rules undefined, visual only).
+    // STAGING safety layer: distance accuracy, sampled collider LOS,
+    // 0.9/1.1 s acquisition delay, max 2+threat concurrent foot shooters
+    // (cap 6), closest target shared between player and infected horde.
+    // These safety layers are approximations; legacy projectiles use
+    // building LOS + spread, and are not hitscan. Infected HP remains staged.
+    var threat = threatLevel();
     if (counts().infected === 0 || S.player.hp <= 0) {
       S.records.forEach(function (r) {
         if (r.state === 'human' && r.poseMode === 'aim')
@@ -1154,16 +1154,15 @@
     S.records.forEach(function (r) {
       if (r.state !== 'human' || (r.role !== 'mp' && r.role !== 'soldier')) return;
       var range = (r.role === 'mp' ? 180 : 195) * LEG.scale; // legacy fireRange police180/mil195u
-      // horde sharing: prefer nearest infected within 14 m
-      var target = null, td = 14;
+      // Legacy target priority: nearest among Patient Zero and the horde.
+      var target = S.player, td = Math.hypot(S.player.x - r.x, S.player.z - r.z);
       S.records.forEach(function (z) {
         if (z.state !== 'infected') return;
         var d = Math.hypot(z.x - r.x, z.z - r.z);
         if (d < td) { td = d; target = z; }
       });
-      var pd = Math.hypot(S.player.x - r.x, S.player.z - r.z);
-      if (!target && pd <= range) { target = S.player; td = pd; }
-      if (!target || td > range) {
+      if (td > range) target = null;
+      if (!target) {
         r.poseMode = r.kind === 'static' ? 'idle' : 'walk'; r.acquireT = 0; return;
       }
       candidates.push({ r: r, target: target, d: td, range: range });
@@ -1201,32 +1200,47 @@
           }
         }
       }
-      if (r.role === 'mp') r.fireT = severe ? 0.25 : 0.5;
+      if (r.role === 'mp') r.fireT = 0.5;
       else {
         if (r.burstLeft <= 0) r.burstLeft = 5;
         r.burstLeft--;
-        r.fireT = r.burstLeft > 0 ? 0.12 : (severe ? 1.2 : 2.4);
+        r.fireT = r.burstLeft > 0 ? 0.095 : 1.35;
       }
     });
     S.vehicles.forEach(function (v) {
       if (v.kind !== 'vehicle' || v.role !== 'jeep') return;
-      var d = Math.hypot(v.x - S.player.x, v.z - S.player.z);
+      // Legacy gunner selects the nearer of Patient Zero and any zombie.
+      var target = S.player, d = Math.hypot(v.x - S.player.x, v.z - S.player.z);
+      S.records.forEach(function (z) {
+        if (z.state !== 'infected') return;
+        var zd = Math.hypot(v.x - z.x, v.z - z.z);
+        if (zd < d) { d = zd; target = z; }
+      });
       if (d <= 235 * LEG.scale && threat >= 2 && S.player.hp > 0) { // legacy jeep range 235u
+        if (v.acquireTarget !== target) { v.acquireTarget = target; v.acquireT = 0; }
         v.acquireT = (v.acquireT || 0) + dt;
         if (v.acquireT < 1.1) return;
         v.fireT = (v.fireT || 0) - dt;
         if (v.fireT <= 0) {
-          if (!losClear(v.x, v.z, S.player.x, S.player.z)) { v.fireT = 0.5; return; }
+          if (!losClear(v.x, v.z, target.x, target.z)) { v.fireT = 0.5; return; }
           if (!v.burstLeft) v.burstLeft = 6;
           S.shotsFired++;
-          if (rng() < 0.55 - 0.3 * (d / (235 * LEG.scale))) {
+          var hitChance = 0.55 - 0.3 * (d / (235 * LEG.scale));
+          if (target !== S.player) hitChance *= 0.8;
+          if (rng() < hitChance) {
             S.shotsHit++;
-            S.player.hp = Math.max(0, S.player.hp - 6);
+            if (target === S.player) S.player.hp = Math.max(0, S.player.hp - 6);
+            else {
+              target.hp -= 6;
+              if (target.hp <= 0 && target.state === 'infected') {
+                target.state = 'dead'; S.zombieDeaths++; S._countsCache = null;
+              }
+            }
           }
           v.burstLeft--;
-          v.fireT = v.burstLeft > 0 ? 0.14 : (severe ? 1.6 : 3.2);
+          v.fireT = v.burstLeft > 0 ? 0.065 : 1.35;
         }
-      } else v.acquireT = 0;
+      } else { v.acquireT = 0; v.acquireTarget = null; }
     });
   }
 
