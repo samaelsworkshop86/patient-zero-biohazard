@@ -367,6 +367,11 @@
         if (!world || !world.root || !world.colliders) throw new Error('Mixed: BuiltWorld incomplete');
         world.routeDebugGroup.visible = false;
         world.colliderDebugGroup.visible = false;
+        // Map builder patrol meshes and CrossUnit patrols shared route starts,
+        // creating duplicate vehicles. Keep the derived, combat-aware patrols.
+        (world.patrolStates || []).forEach(function (p) {
+          if (p.mesh && p.mesh.parent) p.mesh.parent.remove(p.mesh);
+        });
         scene.add(world.root);
         await Y('Optimising map batches…');
         var mapCull = rebatchMap(world, THREE);
