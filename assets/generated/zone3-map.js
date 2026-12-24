@@ -895,8 +895,24 @@
     const matAmber = trackMat(new THREE.MeshStandardMaterial({ color: 16096779, roughness: 0.4, metalness: 0.12, flatShading: true }));
     const matMpSuvDoor = trackMat(new THREE.MeshStandardMaterial({ map: textures.mpSuvDoor, roughness: 0.5, metalness: 0.08, flatShading: true }));
     const matMpSignShared = trackMat(new THREE.MeshStandardMaterial({ map: textures.mpSign, roughness: 0.55, flatShading: true }));
-    const createApprovedJeep = () => buildLightUtilityJeep(matOlive, matOliveDark, matTire, matGlassDark, matWhite, matRed, matSteel, matCamo, matSkin, matFaceBlack, matGunmetal, matAmber, trackGeo);
-    const createApprovedMpSuv = () => buildMpPatrolSuv(matWhite, matSuvBlack, matTire, matSilver, matGlassDark, matRed, matBlue, matAmber, matMpSuvDoor, matMpSignShared, trackGeo);
+    // [ORIN 2026-12-24] Fit exported static vehicles to the same measured
+    // 1.66 W x 1.50 H x 2.96 L metre envelope used by their collision bays.
+    // The Studio export omitted the intended scale on parked/route models.
+    const fitMilitaryVehicle = (vehicle) => {
+      vehicle.scale.set(1, 1, 1);
+      vehicle.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(vehicle);
+      const size = bounds.getSize(new THREE.Vector3());
+      if (!(size.x > 0 && size.y > 0 && size.z > 0)) throw new Error('Zone 3 vehicle has invalid bounds: ' + (vehicle.name || 'unnamed'));
+      vehicle.scale.set(1.66 / size.x, 1.50 / size.y, 2.96 / size.z);
+      vehicle.updateMatrixWorld(true);
+      vehicle.userData = vehicle.userData || {};
+      vehicle.userData.zone3ScaleTargetM = { width: 1.66, height: 1.50, length: 2.96 };
+      return vehicle;
+    };
+    const createApprovedJeep = () => fitMilitaryVehicle(buildLightUtilityJeep(matOlive, matOliveDark, matTire, matGlassDark, matWhite, matRed, matSteel, matCamo, matSkin, matFaceBlack, matGunmetal, matAmber, trackGeo));
+    const createApprovedMpSuv = () => fitMilitaryVehicle(buildMpPatrolSuv(matWhite, matSuvBlack, matTire, matSilver, matGlassDark, matRed, matBlue, matAmber, matMpSuvDoor, matMpSignShared, trackGeo));
+    const createApprovedCargoTruck = (...args) => fitMilitaryVehicle(buildLightCargoTruck(...args));
     const matSand = trackMat(new THREE.MeshStandardMaterial({ map: textures.sand, roughness: 0.95, metalness: 0.02, flatShading: true }));
     const matDirtWorn = trackMat(new THREE.MeshStandardMaterial({ color: 7035460, roughness: 0.96, metalness: 0.02, flatShading: true }));
     const matGravel = trackMat(new THREE.MeshStandardMaterial({ map: textures.gravel, roughness: 0.94, metalness: 0.04, flatShading: true }));
@@ -1914,11 +1930,11 @@
       triageCross.position.set(-1.4, 2.46, 10.6);
       medStruct.add(annexPad, triageBody, triageRoof, triageCross);
       medStruct.add(body, band, roof, sideCross, frontCross, medFascia, canopy, medPostN, medPostS, medDoor, hvac, curbFront);
-      const aidVan = buildLightCargoTruck(matWhite, matWhite, matTire, matGlassDark, trackGeo, matRed, wallSignMat, matWhite);
+      const aidVan = createApprovedCargoTruck(matWhite, matWhite, matTire, matGlassDark, trackGeo, matRed, wallSignMat, matWhite);
       aidVan.position.set(6.75, 0.055, -2.1);
       aidVan.rotation.y = Math.PI;
       med.add(aidVan);
-      const aidVan2 = buildLightCargoTruck(matWhite, matWhite, matTire, matGlassDark, trackGeo, matRed, wallSignMat, matWhite);
+      const aidVan2 = createApprovedCargoTruck(matWhite, matWhite, matTire, matGlassDark, trackGeo, matRed, wallSignMat, matWhite);
       aidVan2.position.set(6.75, 0.055, 2.4);
       aidVan2.rotation.y = Math.PI;
       med.add(aidVan2);
@@ -1955,6 +1971,7 @@
         const cradleR = cradleL.clone();
         cradleR.position.x = tx + 2.7;
         const tank = new THREE.Mesh(tankGeo, matSilver);
+        tank.scale.setScalar(0.75); // [ORIN] reduce the oversized tank shell to match personnel/yard props
         tank.position.set(tx, 2.15, tz);
         tank.castShadow = true;
         tank.receiveShadow = true;
@@ -1968,9 +1985,9 @@
         pipePostR.position.x = tx + 2.4;
         fuel.add(pad, hazTrim, cradleL, cradleR, tank, domeCap, pipe, pipePostL, pipePostR);
         const [wx, wz] = localToWorld(s(-60), s(55), -0.25, tx, tz);
-        addCollider(`fuel-tank-${i}`, wx, wz, 4.6, 2.1, -0.25);
+        addCollider(`fuel-tank-${i}`, wx, wz, 3.15, 1.5, -0.25);
       }
-      const tanker = buildLightCargoTruck(matOlive, matSilver, matTire, matGlassDark, trackGeo, matRed, undefined, matWhite);
+      const tanker = createApprovedCargoTruck(matOlive, matSilver, matTire, matGlassDark, trackGeo, matRed, undefined, matWhite);
       tanker.position.set(s(-11), 0.045, s(7.2));
       tanker.rotation.y = Math.PI / 2;
       fuel.add(tanker);
@@ -2027,42 +2044,42 @@
     {
       const hGroup = new THREE.Group;
       hGroup.position.set(s(62), 0, s(-56));
-      const padBase = makeBox(s(45), 0.12, s(27), matDarkConcrete, false, true);
+      const padBase = makeBox(s(30), 0.12, s(22), matDarkConcrete, false, true);
       padBase.position.y = 0.06;
       const padTopMat = trackMat(new THREE.MeshStandardMaterial({ map: textures.helipad, roughness: 0.86, metalness: 0.04, flatShading: true }));
-      const padTop = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(s(42.5), s(24.5))), padTopMat);
+      const padTop = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(s(28), s(20))), padTopMat);
       padTop.rotation.x = -Math.PI / 2;
       padTop.position.y = 0.125;
       padTop.receiveShadow = true;
       const rampN = makeBox(s(9), 0.1, 2.4, matConcrete, false, true);
-      rampN.position.set(0, 0.05, -s(13.5) - 1.1);
+      rampN.position.set(0, 0.05, -s(10.5) - 0.9);
       rampN.rotation.x = 0.04;
       const rampS = makeBox(s(10), 0.1, 2.4, matConcrete, false, true);
-      rampS.position.set(0, 0.05, s(13.5) + 1.1);
+      rampS.position.set(0, 0.05, s(10.5) + 0.9);
       rampS.rotation.x = -0.04;
       hGroup.add(padBase, padTop, rampN, rampS);
       for (const [lx, lz] of [
-        [s(-20.5), s(-11.5)],
-        [s(20.5), s(-11.5)],
-        [s(-20.5), s(11.5)],
-        [s(20.5), s(11.5)]
+        [s(-14), s(-10.5)],
+        [s(14), s(-10.5)],
+        [s(-14), s(10.5)],
+        [s(14), s(10.5)]
       ]) {
         const pod = makeBox(0.75, 0.36, 0.75, matYellow, false, true);
         pod.position.set(lx, 0.3, lz);
         hGroup.add(pod);
       }
       for (const [sx, sz, sw, sd, sid] of [
-        [-s(11.75), s(-13), s(14.5), 1, "helipad-sandbag-NW"],
-        [s(11.75), s(-13), s(14.5), 1, "helipad-sandbag-NE"],
-        [s(-21.8), 0, 1, s(21), "helipad-sandbag-W"],
-        [s(21.8), 0, 1, s(21), "helipad-sandbag-E"]
+        [-s(9), s(-10.5), s(11.5), 1, "helipad-sandbag-NW"],
+        [s(9), s(-10.5), s(11.5), 1, "helipad-sandbag-NE"],
+        [s(-14.8), 0, 1, s(18), "helipad-sandbag-W"],
+        [s(14.8), 0, 1, s(18), "helipad-sandbag-E"]
       ]) {
         const sb = makeBox(sw, 0.85, sd, matSandbag, true, true);
         sb.position.set(sx, 0.425, sz);
         hGroup.add(sb);
         addCollider(sid, s(62) + sx, s(-56) + sz, sw * 0.5, sd * 0.5, 0);
       }
-      const H = 0.44;
+      const H = 0.35; // [ORIN] right-size rotorcraft against 1.7 m personnel and Zone 1/2 vehicle envelope
       const heli = new THREE.Group;
       heli.position.set(2.5, 0.13, 0);
       heli.rotation.y = -0.35;
@@ -2249,7 +2266,7 @@
           addCollider(`mp-post-${i}-${pTag}`, s(63) + ex + pxOff, s(16) + ez + pzOff, 0.09, 0.09, 0);
         }
         if (i % 2 === 0) {
-          const truck = buildLightCargoTruck(matOlive, matOliveDark, matTire, matGlassDark, trackGeo, undefined, undefined, matWhite);
+          const truck = createApprovedCargoTruck(matOlive, matOliveDark, matTire, matGlassDark, trackGeo, undefined, undefined, matWhite);
           truck.position.set(ex, 0.045, ez);
           truck.rotation.y = -Math.PI / 2;
           mpGroup.add(truck);
@@ -2269,7 +2286,7 @@
         [s(7.2), s(2.8), -Math.PI / 2, "mp-truck-east-1", true]
       ];
       for (const [tx, tz, rot, id, isUtilityWhite] of centerTrucks) {
-        const tr = buildLightCargoTruck(isUtilityWhite ? matWhite : matOlive, isUtilityWhite ? matSilver : matOliveDark, matTire, matGlassDark, trackGeo, isUtilityWhite ? matYellow : undefined, undefined, matWhite);
+        const tr = createApprovedCargoTruck(isUtilityWhite ? matWhite : matOlive, isUtilityWhite ? matSilver : matOliveDark, matTire, matGlassDark, trackGeo, isUtilityWhite ? matYellow : undefined, undefined, matWhite);
         tr.position.set(tx, 0.045, tz);
         tr.rotation.y = rot;
         mpGroup.add(tr);
