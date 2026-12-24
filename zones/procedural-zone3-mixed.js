@@ -290,7 +290,7 @@
       '<span style="white-space:nowrap">HORDE <b id="mx-horde">0</b></span>' +
       '<span style="white-space:nowrap">HUM <b id="mx-hum">150</b></span>' +
       '<span style="white-space:nowrap">THREAT <b id="mx-threat">0</b></span></div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:2px"><span id="mx-zone">South Gate</span><span id="mx-fps">-- FPS</span><span id="mx-tier"></span></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:2px"><span id="mx-zone">South Gate</span><span id="mx-fps">-- FPS</span><span id="mx-draws">DC --</span><span id="mx-tier"></span></div>' +
       (portrait ? '' : '<br><span style="color:#ffd27c;font-size:13px">Sergeant visual only. Vehicles Zones 1/2 scale ~2.3-2.4m.</span><br>') +
       '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">' +
       '<button id="mx-menu" style="' + btn + '">Menu</button>' +
@@ -436,7 +436,7 @@
         scene.add(playerHandle.root);
         var veins = null;
         // Visual-only marker; infection range remains unchanged.
-        var ringGeo = new THREE.RingGeometry(1.82, 2.10, 40);
+        var ringGeo = new THREE.RingGeometry(LEG.infectRange * 0.92, LEG.infectRange, 40); // exact Zone 1/2 72-unit visual radius
         var playerRing = new THREE.Mesh(ringGeo,
           new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: 0.55,
             side: THREE.DoubleSide, depthWrite: false }));
@@ -1414,7 +1414,9 @@
     set('#mx-fps', S.fps + ' FPS');
     var zone = S.map.detectZoneAt(S.player.x, S.player.z);
     set('#mx-zone', zone ? (zone.shortLabel || zone.label || zone.id) : '');
-    if (S.cu.stats) set('#mx-tier', 'near ' + S.cu.stats.near + ' / distant ' + S.cu.stats.distant + ' / culled ' + S.cu.stats.culled);
+    var renderInfo = S.ctx.renderer && S.ctx.renderer.info && S.ctx.renderer.info.render;
+    if (renderInfo) set('#mx-draws', 'DC ' + renderInfo.calls + ' · ' + Math.round(renderInfo.triangles / 1000) + 'k tris');
+    if (S.cu.stats) set('#mx-tier', 'N' + S.cu.stats.near + ' D' + S.cu.stats.distant + ' C' + S.cu.stats.culled);
     [['infector', 20], ['runner', 40], ['mutator', 50], ['brute', 60], ['grenade', 5]].forEach(function (pair) {
       var e = h.querySelector('#mx-' + pair[0]);
       if (e) e.style.opacity = S.player.biomass >= pair[1] ? '1' : '0.45';
