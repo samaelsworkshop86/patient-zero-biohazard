@@ -109,6 +109,10 @@ await evalJs(`${hooks}.teleportPlayer(window.PZZone3Map.s(-60), window.PZZone3Ma
 await capture('06-fuel-depot');
 await evalJs(`${hooks}.teleportPlayer(window.PZZone3Map.s(62), window.PZZone3Map.s(-56))`);
 await capture('07-helipad');
+await evalJs(`${hooks}.teleportPlayer(window.PZZone3Map.s(-87), window.PZZone3Map.s(-2.5))`);
+await capture('08-barracks-05');
+await evalJs(`${hooks}.teleportPlayer(window.PZZone3Map.s(-75), window.PZZone3Map.s(20))`);
+await capture('09-field-tents');
 const beforeDeath = await evalJs(`${hooks}.state()`);
 const lethal = await evalJs(`${hooks}.damagePlayer(100)`);
 await sleep(200);
@@ -125,7 +129,7 @@ console.log(JSON.stringify({ viewport: output.viewport,
   final: { hp: afterDeath?.player?.hp, dead: afterDeath?.player?.dead,
     deathOverlay: death?.overlay, render: screenshots[0]?.result?.render },
   pageErrors }, null, 2));
-const ok = screenshots.length === 7 && pageErrors.length === 0 &&
+const ok = screenshots.length === 9 && pageErrors.length === 0 &&
   lethal?.hp === 0 && lethal?.dead === true && lethal?.frozen === true &&
   death?.state?.player?.dead === true && death?.overlay === 'flex' &&
   afterDeath?.player?.hp === 0 && afterDeath?.player?.dead === true &&
