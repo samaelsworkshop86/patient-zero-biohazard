@@ -279,12 +279,13 @@ var CrossUnit=(function(){
       else unit.tier='culled';});
     this.units.forEach(function(unit){
       if(unit._cand==='culled')unit.tier='culled';
-      counts[unit.tier]++;
       /* simulation record always advances; rig animation throttled by tier */
       if(unit.record.vx||unit.record.vz){
         unit.wrapper.position.x+=(unit.record.vx||0)*dt;
         unit.wrapper.position.z+=(unit.record.vz||0)*dt;}
       if(unit.tier!=='culled'&&!self.ensureRig(unit))unit.tier='culled';
+      // Count the final tier after lazy-rig budget fallback, not the candidate tier.
+      counts[unit.tier]++;
       if(unit.tier==='near'){unit.handle.update(dt+unit.accum);unit.accum=0;}
       else if(unit.tier==='distant'){
         unit.accum+=dt;
