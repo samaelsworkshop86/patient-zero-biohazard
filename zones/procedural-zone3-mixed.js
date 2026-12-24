@@ -275,14 +275,14 @@
     host.id = 'mixed-host';
     host.style.cssText = 'position:fixed;inset:0;z-index:40;pointer-events:none;font-family:system-ui,sans-serif;color:#eaf6ff';
     var portrait = window.innerHeight > window.innerWidth;
-    var btn = 'pointer-events:auto;padding:' + (portrait ? '5px 8px' : '8px 11px') +
-      ';font-size:' + (portrait ? '13px' : '14px') +
+    var btn = 'pointer-events:auto;padding:' + (portrait ? '4px 7px' : '8px 11px') +
+      ';font-size:' + (portrait ? '12px' : '14px') +
       ';border-radius:9px;border:2px solid #7cc4ff;background:#173a5e;color:#eaf6ff;font-weight:700';
     host.innerHTML =
-      '<div id="mixed-hud" style="position:absolute;top:' + (portrait ? 'calc(env(safe-area-inset-top, 0px) + 68px)' : '6px') + ';left:6px;right:' + (portrait ? '6px' : 'auto') + ';background:rgba(8,20,32,.90);border:2px solid #7cc4ff;border-radius:10px;padding:' +
-        (portrait ? '5px 7px' : '9px 12px') + ';font-size:' + (portrait ? '11px' : '15px') +
-        ';line-height:' + (portrait ? '1.18' : '1.5') + ';pointer-events:auto;width:' + (portrait ? 'auto' : 'min(94vw,440px)') + ';max-height:' + (portrait ? '22vh' : 'none') + ';overflow:auto;box-sizing:border-box;z-index:41">' +
-      '<div style="font-weight:800;letter-spacing:.03em;margin-bottom:3px">ZONE 3 MILITARY (STAGING)</div>' +
+      '<div id="mixed-hud" style="position:absolute;top:' + (portrait ? 'calc(env(safe-area-inset-top, 0px) + 6px)' : '6px') + ';left:6px;right:' + (portrait ? '6px' : 'auto') + ';background:rgba(8,20,32,.88);border:1px solid #7cc4ff;border-radius:9px;padding:' +
+        (portrait ? '4px 6px' : '9px 12px') + ';font-size:' + (portrait ? '10px' : '15px') +
+        ';line-height:' + (portrait ? '1.12' : '1.5') + ';pointer-events:auto;width:' + (portrait ? 'auto' : 'min(94vw,440px)') + ';max-height:' + (portrait ? '16vh' : 'none') + ';overflow:hidden;box-sizing:border-box;z-index:41">' +
+      '<div style="font-weight:800;letter-spacing:.03em;margin-bottom:2px">ZONE 3 · MILITARY</div>' +
       '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px">' +
       '<span style="white-space:nowrap">LIFE <b id="mx-life">100</b>%</span>' +
       '<span style="white-space:nowrap">BIOMASS <b id="mx-bio">0</b>/100</span>' +
@@ -291,25 +291,30 @@
       '<span style="white-space:nowrap">HUM <b id="mx-hum">150</b></span>' +
       '<span style="white-space:nowrap">THREAT <b id="mx-threat">0</b></span></div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:2px"><span id="mx-zone">South Gate</span><span id="mx-fps">-- FPS</span><span id="mx-tier"></span></div>' +
-      (portrait ? '<br>' : '<br><span style="color:#ffd27c;font-size:13px">Sergeant visual only. Vehicles Zones 1/2 scale ~2.3-2.4m.</span><br>') +
+      (portrait ? '' : '<br><span style="color:#ffd27c;font-size:13px">Sergeant visual only. Vehicles Zones 1/2 scale ~2.3-2.4m.</span><br>') +
       '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">' +
       '<button id="mx-menu" style="' + btn + '">Menu</button>' +
       '<button id="mx-view" style="' + btn + '">View: spawn</button>' +
       '<button id="mx-shadow" style="' + btn + '">Shadows ' + (window.__PZ_SAFE ? 'blob' : '512') + '</button>' +
       '<button id="mx-hide" style="' + btn + '">Hide</button></div></div>' +
       '<button id="mx-show" style="display:none;position:absolute;top:' + (portrait ? 'calc(env(safe-area-inset-top, 0px) + 68px)' : '8px') + ';right:8px;' + btn + '">Controls</button>' +
-      '<div id="mx-stick" style="position:absolute;left:14px;bottom:18px;width:' + (portrait ? '96px' : '118px') + ';height:' + (portrait ? '96px' : '118px') + ';border-radius:50%;background:rgba(10,24,40,.45);border:2px solid rgba(124,196,255,.8);pointer-events:auto;touch-action:none">' +
-      '<div id="mx-knob" style="position:absolute;left:' + (portrait ? '28px' : '37px') + ';top:' + (portrait ? '28px' : '37px') + ';width:' + (portrait ? '40px' : '44px') + ';height:' + (portrait ? '40px' : '44px') + ';border-radius:50%;background:rgba(124,196,255,.85)"></div></div>' +
-      '<div id="mx-actions" style="position:absolute;right:10px;bottom:14px;width:' + (portrait ? '156px' : '190px') + ';height:' + (portrait ? '156px' : '190px') + ';pointer-events:none">' +
-      '<button id="mx-attack" style="position:absolute;right:0;bottom:0;width:' + (portrait ? '86px' : '104px') + ';height:' + (portrait ? '86px' : '104px') + ';border-radius:50%;' + btn + ';font-size:15px">ATTACK / INFECT</button>' +
-      mutationBtn('infector', 'INFECTOR 20', portrait ? 'right:94px;bottom:2px' : 'right:118px;bottom:6px') +
-      mutationBtn('runner', 'RUNNER 40', portrait ? 'right:84px;bottom:50px' : 'right:104px;bottom:64px') +
-      mutationBtn('mutator', 'MUTATOR 50', portrait ? 'right:50px;bottom:88px' : 'right:64px;bottom:110px') +
-      mutationBtn('brute', 'BRUTE 60', portrait ? 'right:2px;bottom:98px' : 'right:6px;bottom:122px') +
-      mutationBtn('grenade', 'GRENADE 5', portrait ? 'right:116px;bottom:92px' : 'right:150px;bottom:118px') +
-      '</div>';
+      '<div id="mx-stick" style="position:absolute;left:12px;bottom:12px;width:' + (portrait ? '76px' : '118px') + ';height:' + (portrait ? '76px' : '118px') + ';border-radius:50%;background:rgba(10,24,40,.45);border:2px solid rgba(124,196,255,.8);pointer-events:auto;touch-action:none">' +
+      '<div id="mx-knob" style="position:absolute;left:' + (portrait ? '22px' : '37px') + ';top:' + (portrait ? '22px' : '37px') + ';width:' + (portrait ? '32px' : '44px') + ';height:' + (portrait ? '32px' : '44px') + ';border-radius:50%;background:rgba(124,196,255,.85)"></div></div>' +
+      '<div id="mx-actions" style="position:absolute;right:8px;bottom:8px;width:' + (portrait ? '128px' : '190px') + ';height:' + (portrait ? '128px' : '190px') + ';pointer-events:none">' +
+      '<button id="mx-attack" style="position:absolute;right:0;bottom:0;width:' + (portrait ? '68px' : '104px') + ';height:' + (portrait ? '68px' : '104px') + ';border-radius:50%;' + btn + ';font-size:15px">ATTACK / INFECT</button>' +
+      mutationBtn('infector', 'INFECTOR 20', portrait ? 'right:74px;bottom:0' : 'right:118px;bottom:6px') +
+      mutationBtn('runner', 'RUNNER 40', portrait ? 'right:66px;bottom:38px' : 'right:104px;bottom:64px') +
+      mutationBtn('mutator', 'MUTATOR 50', portrait ? 'right:38px;bottom:72px' : 'right:64px;bottom:110px') +
+      mutationBtn('brute', 'BRUTE 60', portrait ? 'right:0;bottom:78px' : 'right:6px;bottom:122px') +
+      mutationBtn('grenade', 'GRENADE 5', portrait ? 'right:94px;bottom:72px' : 'right:150px;bottom:118px') +
+      '</div>' +
+      '<div id="mx-death" style="display:none;position:absolute;inset:0;z-index:70;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
+      '<div style="max-width:300px;background:rgba(12,18,16,.98);border:1px solid #ff5a4e;border-radius:12px;padding:18px;color:#fff">' +
+      '<div style="font-size:25px;font-weight:900;color:#ff6b61">YOU WERE ELIMINATED</div>' +
+      '<div style="font-size:13px;margin:8px 0 14px">The military neutralized Patient Zero.</div>' +
+      '<button id="mx-death-menu" style="' + btn + '">RETURN TO MENU</button></div></div>';
     function mutationBtn(id, label, pos) {
-      var sz = portrait ? '50px' : '62px';
+      var sz = portrait ? '42px' : '62px';
       return '<button id="mx-' + id + '" style="position:absolute;' + pos + ';width:' + sz + ';height:' + sz + ';border-radius:50%;' +
         btn + ';font-size:10.5px;padding:2px">' + label + '</button>';
     }
@@ -525,7 +530,11 @@
           stick.style.display = 'block';
           hud.querySelector('#mx-show').style.display = 'none';
         });
-        listen(hud.querySelector('#mx-attack'), 'click', function () { attack(); });
+        listen(hud.querySelector('#mx-attack'), 'click', function () { if (!S.player.dead) attack(); });
+        listen(hud.querySelector('#mx-death-menu'), 'click', function () {
+          if (window.PatientZeroCampaign) window.PatientZeroCampaign.show();
+          else if (window.__PZ_MIXED_MENU) window.__PZ_MIXED_MENU();
+        });
         [['infector', 20], ['runner', 40], ['mutator', 50], ['brute', 60], ['grenade', 5]].forEach(function (pair) {
           listen(hud.querySelector('#mx-' + pair[0]), 'click', function () { mutate(pair[0], pair[1]); });
         });
@@ -551,7 +560,7 @@
     diagnostics: function () {
       if (!S) return { zone: 'procedural-zone3-mixed', demo: true, over: false, totalHumans: 150, manifest: MANIFEST, active: false };
       var c = counts();
-      return { zone: 'procedural-zone3-mixed', demo: true, over: c.humans <= 0,
+      return { zone: 'procedural-zone3-mixed', demo: true, over: S.player.dead || c.humans <= 0, dead: !!S.player.dead,
         totalHumans: c.humans, manifest: MANIFEST, active: true,
         infected: c.infected, threat: threatLevel(), playerHp: S.player.hp,
         biomass: S.player.biomass, tier: S.cu.stats, fps: S.fps };
@@ -566,7 +575,7 @@
           return { counts: c, threat: threatLevel(), severe: severeActive(),
             colliders: S.world.colliders.length, mapNodes: mapNodes, mapMeshes: mapMeshes,
             mapRootChildren: S.world.root.children.length,
-            player: { x: +S.player.x.toFixed(2), z: +S.player.z.toFixed(2), hp: S.player.hp, biomass: S.player.biomass },
+            player: { x: +S.player.x.toFixed(2), z: +S.player.z.toFixed(2), hp: S.player.hp, dead: !!S.player.dead, biomass: S.player.biomass },
             spawn: S.map.PLAYER_SPAWN, tier: S.cu.stats, shadowMode: S.shadowMode,
             vehicles: S.vehicles.map(function (v) { return { role: v.role, kind: v.kind, scale: v.scale, x: +v.x.toFixed(1), z: +v.z.toFixed(1) }; }),
             shotsFired: S.shotsFired, shotsHit: S.shotsHit, zombieDeaths: S.zombieDeaths,
@@ -591,6 +600,7 @@
         },
         setView: function (v) { setView(v); if (S) { stepWorld(0.016, true); updateCamera(S.ctx); } return v; },
         freeze: function (on) { if (S) S.frozen = on !== false; return S ? S.frozen : null; },
+        damagePlayer: function (amount) { if (!S) return null; S.player.hp = Math.max(0, S.player.hp - Math.max(0, Number(amount) || 0)); if (S.player.hp <= 0) endPlayerRun(); return { hp: S.player.hp, dead: !!S.player.dead, frozen: S.frozen }; },
         renderInfo: function () {
           if (!S) return null;
           var r = S.ctx.renderer;
@@ -1133,6 +1143,15 @@
     }
     return true;
   }
+  function endPlayerRun() {
+    if (!S || S.player.dead) return;
+    S.player.hp = 0; S.player.dead = true; S.frozen = true;
+    S.player.moving = false; S.joy.active = false; S.joy.x = 0; S.joy.y = 0;
+    S.keys = {};
+    if (S.hud) { var overlay = S.hud.querySelector('#mx-death'); if (overlay) overlay.style.display = 'flex'; }
+    refreshHud();
+  }
+
   function stepCombat(dt) {
     // LOCKED legacy damage/cadence: MP 3 dmg every 0.50 s; soldier
     // 5 rounds x 5 dmg (0.095 s burst spacing, 1.35 s next-burst cooldown);
@@ -1146,7 +1165,8 @@
     // These safety layers are approximations; legacy projectiles use
     // building LOS + spread, and are not hitscan. Infected HP remains staged.
     var threat = threatLevel();
-    if (counts().infected === 0 || S.player.hp <= 0) {
+    if (counts().infected === 0 || S.player.hp <= 0 || S.player.dead) {
+      if (S.player.hp <= 0) endPlayerRun();
       S.records.forEach(function (r) {
         if (r.state === 'human' && r.poseMode === 'aim')
           r.poseMode = r.kind === 'static' ? 'idle' : 'walk';
@@ -1197,7 +1217,7 @@
       S.shotsFired++;
       if (rng() < hitChance) {
         S.shotsHit++;
-        if (target === S.player) S.player.hp = Math.max(0, S.player.hp - dmg);
+        if (target === S.player) { S.player.hp = Math.max(0, S.player.hp - dmg); if (S.player.hp <= 0) endPlayerRun(); }
         else {
           target.hp -= dmg;
           if (target.hp <= 0 && target.state === 'infected') {
@@ -1234,7 +1254,7 @@
           if (target !== S.player) hitChance *= 0.8;
           if (rng() < hitChance) {
             S.shotsHit++;
-            if (target === S.player) S.player.hp = Math.max(0, S.player.hp - 6);
+            if (target === S.player) { S.player.hp = Math.max(0, S.player.hp - 6); if (S.player.hp <= 0) endPlayerRun(); }
             else {
               target.hp -= 6;
               if (target.hp <= 0 && target.state === 'infected') {
@@ -1283,7 +1303,7 @@
       }
     }
     p.healT += dt;
-    if (p.healT >= 2) { p.healT = 0; p.hp = Math.min(100, p.hp + 2); }
+    if (p.hp > 0 && !p.dead && p.healT >= 2) { p.healT = 0; p.hp = Math.min(100, p.hp + 2); }
     S.records.forEach(function (r) { stepRecord(r, dt); });
     stepCombat(dt);
     S.vehicles.forEach(function (v) {
