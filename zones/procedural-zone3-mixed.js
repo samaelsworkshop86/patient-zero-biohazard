@@ -107,7 +107,7 @@
           arcDist: baseDist, lateral: lateral, back: back,
           x: p.x, z: p.z, yaw: p.yaw, speed: role === 'unarmed' ? 1.25 : 1.45,
           state: 'human', hp: role === 'unarmed' ? 20 : role === 'mp' ? 45 : 85, // legacy civ/police/mil
-          poseMode: 'walk', fireT: Math.random() * 0.5, burstLeft: 0, phase: (id % 13) * 0.37 });
+          poseMode: 'walk', fireT: rng() * 0.5, burstLeft: 0, phase: (id % 13) * 0.37 });
       });
     });
     map.buildStaticPosts().forEach(function (p) {
@@ -132,7 +132,7 @@
         x: px, z: pz, yaw: p.yaw, speed: 0, state: 'human', postMoved: moved,
         postOriginal: moved ? { x: p.x, z: p.z } : null,
         hp: p.role === 'unarmed' ? 20 : p.role === 'mp' ? 45 : 85,
-        poseMode: 'idle', fireT: Math.random() * 0.5, burstLeft: 0, phase: (id % 13) * 0.37 });
+        poseMode: 'idle', fireT: rng() * 0.5, burstLeft: 0, phase: (id % 13) * 0.37 });
     });
     var counts = { unarmed: 0, mp: 0, soldier: 0, sergeant: 0 };
     records.forEach(function (r) { counts[r.role]++; });
@@ -279,9 +279,9 @@
       ';font-size:' + (portrait ? '13px' : '14px') +
       ';border-radius:9px;border:2px solid #7cc4ff;background:#173a5e;color:#eaf6ff;font-weight:700';
     host.innerHTML =
-      '<div id="mixed-hud" style="position:absolute;top:6px;left:6px;background:rgba(8,20,32,.88);border:2px solid #7cc4ff;border-radius:12px;padding:' +
-        (portrait ? '6px 9px' : '9px 12px') + ';font-size:' + (portrait ? '13.5px' : '15px') +
-        ';line-height:' + (portrait ? '1.35' : '1.5') + ';pointer-events:auto;max-width:min(94vw,440px)">' +
+      '<div id="mixed-hud" style="position:absolute;top:' + (portrait ? '58px' : '6px') + ';left:6px;right:' + (portrait ? '6px' : 'auto') + ';background:rgba(8,20,32,.88);border:2px solid #7cc4ff;border-radius:12px;padding:' +
+        (portrait ? '5px 7px' : '9px 12px') + ';font-size:' + (portrait ? '11.5px' : '15px') +
+        ';line-height:' + (portrait ? '1.22' : '1.5') + ';pointer-events:auto;width:' + (portrait ? 'auto' : 'min(94vw,440px)') + ';max-height:' + (portrait ? '22vh' : 'none') + ';overflow:auto;box-sizing:border-box;z-index:41">' +
       '<b>ZONE 3 MILITARY (STAGING)</b><br>' +
       'LIFE <span id="mx-life">100</span>% · BIOMASS <span id="mx-bio">0</span>/100 · INF <span id="mx-inf">0</span> · HORDE <span id="mx-horde">0</span> · HUM <span id="mx-hum">150</span> · THREAT <span id="mx-threat">0</span><br>' +
       '<span id="mx-zone">South Gate</span> · <span id="mx-fps">-- FPS</span> · <span id="mx-tier"></span>' +
@@ -418,7 +418,8 @@
         playerHandle.root.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
         scene.add(playerHandle.root);
         var veins = null;
-        var ringGeo = new THREE.RingGeometry(3.24 * 0.92, 3.24, 40);
+        // Visual-only marker; infection range remains unchanged.
+        var ringGeo = new THREE.RingGeometry(1.82, 2.10, 40);
         var playerRing = new THREE.Mesh(ringGeo,
           new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: 0.55,
             side: THREE.DoubleSide, depthWrite: false }));
@@ -438,6 +439,10 @@
           map: map, world: world, textures: textures, templates: templates, cu: cu,
           records: records, units: units, vehicles: vehicles,
           playerHandle: playerHandle, playerRing: playerRing, infRing: infRing,
+          // Reused scratch objects avoid per-infected, per-frame allocations.
+          ringMatrix: new THREE.Matrix4(),
+          ringQuaternion: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)),
+          ringPosition: new THREE.Vector3(), ringScale: new THREE.Vector3(1, 1, 1),
           lights: [hemi, sun, amb], sun: sun, hud: hud, ctx: ctx, listeners: [], mapCull: mapCull, veins: veins, gasClouds: [], legacyZombies: 0,
           shadowMode: shadowMode, frame: 0, frozen: false, disposed: false,
           player: { x: map.PLAYER_SPAWN[0], z: map.PLAYER_SPAWN[2], yaw: Math.PI,
@@ -1284,11 +1289,12 @@
     if (pud.veinMat) pud.veinMat.emissiveIntensity = 1.6 + Math.sin(S.simT * 3.2) * 0.7;
     syncLegacyZombies(dt);
     S.playerRing.position.set(p.x, 0.06, p.z);
-    var m4 = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+    var m4 = S.ringMatrix, q = S.ringQuaternion, pos = S.ringPosition, scale = S.ringScale;
     var n = 0;
     S.records.forEach(function (r) {
       if (r.state !== 'infected') return;
-      m4.compose(new THREE.Vector3(r.x, 0.05, r.z), q, new THREE.Vector3(1, 1, 1));
+      pos.set(r.x, 0.05, r.z);
+      m4.compose(pos, q, scale);
       S.infRing.setMatrixAt(n++, m4);
     });
     S.infRing.count = n; S.infRing.instanceMatrix.needsUpdate = true;
