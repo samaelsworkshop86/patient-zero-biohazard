@@ -90,18 +90,27 @@
     <button class="zone-btn hidden" id="camp-residential" data-zone="residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
     <button class="zone-btn hidden" id="camp-military" data-zone="military" type="button">Zone 3 — Military Base<small id="camp-military-sub">Locked — complete Zone 2</small></button>
     <button class="zone-btn hidden" id="camp-biocorp" type="button" disabled>Zone 4 — Bio Corporation<small>Locked — coming soon</small></button>
+    <button class="zone-btn hidden" id="camp-zone3c" data-zone="procedural-zone3-c" type="button">DEV — Zone 3 C Candidate (staging)<small>Canonical map + 25 MP Variant C only — not full 150</small></button>
     <div class="camp-ver" id="camp-status">Campaign v1.8</div>
     <button id="campReset" type="button">Reset campaign progress</button>
   </div>
 </div>
 <div id="zoneMount"></div>
 <canvas id="c"></canvas>
-<script src="engine/core.js?v=20261223q"></script>
-<script src="zones/mock.js?v=20261223q"></script>
-<script src="zones/city.js?v=20261223q"></script>
-<script src="zones/residential.js?v=20261223q"></script>
-<script src="zones/military.js?v=20261223q"></script>
-<script src="engine/shell.js?v=20261223q"></script>
+<script src="engine/core.js?v=20261223p"></script>
+<script src="zones/mock.js?v=20261223p"></script>
+<script src="zones/city.js?v=20261223p"></script>
+<script src="zones/residential.js?v=20261223p"></script>
+<script src="zones/military.js?v=20261223p"></script>
+<script src="engine/asset-registry.js?v=proofb"></script>
+<script src="engine/asset-loader.js?v=proofb"></script>
+<script src="engine/entity-factory.js?v=proofb"></script>
+<script src="zones/procedural-test.js?v=proofa"></script>
+<script src="zones/procedural-mp-test.js?v=proofb"></script>
+<script src="engine/mp-variant-c.js?v=zone3c"></script>
+<script src="zones/procedural-zone3-c.js?v=zone3c"></script>
+<script src="zones/procedural-zone3-mixed.js?v=mixed1"></script>
+<script src="engine/shell.js?v=proofa"></script>
 <script>
 // Visible boot failure: if shell.js (or a script it needs) failed, the
 // player still sees why instead of a dead menu. #status is dev-only.
