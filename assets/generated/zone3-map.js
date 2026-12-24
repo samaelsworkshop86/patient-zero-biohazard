@@ -2,7 +2,7 @@
 // sha256 266615c7f68da658a4a9f52f54b7e4be12cd4f1ec785b89d686c2152ab13d450
 // (layoutData/routesData/worldBuilders/textures/types only;
 // npcRig skeleton + population skins excluded, crew/scale-ref stubbed empty).
-// BASE_SCALE 0.92, footprint 216.66x154.56m. Vehicle-scale fix in GitHub (Aaron Dec24, Studio quota): jeep V0.69 SUV V0.66 truck scaled, colliders/bays enlarged. Do not hand-edit; rebuild.
+// BASE_SCALE 0.92, footprint 216.66x154.56m. [ORIN 2026-12-24] Export-side deterministic scale fit now normalizes parked/route jeep, SUV, and cargo-truck meshes to the existing 1.66x1.50x2.96m collision envelope; fuel tank, rotorcraft, and helipad corrections are also applied here. Mirror these scale/layout corrections into the Studio source before the next export so they are not lost.
 (() => {
   var __create = Object.create;
   var __getProtoOf = Object.getPrototypeOf;
