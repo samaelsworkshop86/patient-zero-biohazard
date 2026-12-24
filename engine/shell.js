@@ -498,7 +498,7 @@
     })();
     return shutdownPromise;
   }
-  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential,military:camp.military};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.8', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode)v.push('military');if(devMode)v.push('procedural-zone3-c');if(devMode)v.push('procedural-zone3-mixed');if(devMode)v.push('biocorp');return v;} }; // Zone3C staging: Zone 3 dev only
+  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential,military:camp.military};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.8', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode)v.push('military');if(devMode)v.push('biocorp');return v;} }; // staging candidates load only by explicit direct zone route; never appear in campaign progression
   window.PatientZeroShell = { engine: engine, queue: queue, load: load, loadZoneById: loadZoneById, scene: scene,
     renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },
