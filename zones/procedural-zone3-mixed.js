@@ -279,18 +279,25 @@
       ';font-size:' + (portrait ? '13px' : '14px') +
       ';border-radius:9px;border:2px solid #7cc4ff;background:#173a5e;color:#eaf6ff;font-weight:700';
     host.innerHTML =
-      '<div id="mixed-hud" style="position:absolute;top:' + (portrait ? '58px' : '6px') + ';left:6px;right:' + (portrait ? '6px' : 'auto') + ';background:rgba(8,20,32,.88);border:2px solid #7cc4ff;border-radius:12px;padding:' +
-        (portrait ? '5px 7px' : '9px 12px') + ';font-size:' + (portrait ? '11.5px' : '15px') +
-        ';line-height:' + (portrait ? '1.22' : '1.5') + ';pointer-events:auto;width:' + (portrait ? 'auto' : 'min(94vw,440px)') + ';max-height:' + (portrait ? '22vh' : 'none') + ';overflow:auto;box-sizing:border-box;z-index:41">' +
-      '<b>ZONE 3 MILITARY (STAGING)</b><br>' +
-      'LIFE <span id="mx-life">100</span>% · BIOMASS <span id="mx-bio">0</span>/100 · INF <span id="mx-inf">0</span> · HORDE <span id="mx-horde">0</span> · HUM <span id="mx-hum">150</span> · THREAT <span id="mx-threat">0</span><br>' +
-      '<span id="mx-zone">South Gate</span> · <span id="mx-fps">-- FPS</span> · <span id="mx-tier"></span>' +
+      '<div id="mixed-hud" style="position:absolute;top:' + (portrait ? 'calc(env(safe-area-inset-top, 0px) + 68px)' : '6px') + ';left:6px;right:' + (portrait ? '6px' : 'auto') + ';background:rgba(8,20,32,.90);border:2px solid #7cc4ff;border-radius:10px;padding:' +
+        (portrait ? '5px 7px' : '9px 12px') + ';font-size:' + (portrait ? '11px' : '15px') +
+        ';line-height:' + (portrait ? '1.18' : '1.5') + ';pointer-events:auto;width:' + (portrait ? 'auto' : 'min(94vw,440px)') + ';max-height:' + (portrait ? '22vh' : 'none') + ';overflow:auto;box-sizing:border-box;z-index:41">' +
+      '<div style="font-weight:800;letter-spacing:.03em;margin-bottom:3px">ZONE 3 MILITARY (STAGING)</div>' +
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px">' +
+      '<span style="white-space:nowrap">LIFE <b id="mx-life">100</b>%</span>' +
+      '<span style="white-space:nowrap">BIOMASS <b id="mx-bio">0</b>/100</span>' +
+      '<span style="white-space:nowrap">INF <b id="mx-inf">0</b></span>' +
+      '<span style="white-space:nowrap">HORDE <b id="mx-horde">0</b></span>' +
+      '<span style="white-space:nowrap">HUM <b id="mx-hum">150</b></span>' +
+      '<span style="white-space:nowrap">THREAT <b id="mx-threat">0</b></span></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:2px"><span id="mx-zone">South Gate</span><span id="mx-fps">-- FPS</span><span id="mx-tier"></span></div>' +
       (portrait ? '<br>' : '<br><span style="color:#ffd27c;font-size:13px">Sergeant visual only. Vehicles Zones 1/2 scale ~2.3-2.4m.</span><br>') +
-      '<button id="mx-menu" style="' + btn + '">Menu</button> ' +
-      '<button id="mx-view" style="' + btn + '">View: spawn</button> ' +
-      '<button id="mx-shadow" style="' + btn + '">Shadows ' + (window.__PZ_SAFE ? 'blob' : '512') + '</button> ' +
-      '<button id="mx-hide" style="' + btn + '">Hide</button></div>' +
-      '<button id="mx-show" style="display:none;position:absolute;top:8px;right:8px;' + btn + '">Controls</button>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">' +
+      '<button id="mx-menu" style="' + btn + '">Menu</button>' +
+      '<button id="mx-view" style="' + btn + '">View: spawn</button>' +
+      '<button id="mx-shadow" style="' + btn + '">Shadows ' + (window.__PZ_SAFE ? 'blob' : '512') + '</button>' +
+      '<button id="mx-hide" style="' + btn + '">Hide</button></div></div>' +
+      '<button id="mx-show" style="display:none;position:absolute;top:' + (portrait ? 'calc(env(safe-area-inset-top, 0px) + 68px)' : '8px') + ';right:8px;' + btn + '">Controls</button>' +
       '<div id="mx-stick" style="position:absolute;left:14px;bottom:18px;width:' + (portrait ? '96px' : '118px') + ';height:' + (portrait ? '96px' : '118px') + ';border-radius:50%;background:rgba(10,24,40,.45);border:2px solid rgba(124,196,255,.8);pointer-events:auto;touch-action:none">' +
       '<div id="mx-knob" style="position:absolute;left:' + (portrait ? '28px' : '37px') + ';top:' + (portrait ? '28px' : '37px') + ';width:' + (portrait ? '40px' : '44px') + ';height:' + (portrait ? '40px' : '44px') + ';border-radius:50%;background:rgba(124,196,255,.85)"></div></div>' +
       '<div id="mx-actions" style="position:absolute;right:10px;bottom:14px;width:' + (portrait ? '156px' : '190px') + ';height:' + (portrait ? '156px' : '190px') + ';pointer-events:none">' +
