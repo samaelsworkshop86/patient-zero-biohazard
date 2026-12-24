@@ -109,7 +109,7 @@ async function main() {
   assert.match(mixedSource, /S\.player\.dead = true; S\.frozen = true/, 'Zone 3 zero health is terminal');
   assert.match(mixedSource, /p\.hp > 0 && !p\.dead/, 'dead player cannot regenerate health');
   assert.match(mixedSource, /YOU WERE ELIMINATED/, 'Zone 3 presents a visible elimination state');
-  assert.match(mixedSource, /sergeant: 'visual only, rules undefined, excluded from combat'/, 'sergeant remains noncombat until rules are defined');
+  assert.match(mixedSource, /Sergeant excluded \\(rules undefined, visual only\\)/, 'sergeant remains noncombat until rules are defined');
   for (const id of ['camp-residential', 'camp-military', 'camp-biocorp'])
     assert.ok(indexHtml.includes('class="zone-btn hidden" id="' + id + '"'), id + ' hidden by default for players');
   assert.ok(!indexHtml.includes('Four zones'), 'menu does not reveal unbuilt zones');
