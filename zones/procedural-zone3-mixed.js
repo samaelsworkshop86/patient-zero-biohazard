@@ -297,7 +297,7 @@
       '<button id="mx-view" style="' + btn + '">View: spawn</button>' +
       '<button id="mx-shadow" style="' + btn + '">Shadows ' + (window.__PZ_SAFE ? 'blob' : '512') + '</button>' +
       '<button id="mx-hide" style="' + btn + '">Hide</button></div></div>' +
-      '<button id="mx-show" style="display:none;position:absolute;top:' + (portrait ? 'calc(env(safe-area-inset-top, 0px) + 68px)' : '8px') + ';right:8px;' + btn + '">Controls</button>' +
+      '<button id="mx-show" style="display:none;position:absolute;top:' + (portrait ? 'calc(env(safe-area-inset-top, 0px) + 6px)' : '8px') + ';right:8px;' + btn + '">Controls</button>' +
       '<div id="mx-stick" style="position:absolute;left:12px;bottom:12px;width:' + (portrait ? '76px' : '118px') + ';height:' + (portrait ? '76px' : '118px') + ';border-radius:50%;background:rgba(10,24,40,.45);border:2px solid rgba(124,196,255,.8);pointer-events:auto;touch-action:none">' +
       '<div id="mx-knob" style="position:absolute;left:' + (portrait ? '22px' : '37px') + ';top:' + (portrait ? '22px' : '37px') + ';width:' + (portrait ? '32px' : '44px') + ';height:' + (portrait ? '32px' : '44px') + ';border-radius:50%;background:rgba(124,196,255,.85)"></div></div>' +
       '<div id="mx-actions" style="position:absolute;right:8px;bottom:8px;width:' + (portrait ? '128px' : '190px') + ';height:' + (portrait ? '128px' : '190px') + ';pointer-events:none">' +
@@ -1202,6 +1202,7 @@
       }
     });
     active.forEach(function (c) {
+      if (S.player.dead) return;
       var r = c.r, target = c.target;
       r.poseMode = 'aim'; r.moving = false;
       r.yaw = turnToward(r.yaw, Math.atan2(target.x - r.x, target.z - r.z), dt * 4);
@@ -1270,6 +1271,7 @@
   }
 
   function stepWorld(dt, skipInput) {
+    if (S.player.dead) return;
     S.frame++; S.simT += dt;
     var p = S.player;
     if (!skipInput) {
