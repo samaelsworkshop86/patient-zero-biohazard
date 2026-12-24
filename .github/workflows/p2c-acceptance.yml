@@ -61,6 +61,9 @@ jobs:
           echo "CHROME=$CHROME_PATH" >> "$GITHUB_ENV"
           "$CHROME_PATH" --version
 
+      - name: Run real Zone 3 staging Chromium screenshots and lethal-state check
+        run: node tools/run-zone3-chromium.mjs
+
       - name: Run real City Chromium integration evidence
         run: node tools/run-city-chromium.mjs
 
@@ -106,3 +109,4 @@ jobs:
             evidence/city-chromium.png
             evidence/residential-chromium-results.json
             evidence/residential-chromium.png
+            evidence/zone3-staging/
