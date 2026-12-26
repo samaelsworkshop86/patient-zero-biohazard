@@ -971,38 +971,141 @@
     addVertical(b.maxX, b.minZ, b.maxZ, 'e');
     return out;
   }
+  // Aaron 2026-12-26 fence audit: one plan drives BOTH visible fence
+  // geometry and colliders/nav, so there are no invisible walls and no
+  // visible fence people can walk through. Segment: id, district, x1,z1,
+  // x2,z2,height, gates[[centerAlongAxis,width,label]]. Gate widths are
+  // 5m pedestrian / 9m vehicle so the 2m A* grid always has clear cells.
+  var FENCE_PLAN = [
+    ['pt_south','northwest_obstacle_pt',-99.5,-49.5,-52,-49.5,2,[[-75,5,'PT yard entrance']]],
+    ['pt_east','northwest_obstacle_pt',-52,-71,-52,-49.5,2,[[-61,5,'PT east entrance']]],
+    ['firing_west','northwest_firing_range',-49,-71,-49,-49.5,2,[[-61,5,'Firing range west entrance']]],
+    ['firing_south','northwest_firing_range',-49,-49.5,4,-49.5,2,[[-45,5,'Firing range entrance']]],
+    ['firing_east','northwest_firing_range',4,-71,4,-49.5,2,[[-55,5,'Firing range east exit']]],
+    ['supply_west','northeast_supply',7,-71,7,-49.5,2,[[-55,5,'Supply west entrance']]],
+    ['supply_south','northeast_supply',7,-49.5,54,-49.5,2,[[31,5,'Supply depot entrance']]],
+    ['supply_east','northeast_supply',54,-71,54,-49.5,2,[[-61,5,'Supply east exit']]],
+    ['comms_north','communications_towers',48.5,-38.5,86.5,-38.5,2,[[67,5,'Comms north entrance']]],
+    ['comms_south','communications_towers',48.5,-9.5,86.5,-9.5,2,[[67,5,'Comms south entrance']]],
+    ['comms_west','communications_towers',48.5,-38.5,48.5,-9.5,2,[[-25,5,'Comms west entrance']]],
+    // Radar/comms east side was one long opening: fence it, leaving only
+    // the clear stair/path gate Aaron asked for.
+    ['comms_east_radar','communications_towers',86.5,-38.5,86.5,-9.5,2,[[-15,5,'Radar stairs entrance']]],
+    ['motorpool_north','east_motor_pool',48.5,1.5,86.5,1.5,2,[[67,5,'Motor pool north entrance']]],
+    ['motorpool_south','east_motor_pool',48.5,38.5,86.5,38.5,2,[[67,9,'Motor pool vehicle exit']]],
+    ['motorpool_west','east_motor_pool',48.5,1.5,48.5,38.5,2,[[21,9,'Motor pool west vehicle entrance']]],
+    ['motorpool_east','east_motor_pool',86.5,1.5,86.5,38.5,2,[[35,5,'Motor pool east entrance']]],
+    ['fuel_north','fuel_depot',31,49.5,96,49.5,2,[[53,9,'Fuel depot vehicle entrance']]],
+    ['fuel_east','fuel_depot',96,49.5,96,70.5,2,[[61,5,'Fuel depot east entrance']]],
+    ['fuel_west','fuel_depot',31,49.5,31,70.5,2,[[61,5,'Fuel depot west entrance']]],
+    ['gate_side_west','south_gate',-11.4,70,-11.4,73,3,[]],
+    ['gate_side_east','south_gate',11.4,70,11.4,73,3,[]]
+  ];
+  var FENCE_GATES = [];
+  FENCE_PLAN.forEach(function (seg) {
+    var horiz = seg[3] === seg[5];
+    (seg[7] || []).forEach(function (g) {
+      FENCE_GATES.push({ id: seg[0] + '_gate', districtId: seg[1], label: g[2],
+        x: horiz ? g[0] : seg[2], z: horiz ? seg[3] : g[0], width: g[1],
+        axis: horiz ? 'x' : 'z' });
+    });
+  });
+  function fenceCuts(seg) {
+    var horiz = seg[3] === seg[5];
+    var a = horiz ? Math.min(seg[2], seg[4]) : Math.min(seg[3], seg[5]);
+    var b = horiz ? Math.max(seg[2], seg[4]) : Math.max(seg[3], seg[5]);
+    var cuts = [[a, b]];
+    (seg[7] || []).forEach(function (g) {
+      var next = [];
+      cuts.forEach(function (c) {
+        if (g[0] - g[1] / 2 > c[0]) next.push([c[0], Math.min(c[1], g[0] - g[1] / 2)]);
+        if (g[0] + g[1] / 2 < c[1]) next.push([Math.max(c[0], g[0] + g[1] / 2), c[1]]);
+      });
+      cuts = next;
+    });
+    return cuts.filter(function (c) { return c[1] - c[0] > 0.4; });
+  }
   function districtFenceColliders(layout) {
-    // Exact visible internal fence segments decoded from exported
-    // Zone3_BuildingsAndFences_Batch_12. Do NOT invent rectangles around
-    // unfenced districts (barracks/tents/medical/motor pool/helipad):
-    // those were Aaron's invisible walls. Perimeter fences already come
-    // from colliders.json. Openings preserved: comms east side, fuel
-    // west/south, north-district road gaps x[-52,-49] and x[4,7].
-    var segments = [
-      // [id, cx, cz, hx, hz, height]
-      ['visible_fence_fuel_east', 96, 60, 0.15, 10.5, 2.0],
-      ['visible_fence_fuel_north', 63.5, 49.5, 32.5, 0.15, 2.0],
-      ['visible_fence_comms_north', 67.5, -9.5, 19, 0.15, 2.0],
-      ['visible_fence_comms_south', 67.5, -38.5, 19, 0.15, 2.0],
-      ['visible_fence_comms_west', 48.5, -24, 0.15, 14.5, 2.0],
-      ['visible_fence_north_pt_south', -75.75, -49.5, 23.75, 0.15, 2.0],
-      ['visible_fence_north_firing_south', -22.5, -49.5, 26.5, 0.15, 2.0],
-      ['visible_fence_north_supply_south', 30.5, -49.5, 23.5, 0.15, 2.0],
-      ['visible_fence_divider_pt_west', -52, -60.25, 0.15, 10.75, 2.0],
-      ['visible_fence_divider_firing_west', -49, -60.25, 0.15, 10.75, 2.0],
-      ['visible_fence_divider_firing_east', 4, -60.25, 0.15, 10.75, 2.0],
-      ['visible_fence_divider_supply_west', 7, -60.25, 0.15, 10.75, 2.0],
-      ['visible_fence_divider_supply_east', 54, -60.25, 0.15, 10.75, 2.0],
-      ['visible_fence_gate_side_west', -11.4, 71.5, 0.15, 1.5, 3.0],
-      ['visible_fence_gate_side_east', 11.4, 71.5, 0.15, 1.5, 3.0]
-    ];
     var out = [{ id: 'south_gate_closed', kind: 'gate', cx: 0, cz: 73,
       hx: 7.4, hz: 0.45, height: 2.8 }];
-    segments.forEach(function (seg) {
-      out.push({ id: seg[0], kind: 'fence', cx: seg[1], cz: seg[2],
-        hx: seg[3], hz: seg[4], height: seg[5] });
+    FENCE_PLAN.forEach(function (seg) {
+      var horiz = seg[3] === seg[5];
+      fenceCuts(seg).forEach(function (c, i) {
+        out.push({ id: 'fence_' + seg[0] + '_' + i, kind: 'fence',
+          districtId: seg[1],
+          cx: horiz ? (c[0] + c[1]) / 2 : seg[2],
+          cz: horiz ? seg[3] : (c[0] + c[1]) / 2,
+          hx: horiz ? (c[1] - c[0]) / 2 : 0.15,
+          hz: horiz ? 0.15 : (c[1] - c[0]) / 2, height: seg[6] });
+      });
     });
     return out;
+  }
+  function rebuildFenceGeometry(root) {
+    // Replace exported Batch_12 (20 merged fence boxes, several district
+    // sides missing / no gate gaps) with the audited plan above, using the
+    // same exported chain-link alpha material. Perimeter fences are kept
+    // exact; internal fences gain visible gate gaps + end posts.
+    var batch = null;
+    root.traverse(function (o) { if (!batch && o.isMesh && /BuildingsAndFences_Batch_12/.test(o.name || '')) batch = o; });
+    if (!batch || !batch.isMesh) return { gates: FENCE_GATES.length, posts: 0 };
+    var parts = [], posts = 0;
+    function box(w, h, d, x, z) {
+      // Single double-sided chain-link plane per segment (not a 12-tri
+      // box): same visible fence, ~600 fewer triangles for WP36 FPS.
+      var horiz = w >= d;
+      var g = new THREE.PlaneGeometry(horiz ? w : d, h);
+      if (!horiz) g.rotateY(Math.PI / 2);
+      g.translate(x, h / 2, z); parts.push(g);
+    }
+    // Exact perimeter (south side already has the closed gate opening).
+    box(206, 3, 0.08, 0, -73); box(0.08, 3, 146, -103, 0);
+    box(0.08, 3, 146, 103, 0); box(91.6, 3, 0.08, -57.2, 73);
+    box(91.6, 3, 0.08, 57.2, 73);
+    FENCE_PLAN.forEach(function (seg) {
+      var horiz = seg[3] === seg[5];
+      fenceCuts(seg).forEach(function (c) {
+        if (horiz) box(c[1] - c[0], seg[6], 0.08, (c[0] + c[1]) / 2, seg[3]);
+        else box(0.08, seg[6], c[1] - c[0], seg[2], (c[0] + c[1]) / 2);
+      });
+      (seg[7] || []).forEach(function (g) {
+        [-1, 1].forEach(function (side) {
+          var at = g[0] + side * g[1] / 2;
+          if (horiz) box(0.22, seg[6] + 0.35, 0.22, at, seg[3]);
+          else box(0.22, seg[6] + 0.35, 0.22, seg[2], at);
+          posts++;
+        });
+      });
+    });
+    var old = batch.geometry;
+    batch.geometry = mergedGeometry(parts);
+    parts.forEach(function (g) { g.dispose(); });
+    if (old && old.dispose) old.dispose();
+    batch.name = 'Zone3_FencesWithGateOpenings';
+    return { gates: FENCE_GATES.length, posts: posts };
+  }
+  function makeGatePaths() {
+    // Light concrete aprons through each gate, aligned to roads/paths, so
+    // entrances read clearly and nobody has to guess where to enter.
+    var parts = [];
+    FENCE_GATES.forEach(function (g) {
+      var w = g.axis === 'x' ? g.width : 7, d = g.axis === 'x' ? 7 : g.width;
+      var geo = new THREE.PlaneGeometry(w, d);
+      geo.rotateX(-Math.PI / 2); geo.translate(g.x, 0.06, g.z);
+      parts.push(bakeMaterialColor(geo, { color: { r: 0.72, g: 0.74, b: 0.70 } }));
+      [-1, 1].forEach(function (side) {
+        var post = new THREE.BoxGeometry(0.24, 2.45, 0.24);
+        var at = side * g.width / 2;
+        post.translate(g.axis === 'x' ? g.x + at : g.x, 1.225,
+          g.axis === 'x' ? g.z : g.z + at);
+        parts.push(bakeMaterialColor(post, { color: { r: 0.16, g: 0.20, b: 0.18 } }));
+      });
+    });
+    var mesh = new THREE.Mesh(mergedGeometry(parts),
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+    mesh.name = 'Zone3GatePaths'; mesh.receiveShadow = false;
+    parts.forEach(function (g) { g.dispose(); });
+    return mesh;
   }
   function makeHud(ctx) {
     var host = document.createElement('div');
@@ -1064,7 +1167,7 @@
       '<h1 id="z3-guide-title">📖 GUIDE — MILITARY BASE</h1>' +
       '<p><b>Move</b> with the left joystick or WASD / arrow keys. The third-person camera stays in the original fixed position behind Patient Zero; use <b>1st Person</b> only if you choose it.</p>' +
       '<p><b>INFECT</b> when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, or Brute. <b>GRENADE</b> costs <b>5 Biomass</b> with a <b>4s cooldown</b>: it arcs ahead, bursts, and leaves a lingering toxic gas cloud that infects humans and vehicle crews inside it. The bubble reads <b>READY</b>, <b>5 BIO</b> when you cannot afford it, or the cooldown seconds remaining.</p>' +
-      '<p>Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: <b>MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit</b>; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. Against zombies only, focused fire deals 1.15× damage (MP 5, soldier 7, Sergeant 8, jeep 9); damage to Patient Zero is unchanged. INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Unarmed personnel convert to soldiers in stages — cumulative 25% at Moderate, 45% at High, 65% at Moderately High, and 80% at Severe, based on the unarmed count when conversion begins. Gates and fences are solid; use the openings. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
+      '<p>Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: <b>MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit</b>; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. Against zombies only, focused fire deals 1.15× damage (MP 5, soldier 7, Sergeant 8, jeep 9); damage to Patient Zero is unchanged. INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Unarmed personnel convert to soldiers in stages — cumulative 25% at Moderate, 45% at High, 65% at Moderately High, and 80% at Severe, based on the unarmed count when conversion begins. Gates and fences are solid; every fenced district has marked entrance/exit openings with posts and concrete aprons — PT yard, firing range, supply depot, communications/radar stairs, motor pool and fuel depot. Unfenced districts stay open. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
       '<p>Eliminate or infect all 150 humans. If LIFE reaches 0%, Patient Zero is eliminated.</p>' +
       '<button id="z3-guide-close">✓ GOT IT — CLOSE GUIDE</button></div></div>' +
       '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
@@ -3028,6 +3131,7 @@
             var exportedEnvironment = models[0].scene;
             harmonizeEnvironment(exportedEnvironment);
             var treeInfo = restyleExportedTrees(exportedEnvironment);
+            var fenceInfo = rebuildFenceGeometry(exportedEnvironment);
             var treeCount = treeInfo.count;
             var derivedColliders = []
               .concat(clusterColliders(exportedEnvironment, 'Props_TreeTrunks', 0.42, 3.2, 'tree'))
@@ -3073,6 +3177,7 @@
             if (terrainEnvironment) environment.add(terrainEnvironment);
             environment.add(propsEnvironment);
             environment.add(buildingEnvironment);
+            environment.add(makeGatePaths());
             var gateParts = [];
             var gateMat = new THREE.MeshStandardMaterial({ color: 0x3d4a42, roughness: 0.65, metalness: 0.35 });
             function gateBar(w, h, d, x, y, z) {
@@ -3297,7 +3402,7 @@
               environment: environment, buildingEnvironment: buildingEnvironment,
               propsEnvironment: propsEnvironment, terrainEnvironment: terrainEnvironment, gateMesh: gateMesh,
               buildingFadeUniforms: buildingFadeUniforms, buildingFadeActive: false,
-              fadedBuildings: [], treeCount: treeCount,
+              fadedBuildings: [], treeCount: treeCount, fenceInfo: fenceInfo,
               buildingFadeColliders: fadeColliders, treePlacements: treeInfo.placements,
               relocatedParkingLotTrees: treeInfo.relocatedFromParkingLot,
               templates: templates, records: records,
@@ -3517,6 +3622,8 @@
             gateClosed: S.colliders.some(function (c) { return c.id === 'south_gate_closed'; }),
             fenceColliders: S.colliders.filter(function (c) { return c.kind === 'fence' || c.kind === 'gate'; }).length,
             fenceColliderList: S.colliders.filter(function (c) { return c.kind === 'fence' || c.kind === 'gate'; }),
+            fenceGates: FENCE_GATES, fenceInfo: S.fenceInfo || null,
+            districts: S.districts,
             treePlacements: S.treePlacements || [],
             relocatedParkingLotTrees: S.relocatedParkingLotTrees || 0,
             hedgeColliders: S.colliders.filter(function (c) { return c.kind === 'hedge'; }),
@@ -3675,6 +3782,13 @@
           return out;
         },
         setView: function (v) { setView(v); return v; },
+        navProof: function (x1, z1, x2, z2) {
+          var path = findNavPath(x1, z1, x2, z2);
+          return { path: path, points: path ? path.length : 0,
+            directClear: segmentClear(x1, z1, x2, z2, 0.42),
+            startBlocked: staticBlocked(x1, z1, 0.42),
+            endBlocked: staticBlocked(x2, z2, 0.42) };
+        },
         freeze: function (on) { if (S) S.frozen = on !== false; return S ? S.frozen : null; },
         teleportPlayer: function (x, z) {
           S.player.x = x; S.player.z = z; S.player.overview = false;
