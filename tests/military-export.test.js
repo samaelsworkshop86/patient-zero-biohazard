@@ -144,3 +144,13 @@ for (const literal of [
   'applyThreatConversion', 'conversionCounts', 'huntRange',
   'var deployRange = v.activePatrol ? 14 : 14'
 ]) assert.ok(zone.includes(literal), 'missing next-fix literal ' + literal);
+
+for (const literal of [
+  'trunk.clearGroups()', 'CylinderGeometry(0.15, 0.20, 1.45, 10)',
+  'relocatedFromParkingLot', 'visible_fence_comms_west',
+  'visible_fence_fuel_north', 'col_hq_forecourt_details',
+  'o.userData.z3Fade', 'm.depthWrite = !fadeActive',
+  'o.renderOrder = S.playerOccluded ? 6 : 0'
+]) assert.ok(zone.includes(literal), 'missing HQ/tree/fence literal ' + literal);
+assert.ok(!zone.includes("['west_barracks'") && !zone.includes("['east_motor_pool'"),
+  'invented invisible district fences must stay removed');
