@@ -971,33 +971,11 @@
     addVertical(b.maxX, b.minZ, b.maxZ, 'e');
     return out;
   }
-  // Aaron 2026-12-26 fence audit: one plan drives BOTH visible fence
-  // geometry and colliders/nav, so there are no invisible walls and no
-  // visible fence people can walk through. Segment: id, district, x1,z1,
-  // x2,z2,height, gates[[centerAlongAxis,width,label]]. Gate widths are
-  // 5m pedestrian / 9m vehicle so the 2m A* grid always has clear cells.
+  // Aaron 2026-12-26: NO internal fencing inside the base whatsoever.
+  // District fence geometry, colliders, gate posts and aprons are removed;
+  // only the perimeter fence and closed south gate remain. This plan now
+  // holds just the two short south-gate side returns at the perimeter.
   var FENCE_PLAN = [
-    ['pt_south','northwest_obstacle_pt',-99.5,-49.5,-52,-49.5,2,[[-75,5,'PT yard entrance']]],
-    ['pt_east','northwest_obstacle_pt',-52,-71,-52,-49.5,2,[[-61,5,'PT east entrance']]],
-    ['firing_west','northwest_firing_range',-49,-71,-49,-49.5,2,[[-61,5,'Firing range west entrance']]],
-    ['firing_south','northwest_firing_range',-49,-49.5,4,-49.5,2,[[-45,5,'Firing range entrance']]],
-    ['firing_east','northwest_firing_range',4,-71,4,-49.5,2,[[-55,5,'Firing range east exit']]],
-    ['supply_west','northeast_supply',7,-71,7,-49.5,2,[[-55,5,'Supply west entrance']]],
-    ['supply_south','northeast_supply',7,-49.5,54,-49.5,2,[[31,5,'Supply depot entrance']]],
-    ['supply_east','northeast_supply',54,-71,54,-49.5,2,[[-61,5,'Supply east exit']]],
-    ['comms_north','communications_towers',48.5,-38.5,86.5,-38.5,2,[[67,5,'Comms north entrance']]],
-    ['comms_south','communications_towers',48.5,-9.5,86.5,-9.5,2,[[67,5,'Comms south entrance']]],
-    ['comms_west','communications_towers',48.5,-38.5,48.5,-9.5,2,[[-25,5,'Comms west entrance']]],
-    // Radar/comms east side was one long opening: fence it, leaving only
-    // the clear stair/path gate Aaron asked for.
-    ['comms_east_radar','communications_towers',86.5,-38.5,86.5,-9.5,2,[[-15,5,'Radar stairs entrance']]],
-    ['motorpool_north','east_motor_pool',48.5,1.5,86.5,1.5,2,[[67,5,'Motor pool north entrance']]],
-    ['motorpool_south','east_motor_pool',48.5,38.5,86.5,38.5,2,[[67,9,'Motor pool vehicle exit']]],
-    ['motorpool_west','east_motor_pool',48.5,1.5,48.5,38.5,2,[[21,9,'Motor pool west vehicle entrance']]],
-    ['motorpool_east','east_motor_pool',86.5,1.5,86.5,38.5,2,[[35,5,'Motor pool east entrance']]],
-    ['fuel_north','fuel_depot',31,49.5,96,49.5,2,[[53,9,'Fuel depot vehicle entrance']]],
-    ['fuel_east','fuel_depot',96,49.5,96,70.5,2,[[61,5,'Fuel depot east entrance']]],
-    ['fuel_west','fuel_depot',31,49.5,31,70.5,2,[[61,5,'Fuel depot west entrance']]],
     ['gate_side_west','south_gate',-11.4,70,-11.4,73,3,[]],
     ['gate_side_east','south_gate',11.4,70,11.4,73,3,[]]
   ];
@@ -1042,10 +1020,9 @@
     return out;
   }
   function rebuildFenceGeometry(root) {
-    // Replace exported Batch_12 (20 merged fence boxes, several district
-    // sides missing / no gate gaps) with the audited plan above, using the
-    // same exported chain-link alpha material. Perimeter fences are kept
-    // exact; internal fences gain visible gate gaps + end posts.
+    // Replace exported Batch_12 (merged fence boxes incl. internal district
+    // fences) with perimeter fence + south-gate returns only, using the
+    // same exported chain-link alpha material. No internal fencing.
     var batch = null;
     root.traverse(function (o) { if (!batch && o.isMesh && /BuildingsAndFences_Batch_12/.test(o.name || '')) batch = o; });
     if (!batch || !batch.isMesh) return { gates: FENCE_GATES.length, posts: 0 };
@@ -1081,8 +1058,8 @@
     batch.geometry = mergedGeometry(parts);
     parts.forEach(function (g) { g.dispose(); });
     if (old && old.dispose) old.dispose();
-    batch.name = 'Zone3_FencesWithGateOpenings';
-    return { gates: FENCE_GATES.length, posts: posts };
+    batch.name = 'Zone3_PerimeterFenceOnly';
+    return { gates: FENCE_GATES.length, posts: posts, segments: parts.length, triangles: parts.length * 2 };
   }
   function makeGatePaths() {
     // Light concrete aprons through each gate, aligned to roads/paths, so
@@ -1167,7 +1144,7 @@
       '<h1 id="z3-guide-title">📖 GUIDE — MILITARY BASE</h1>' +
       '<p><b>Move</b> with the left joystick or WASD / arrow keys. The third-person camera stays in the original fixed position behind Patient Zero; use <b>1st Person</b> only if you choose it.</p>' +
       '<p><b>INFECT</b> when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, or Brute. <b>GRENADE</b> costs <b>5 Biomass</b> with a <b>4s cooldown</b>: it arcs ahead, bursts, and leaves a lingering toxic gas cloud that infects humans and vehicle crews inside it. The bubble reads <b>READY</b>, <b>5 BIO</b> when you cannot afford it, or the cooldown seconds remaining.</p>' +
-      '<p>Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: <b>MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit</b>; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. Against zombies only, focused fire deals 1.15× damage (MP 5, soldier 7, Sergeant 8, jeep 9); damage to Patient Zero is unchanged. INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Unarmed personnel convert to soldiers in stages — cumulative 25% at Moderate, 45% at High, 65% at Moderately High, and 80% at Severe, based on the unarmed count when conversion begins. Gates and fences are solid; every fenced district has marked entrance/exit openings with posts and concrete aprons — PT yard, firing range, supply depot, communications/radar stairs, motor pool and fuel depot. Unfenced districts stay open. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
+      '<p>Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: <b>MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit</b>; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. Against zombies only, focused fire deals 1.15× damage (MP 5, soldier 7, Sergeant 8, jeep 9); damage to Patient Zero is unchanged. INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Unarmed personnel convert to soldiers in stages — cumulative 25% at Moderate, 45% at High, 65% at Moderately High, and 80% at Severe, based on the unarmed count when conversion begins. There is no fencing inside the base — every district is open. Only the perimeter fence and closed south gate are solid. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
       '<p>Eliminate or infect all 150 humans. If LIFE reaches 0%, Patient Zero is eliminated.</p>' +
       '<button id="z3-guide-close">✓ GOT IT — CLOSE GUIDE</button></div></div>' +
       '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
@@ -2018,6 +1995,23 @@
   }
   function stepHuman(r, dt) {
     if (r.state !== 'human' || r.inVehicle || isReservedSergeant(r)) return;
+    // Pedestrian yield: step out of a driving vehicle's path so patrols
+    // never sit blocked forever by one standing person (Aaron 2026-12-26
+    // intersection/aisle stuck vehicles).
+    for (var vi = 0; vi < S.vehicles.length; vi++) {
+      var vv = S.vehicles[vi];
+      if (vv.state !== 'drive' || vv.wrecked) continue;
+      var vx = Math.sin(vv.yaw), vz = Math.cos(vv.yaw);
+      var ox = r.x - vv.x, oz = r.z - vv.z;
+      var fwd = ox * vx + oz * vz, lat = ox * vz - oz * vx;
+      if (fwd > -1 && fwd < 7 && Math.abs(lat) < 2.4) {
+        var side = lat >= 0 ? 1 : -1;
+        moveToward(r, clamp(r.x + vz * side * 3, -102, 102),
+          clamp(r.z - vx * side * 3, -72, 72), 2.4, dt, 0.35);
+        r.moving = true; r.poseMode = 'walk';
+        return;
+      }
+    }
     if (r.squadId) return; // squad handled as one grouped tactical unit
     var huntRange = [26, 38, 55, 75, 999][threatLevel()];
     if (counts().infected > 0 && r.role !== 'unarmed' &&
@@ -2255,25 +2249,53 @@
       v.burstLeft--; v.fireT = v.burstLeft > 0 ? 0.05 : 1.0;
     });
   }
+  function vehiclesStagger(id) {
+    var order = ['veh_mpsuv_gate', 'veh_jeep_hq_1', 'veh_mpsuv_med',
+      'veh_jeep_fuel', 'veh_mp_jeep_row1_1', 'veh_mp_suv_pool_1'];
+    var i = order.indexOf(id);
+    return i < 0 ? 30 : i * 7;
+  }
   function vehicleRoute(v) {
-    var start = v.home;
-    var exit = v.districtId === 'east_motor_pool' ? { x: 68, z: 44 } :
-      v.districtId === 'fuel_depot' ? { x: 52, z: 44 } :
-      v.districtId === 'medical_facility' ? { x: -66, z: 44 } :
-      { x: clamp(start.x, -43, 43), z: 44 };
-    var pts = [
-      { x: start.x, z: start.z },
-      exit,
-      { x: clamp(start.x, -43, 43), z: 44 },
-      { x: -41.4, z: 45.6 }, { x: -44.6, z: 42.4 },
-      { x: -44.6, z: -42.4 }, { x: -41.4, z: -45.6 },
-      { x: 41.4, z: -45.6 }, { x: 44.6, z: -42.4 },
-      { x: 44.6, z: 42.4 }, { x: 41.4, z: 45.6 },
-      { x: clamp(start.x, -43, 43), z: 44 },
-      exit,
-      { x: start.x, z: start.z }
-    ];
-    return pts;
+    // Aaron 2026-12-26: two MP SUVs stuck nose-to-nose at an intersection.
+    // Root cause: entry/return segments shared the road-centre lane in
+    // opposite directions, and blocked vehicles crept into each other.
+    // Fix: ONE-WAY loop in right-hand lanes (northbound x=-44.6, eastbound
+    // z=-42.4, southbound x=44.6, westbound z=42.4; return lanes x=-41.4 /
+    // z=45.6). Every district entry joins in the loop direction and every
+    // exit leaves in the loop direction, so no two patrol vehicles ever
+    // travel toward each other in the same lane.
+    var h = v.home;
+    var loop = [{ x: -44.6, z: 42.4 }, { x: -44.6, z: -42.4 },
+      { x: 44.6, z: -42.4 }, { x: 44.6, z: 42.4 }];
+    function P(x, z) { return { x: x, z: z }; }
+    if (v.districtId === 'east_motor_pool') {
+      // Exit via the clear aisle between parked rows (z=15.75 for the row
+      // jeeps; the pool SUV row is already clear), west to the southbound
+      // lane, full loop, east back home. Driving straight west from a row
+      // space is blocked by the parked neighbour.
+      var aisleZ = h.z < 16 ? 15.75 : h.z;
+      return [P(h.x, h.z), P(h.x, aisleZ), P(44.6, aisleZ), loop[3], loop[0],
+        loop[1], loop[2], P(44.6, aisleZ), P(h.x, aisleZ), P(h.x, h.z)];
+    }
+    if (v.districtId === 'fuel_depot') {
+      // North to westbound lane; return eastbound z=45.6, then south home.
+      return [P(h.x, h.z), P(h.x, 42.4), loop[0], loop[1], loop[2],
+        P(44.6, 45.6), P(h.x, 45.6), P(h.x, h.z)];
+    }
+    if (v.districtId === 'medical_facility') {
+      // East to northbound lane; return southbound x=-41.4, then west home.
+      return [P(h.x, h.z), P(-44.6, h.z), loop[1], loop[2], loop[3],
+        P(-41.4, 42.4), P(-41.4, h.z), P(h.x, h.z)];
+    }
+    if (v.districtId === 'headquarters') {
+      // HQ itself blocks the north exit: go south to the z=-4 road,
+      // eastbound lane z=-2.4 to the loop; return westbound z=-5.6.
+      return [P(h.x, h.z), P(h.x, -2.4), P(44.6, -2.4), loop[3], loop[0],
+        loop[1], loop[2], P(44.6, -5.6), P(h.x, -5.6), P(h.x, h.z)];
+    }
+    // South gate / default: north to westbound lane, loop, south home.
+    return [P(h.x, h.z), P(h.x, 42.4), loop[0], loop[1], loop[2], loop[3],
+      P(h.x, 42.4), P(h.x, h.z)];
   }
   function stepVehicles(dt) {
     S.vehicles.forEach(function (v) {
@@ -2338,16 +2360,20 @@
       }
       var desiredYaw = Math.atan2(dx, dz);
       var aheadX = Math.sin(desiredYaw), aheadZ = Math.cos(desiredYaw);
-      var blockedAhead = false;
+      var blockedAhead = false, blockedByVehicle = false, blockerId = null;
       S.vehicles.forEach(function (o) {
         if (o === v || o.wrecked) return;
         var ox = o.x - v.x, oz = o.z - v.z;
         var forward = ox * aheadX + oz * aheadZ;
         var lateral = Math.abs(ox * aheadZ - oz * aheadX);
-        if (forward > 0 && forward < 6 && lateral < 2.2) blockedAhead = true;
+        if (forward > 0 && forward < 6.5 && lateral < 2.2) {
+          blockedAhead = true; blockedByVehicle = true; blockerId = o.id;
+        }
       });
       S.records.forEach(function (r) {
-        if (r.state === 'dead' || r.inVehicle) return;
+        // Reserved Sergeants are not in the world until Severe: they must
+        // never block traffic (one sat in the motor-pool aisle forever).
+        if (r.state === 'dead' || r.inVehicle || isReservedSergeant(r)) return;
         var ox = r.x - v.x, oz = r.z - v.z;
         var forward = ox * aheadX + oz * aheadZ;
         var lateral = Math.abs(ox * aheadZ - oz * aheadX);
@@ -2373,15 +2399,38 @@
         }
         // Never drive through a person/vehicle. After a long yield, creep
         // only when the blocker is no longer centered in the lane.
-        var centered = false;
+        var centered = false, closePerson = false;
         S.records.forEach(function (r) {
-          if (r.state === 'dead') return;
+          if (r.state === 'dead' || r.inVehicle || isReservedSergeant(r)) return;
           var ox = r.x - v.x, oz = r.z - v.z;
           var forward = ox * aheadX + oz * aheadZ;
           var lateral = Math.abs(ox * aheadZ - oz * aheadX);
           if (forward > 0 && forward < 4.5 && lateral < 0.8) centered = true;
+          if (forward > 0 && forward < 1.8 && lateral < 1.1) closePerson = true;
+          if (forward > 0 && forward < 4.5 && lateral < 1.6)
+            v.blockerInfo = 'person:' + r.id + ':' + r.role + '@' +
+              r.x.toFixed(1) + ',' + r.z.toFixed(1);
         });
-        if (v.blockedT < 4 || centered) { v.speed = 0; return; }
+        if (blockedByVehicle) v.blockerInfo = 'vehicle:' + blockerId;
+        if (blockedByVehicle) {
+          // Deadlock breaker (residual head-on from pursuit/off-route):
+          // after 6s the lower-priority vehicle pulls right and waits.
+          if (v.blockedT > 6 && blockerId && v.id < blockerId) {
+            var rx = v.x + Math.cos(v.yaw) * 2.2, rz = v.z - Math.sin(v.yaw) * 2.2;
+            var rHit = S.colliders.some(function (c) {
+              return c.height > 1.2 && Math.abs(rx - c.cx) < c.hx + 0.8 &&
+                Math.abs(rz - c.cz) < c.hz + 1.2;
+            });
+            if (!rHit) { v.x = rx; v.z = rz; }
+            v.blockedT = 0;
+          }
+          v.speed = 0; return;
+        }
+        // Person still in the lane after a 4s yield (pedestrian yield
+        // normally clears them): creep around at walking pace, steering
+        // right, never closer than the close-person stop above.
+        if (v.blockedT < 4 || closePerson) { v.speed = 0; return; }
+        if (centered) desiredYaw += 0.55;
       } else v.blockedT = 0;
       var yawDiff = Math.abs(angleDiff(desiredYaw, v.yaw));
       v.yaw = turnToward(v.yaw, desiredYaw, dt * 1.5);
@@ -3177,7 +3226,6 @@
             if (terrainEnvironment) environment.add(terrainEnvironment);
             environment.add(propsEnvironment);
             environment.add(buildingEnvironment);
-            environment.add(makeGatePaths());
             var gateParts = [];
             var gateMat = new THREE.MeshStandardMaterial({ color: 0x3d4a42, roughness: 0.65, metalness: 0.35 });
             function gateBar(w, h, d, x, y, z) {
@@ -3265,7 +3313,7 @@
                 root: root, crewMesh: crewMesh, hp: v.type === 'jeep' ? 390 : 320, wrecked: false,
                 deploying: false, deployT: 0,
                 activePatrol: activeIds.indexOf(v.id) >= 0,
-                state: 'parked', stateT: 2 + rng() * 6, wpIdx: 1, speed: 0,
+                state: 'parked', stateT: 2 + vehiclesStagger(v.id) + rng() * 3, wpIdx: 1, speed: 0,
                 fireT: 0, burstLeft: 0, acquireT: 0 };
               vehicle.route = vehicleRoute(vehicle);
               return vehicle;
@@ -3695,7 +3743,7 @@
               opacity: +S.playerRing.material.opacity.toFixed(2) },
             vehicles: S.vehicles.map(function (v) {
               return { id: v.id, type: v.type, x: +v.x.toFixed(1), z: +v.z.toFixed(1),
-                yaw: +v.yaw.toFixed(3), state: v.state, activePatrol: v.activePatrol,
+                yaw: +v.yaw.toFixed(3), state: v.state, activePatrol: v.activePatrol, wpIdx: v.wpIdx, blockedT: +(v.blockedT||0).toFixed(1), blockerInfo: v.blockerInfo || null, speed: +(v.speed||0).toFixed(2), route: v.route,
                 wrecked: v.wrecked, deploying: !!v.deploying,
                 crewMeshVisible: v.crewMesh ? v.crewMesh.visible : null,
                 crewTriangles: v.crewMesh && v.crewMesh.userData ? v.crewMesh.userData.triangles || null : null,
