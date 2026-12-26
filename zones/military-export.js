@@ -64,27 +64,352 @@
     return tex;
   }
   function harmonizeEnvironment(root) {
-    var grassTexture = makeGroundDetailTexture();
+    // Preserve the exact exported palette. Orin's broad green-material pass
+    // washed roads, slab and buildings pale green; only foliage gets a
+    // saturation/roughness nudge and no replacement map is forced onto it.
     root.traverse(function (o) {
       if (!o.isMesh || !o.material) return;
       var mats = Array.isArray(o.material) ? o.material : [o.material];
       var meshName = String(o.name || '').toLowerCase();
       mats.forEach(function (m) {
         if (!m || !m.color) return;
-        var r = m.color.r, g = m.color.g, b = m.color.b;
-        var namedGround = /(grass|ground|terrain|lawn|turf|field|hedge|foliage|leaves)/.test(meshName);
-        if ((g > r * 1.08 && g > b * 1.06 && g > 0.18) || namedGround) {
-          m.map = grassTexture;
-          m.color.setRGB(0.82, 0.9, 0.76);
-          m.roughness = Math.max(m.roughness || 0, 0.86);
-          m.needsUpdate = true;
-        } else if (Math.abs(r - g) < 0.1 && Math.abs(g - b) < 0.1 &&
-                   r > 0.18 && r < 0.72 && !m.map) {
-          m.roughness = Math.max(m.roughness || 0, 0.78);
+        if (/treecrowns|hedge|foliage|leaves/.test(meshName)) {
+          m.color.multiplyScalar(0.82);
+          m.roughness = Math.max(m.roughness || 0, 0.9);
+          m.flatShading = false;
+        } else if (/terrainandroads/.test(meshName) && m.map) {
+          // Slightly deepen exported grass/road textures without recoloring
+          // the gray parade slab or road markings.
+          m.color.setRGB(0.92, 0.97, 0.9);
         }
+        m.needsUpdate = true;
       });
     });
-    return grassTexture;
+    return null;
+  }
+  function mergedGeometry(geometries) {
+    var attrs = ['position', 'normal', 'uv', 'color'];
+    if (geometries.some(function (g) { return g.attributes.skinIndex; })) attrs.push('skinIndex', 'skinWeight');
+    var total = 0;
+    var expanded = geometries.map(function (g) {
+      var ng = g.index ? g.toNonIndexed() : g.clone();
+      total += ng.attributes.position.count;
+      return ng;
+    });
+    var out = new THREE.BufferGeometry();
+    attrs.forEach(function (name) {
+      var itemSize = name === 'uv' ? 2 : name.indexOf('skin') === 0 ? 4 : 3;
+      var arr = new Float32Array(total * itemSize), offset = 0;
+      expanded.forEach(function (g) {
+        var a = g.attributes[name];
+        for (var i = 0; i < g.attributes.position.count; i++) {
+          for (var k = 0; k < itemSize; k++) {
+            var v = 0;
+            if (a) v = k === 0 ? a.getX(i) : k === 1 ? a.getY(i) : k === 2 ? a.getZ(i) : a.getW(i);
+            else if (name === 'color') v = 1;
+            else if (name === 'normal' && k === 1) v = 1;
+            arr[offset++] = v;
+          }
+        }
+      });
+      out.setAttribute(name, new THREE.BufferAttribute(arr, itemSize));
+    });
+    expanded.forEach(function (g) { g.dispose(); });
+    out.computeBoundingSphere();
+    return out;
+  }
+  function bakeMaterialColor(geometry, material) {
+    var g = geometry.clone();
+    var count = g.attributes.position.count;
+    var existing = g.attributes.color;
+    var colors = new Float32Array(count * 3);
+    var c = material && material.color ? material.color : { r: 1, g: 1, b: 1 };
+    for (var i = 0; i < count; i++) {
+      colors[i * 3] = c.r * (existing ? existing.getX(i) : 1);
+      colors[i * 3 + 1] = c.g * (existing ? existing.getY(i) : 1);
+      colors[i * 3 + 2] = c.b * (existing ? existing.getZ(i) : 1);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return g;
+  }
+  var textureSampleCache = {};
+  function bakeSampledMaterialColor(geometry, material) {
+    if (!material || !material.map || !material.map.image) return bakeMaterialColor(geometry, material);
+    var image = material.map.image;
+    var cache = textureSampleCache[material.map.uuid];
+    if (!cache) {
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.min(256, image.width || 256);
+        canvas.height = Math.min(256, image.height || 256);
+        var g2 = canvas.getContext('2d', { willReadFrequently: true });
+        g2.drawImage(image, 0, 0, canvas.width, canvas.height);
+        cache = { width: canvas.width, height: canvas.height,
+          data: g2.getImageData(0, 0, canvas.width, canvas.height).data };
+      } catch (e) { cache = null; }
+      textureSampleCache[material.map.uuid] = cache;
+    }
+    if (!cache || !geometry.attributes.uv) return bakeMaterialColor(geometry, material);
+    var g = geometry.clone();
+    var count = g.attributes.position.count, existing = g.attributes.color;
+    var colors = new Float32Array(count * 3);
+    var c = material.color || { r: 1, g: 1, b: 1 };
+    var transform = material.map.matrix;
+    for (var i = 0; i < count; i++) {
+      var u = g.attributes.uv.getX(i), v = g.attributes.uv.getY(i);
+      if (transform) {
+        var tu = transform.elements[0] * u + transform.elements[3] * v + transform.elements[6];
+        var tv = transform.elements[1] * u + transform.elements[4] * v + transform.elements[7];
+        u = tu; v = tv;
+      }
+      u = ((u % 1) + 1) % 1; v = ((v % 1) + 1) % 1;
+      var x = Math.min(cache.width - 1, Math.floor(u * cache.width));
+      var y = Math.min(cache.height - 1, Math.floor((1 - v) * cache.height));
+      var idx = (y * cache.width + x) * 4;
+      for (var k = 0; k < 3; k++) {
+        var srgb = cache.data[idx + k] / 255;
+        var linear = Math.pow(srgb, 2.2);
+        var base = k === 0 ? c.r : k === 1 ? c.g : c.b;
+        var old = existing ? (k === 0 ? existing.getX(i) : k === 1 ? existing.getY(i) : existing.getZ(i)) : 1;
+        colors[i * 3 + k] = linear * base * old;
+      }
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return g;
+  }
+  function mergeStaticRoot(root, label, cellSize, sampleTextures) {
+    // Exact geometry/textures, fewer draw calls: bake each material color
+    // into vertex colors and merge by texture/transparency/side/emissive.
+    root.updateMatrixWorld(true);
+    var inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    var meshes = [];
+    root.traverse(function (o) { if (o.isMesh) meshes.push(o); });
+    var groups = {};
+    meshes.forEach(function (mesh) {
+      var mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      // Exported static meshes have one primitive/material each. If a future
+      // asset has material groups, leave it untouched rather than corrupt it.
+      if (mats.length !== 1 || mesh.geometry.groups.length > 1) return;
+      var m = mats[0];
+      var emissive = m.emissive ? m.emissive.getHexString() + ':' + (m.emissiveIntensity || 0) : 'none';
+      var key = [m.map && !sampleTextures ? m.map.uuid : 'nomap', m.transparent ? 'alpha' : 'opaque',
+        m.side, emissive, m.type].join('|');
+      if (!groups[key]) groups[key] = { material: m, geometries: [] };
+      var g = sampleTextures ? bakeSampledMaterialColor(mesh.geometry, m) : bakeMaterialColor(mesh.geometry, m);
+      var local = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld);
+      g.applyMatrix4(local);
+      if (!cellSize) { groups[key].geometries.push(g); return; }
+      var ng = g.index ? g.toNonIndexed() : g;
+      var cells = {};
+      for (var ti = 0; ti < ng.attributes.position.count; ti += 3) {
+        var cx = (ng.attributes.position.getX(ti) + ng.attributes.position.getX(ti + 1) + ng.attributes.position.getX(ti + 2)) / 3;
+        var cz = (ng.attributes.position.getZ(ti) + ng.attributes.position.getZ(ti + 1) + ng.attributes.position.getZ(ti + 2)) / 3;
+        var cell = Math.floor(cx / cellSize) + ':' + Math.floor(cz / cellSize);
+        if (!cells[cell]) cells[cell] = [];
+        cells[cell].push(ti);
+      }
+      Object.keys(cells).forEach(function (cell) {
+        var indices = cells[cell];
+        var part = new THREE.BufferGeometry();
+        ['position', 'normal', 'uv', 'color'].forEach(function (name) {
+          var a = ng.attributes[name], itemSize = name === 'uv' ? 2 : 3;
+          var arr = new Float32Array(indices.length * 3 * itemSize), off = 0;
+          indices.forEach(function (vi) {
+            for (var vj = 0; vj < 3; vj++) {
+              for (var k = 0; k < itemSize; k++) {
+                arr[off++] = !a ? (name === 'color' ? 1 : 0) :
+                  k === 0 ? a.getX(vi + vj) : k === 1 ? a.getY(vi + vj) : a.getZ(vi + vj);
+              }
+            }
+          });
+          part.setAttribute(name, new THREE.BufferAttribute(arr, itemSize));
+        });
+        var cellKey = key + '|cell:' + cell;
+        if (!groups[cellKey]) groups[cellKey] = { material: m, geometries: [] };
+        groups[cellKey].geometries.push(part);
+      });
+      if (ng !== g) ng.dispose(); g.dispose();
+    });
+    var merged = new THREE.Group();
+    merged.name = label || root.name;
+    Object.keys(groups).forEach(function (key) {
+      var group = groups[key];
+      var material = group.material.clone();
+      material.color.setRGB(1, 1, 1);
+      if (sampleTextures) material.map = null;
+      material.vertexColors = true;
+      material.roughness = Math.max(material.roughness || 0, 0.72);
+      material.metalness = Math.min(material.metalness || 0, 0.18);
+      var mesh = new THREE.Mesh(mergedGeometry(group.geometries), material);
+      mesh.receiveShadow = false; mesh.castShadow = false;
+      mesh.frustumCulled = !!cellSize;
+      merged.add(mesh);
+      group.geometries.forEach(function (g) { g.dispose(); });
+    });
+    return merged;
+  }
+  function clusterColliders(root, nodeName, radius, height, kind) {
+    var node = null;
+    root.traverse(function (o) { if (o.name === nodeName) node = o; });
+    if (!node || !node.geometry || !node.geometry.attributes.position) return [];
+    node.updateMatrixWorld(true);
+    var pos = node.geometry.attributes.position;
+    var cells = {};
+    var v = new THREE.Vector3();
+    for (var i = 0; i < pos.count; i += 3) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(node.matrixWorld);
+      var key = Math.round(v.x / 2) + ':' + Math.round(v.z / 2);
+      if (!cells[key]) cells[key] = { x: 0, z: 0, n: 0 };
+      cells[key].x += v.x; cells[key].z += v.z; cells[key].n++;
+    }
+    return Object.keys(cells).map(function (key, i) {
+      var c = cells[key];
+      return { id: 'derived_' + kind + '_' + i, kind: kind,
+        cx: c.x / c.n, cz: c.z / c.n, hx: radius, hz: radius, height: height };
+    });
+  }
+  function makeHumanoidGeometry(bodyColor, legColor, headColor) {
+    function part(geo, color, x, y, z, rx, rz) {
+      var mat = new THREE.MeshStandardMaterial({ color: color });
+      var g = bakeMaterialColor(geo, mat);
+      var m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx || 0, 0, rz || 0));
+      m.setPosition(x, y, z); g.applyMatrix4(m); mat.dispose();
+      return g;
+    }
+    var parts = [
+      part(new THREE.BoxGeometry(0.42, 0.72, 0.24), bodyColor, 0, 1.02, 0),
+      part(new THREE.BoxGeometry(0.28, 0.32, 0.28), headColor, 0, 1.58, 0),
+      part(new THREE.BoxGeometry(0.11, 0.58, 0.11), bodyColor, -0.29, 1.02, 0, 0, 0.18),
+      part(new THREE.BoxGeometry(0.11, 0.58, 0.11), bodyColor, 0.29, 1.02, 0, 0, -0.18),
+      part(new THREE.BoxGeometry(0.13, 0.72, 0.13), legColor, -0.11, 0.42, 0.03, 0.12),
+      part(new THREE.BoxGeometry(0.13, 0.72, 0.13), legColor, 0.11, 0.42, -0.03, -0.12)
+    ];
+    var out = mergedGeometry(parts);
+    parts.forEach(function (g) { g.dispose(); });
+    return out;
+  }
+  function mergeCharacterRoot(root) {
+    root.updateMatrixWorld(true);
+    var skinned = [], rigid = [], skeleton = null;
+    root.traverse(function (o) {
+      if (o.isSkinnedMesh) { skinned.push(o); skeleton = o.skeleton; }
+      else if (o.isMesh && o.visible) rigid.push(o);
+    });
+    if (!skeleton || skinned.length + rigid.length <= 2) return root;
+    var groups = {};
+    function addGeometry(geometry, material, preserveMap) {
+      var key = [material.map && preserveMap ? material.map.uuid : 'nomap', material.transparent ? 'alpha' : 'opaque',
+        material.side, material.type].join('|');
+      if (!groups[key]) groups[key] = { material: material, geometries: [] };
+      groups[key].geometries.push(geometry);
+    }
+    skinned.forEach(function (mesh) {
+      var mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      // GLB loader creates one mesh per primitive; material groups are not
+      // expected. Bail out by returning original root if that changes.
+      if (mats.length !== 1) return;
+      addGeometry(bakeSampledMaterialColor(mesh.geometry, mats[0]), mats[0], false);
+    });
+    var inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    rigid.forEach(function (mesh) {
+      var ancestor = mesh.parent, jointIndex = -1;
+      while (ancestor && ancestor !== root) {
+        jointIndex = skeleton.bones.indexOf(ancestor);
+        if (jointIndex >= 0) break;
+        ancestor = ancestor.parent;
+      }
+      if (jointIndex < 0) return;
+      var mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      if (mats.length !== 1) return;
+      var preserveMap = /Badge/.test(mesh.name || '');
+      var g = preserveMap ? bakeMaterialColor(mesh.geometry, mats[0]) : bakeSampledMaterialColor(mesh.geometry, mats[0]);
+      var local = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld);
+      g.applyMatrix4(local);
+      var count = g.attributes.position.count;
+      var skinIndex = new Float32Array(count * 4), skinWeight = new Float32Array(count * 4);
+      for (var i = 0; i < count; i++) { skinIndex[i * 4] = jointIndex; skinWeight[i * 4] = 1; }
+      g.setAttribute('skinIndex', new THREE.BufferAttribute(skinIndex, 4));
+      g.setAttribute('skinWeight', new THREE.BufferAttribute(skinWeight, 4));
+      addGeometry(g, mats[0], preserveMap);
+    });
+    skinned.concat(rigid).forEach(function (mesh) {
+      if (mesh.parent) mesh.parent.remove(mesh);
+    });
+    Object.keys(groups).forEach(function (key) {
+      var group = groups[key];
+      var material = group.material.clone();
+      material.color.setRGB(1, 1, 1); if (key.indexOf('nomap|') === 0) material.map = null; material.vertexColors = true;
+      var mesh = new THREE.SkinnedMesh(mergedGeometry(group.geometries), material);
+      mesh.castShadow = false; mesh.receiveShadow = false; mesh.frustumCulled = false;
+      root.add(mesh); mesh.bind(skeleton);
+      group.geometries.forEach(function (g) { g.dispose(); });
+    });
+    return root;
+  }
+  function mergeRigMeshes(root) {
+    // Convert the exact legacy articulated builder to merged SkinnedMeshes.
+    // Existing animated groups become bones, so animatePerson/MutatorCtrl
+    // keep driving the same hierarchy; only draw-call count changes.
+    root.updateMatrixWorld(true);
+    var bones = [], meshes = [];
+    root.traverse(function (o) {
+      if (o !== root && o.isGroup) bones.push(o);
+      if (o.isMesh && o.visible && o.material && !Array.isArray(o.material)) meshes.push(o);
+    });
+    if (!bones.length || meshes.length < 4) return root;
+    var animatedMats = [root.userData.veinMat, root.userData.backNeckVeinMat,
+      root.userData.sacMat, root.userData.crackMat].filter(Boolean);
+    var inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    var groups = {};
+    meshes.forEach(function (mesh) {
+      var ancestor = mesh.parent, boneIndex = -1;
+      while (ancestor && ancestor !== root) {
+        boneIndex = bones.indexOf(ancestor);
+        if (boneIndex >= 0) break;
+        ancestor = ancestor.parent;
+      }
+      if (boneIndex < 0) return;
+      var m = mesh.material;
+      var animated = animatedMats.indexOf(m) >= 0;
+      var key = animated ? 'animated:' + m.uuid :
+        [m.map ? m.map.uuid : 'nomap', m.transparent ? 'alpha' : 'opaque',
+          m.side, m.type, m.emissive ? m.emissive.getHexString() : 'none'].join('|');
+      if (!groups[key]) groups[key] = { material: m, animated: animated, geometries: [] };
+      var g = animated ? mesh.geometry.clone() : bakeSampledMaterialColor(mesh.geometry, m);
+      if (animated && !g.attributes.color) {
+        var cc = new Float32Array(g.attributes.position.count * 3).fill(1);
+        g.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+      }
+      var local = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld);
+      g.applyMatrix4(local);
+      var count = g.attributes.position.count;
+      var skinIndex = new Float32Array(count * 4), skinWeight = new Float32Array(count * 4);
+      for (var i = 0; i < count; i++) { skinIndex[i * 4] = boneIndex; skinWeight[i * 4] = 1; }
+      g.setAttribute('skinIndex', new THREE.BufferAttribute(skinIndex, 4));
+      g.setAttribute('skinWeight', new THREE.BufferAttribute(skinWeight, 4));
+      groups[key].geometries.push(g);
+    });
+    meshes.forEach(function (mesh) { if (mesh.parent) mesh.parent.remove(mesh); });
+    var skeleton = new THREE.Skeleton(bones);
+    Object.keys(groups).forEach(function (key) {
+      var group = groups[key];
+      var material = group.material.clone();
+      if (!group.animated) {
+        material.color.setRGB(1, 1, 1);
+        if (key.indexOf('nomap|') === 0) material.map = null;
+      }
+      material.vertexColors = true;
+      var mesh = new THREE.SkinnedMesh(mergedGeometry(group.geometries), material);
+      mesh.castShadow = false; mesh.receiveShadow = false; mesh.frustumCulled = false;
+      root.add(mesh); mesh.bind(skeleton);
+      group.geometries.forEach(function (g) { g.dispose(); });
+      if (group.animated) {
+        ['veinMat', 'backNeckVeinMat', 'sacMat', 'crackMat'].forEach(function (name) {
+          if (root.userData[name] === group.material) root.userData[name] = material;
+        });
+      }
+    });
+    return root;
   }
   function fetchJson(name) {
     return fetch(BASE + name).then(function (r) {
@@ -148,7 +473,26 @@
       var c = S.colliders[i];
       if (Math.abs(x - c.cx) < c.hx + r && Math.abs(z - c.cz) < c.hz + r) return true;
     }
+    if (S.vehicles) {
+      for (var j = 0; j < S.vehicles.length; j++) {
+        var v = S.vehicles[j];
+        var dx = x - v.x, dz = z - v.z;
+        var sin = Math.sin(v.yaw), cos = Math.cos(v.yaw);
+        var localX = dx * cos - dz * sin, localZ = dx * sin + dz * cos;
+        if (Math.abs(localX) < 0.95 + r && Math.abs(localZ) < 1.65 + r) return true;
+      }
+    }
+    if (Math.hypot(x - 78, z + 60) < 4.2 + r) return true; // static helicopter
     return false;
+  }
+  function addTracer(x1, z1, x2, z2) {
+    if (!S.tracers) return;
+    var i = S.tracerCursor++ % 48;
+    var a = S.tracerPositions;
+    a[i * 6] = x1; a[i * 6 + 1] = 1.35; a[i * 6 + 2] = z1;
+    a[i * 6 + 3] = x2; a[i * 6 + 4] = 1.1; a[i * 6 + 5] = z2;
+    S.tracerLife[i] = 0.09;
+    S.tracers.geometry.attributes.position.needsUpdate = true;
   }
   function moveEntity(e, dx, dz, speed, dt, radius) {
     var nx = e.x + dx * speed * dt, nz = e.z + dz * speed * dt, moved = false;
@@ -176,8 +520,8 @@
       '<style>' +
       '#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}' +
       '#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}' +
-      '#z3-bars{display:flex;flex-direction:column;gap:6px;width:236px;min-width:200px;flex:0 0 auto}' +
-      '.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:12px;font-weight:800;letter-spacing:.08em;width:78px;text-shadow:0 1px 3px #000;white-space:nowrap}' +
+      '#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}' +
+      '.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}' +
       '.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}' +
       '.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}' +
       '.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}' +
@@ -190,7 +534,7 @@
       '#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}' +
       '#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}' +
       '.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}' +
-      '.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:56px;height:56px;font-size:9px}' +
+      '.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}' +
       '#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
       '#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
       '#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}' +
@@ -199,10 +543,10 @@
       '#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
       '#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
       '.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}' +
-      '#z3-rotate{display:none;position:absolute;inset:0;z-index:80;align-items:center;justify-content:center;background:rgba(4,8,5,.88);color:#eef7f0;text-align:center;padding:24px;font-weight:800;font-size:18px;pointer-events:none;z-index:4}' +
-      '#z3-rotate span{display:block;color:#57e389;font-size:13px;font-weight:600;margin-top:8px}' +
-      '@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px 8px}#z3-stick{width:108px;height:108px}#z3-knob{width:48px;height:48px;left:30px;top:30px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-left:-42px;margin-bottom:-4px}}' +
-      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px 8px}#z3-stick{width:112px;height:112px}#z3-knob{width:50px;height:50px;left:31px;top:31px}#z3-actions{transform:scale(.86);transform-origin:bottom right}}' +
+      '#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}' +
+      '#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}' +
+      '@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}' +
+      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}' +
       '</style>' +
       '<div id="z3-hud"><div id="z3-bars">' +
       '<div class="z3-bar-row"><div class="z3-bar-label">♥ LIFE</div><div class="z3-track"><div class="z3-fill z3-life-fill" id="z3-life-fill"></div></div><div class="z3-num" id="z3-life">100%</div></div>' +
@@ -216,7 +560,7 @@
       '<button class="z3-action z3-mut locked" id="z3-infector">INFECTOR<span class="z3-cost">20</span></button>' +
       '<button class="z3-action" id="z3-grenade">GRENADE<span class="z3-cost">5</span></button>' +
       '<button class="z3-action" id="z3-attack">ATTACK<span style="font-size:11px;display:block;margin-top:3px">INFECT</span></button></div></div>' +
-      '<div id="z3-rotate">↻ ROTATE YOUR DEVICE TO LANDSCAPE<span>Patient Zero is designed for landscape gameplay.</span></div>' +
+      '<div id="z3-rotate">↻ ROTATE TO LANDSCAPE<span>for full controls</span></div>' +
       '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
       '<div style="max-width:320px;background:rgba(12,18,16,.98);border:1px solid #ff5a4e;border-radius:12px;padding:18px;color:#fff">' +
       '<div id="z3-end-title" style="font-size:25px;font-weight:900;color:#ff6b61">YOU WERE ELIMINATED</div>' +
@@ -269,12 +613,24 @@
     if (!r.detailed) return;
     S.ctx.scene.remove(r.detailed.root);
     if (r.detailed.mixer) r.detailed.mixer.stopAllAction();
+    r.detailed.root.traverse(function (o) {
+      if (!o.isMesh) return;
+      if (o.geometry) o.geometry.dispose();
+      var mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(function (m) { if (m) m.dispose(); });
+    });
     r.detailed = null;
   }
   function removeLegacyZombie(r) {
     if (!r.legacyMesh) return;
     S.ctx.scene.remove(r.legacyMesh);
     if (r.legacyMesh.userData.mutatorCtrl) r.legacyMesh.userData.mutatorCtrl.dispose();
+    r.legacyMesh.traverse(function (o) {
+      if (!o.isMesh) return;
+      if (o.geometry) o.geometry.dispose();
+      var mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(function (m) { if (m) m.dispose(); });
+    });
     r.legacyMesh = null;
   }
   function infect(r, elite) {
@@ -641,7 +997,7 @@
       r.fireT = (r.fireT || 0) - dt;
       if (r.fireT > 0) return;
       if (!losClear(r.x, r.z, c.target.x, c.target.z)) { r.fireT = 0.4; return; }
-      S.shotsFired++;
+      S.shotsFired++; addTracer(r.x, r.z, c.target.x, c.target.z);
       var hitChance = 0.62 - 0.38 * (c.d / c.range);
       if (c.target !== S.player) hitChance *= 0.8;
       if (rng() < hitChance) { S.shotsHit++; damageTarget(c.target, LOCKED.damage[r.role]); }
@@ -667,7 +1023,7 @@
       if (v.fireT > 0) return;
       if (!losClear(v.x, v.z, target.x, target.z)) { v.fireT = 0.5; return; }
       if (!v.burstLeft) v.burstLeft = LOCKED.burst.jeep;
-      S.shotsFired++;
+      S.shotsFired++; addTracer(v.x, v.z, target.x, target.z);
       var hitChance = 0.55 - 0.3 * (d / (235 * 0.045));
       if (target !== S.player) hitChance *= 0.8;
       if (rng() < hitChance) { S.shotsHit++; damageTarget(target, LOCKED.damage.jeep); }
@@ -746,9 +1102,9 @@
   function ensureDetailed(r) {
     if (r.detailed || r.state !== 'human') return;
     var template = S.templates[r.role];
-    var root = window.PZGLB.clone(template);
+    var root = mergeCharacterRoot(window.PZGLB.clone(template));
     root.position.set(r.x, 0, r.z); root.rotation.y = r.yaw;
-    var meshes=[]; root.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; meshes.push(o); } });
+    var meshes=[]; root.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; if (/MuzzleFlash|WeaponBack/.test(o.name || '')) o.visible = false; meshes.push(o); } });
     S.ctx.scene.add(root);
     var mixer = new THREE.AnimationMixer(root);
     var actions = {};
@@ -760,16 +1116,18 @@
   function syncPersonnel(dt) {
     var humans = S.records.filter(function (r) { return r.state === 'human'; })
       .sort(function (a, b) { return dist(a, S.player) - dist(b, S.player); });
+    var infectedCount = counts().infected;
+    var detailedCap = infectedCount > 40 ? 12 : infectedCount > 0 ? 14 : 18;
+    var detailedRange = infectedCount > 40 ? 40 : 44;
     var detailedCount = 0;
     humans.forEach(function (r) {
       var d = dist(r, S.player);
-      var want = S.player.overview ? false : d <= 36 && detailedCount < 10;
+      var want = S.player.overview ? false : d <= detailedRange && detailedCount < detailedCap;
       if (want) {
         ensureDetailed(r); detailedCount++;
         r.detailed.root.visible = true;
         r.detailed.root.position.set(r.x, 0, r.z);
         r.detailed.root.rotation.y = r.yaw;
-        r.detailed.meshes.forEach(function (m) { m.castShadow = false; });
         var clip = r.poseMode === 'aim' ? 'shooting' : r.poseMode;
         if (!r.detailed.actions[clip]) clip = r.moving ? 'walk' : 'idle';
         if (r.detailed.current !== clip) {
@@ -780,28 +1138,30 @@
         }
         r.detailed.mixer.update(dt);
       } else if (r.detailed) {
-        if (d > 50 || S.player.overview) removeDetailed(r);
+        if (d > detailedRange + 14 || S.player.overview) removeDetailed(r);
         else r.detailed.root.visible = false;
       }
     });
     S.detailedCount = detailedCount;
-    // Far/overview tier only: simple instanced markers, exact detailed
-    // GLB models are used at gameplay distance above.
+    S.detailedCap = detailedCap; S.detailedRange = detailedRange;
+    // Beyond detailed range: role-readable instanced humanoids (not capsules),
+    // one draw call per role. Overview uses the same tier for all 150.
     var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(),
-      pos = new THREE.Vector3(), scale = new THREE.Vector3(1, 1, 1), n = 0;
-    var headM = new THREE.Matrix4(), headScale = new THREE.Vector3(0.82, 0.82, 0.82), headN = 0;
+      pos = new THREE.Vector3(), scale = new THREE.Vector3(1, 1, 1);
+    var farCounts = { unarmed: 0, mp: 0, soldier: 0, sergeant: 0 };
     S.records.forEach(function (r) {
-      if (r.state === 'dead') return;
-      var d = dist(r, S.player);
-      if (!S.player.overview && d <= 36) return;
+      if (r.state !== 'human') return;
+      if (r.detailed && r.detailed.root.visible) return;
+      if (!S.player.overview && dist(r, S.player) > 64) return;
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw);
-      pos.set(r.x, 0.78, r.z); m4.compose(pos, q, scale);
-      S.farPeople.setMatrixAt(n++, m4);
-      pos.set(r.x, 1.53, r.z); headM.compose(pos, q, headScale);
-      S.farHeads.setMatrixAt(headN++, headM);
+      pos.set(r.x, 0, r.z); m4.compose(pos, q, scale);
+      S.farByRole[r.role].setMatrixAt(farCounts[r.role]++, m4);
     });
-    S.farPeople.count = n; S.farPeople.instanceMatrix.needsUpdate = true;
-    S.farHeads.count = headN; S.farHeads.instanceMatrix.needsUpdate = true;
+    Object.keys(S.farByRole).forEach(function (role) {
+      S.farByRole[role].count = farCounts[role];
+      S.farByRole[role].instanceMatrix.needsUpdate = true;
+    });
+    S.farHumanCount = farCounts.unarmed + farCounts.mp + farCounts.soldier + farCounts.sergeant;
   }
   function syncZombies(dt) {
     var infected = S.records.filter(function (r) { return r.state === 'infected'; })
@@ -809,16 +1169,17 @@
     var active = 0;
     infected.forEach(function (r) {
       var d = dist(r, S.player);
-      var want = !S.player.overview && d <= 26 && active < 8;
+      var zombieCap = counts().infected > 40 ? 20 : 14;
+      var want = !S.player.overview && d <= 38 && active < zombieCap;
       if (want && !r.legacyMesh) {
-        r.legacyMesh = window.PZLegacy.makeZombie(r.mutation || 'standard');
-        r.legacyMesh.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
+        r.legacyMesh = mergeRigMeshes(window.PZLegacy.makeZombie(r.mutation || 'standard'));
+        r.legacyMesh.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
         var hb = window.PZLegacy.makeHpBar(r.mutation === 'brute' ? 2.4 : 1.2);
         hb.position.y = r.mutation === 'brute' ? 3.2 : 2.2;
         r.legacyMesh.add(hb); r.hpBar = hb;
         S.ctx.scene.add(r.legacyMesh);
       }
-      if (!want && r.legacyMesh && (d > 30 || S.player.overview)) removeLegacyZombie(r);
+      if (!want && r.legacyMesh && (d > 46 || S.player.overview)) removeLegacyZombie(r);
       if (r.legacyMesh) {
         active++;
         r.legacyMesh.position.set(r.x, 0, r.z);
@@ -840,23 +1201,33 @@
       S.infRing.setMatrixAt(n++, m4);
     });
     S.infRing.count = n; S.infRing.instanceMatrix.needsUpdate = true;
-    var bodyN = 0, headN = 0, headMatrix = new THREE.Matrix4();
-    var headScale = new THREE.Vector3(0.9, 0.9, 0.9);
+    var bodyN = 0;
     infected.forEach(function (r) {
-      var d = dist(r, S.player);
       if (r.legacyMesh) return;
+      if (!S.player.overview && dist(r, S.player) > 64) return;
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw);
-      pos.set(r.x, 0.78, r.z); m4.compose(pos, q, scale);
-      S.farZombieBodies.setMatrixAt(bodyN++, m4);
-      pos.set(r.x, 1.55, r.z); headMatrix.compose(pos, q, headScale);
-      S.farZombieHeads.setMatrixAt(headN++, headMatrix);
+      pos.set(r.x, 0, r.z);
+      var sc = r.mutation === 'brute' ? 1.35 : 1;
+      m4.compose(pos, q, new THREE.Vector3(sc, sc, sc));
+      S.farZombies.setMatrixAt(bodyN++, m4);
     });
-    S.farZombieBodies.count = bodyN; S.farZombieBodies.instanceMatrix.needsUpdate = true;
-    S.farZombieHeads.count = headN; S.farZombieHeads.instanceMatrix.needsUpdate = true;
+    S.farZombies.count = bodyN; S.farZombies.instanceMatrix.needsUpdate = true;
+    S.farZombieCount = bodyN;
   }
   function stepWorld(dt, skipInput) {
     if (!S || S.over) return;
     S.frame++; S.simT += dt;
+    if (S.tracerLife) {
+      var tracerDirty = false;
+      for (var ti = 0; ti < S.tracerLife.length; ti++) {
+        if (S.tracerLife[ti] <= 0) continue;
+        S.tracerLife[ti] -= dt;
+        if (S.tracerLife[ti] <= 0) {
+          S.tracerPositions.fill(0, ti * 6, ti * 6 + 6); tracerDirty = true;
+        }
+      }
+      if (tracerDirty) S.tracers.geometry.attributes.position.needsUpdate = true;
+    }
     var p = S.player;
     if (!skipInput) {
       var ix = 0, iz = 0;
@@ -899,10 +1270,31 @@
     stepVehicles(dt);
     S.vehicles.forEach(function (v) {
       var vd = dist(v, S.player);
-      v.root.visible = S.player.overview || vd <= 45;
-      v.root.traverse(function (o) { if (o.isMesh) o.castShadow = false; });
+      v.root.visible = S.player.overview || vd <= 36;
       v.root.position.set(v.x, 0, v.z); v.root.rotation.y = v.yaw;
     });
+    if (S.blobShadows) {
+      var bm = new THREE.Matrix4(), bq = new THREE.Quaternion()
+        .setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+      var bp = new THREE.Vector3(), bs = new THREE.Vector3(1, 1, 1), bn = 0;
+      bp.set(S.player.x, 0.045, S.player.z); bm.compose(bp, bq, bs);
+      S.blobShadows.setMatrixAt(bn++, bm);
+      S.records.forEach(function (r) {
+        if (r.state === 'dead') return;
+        var sc = r.mutation === 'brute' ? 1.5 : 1;
+        bp.set(r.x, 0.045, r.z); bm.compose(bp, bq, new THREE.Vector3(sc, sc, sc));
+        S.blobShadows.setMatrixAt(bn++, bm);
+      });
+      S.blobShadows.count = bn; S.blobShadows.instanceMatrix.needsUpdate = true;
+      var vm = new THREE.Matrix4(), vq = new THREE.Quaternion(), vn = 0;
+      S.vehicles.forEach(function (v) {
+        if (!v.root.visible) return;
+        vq.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, -v.yaw));
+        bp.set(v.x, 0.04, v.z); vm.compose(bp, vq, new THREE.Vector3(1, 1, 1));
+        S.vehicleShadows.setMatrixAt(vn++, vm);
+      });
+      S.vehicleShadows.count = vn; S.vehicleShadows.instanceMatrix.needsUpdate = true;
+    }
     S.playerRoot.position.set(p.x, 0, p.z);
     S.playerRoot.rotation.y = p.yaw;
     window.PZLegacy.animatePerson(S.playerRoot, p.walk || 0, p.moving ? 1 : 0.12);
@@ -925,8 +1317,12 @@
     var h = (portrait ? 14 : 11.5) * p.camZoom;
     camera.position.set(p.x - Math.sin(p.camYaw) * distC, h,
       p.z - Math.cos(p.camYaw) * distC);
-    camera.lookAt(p.x + Math.sin(p.camYaw) * 1.2, 1,
+    camera.lookAt(p.x + Math.sin(p.camYaw) * 1.2, 1.15,
       p.z + Math.cos(p.camYaw) * 1.2);
+    if (S.fill) {
+      S.fill.position.set(camera.position.x, camera.position.y + 8, camera.position.z);
+      S.fill.target.position.set(p.x, 1, p.z);
+    }
   }
   function setView(view) {
     if (!S) return;
@@ -967,12 +1363,12 @@
     S.gasClouds.forEach(function (gc) {
       S.ctx.scene.remove(gc.mesh); gc.mesh.geometry.dispose(); gc.mesh.material.dispose();
     });
-    [S.environment, S.playerRoot, S.playerRing, S.infRing, S.farPeople, S.farHeads, S.farZombieBodies, S.farZombieHeads].forEach(function (o) {
+    [S.environment, S.playerRoot, S.playerRing, S.infRing, S.farZombies, S.blobShadows, S.vehicleShadows, S.tracers].concat(Object.values(S.farByRole || {})).forEach(function (o) {
       if (!o) return; S.ctx.scene.remove(o); disposeObject(o);
     });
     S.vehicles.forEach(function (v) { S.ctx.scene.remove(v.root); });
     Object.keys(S.templates).forEach(function (k) { disposeObject(S.templates[k].scene); });
-    S.lights.forEach(function (l) { S.ctx.scene.remove(l); });
+    S.lights.forEach(function (l) { S.ctx.scene.remove(l); if (l.target) S.ctx.scene.remove(l.target); });
     if (S.sun) {
       S.ctx.scene.remove(S.sun.target);
       if (S.sun.shadow.map) { S.sun.shadow.map.dispose(); S.sun.shadow.map = null; }
@@ -1013,34 +1409,33 @@
           return Promise.all(loads).then(function (models) {
             renderer.setPixelRatio(1);
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.0;
+            renderer.toneMappingExposure = 1.3; // Zone 1 City parity (1.35 calm)
             if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.shadowMap.enabled = false; // blob shadows: no duplicate shadow-pass draw calls
             scene.background = new THREE.Color(0x9ed7f7);
-            scene.fog = new THREE.Fog(0x9ed7f7, 95, 260);
+            scene.fog = new THREE.Fog(0x9ed7f7, 90, 210); // Zone 1 City parity
             camera.fov = 55; camera.near = 0.4; camera.far = 340; camera.updateProjectionMatrix();
 
-            var hemi = new THREE.HemisphereLight(0xeef7ff, 0x8fa088, 1.9);
-            var sun = new THREE.DirectionalLight(0xfff8e6, 2.4);
-            sun.castShadow = true;
+            var hemi = new THREE.HemisphereLight(0xeef7ff, 0x8fa088, 1.85);
+            var sun = new THREE.DirectionalLight(0xfff8e6, 3.25);
+            sun.castShadow = false;
             sun.shadow.mapSize.set(512, 512);
             sun.shadow.camera.left = -55; sun.shadow.camera.right = 55;
             sun.shadow.camera.top = 55; sun.shadow.camera.bottom = -55;
             sun.shadow.camera.near = 1; sun.shadow.camera.far = 180;
-            var fill = new THREE.DirectionalLight(0xf0f4e8, 1.15);
+            var fill = new THREE.DirectionalLight(0xbad8ff, 1.15); // Zone 1 fill; follows camera
             fill.position.set(0, 18, 35);
             [hemi, sun, fill].forEach(function (l) { scene.add(l); });
-            scene.add(sun.target);
+            scene.add(sun.target); scene.add(fill.target);
 
-            var environment = models[0].scene;
-            environment.traverse(function (o) {
-              if (o.isMesh) { o.receiveShadow = true;
-                o.castShadow = false; }
-            });
+            var exportedEnvironment = models[0].scene;
+            harmonizeEnvironment(exportedEnvironment);
+            var derivedColliders = []
+              .concat(clusterColliders(exportedEnvironment, 'Props_TreeTrunks', 0.42, 3.2, 'tree'))
+              .concat(clusterColliders(exportedEnvironment, 'Props_StreetlightPoles', 0.28, 4.5, 'streetlight'))
+              .concat(clusterColliders(exportedEnvironment, 'Props_FuelAndSupplyBarrels', 0.55, 1.1, 'barrel'));
+            var environment = mergeStaticRoot(exportedEnvironment, 'Zone3EnvironmentMerged');
             scene.add(environment);
-            // [ORIN] Retain the texture returned by the environment harmonizer in this build scope.
-            var groundDetailTexture = harmonizeEnvironment(environment);
 
             var templates = {};
             Object.keys(ROLE_FILE).forEach(function (role, i) { templates[role] = models[3 + i]; });
@@ -1076,10 +1471,10 @@
             var vehicles = vehicleData.vehicles.filter(function (v) {
               return v.type !== 'static_helicopter'; // exact heli already in environment GLB
             }).map(function (v) {
-              var root = window.PZGLB.clone(vehicleTemplates[v.type]);
+              var cloned = window.PZGLB.clone(vehicleTemplates[v.type]);
+              var root = mergeStaticRoot(cloned, v.id, 0, true);
               root.position.set(v.position[0], 0, v.position[2]);
               root.rotation.y = v.rotationY || 0;
-              root.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
               scene.add(root);
               var vehicle = { id: v.id, type: v.type, districtId: v.districtId,
                 x: v.position[0], z: v.position[2], yaw: v.rotationY || 0,
@@ -1093,21 +1488,28 @@
             });
 
             window.PZLegacy.init(renderer);
-            var playerRoot = window.PZLegacy.makePlayer();
+            var playerRoot = mergeRigMeshes(window.PZLegacy.makePlayer());
             playerRoot.traverse(function (o) {
-              if (!o.isMesh) return;
-              var materials = Array.isArray(o.material) ? o.material : [o.material];
-              materials.forEach(function (m) {
-                if (m && m.emissive && m.emissiveIntensity !== undefined) {
-                  m.emissive.setHex(0x18251a);
-                  m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 0.18);
+              if (!o.isMesh || !o.material) return;
+              o.castShadow = false; o.receiveShadow = false;
+              var cloneMat = function (m) {
+                if (!m || !m.clone) return m;
+                var c = m.clone();
+                if (c.emissive) {
+                  // Merged rig material color is white (vertex colors carry
+                  // the suit/skin), so use a fixed dark-green lift, never
+                  // emissive copied from material.color.
+                  c.emissive.setHex(0x243028);
+                  c.emissiveIntensity = Math.max(c.emissiveIntensity || 0, 0.38);
                 }
-              });
+                if (c.roughness !== undefined) c.roughness = Math.min(c.roughness, 0.72);
+                return c;
+              };
+              o.material = Array.isArray(o.material) ? o.material.map(cloneMat) : cloneMat(o.material);
             });
             var you = window.PZLegacy.makeLabel('YOU', '#7dff9e');
             you.position.y = 2.6; you.material.depthTest = false; you.renderOrder = 999;
             playerRoot.add(you);
-            playerRoot.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
             scene.add(playerRoot);
             var playerRing = new THREE.Mesh(
               new THREE.RingGeometry(LOCKED.infectRange * 0.92, LOCKED.infectRange, 40),
@@ -1122,34 +1524,57 @@
             infRing.count = 0; infRing.frustumCulled = false;
             infRing.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
             scene.add(infRing);
-            var farPeople = new THREE.InstancedMesh(
-              new THREE.CapsuleGeometry(0.22, 0.82, 3, 7),
-              new THREE.MeshStandardMaterial({ color: 0x6b705c, roughness: 0.9 }), 160);
-            farPeople.count = 0; farPeople.frustumCulled = false;
-            farPeople.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-            scene.add(farPeople);
-            var farHeads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.15, 7, 5),
-              new THREE.MeshStandardMaterial({ color: 0xb99a7b, roughness: 0.92 }), 160);
-            farHeads.count = 0; farHeads.frustumCulled = false;
-            farHeads.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(farHeads);
-            var farZombieBodies = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.23, 0.82, 3, 7),
-              new THREE.MeshStandardMaterial({ color: 0x53604c, roughness: 0.96 }), 160);
-            farZombieBodies.count = 0; farZombieBodies.frustumCulled = false;
-            farZombieBodies.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(farZombieBodies);
-            var farZombieHeads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 7, 5),
-              new THREE.MeshStandardMaterial({ color: 0x7d8870, roughness: 0.95 }), 160);
-            farZombieHeads.count = 0; farZombieHeads.frustumCulled = false;
-            farZombieHeads.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(farZombieHeads);
+            var farMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+            var farByRole = {
+              unarmed: new THREE.InstancedMesh(makeHumanoidGeometry(0xb8a888, 0x5c6248, 0xc9a37e), farMaterial, 96),
+              mp: new THREE.InstancedMesh(makeHumanoidGeometry(0x1d2c4a, 0x141c2c, 0xc9a37e), farMaterial, 32),
+              soldier: new THREE.InstancedMesh(makeHumanoidGeometry(0x5c6248, 0x4c543c, 0xc9a37e), farMaterial, 32),
+              sergeant: new THREE.InstancedMesh(makeHumanoidGeometry(0x4c543c, 0x3e4634, 0xc9a37e), farMaterial, 16)
+            };
+            Object.keys(farByRole).forEach(function (role) {
+              farByRole[role].count = 0; farByRole[role].frustumCulled = false;
+              farByRole[role].instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+              scene.add(farByRole[role]);
+            });
+            var farZombies = new THREE.InstancedMesh(
+              makeHumanoidGeometry(0x53604c, 0x3d4638, 0x7d8870), farMaterial, 160);
+            farZombies.count = 0; farZombies.frustumCulled = false;
+            farZombies.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(farZombies);
+            var blobShadows = new THREE.InstancedMesh(
+              new THREE.CircleGeometry(0.52, 18),
+              new THREE.MeshBasicMaterial({ color: 0x10200f, transparent: true, opacity: 0.3, depthWrite: false }), 160);
+            blobShadows.count = 0; blobShadows.frustumCulled = false; blobShadows.renderOrder = 1;
+            blobShadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(blobShadows);
+            var vehicleShadows = new THREE.InstancedMesh(
+              new THREE.PlaneGeometry(2.1, 3.6),
+              new THREE.MeshBasicMaterial({ color: 0x10200f, transparent: true, opacity: 0.26, depthWrite: false }), 16);
+            vehicleShadows.count = 0; vehicleShadows.frustumCulled = false; vehicleShadows.renderOrder = 1;
+            vehicleShadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(vehicleShadows);
+            var tracerPositions = new Float32Array(48 * 6);
+            var tracerGeo = new THREE.BufferGeometry();
+            tracerGeo.setAttribute('position', new THREE.BufferAttribute(tracerPositions, 3));
+            var tracers = new THREE.LineSegments(tracerGeo,
+              new THREE.LineBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.85 }));
+            tracers.frustumCulled = false; scene.add(tracers);
 
             var hud = makeHud(ctx);
             S = { ctx: ctx, manifest: manifest, layout: layout, districts: layout.districts,
               environment: environment, templates: templates, records: records,
-              vehicles: vehicles, colliders: colliders.colliders.map(function (c) {
-                return { id: c.id, kind: c.kind, cx: c.center[0], cz: c.center[2],
-                  hx: c.size[0] / 2, hz: c.size[2] / 2, height: c.size[1] };
-              }),
+              vehicles: vehicles, colliders: colliders.colliders
+                .filter(function (c) { return c.id !== 'col_fuel_canopy'; })
+                .map(function (c) {
+                  return { id: c.id, kind: c.kind, cx: c.center[0], cz: c.center[2],
+                    hx: c.size[0] / 2, hz: c.size[2] / 2, height: c.size[1] };
+                })
+                .concat([
+                  { id: 'fuel_canopy_post_sw', kind: 'prop', cx: 43.6, cz: 54.1, hx: 0.35, hz: 0.35, height: 5.4 },
+                  { id: 'fuel_canopy_post_se', kind: 'prop', cx: 60.4, cz: 54.1, hx: 0.35, hz: 0.35, height: 5.4 },
+                  { id: 'fuel_canopy_post_nw', kind: 'prop', cx: 43.6, cz: 64.9, hx: 0.35, hz: 0.35, height: 5.4 },
+                  { id: 'fuel_canopy_post_ne', kind: 'prop', cx: 60.4, cz: 64.9, hx: 0.35, hz: 0.35, height: 5.4 }
+                ])
+                .concat(derivedColliders),
               playerRoot: playerRoot, playerRing: playerRing, infRing: infRing,
-              farPeople: farPeople, farHeads: farHeads, farZombieBodies: farZombieBodies, farZombieHeads: farZombieHeads, hud: hud, groundDetailTexture: groundDetailTexture, lights: [hemi, sun, fill], sun: sun,
+              farByRole: farByRole, farZombies: farZombies, blobShadows: blobShadows, vehicleShadows: vehicleShadows, tracers: tracers, tracerPositions: tracerPositions, tracerLife: new Float32Array(48), tracerCursor: 0, hud: hud, lights: [hemi, sun, fill], sun: sun, fill: fill,
               listeners: [], gasClouds: [], frame: 0, simT: 0, fps: 0, fpsT: 0, fpsFrames: 0,
               frozen: false, over: false, disposed: false, view: 'spawn',
               shotsFired: 0, shotsHit: 0, zombieDeaths: 0, infections: 0, mutations: 0,
@@ -1157,7 +1582,7 @@
               squadT: 0, squadDist: 0, squadX: -21, squadZ: 17.5, squadYaw: 0,
               squadArc: routeArc([{ x: -21, z: 8 }, { x: -13, z: 8 },
                 { x: -13, z: 31 }, { x: -29, z: 31 }, { x: -29, z: 8 }]),
-              detailedCount: 0, legacyZombies: 0,
+              detailedCount: 0, detailedCap: 24, detailedRange: 48, farHumanCount: 0, farZombieCount: 0, legacyZombies: 0,
               player: { x: 0, z: 56, yaw: Math.PI, camYaw: Math.PI, camZoom: 1,
                 overview: false, hp: 100, biomass: 0, healT: 0, attackCd: 0,
                 grenadeCd: 0, walk: 0, moving: false, dead: false },
@@ -1234,7 +1659,7 @@
       return { zone: 'military-export', demo: true, active: true, over: S.over,
         dead: !!S.player.dead, totalHumans: c.humans, infected: c.infected,
         threat: threatLevel(), playerHp: S.player.hp, biomass: S.player.biomass,
-        fps: S.fps, detailed: S.detailedCount, legacyZombies: S.legacyZombies };
+        fps: S.fps, detailed: S.detailedCount, detailedCap: S.detailedCap, farHumans: S.farHumanCount, farZombies: S.farZombieCount, legacyZombies: S.legacyZombies };
     },
     testHooks: function () {
       return {
@@ -1254,7 +1679,7 @@
               return { id: v.id, type: v.type, x: +v.x.toFixed(1), z: +v.z.toFixed(1),
                 state: v.state, activePatrol: v.activePatrol, wrecked: v.wrecked };
             }),
-            detailed: S.detailedCount, legacyZombies: S.legacyZombies,
+            detailed: S.detailedCount, detailedCap: S.detailedCap, detailedRange: S.detailedRange, farHumans: S.farHumanCount, farZombies: S.farZombieCount, legacyZombies: S.legacyZombies,
             shotsFired: S.shotsFired, shotsHit: S.shotsHit,
             infections: S.infections, mutations: S.mutations,
             hudText: S.hud.textContent.replace(/\s+/g, ' ').trim() };
@@ -1266,6 +1691,57 @@
           return { calls: r.info.render.calls, triangles: r.info.render.triangles,
             geometries: r.info.memory.geometries, textures: r.info.memory.textures,
             pixelRatio: r.getPixelRatio(), view: S.view, detailed: S.detailedCount };
+        },
+        renderBreakdown: function () {
+          var out = {};
+          function count(label, root) {
+            var n = 0, tris = 0;
+            if (!root) { out[label] = { meshes: 0, triangles: 0 }; return; }
+            root.traverse(function (o) {
+              if (!o.isMesh && !o.isLineSegments && !o.isSprite) return;
+              var visible = true, a = o;
+              while (a) { if (!a.visible) { visible = false; break; } a = a.parent; }
+              if (!visible) return;
+              n += o.isInstancedMesh ? 1 : 1;
+              var g = o.geometry;
+              if (g) {
+                var t = (g.index ? g.index.count : g.attributes.position.count) / 3;
+                tris += o.isInstancedMesh ? t * o.count : t;
+              }
+            });
+            out[label] = { meshes: n, triangles: Math.round(tris) };
+          }
+          count('environment', S.environment); count('player', S.playerRoot);
+          var humans = new THREE.Group(), zombies = new THREE.Group(), vehicles = new THREE.Group();
+          S.records.forEach(function (r) {
+            if (r.detailed) humans.add(r.detailed.root.clone(false));
+          });
+          // Count detailed/zombie/vehicle roots directly without reparenting live objects.
+          function countRoots(label, roots) {
+            var n = 0, tris = 0;
+            roots.forEach(function (root) {
+              if (!root) return;
+              root.traverse(function (o) {
+                if (!o.isMesh && !o.isSprite) return;
+                var visible = true, a = o;
+                while (a && a !== root.parent) { if (!a.visible) { visible = false; break; } a = a.parent; }
+                if (!visible) return;
+                n++;
+                var g = o.geometry;
+                if (g) tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+              });
+            });
+            out[label] = { meshes: n, triangles: Math.round(tris) };
+          }
+          countRoots('detailedHumans', S.records.map(function (r) { return r.detailed && r.detailed.root; }));
+          countRoots('legacyZombies', S.records.map(function (r) { return r.legacyMesh; }));
+          countRoots('vehicles', S.vehicles.filter(function (v) { return v.root.visible; }).map(function (v) { return v.root; }));
+          count('farHumans', new THREE.Group());
+          out.farHumans = { meshes: Object.values(S.farByRole).filter(function (m) { return m.count > 0; }).length,
+            instances: S.farHumanCount };
+          out.farZombies = { meshes: S.farZombies.count ? 1 : 0, instances: S.farZombieCount };
+          out.instancedFx = { meshes: 4 };
+          return out;
         },
         setView: function (v) { setView(v); return v; },
         freeze: function (on) { if (S) S.frozen = on !== false; return S ? S.frozen : null; },
