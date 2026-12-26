@@ -1,0 +1,579 @@
+{
+  "generatedAt": "2026-12-26T23:39:58.734Z",
+  "audit": {
+    "zones12": {
+      "mpSuvHp": 300,
+      "jeepHp": 390,
+      "bruteSlamVehicleDamage": 130,
+      "slamsToWreck": 3,
+      "bar": {
+        "mpSuv": {
+          "w": 1.9,
+          "y": 2.1
+        },
+        "jeep": {
+          "w": 2,
+          "y": 2.3
+        },
+        "trackHeight": 0.22,
+        "fillHeight": 0.14,
+        "fillColor": "0x9fc2ff",
+        "hiddenUntilDamaged": true
+      },
+      "crew": "climbs out turned",
+      "biomassBonus": 10,
+      "wreck": "charred hull, scorch, ember, flames, smoke"
+    }
+  },
+  "initialCounts": {
+    "unarmed": 90,
+    "mp": 25,
+    "soldier": 25,
+    "sergeant": 10,
+    "humans": 150,
+    "infected": 0,
+    "dead": 0
+  },
+  "jeep": {
+    "first": {
+      "ok": true,
+      "vehicleId": "veh_jeep_hq_1",
+      "type": "jeep",
+      "x": -14,
+      "z": -10.5,
+      "before": {
+        "counts": {
+          "unarmed": 90,
+          "mp": 25,
+          "soldier": 24,
+          "sergeant": 10,
+          "humans": 149,
+          "infected": 1,
+          "dead": 0
+        },
+        "biomass": 100,
+        "crewIds": [
+          14,
+          15
+        ],
+        "hp": 390,
+        "maxhp": 390
+      },
+      "slams": [
+        {
+          "slam": 1,
+          "hp": 260,
+          "maxhp": 390,
+          "wrecked": false,
+          "state": "parked",
+          "stunT": 1.67,
+          "barVisible": true,
+          "barFrac": 0.667,
+          "crewInVehicle": 2,
+          "crewStates": [
+            "human",
+            "human"
+          ],
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 24,
+            "sergeant": 10,
+            "humans": 149,
+            "infected": 1,
+            "dead": 0
+          },
+          "biomass": 100
+        }
+      ],
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 24,
+        "sergeant": 10,
+        "humans": 149,
+        "infected": 1,
+        "dead": 0
+      },
+      "totalRecords": 150,
+      "wreckFx": false,
+      "crewMeshVisible": true,
+      "glassVisible": null
+    },
+    "rest": {
+      "ok": true,
+      "vehicleId": "veh_jeep_hq_1",
+      "type": "jeep",
+      "x": -14,
+      "z": -10.5,
+      "before": {
+        "counts": {
+          "unarmed": 90,
+          "mp": 25,
+          "soldier": 24,
+          "sergeant": 10,
+          "humans": 149,
+          "infected": 1,
+          "dead": 0
+        },
+        "biomass": 100,
+        "crewIds": [
+          14,
+          15
+        ],
+        "hp": 260,
+        "maxhp": 390
+      },
+      "slams": [
+        {
+          "slam": 1,
+          "hp": 130,
+          "maxhp": 390,
+          "wrecked": false,
+          "state": "parked",
+          "stunT": 1.67,
+          "barVisible": true,
+          "barFrac": 0.333,
+          "crewInVehicle": 2,
+          "crewStates": [
+            "human",
+            "human"
+          ],
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 24,
+            "sergeant": 10,
+            "humans": 149,
+            "infected": 1,
+            "dead": 0
+          },
+          "biomass": 100
+        },
+        {
+          "slam": 2,
+          "hp": 0,
+          "maxhp": 390,
+          "wrecked": true,
+          "state": "wrecked",
+          "stunT": 1.67,
+          "barVisible": false,
+          "barFrac": 0.005,
+          "crewInVehicle": 0,
+          "crewStates": [
+            "infected",
+            "infected"
+          ],
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 22,
+            "sergeant": 10,
+            "humans": 147,
+            "infected": 3,
+            "dead": 0
+          },
+          "biomass": 100
+        }
+      ],
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 22,
+        "sergeant": 10,
+        "humans": 147,
+        "infected": 3,
+        "dead": 0
+      },
+      "totalRecords": 150,
+      "wreckFx": true,
+      "crewMeshVisible": false,
+      "glassVisible": null
+    },
+    "slams": [
+      {
+        "slam": 1,
+        "hp": 260,
+        "maxhp": 390,
+        "wrecked": false,
+        "state": "parked",
+        "stunT": 1.67,
+        "barVisible": true,
+        "barFrac": 0.667,
+        "crewInVehicle": 2,
+        "crewStates": [
+          "human",
+          "human"
+        ],
+        "counts": {
+          "unarmed": 90,
+          "mp": 25,
+          "soldier": 24,
+          "sergeant": 10,
+          "humans": 149,
+          "infected": 1,
+          "dead": 0
+        },
+        "biomass": 100
+      },
+      {
+        "slam": 1,
+        "hp": 130,
+        "maxhp": 390,
+        "wrecked": false,
+        "state": "parked",
+        "stunT": 1.67,
+        "barVisible": true,
+        "barFrac": 0.333,
+        "crewInVehicle": 2,
+        "crewStates": [
+          "human",
+          "human"
+        ],
+        "counts": {
+          "unarmed": 90,
+          "mp": 25,
+          "soldier": 24,
+          "sergeant": 10,
+          "humans": 149,
+          "infected": 1,
+          "dead": 0
+        },
+        "biomass": 100
+      },
+      {
+        "slam": 2,
+        "hp": 0,
+        "maxhp": 390,
+        "wrecked": true,
+        "state": "wrecked",
+        "stunT": 1.67,
+        "barVisible": false,
+        "barFrac": 0.005,
+        "crewInVehicle": 0,
+        "crewStates": [
+          "infected",
+          "infected"
+        ],
+        "counts": {
+          "unarmed": 90,
+          "mp": 25,
+          "soldier": 22,
+          "sergeant": 10,
+          "humans": 147,
+          "infected": 3,
+          "dead": 0
+        },
+        "biomass": 100
+      }
+    ]
+  },
+  "suv": {
+    "first": {
+      "ok": true,
+      "vehicleId": "veh_mp_suv_pool_1",
+      "type": "mp_suv",
+      "x": 54,
+      "z": 32.5,
+      "before": {
+        "counts": {
+          "unarmed": 90,
+          "mp": 25,
+          "soldier": 22,
+          "sergeant": 10,
+          "humans": 147,
+          "infected": 3,
+          "dead": 0
+        },
+        "biomass": 100,
+        "crewIds": [
+          56,
+          58
+        ],
+        "hp": 300,
+        "maxhp": 300
+      },
+      "slams": [
+        {
+          "slam": 1,
+          "hp": 170,
+          "maxhp": 300,
+          "wrecked": false,
+          "state": "parked",
+          "stunT": 1.67,
+          "barVisible": true,
+          "barFrac": 0.567,
+          "crewInVehicle": 2,
+          "crewStates": [
+            "human",
+            "human"
+          ],
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 22,
+            "sergeant": 10,
+            "humans": 147,
+            "infected": 3,
+            "dead": 0
+          },
+          "biomass": 100
+        }
+      ],
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 22,
+        "sergeant": 10,
+        "humans": 147,
+        "infected": 3,
+        "dead": 0
+      },
+      "totalRecords": 150,
+      "wreckFx": false,
+      "crewMeshVisible": true,
+      "glassVisible": true
+    },
+    "rest": {
+      "ok": true,
+      "vehicleId": "veh_mp_suv_pool_1",
+      "type": "mp_suv",
+      "x": 54,
+      "z": 32.5,
+      "before": {
+        "counts": {
+          "unarmed": 90,
+          "mp": 25,
+          "soldier": 22,
+          "sergeant": 10,
+          "humans": 147,
+          "infected": 3,
+          "dead": 0
+        },
+        "biomass": 100,
+        "crewIds": [
+          56,
+          58
+        ],
+        "hp": 170,
+        "maxhp": 300
+      },
+      "slams": [
+        {
+          "slam": 1,
+          "hp": 40,
+          "maxhp": 300,
+          "wrecked": false,
+          "state": "parked",
+          "stunT": 1.67,
+          "barVisible": true,
+          "barFrac": 0.133,
+          "crewInVehicle": 2,
+          "crewStates": [
+            "human",
+            "human"
+          ],
+          "counts": {
+            "unarmed": 90,
+            "mp": 24,
+            "soldier": 22,
+            "sergeant": 10,
+            "humans": 146,
+            "infected": 3,
+            "dead": 1
+          },
+          "biomass": 100
+        },
+        {
+          "slam": 2,
+          "hp": 0,
+          "maxhp": 300,
+          "wrecked": true,
+          "state": "wrecked",
+          "stunT": 1.67,
+          "barVisible": false,
+          "barFrac": 0.005,
+          "crewInVehicle": 0,
+          "crewStates": [
+            "infected",
+            "infected"
+          ],
+          "counts": {
+            "unarmed": 90,
+            "mp": 20,
+            "soldier": 22,
+            "sergeant": 10,
+            "humans": 142,
+            "infected": 5,
+            "dead": 3
+          },
+          "biomass": 100
+        }
+      ],
+      "counts": {
+        "unarmed": 90,
+        "mp": 20,
+        "soldier": 22,
+        "sergeant": 10,
+        "humans": 142,
+        "infected": 5,
+        "dead": 3
+      },
+      "totalRecords": 150,
+      "wreckFx": true,
+      "crewMeshVisible": false,
+      "glassVisible": false
+    },
+    "slams": [
+      {
+        "slam": 1,
+        "hp": 170,
+        "maxhp": 300,
+        "wrecked": false,
+        "state": "parked",
+        "stunT": 1.67,
+        "barVisible": true,
+        "barFrac": 0.567,
+        "crewInVehicle": 2,
+        "crewStates": [
+          "human",
+          "human"
+        ],
+        "counts": {
+          "unarmed": 90,
+          "mp": 25,
+          "soldier": 22,
+          "sergeant": 10,
+          "humans": 147,
+          "infected": 3,
+          "dead": 0
+        },
+        "biomass": 100
+      },
+      {
+        "slam": 1,
+        "hp": 40,
+        "maxhp": 300,
+        "wrecked": false,
+        "state": "parked",
+        "stunT": 1.67,
+        "barVisible": true,
+        "barFrac": 0.133,
+        "crewInVehicle": 2,
+        "crewStates": [
+          "human",
+          "human"
+        ],
+        "counts": {
+          "unarmed": 90,
+          "mp": 24,
+          "soldier": 22,
+          "sergeant": 10,
+          "humans": 146,
+          "infected": 3,
+          "dead": 1
+        },
+        "biomass": 100
+      },
+      {
+        "slam": 2,
+        "hp": 0,
+        "maxhp": 300,
+        "wrecked": true,
+        "state": "wrecked",
+        "stunT": 1.67,
+        "barVisible": false,
+        "barFrac": 0.005,
+        "crewInVehicle": 0,
+        "crewStates": [
+          "infected",
+          "infected"
+        ],
+        "counts": {
+          "unarmed": 90,
+          "mp": 20,
+          "soldier": 22,
+          "sergeant": 10,
+          "humans": 142,
+          "infected": 5,
+          "dead": 3
+        },
+        "biomass": 100
+      }
+    ]
+  },
+  "screenshots": {
+    "jeepDamagedShot": {
+      "file": "evidence/vehicle-health-2026-12-26/01-jeep-health-bar-after-1-slam.png",
+      "render": {
+        "calls": 56,
+        "triangles": 49672,
+        "geometries": 53,
+        "textures": 34,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 7
+      }
+    },
+    "jeepWreckShot": {
+      "file": "evidence/vehicle-health-2026-12-26/02-jeep-wrecked-by-brute.png",
+      "render": {
+        "calls": 64,
+        "triangles": 54080,
+        "geometries": 61,
+        "textures": 37,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 7
+      }
+    },
+    "suvDamagedShot": {
+      "file": "evidence/vehicle-health-2026-12-26/03-mp-suv-health-bar-after-1-slam.png",
+      "render": {
+        "calls": 62,
+        "triangles": 57188,
+        "geometries": 68,
+        "textures": 45,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 7
+      }
+    },
+    "suvWreckShot": {
+      "file": "evidence/vehicle-health-2026-12-26/04-mp-suv-wrecked-by-brute.png",
+      "render": {
+        "calls": 61,
+        "triangles": 57456,
+        "geometries": 79,
+        "textures": 49,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 7
+      }
+    }
+  },
+  "finalCounts": {
+    "unarmed": 90,
+    "mp": 20,
+    "soldier": 22,
+    "sergeant": 10,
+    "humans": 142,
+    "infected": 4,
+    "dead": 4
+  },
+  "checks": {
+    "pageErrors": true,
+    "initialPopulation150": true,
+    "jeepHp390": true,
+    "suvHp300": true,
+    "jeepSlamDamage130": true,
+    "suvSlamDamage130": true,
+    "barsVisibleDamaged": true,
+    "wreckedThirdSlam": true,
+    "crewTurnedNoDuplicates": true,
+    "wreckFx": true,
+    "renderBudget": true
+  },
+  "pageErrors": [],
+  "caveat": "Headless SwiftShader proof; Aaron WP36 phone verdict governs bar readability, wreck look, FPS/heat. Fixture holds crew deployment to isolate wreck crew outcome; normal play may deploy crew before wreck, remaining human records with no duplicates."
+}
