@@ -1,0 +1,66 @@
+{
+  "conversionFactor": 0.045,
+  "appliedOnce": true,
+  "items": [
+    {
+      "asset": "Base Footprint",
+      "designUnits": "4700 x 3370",
+      "measuredMeters": "211.5 x 151.65",
+      "targetMeters": "211.5 x 151.65"
+    },
+    {
+      "asset": "Grid Road Width",
+      "designUnits": "136",
+      "measuredMeters": 6.12,
+      "targetMeters": 6.12
+    },
+    {
+      "asset": "Sidewalk Width",
+      "designUnits": "54",
+      "measuredMeters": 2.43,
+      "targetMeters": 2.43
+    },
+    {
+      "asset": "Adult Character (unarmed_personnel)",
+      "designUnits": "40",
+      "measuredMeters": 1.799,
+      "targetMeters": 1.8
+    },
+    {
+      "asset": "Adult Character (mp_officer)",
+      "designUnits": "40",
+      "measuredMeters": 1.8027,
+      "targetMeters": 1.8
+    },
+    {
+      "asset": "Adult Character (regular_soldier)",
+      "designUnits": "40",
+      "measuredMeters": 1.799,
+      "targetMeters": 1.8
+    },
+    {
+      "asset": "Adult Character (sergeant)",
+      "designUnits": "40",
+      "measuredMeters": 1.8008,
+      "targetMeters": 1.8
+    },
+    {
+      "asset": "Military Jeep",
+      "designUnits": "64.4 x 38.7 x 33.3",
+      "measuredMeters": "2.9075 x 1.75 x 2.1625",
+      "targetMeters": "2.90 x 1.74 x 1.50"
+    },
+    {
+      "asset": "MP SUV",
+      "designUnits": "91.1 x 41.1 x 38.2",
+      "measuredMeters": "4.11 x 2.0156 x 1.72",
+      "targetMeters": "4.10 x 1.85 x 1.72"
+    },
+    {
+      "asset": "Static Helicopter (Decor)",
+      "designUnits": "248.9 x 61.1 x 74.4",
+      "measuredMeters": "11.8005 x 7.5627 x 3.3288",
+      "targetMeters": "11.2 x 2.75 x 3.35"
+    }
+  ]
+}

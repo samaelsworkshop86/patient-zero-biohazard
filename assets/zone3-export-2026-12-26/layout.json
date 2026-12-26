@@ -1,0 +1,386 @@
+{
+  "footprintDesignUnits": {
+    "width": 4700,
+    "depth": 3370
+  },
+  "footprintMeters": {
+    "width": 211.5,
+    "depth": 151.65
+  },
+  "aspectRatio": 1.3947,
+  "roadWidthMeters": 6.12,
+  "sidewalkWidthMeters": 2.43,
+  "northGateOpening": false,
+  "districts": [
+    {
+      "id": "south_gate",
+      "name": "South Gate & Checkpoint",
+      "category": "checkpoint",
+      "bounds": {
+        "minX": -28,
+        "maxX": 28,
+        "minZ": 49.5,
+        "maxZ": 72.5
+      },
+      "fenced": true,
+      "cameraPresetPos": [
+        0,
+        26,
+        98
+      ],
+      "cameraPresetTarget": [
+        0,
+        1,
+        60
+      ]
+    },
+    {
+      "id": "headquarters",
+      "name": "Command Headquarters",
+      "category": "command",
+      "bounds": {
+        "minX": -37.5,
+        "maxX": 37.5,
+        "minZ": -38.5,
+        "maxZ": -9.5
+      },
+      "fenced": false,
+      "cameraPresetPos": [
+        0,
+        34,
+        18
+      ],
+      "cameraPresetTarget": [
+        0,
+        3,
+        -22
+      ]
+    },
+    {
+      "id": "central_parade_ground",
+      "name": "Central Parade Ground",
+      "category": "ceremonial",
+      "bounds": {
+        "minX": -37.5,
+        "maxX": -5.5,
+        "minZ": 1.5,
+        "maxZ": 38.5
+      },
+      "fenced": false,
+      "cameraPresetPos": [
+        -21,
+        30,
+        48
+      ],
+      "cameraPresetTarget": [
+        -21,
+        0,
+        20
+      ]
+    },
+    {
+      "id": "west_barracks",
+      "name": "West Barracks",
+      "category": "quarters",
+      "bounds": {
+        "minX": -86.5,
+        "maxX": -48.5,
+        "minZ": -38.5,
+        "maxZ": -9.5
+      },
+      "fenced": false,
+      "cameraPresetPos": [
+        -40,
+        32,
+        -8
+      ],
+      "cameraPresetTarget": [
+        -68,
+        2,
+        -24
+      ]
+    },
+    {
+      "id": "west_tents",
+      "name": "West Field Tents",
+      "category": "quarters",
+      "bounds": {
+        "minX": -86.5,
+        "maxX": -48.5,
+        "minZ": 1.5,
+        "maxZ": 38.5
+      },
+      "fenced": false,
+      "cameraPresetPos": [
+        -40,
+        30,
+        40
+      ],
+      "cameraPresetTarget": [
+        -68,
+        1,
+        20
+      ]
+    },
+    {
+      "id": "medical_facility",
+      "name": "Medical Facility",
+      "category": "medical",
+      "bounds": {
+        "minX": -96,
+        "maxX": -31,
+        "minZ": 49.5,
+        "maxZ": 70.5
+      },
+      "fenced": false,
+      "cameraPresetPos": [
+        -60,
+        26,
+        88
+      ],
+      "cameraPresetTarget": [
+        -66,
+        2,
+        60
+      ]
+    },
+    {
+      "id": "northwest_obstacle_pt",
+      "name": "Northwest Obstacle & PT Area",
+      "category": "training",
+      "bounds": {
+        "minX": -99.5,
+        "maxX": -52,
+        "minZ": -71,
+        "maxZ": -49.5
+      },
+      "fenced": true,
+      "cameraPresetPos": [
+        -76,
+        28,
+        -32
+      ],
+      "cameraPresetTarget": [
+        -76,
+        1,
+        -60
+      ]
+    },
+    {
+      "id": "northwest_firing_range",
+      "name": "Northwest Firing Range",
+      "category": "training",
+      "bounds": {
+        "minX": -49,
+        "maxX": 4,
+        "minZ": -71,
+        "maxZ": -49.5
+      },
+      "fenced": true,
+      "cameraPresetPos": [
+        -22,
+        28,
+        -32
+      ],
+      "cameraPresetTarget": [
+        -22,
+        1,
+        -60
+      ]
+    },
+    {
+      "id": "northeast_supply",
+      "name": "Northeast Supply Area",
+      "category": "logistics",
+      "bounds": {
+        "minX": 7,
+        "maxX": 54,
+        "minZ": -71,
+        "maxZ": -49.5
+      },
+      "fenced": true,
+      "cameraPresetPos": [
+        30,
+        28,
+        -32
+      ],
+      "cameraPresetTarget": [
+        30,
+        1,
+        -60
+      ]
+    },
+    {
+      "id": "northeast_helipad",
+      "name": "Northeast Helipad",
+      "category": "aviation_decor",
+      "bounds": {
+        "minX": 57,
+        "maxX": 99.5,
+        "minZ": -71,
+        "maxZ": -49.5
+      },
+      "fenced": false,
+      "cameraPresetPos": [
+        78,
+        28,
+        -32
+      ],
+      "cameraPresetTarget": [
+        78,
+        1,
+        -60
+      ]
+    },
+    {
+      "id": "communications_towers",
+      "name": "Communications Towers",
+      "category": "communications",
+      "bounds": {
+        "minX": 48.5,
+        "maxX": 86.5,
+        "minZ": -38.5,
+        "maxZ": -9.5
+      },
+      "fenced": true,
+      "cameraPresetPos": [
+        68,
+        34,
+        10
+      ],
+      "cameraPresetTarget": [
+        66,
+        6,
+        -24
+      ]
+    },
+    {
+      "id": "east_motor_pool",
+      "name": "East Motor Pool",
+      "category": "vehicles",
+      "bounds": {
+        "minX": 48.5,
+        "maxX": 86.5,
+        "minZ": 1.5,
+        "maxZ": 38.5
+      },
+      "fenced": false,
+      "cameraPresetPos": [
+        68,
+        34,
+        46
+      ],
+      "cameraPresetTarget": [
+        68,
+        1,
+        20
+      ]
+    },
+    {
+      "id": "fuel_depot",
+      "name": "Fuel Depot",
+      "category": "logistics",
+      "bounds": {
+        "minX": 31,
+        "maxX": 96,
+        "minZ": 49.5,
+        "maxZ": 70.5
+      },
+      "fenced": true,
+      "cameraPresetPos": [
+        64,
+        26,
+        88
+      ],
+      "cameraPresetTarget": [
+        64,
+        2,
+        60
+      ]
+    }
+  ],
+  "roadSegments": [
+    {
+      "id": "road_north_ew",
+      "axis": "x",
+      "center": -44,
+      "start": -95.06,
+      "end": 95.06,
+      "width": 6.12,
+      "hasCrosswalksAt": [
+        -43,
+        43
+      ]
+    },
+    {
+      "id": "road_central_ew",
+      "axis": "x",
+      "center": -4,
+      "start": -95.06,
+      "end": 95.06,
+      "width": 6.12,
+      "hasCrosswalksAt": [
+        -43,
+        0,
+        43
+      ]
+    },
+    {
+      "id": "road_south_ew",
+      "axis": "x",
+      "center": 44,
+      "start": -95.06,
+      "end": 95.06,
+      "width": 6.12,
+      "hasCrosswalksAt": [
+        -43,
+        0,
+        43
+      ]
+    },
+    {
+      "id": "road_west_ns",
+      "axis": "z",
+      "center": -92,
+      "start": -44,
+      "end": 44,
+      "width": 6.12
+    },
+    {
+      "id": "road_west_inner_ns",
+      "axis": "z",
+      "center": -43,
+      "start": -44,
+      "end": 44,
+      "width": 6.12
+    },
+    {
+      "id": "road_center_spine_ns",
+      "axis": "z",
+      "center": 0,
+      "start": -4,
+      "end": 75.825,
+      "width": 6.12,
+      "hasCrosswalksAt": [
+        44,
+        68
+      ]
+    },
+    {
+      "id": "road_east_inner_ns",
+      "axis": "z",
+      "center": 43,
+      "start": -44,
+      "end": 44,
+      "width": 6.12
+    },
+    {
+      "id": "road_east_ns",
+      "axis": "z",
+      "center": 92,
+      "start": -44,
+      "end": 44,
+      "width": 6.12
+    }
+  ]
+}

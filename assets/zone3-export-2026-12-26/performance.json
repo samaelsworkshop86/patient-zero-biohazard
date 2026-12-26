@@ -1,0 +1,44 @@
+{
+  "budget": {
+    "targetVisibleTriangles": 53000,
+    "maxVisibleTriangles": 67000,
+    "minDrawCalls": 40,
+    "maxDrawCalls": 70,
+    "maxDetailedCharactersSimultaneous": 10,
+    "lodDistancesM": {
+      "lod0Max": 30,
+      "lod1Max": 150,
+      "lod2Max": 260
+    },
+    "wp36TargetFps": 30
+  },
+  "renderingPlan": {
+    "staticMerging": "Terrain, roads, sidewalks, markings, buildings, and fences merged per material via BufferGeometryUtils.mergeGeometries.",
+    "instancing": "Streetlights, trees, barrels, jeeps, MP SUVs, and LOD1/LOD2 characters rendered via THREE.InstancedMesh.",
+    "sharedMaterialsAndTextures": "All models share Zone3MaterialLibrary with vertex-colored batched shaders and procedural sRGB CanvasTextures.",
+    "lighting": "1 DirectionalLight morning sun with 2048px PCFSoftShadowMap + 1 HemisphereLight ambient sky/ground fill + RoomEnvironment IBL.",
+    "frustumAndLodCulling": {
+      "lod0RangeM": "0-30m (max 10 simultaneous skeletal characters)",
+      "lod1RangeM": "30-150m (instanced medium proxy)",
+      "lod2RangeM": ">150m (instanced silhouette proxy)"
+    }
+  },
+  "triangleBreakdownByCategory": {
+    "terrainAndRoads": 7944,
+    "buildingsAndProps": 10408,
+    "vehiclesAndHeliAllPlaced": 24038,
+    "liveSceneTrianglesInCurrentView": 46586,
+    "liveShadowTrianglesInCurrentView": 29156,
+    "liveCombinedTrianglesInCurrentView": 75742,
+    "liveDrawCallsInCurrentView": 41,
+    "liveShadowDrawCallsInCurrentView": 14,
+    "charactersPlacedTotal": 150,
+    "lod0Visible": 0,
+    "lod1Visible": 0,
+    "lod2Visible": 124
+  },
+  "wp36Acceptance": {
+    "note": "No runtime GPU benchmark recorded in this manifest snapshot.",
+    "targetFps": 30
+  }
+}

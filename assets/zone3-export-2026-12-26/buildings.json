@@ -1,0 +1,634 @@
+{
+  "count": 37,
+  "buildings": [
+    {
+      "id": "hq_main",
+      "name": "Base Headquarters Building",
+      "districtId": "headquarters",
+      "kind": "hq",
+      "position": [
+        0,
+        0,
+        -22.5
+      ],
+      "size": [
+        36,
+        11,
+        16.5
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "hq_annex_west",
+      "name": "HQ West Briefing Wing",
+      "districtId": "headquarters",
+      "kind": "hq_annex",
+      "position": [
+        -27.5,
+        0,
+        -22.5
+      ],
+      "size": [
+        12,
+        5.4,
+        12
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "hq_annex_east",
+      "name": "HQ East Operations Wing",
+      "districtId": "headquarters",
+      "kind": "hq_annex",
+      "position": [
+        27.5,
+        0,
+        -22.5
+      ],
+      "size": [
+        12,
+        5.4,
+        12
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "barracks_north",
+      "name": "Barracks Alpha",
+      "districtId": "west_barracks",
+      "kind": "barracks",
+      "position": [
+        -70,
+        0,
+        -33.5
+      ],
+      "size": [
+        28,
+        4.8,
+        7.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "barracks_mid",
+      "name": "Barracks Bravo",
+      "districtId": "west_barracks",
+      "kind": "barracks",
+      "position": [
+        -70,
+        0,
+        -24
+      ],
+      "size": [
+        28,
+        4.8,
+        7.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "barracks_south",
+      "name": "Barracks Charlie",
+      "districtId": "west_barracks",
+      "kind": "barracks",
+      "position": [
+        -70,
+        0,
+        -14.5
+      ],
+      "size": [
+        28,
+        4.8,
+        7.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "tent_r0_c0",
+      "name": "Field Tent 1",
+      "districtId": "west_tents",
+      "kind": "tent",
+      "position": [
+        -77,
+        0,
+        8
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "tent_r0_c1",
+      "name": "Field Tent 2",
+      "districtId": "west_tents",
+      "kind": "tent",
+      "position": [
+        -60.5,
+        0,
+        8
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "tent_r1_c0",
+      "name": "Field Tent 3",
+      "districtId": "west_tents",
+      "kind": "tent",
+      "position": [
+        -77,
+        0,
+        20
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "tent_r1_c1",
+      "name": "Field Tent 4",
+      "districtId": "west_tents",
+      "kind": "tent",
+      "position": [
+        -60.5,
+        0,
+        20
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "tent_r2_c0",
+      "name": "Field Tent 5",
+      "districtId": "west_tents",
+      "kind": "tent",
+      "position": [
+        -77,
+        0,
+        32
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "tent_r2_c1",
+      "name": "Field Tent 6",
+      "districtId": "west_tents",
+      "kind": "tent",
+      "position": [
+        -60.5,
+        0,
+        32
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "medical_clinic",
+      "name": "Base Medical Clinic",
+      "districtId": "medical_facility",
+      "kind": "medical",
+      "position": [
+        -74,
+        0,
+        60
+      ],
+      "size": [
+        28,
+        5.8,
+        15
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "gate_booth_west",
+      "name": "South Gate Booth West",
+      "districtId": "south_gate",
+      "kind": "guard_booth",
+      "position": [
+        -8.6,
+        0,
+        70
+      ],
+      "size": [
+        4.8,
+        3.6,
+        4.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "gate_booth_east",
+      "name": "South Gate Booth East",
+      "districtId": "south_gate",
+      "kind": "guard_booth",
+      "position": [
+        8.6,
+        0,
+        70
+      ],
+      "size": [
+        4.8,
+        3.6,
+        4.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "roadblock_south_inner_w",
+      "name": "Checkpoint Barrier West",
+      "districtId": "south_gate",
+      "kind": "roadblock",
+      "position": [
+        -15,
+        0,
+        55
+      ],
+      "size": [
+        4.6,
+        1.15,
+        1.3
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "roadblock_south_inner_e",
+      "name": "Checkpoint Barrier East",
+      "districtId": "south_gate",
+      "kind": "roadblock",
+      "position": [
+        15,
+        0,
+        55
+      ],
+      "size": [
+        4.6,
+        1.15,
+        1.3
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "tower_nw",
+      "name": "Northwest Guard Tower",
+      "districtId": "northwest_obstacle_pt",
+      "kind": "guard_tower",
+      "position": [
+        -100.5,
+        0,
+        -70.5
+      ],
+      "size": [
+        3.6,
+        8.8,
+        3.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "tower_ne",
+      "name": "Northeast Guard Tower",
+      "districtId": "northeast_helipad",
+      "kind": "guard_tower",
+      "position": [
+        100.5,
+        0,
+        -70.5
+      ],
+      "size": [
+        3.6,
+        8.8,
+        3.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "tower_sw",
+      "name": "Southwest Guard Tower",
+      "districtId": "medical_facility",
+      "kind": "guard_tower",
+      "position": [
+        -100.5,
+        0,
+        70.5
+      ],
+      "size": [
+        3.6,
+        8.8,
+        3.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "tower_se",
+      "name": "Southeast Guard Tower",
+      "districtId": "fuel_depot",
+      "kind": "guard_tower",
+      "position": [
+        100.5,
+        0,
+        70.5
+      ],
+      "size": [
+        3.6,
+        8.8,
+        3.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "comms_tower_main",
+      "name": "Primary Communications Tower",
+      "districtId": "communications_towers",
+      "kind": "comms_tower",
+      "position": [
+        56,
+        0,
+        -25
+      ],
+      "size": [
+        5.2,
+        23,
+        5.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "comms_tower_relay",
+      "name": "Relay Mast Tower",
+      "districtId": "communications_towers",
+      "kind": "comms_tower",
+      "position": [
+        52,
+        0,
+        -14.5
+      ],
+      "size": [
+        3.4,
+        15,
+        3.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "comms_shelter",
+      "name": "Communications Operations Building",
+      "districtId": "communications_towers",
+      "kind": "comms_shelter",
+      "position": [
+        75,
+        0,
+        -24
+      ],
+      "size": [
+        18,
+        5,
+        14
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "motorpool_shed",
+      "name": "Motor Pool Maintenance Bay",
+      "districtId": "east_motor_pool",
+      "kind": "motorpool_shed",
+      "position": [
+        80,
+        0,
+        20
+      ],
+      "size": [
+        9,
+        4.6,
+        26
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "fuel_canopy",
+      "name": "Fuel Station Canopy",
+      "districtId": "fuel_depot",
+      "kind": "fuel_canopy",
+      "position": [
+        52,
+        0,
+        59.5
+      ],
+      "size": [
+        18,
+        5.4,
+        12
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "fuel_tank_1",
+      "name": "Bulk Fuel Tank North",
+      "districtId": "fuel_depot",
+      "kind": "fuel_tank",
+      "position": [
+        78,
+        0,
+        54
+      ],
+      "size": [
+        10,
+        3.6,
+        3.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "fuel_tank_2",
+      "name": "Bulk Fuel Tank South",
+      "districtId": "fuel_depot",
+      "kind": "fuel_tank",
+      "position": [
+        78,
+        0,
+        62.5
+      ],
+      "size": [
+        10,
+        3.6,
+        3.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "supply_container_1",
+      "name": "Supply Container Alpha",
+      "districtId": "northeast_supply",
+      "kind": "supply_container",
+      "position": [
+        14,
+        0,
+        -61.5
+      ],
+      "size": [
+        8,
+        3.2,
+        3.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "supply_container_2",
+      "name": "Supply Container Bravo",
+      "districtId": "northeast_supply",
+      "kind": "supply_container",
+      "position": [
+        24.5,
+        0,
+        -61.5
+      ],
+      "size": [
+        8,
+        3.2,
+        3.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "supply_container_3",
+      "name": "Supply Container Charlie",
+      "districtId": "northeast_supply",
+      "kind": "supply_container",
+      "position": [
+        35,
+        0,
+        -61.5
+      ],
+      "size": [
+        8,
+        3.2,
+        3.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "supply_container_4",
+      "name": "Supply Container Delta",
+      "districtId": "northeast_supply",
+      "kind": "supply_container",
+      "position": [
+        45.5,
+        0,
+        -61.5
+      ],
+      "size": [
+        8,
+        3.2,
+        3.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "firing_shelter",
+      "name": "Firing Line Canopy",
+      "districtId": "northwest_firing_range",
+      "kind": "firing_shelter",
+      "position": [
+        -22.5,
+        0,
+        -53
+      ],
+      "size": [
+        38,
+        3.5,
+        4.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "firing_berm",
+      "name": "Firing Range Backstop Berm",
+      "districtId": "northwest_firing_range",
+      "kind": "firing_berm",
+      "position": [
+        -22.5,
+        0,
+        -68.4
+      ],
+      "size": [
+        46,
+        3.4,
+        3.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "pt_climb_wall",
+      "name": "PT Climbing Wall",
+      "districtId": "northwest_obstacle_pt",
+      "kind": "obstacle_prop",
+      "position": [
+        -89,
+        0,
+        -61
+      ],
+      "size": [
+        7.2,
+        3.4,
+        1.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "pt_monkey_bars",
+      "name": "PT Monkey Bars Rig",
+      "districtId": "northwest_obstacle_pt",
+      "kind": "obstacle_prop",
+      "position": [
+        -76,
+        0,
+        -60
+      ],
+      "size": [
+        9.5,
+        2.9,
+        2.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "pt_hurdles",
+      "name": "PT Timber Hurdle Frame",
+      "districtId": "northwest_obstacle_pt",
+      "kind": "obstacle_prop",
+      "position": [
+        -62,
+        0,
+        -60
+      ],
+      "size": [
+        8.5,
+        1.7,
+        5
+      ],
+      "rotationY": 0
+    }
+  ]
+}

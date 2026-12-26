@@ -1,0 +1,96 @@
+{
+  "packageId": "patient_zero_zone_3",
+  "version": "3.0.0-wp36",
+  "checksum": "z3-b6ff83b1",
+  "generatedAtIso": "2026-12-26T15:06:07.763Z",
+  "coordinateSystem": {
+    "units": "meters",
+    "upAxis": "+Y",
+    "forwardDirection": "+Z (character/vehicle local), -Z = North in world space",
+    "worldOrigin": [
+      0,
+      0,
+      0
+    ],
+    "boundariesMeters": {
+      "minX": -105.75,
+      "maxX": 105.75,
+      "minZ": -75.825,
+      "maxZ": 75.825
+    },
+    "designUnitConversionAppliedOnce": 0.045
+  },
+  "ownershipBoundary": {
+    "visualAssetsOnly": true,
+    "viewerHudIncluded": false,
+    "gameplayLogicIncluded": false,
+    "engineOwns": [
+      "gameplay",
+      "AI",
+      "combat",
+      "infection",
+      "collision_resolution",
+      "movement_translation"
+    ],
+    "sergeantRole": "visual_only_no_special_weapon_or_abilities",
+    "helicopterRole": "static_environmental_decoration_only"
+  },
+  "sergeantSquadNote": {
+    "squadId": "sergeant_squad_alpha",
+    "districtId": "central_parade_ground",
+    "tacticalUnitCount": 1,
+    "individualCount": 4,
+    "leaderRole": "sergeant",
+    "followerRole": "regular_soldier",
+    "followerCount": 3,
+    "followersAllocatedFromExistingSoldiers": true,
+    "otherSergeantsIndividual": 9,
+    "dataNotesOnly": true,
+    "mutationYieldsZombies": 4,
+    "sergeantSevereConversionPct": 8.25
+  },
+  "validation": {
+    "valid": true,
+    "populationBreakdown": {
+      "unarmed_personnel": 90,
+      "mp_officer": 25,
+      "regular_soldier": 25,
+      "sergeant": 10,
+      "total": 150
+    },
+    "outOfBoundsItems": [],
+    "overlappingColliders": [],
+    "spawnsInsideColliders": [],
+    "patrolColliderIntersections": [],
+    "roadTerminationErrors": [],
+    "nwTrainingRoadOverlap": false,
+    "helipadCount": 1,
+    "checksum": "z3-b6ff83b1"
+  },
+  "files": [
+    "manifest.json",
+    "layout.json",
+    "buildings.json",
+    "colliders.json",
+    "spawns.json",
+    "patrol_routes.json",
+    "vehicle_placements.json",
+    "performance.json",
+    "scale_report.json",
+    "asset_inventory.json",
+    "animation_inventory.json",
+    "models/zone3_environment.glb",
+    "models/character_unarmed_personnel.glb",
+    "models/character_mp_officer.glb",
+    "models/character_regular_soldier.glb",
+    "models/character_sergeant.glb",
+    "models/vehicle_military_jeep.glb",
+    "models/vehicle_mp_suv.glb",
+    "models/prop_static_helicopter.glb",
+    "screenshots/top.png",
+    "screenshots/north.png",
+    "screenshots/south.png",
+    "screenshots/east.png",
+    "screenshots/west.png"
+  ]
+}
