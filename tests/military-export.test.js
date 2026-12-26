@@ -61,8 +61,8 @@ for (const literal of [
 for (const literal of [
   'mergeCharacterRoot', 'mergeRigMeshes', 'mergeStaticRoot',
   'renderer.shadowMap.enabled = false', 'blobShadows',
-  'detailedCap = infectedCount > 40 ? 6 : infectedCount > 0 ? 7 : 15',
-  'zombieCap = counts().infected > 40 ? 10 : 8',
+  'detailedCap = infectedCount >= 80 ? 4 : infectedCount > 40 ? 6 : infectedCount > 0 ? 7 : 15',
+  'zombieCap = counts().infected >= 80 ? 7 : counts().infected > 40 ? 10 : 8',
   'clusterColliders', 'addTracer'
 ]) assert.ok(zone.includes(literal), 'missing visual parity literal ' + literal);
 assert.ok(!zone.includes('groundDetailTexture is not defined'));
@@ -165,3 +165,18 @@ assert.ok(!zone.includes("'motorpool_south','east_motor_pool'") &&
 
 assert.ok(!zone.includes('ROTATE TO LANDSCAPE') && !zone.includes('z3-rotate'), 'rotate indication must stay removed');
 assert.ok(zone.includes('depthWrite: true, side: THREE.FrontSide') && zone.includes('suvGlass.renderOrder = 7'), 'SUV crew/glass depth order');
+
+for (const literal of [
+  'INTERNAL_FENCE_LINES', 'isInternalFenceTriangle',
+  'internalFrameTrianglesRemoved', 'internalFrameTrianglesRemaining',
+  'internalPanelTrianglesRemoved: 156',
+  'exported internal fence POSTS and top RAILS',
+  'TerrainAndRoads_Batch_10',
+  // Endgame FPS (100-150 infected)
+  'countsCache', 'invalidateCounts', 'segmentHitsBox', 'colliderGrid',
+  'forEachSpatialNeighbor', 'S.targetClaims', 'S.footHumans', 'S.infectedList',
+  'huntRefreshT', 'combatRefreshT', 'threatRefreshT', 'crewRecords',
+  'partMesh', 'InstancedMesh', 'seedEndgame',
+  'infectedCount >= 80 ? 4', 'counts().infected >= 80 ? 7',
+  'Endgame stagger', 'Minimap: every refresh normally'
+]) assert.ok(zone.includes(literal), 'missing fence-remnant/endgame literal ' + literal);
