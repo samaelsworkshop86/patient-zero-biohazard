@@ -258,3 +258,26 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   every fenced district, unfenced crossings open, zero page errors.
   Gameplay views 43-67 calls / 44,846-59,392 triangles; overview
   60 / 69,684 (above 60k, disclosed). WP36 verdict governs FPS/feel.
+
+## No internal fencing + traffic deadlock fix — 2026-12-26 (Aaron screenshots)
+- Aaron: entrances still read as transparent fence; remove ALL fencing
+  inside the base. District fence geometry, colliders, gate posts and
+  concrete aprons removed. Only perimeter fence (7 segments / 14 tris
+  incl. south-gate returns) and the closed south gate remain solid.
+  Every district is open; former fence lines cross directly (nav proof).
+- Intersection SUVs stuck root causes: (1) entry/return route segments
+  shared the road-centre lane in opposite directions (nose-to-nose);
+  (2) blocked vehicles crept into each other; (3) a reserved Sergeant
+  record (not in world until Severe) physically blocked the motor-pool
+  aisle; (4) HQ jeep exit drove into HQ, row jeep exit into parked row.
+- Fix: one-way loop in right-hand lanes (N x=-44.6, E z=-42.4, S x=44.6,
+  W z=42.4; returns x=-41.4 / z=45.6), district entries/exits join/leave
+  in loop direction, HQ via z=-4 road lanes, motor pool via row aisle,
+  staggered departures, never creep into a vehicle, deadlock sidestep,
+  pedestrian yield + creep-around, reserved Sergeants never block traffic.
+- Proof: `evidence/no-internal-fence-traffic-2026-12-26/results.json` —
+  300 sim-seconds, all 6 patrols drove 1,139-1,312m with 2-3 parked
+  returns each, max still-in-drive 5s, zero head-on samples, min pair
+  distance 6.8m, zero page errors, gameplay 51-61 calls /
+  48,836-55,254 triangles, overview 56 / 68,876 (above 60k, disclosed).
+  WP36 verdict governs FPS/heat/feel.
