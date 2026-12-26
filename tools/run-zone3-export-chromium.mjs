@@ -87,6 +87,34 @@ async function capture(name) {
   screenshots.push({ name, file: 'evidence/zone3-export-staging/' + name + '.png', result });
 }
 await capture('01-spawn-gate');
+// [ORIN] Exercise live orientation changes without reloading the page.
+const rotationChecks = [];
+async function rotateViewport(width, height, expectedPrompt) {
+  await send('Emulation.setDeviceMetricsOverride', {
+    width, height, deviceScaleFactor: 1, mobile: false
+  });
+  await sleep(500);
+  const check = await evalJs(`(() => {
+    const host = document.querySelector('#zone3-export-host');
+    const prompt = host?.querySelector('#z3-rotate');
+    const ids = ['#z3-stick','#z3-attack','#z3-grenade','#z3-infector','#z3-runner','#z3-mutator','#z3-brute'];
+    return {
+      viewport: { width: innerWidth, height: innerHeight },
+      prompt: prompt ? getComputedStyle(prompt).display : 'missing',
+      pointerEvents: prompt ? getComputedStyle(prompt).pointerEvents : 'missing',
+      controls: ids.every(id => !!host?.querySelector(id)),
+      active: window.PatientZeroShell?.currentZoneId?.() === 'military-export' &&
+        !!window.PatientZeroShell?.currentTestHooks?.()?.state?.()
+    };
+  })()`);
+  rotationChecks.push({ expected: expectedPrompt, ...check });
+  if (check.prompt !== expectedPrompt || check.pointerEvents !== 'none' ||
+      !check.controls || !check.active) throw new Error('orientation transition failed: ' + JSON.stringify(check));
+}
+await rotateViewport(354, 788, 'flex');
+await rotateViewport(788, 354, 'none');
+await rotateViewport(354, 788, 'flex');
+await rotateViewport(788, 354, 'none');
 await evalJs(`${hooks}.setView('parade')`); await capture('02-parade-squad');
 await evalJs(`${hooks}.setView('hq')`); await capture('03-headquarters');
 await evalJs(`${hooks}.setView('motorpool')`); await capture('04-motor-pool');
@@ -117,12 +145,13 @@ const death = await evalJs(`(() => ({ state:${hooks}.state(),
 const afterDeathStep = await evalJs(`${hooks}.stepSim(3)`);
 const afterDeath = await evalJs(`${hooks}.state()`);
 const output = { viewport: await evalJs('({width:innerWidth,height:innerHeight,dpr:devicePixelRatio})'),
-  screenshots, sim, squadAttack, mutations, beforeDeath, lethal, death,
+  rotationChecks, screenshots, sim, squadAttack, mutations, beforeDeath, lethal, death,
   afterDeathStep, afterDeath, pageErrors,
   note: 'Desktop headless Chromium/SwiftShader only. WP36 manual validation not performed.' };
 fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(output, null, 2));
 const first = screenshots[0].result;
-const ok = screenshots.length === 8 && pageErrors.length === 0 &&
+const ok = screenshots.length === 8 && rotationChecks.length === 4 &&
+  rotationChecks.every(c => c.pointerEvents === 'none' && c.controls && c.active) && pageErrors.length === 0 &&
   first.state.counts.humans === 150 && first.state.counts.unarmed === 90 &&
   first.state.counts.mp === 25 && first.state.counts.soldier === 25 &&
   first.state.counts.sergeant === 10 &&
