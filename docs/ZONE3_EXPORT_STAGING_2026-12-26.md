@@ -231,3 +231,11 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
 - Controls match Zone 2 screenshots/code: joystick 132px landscape / 118px portrait, knob 58px, perfect circle via flex-none/aspect-ratio; cluster 232x226, INFECT 92, grenade 54, mutations 56, exact positions, portrait scale .84, all inside edge.
 - Trees match Zone 2 street-tree proportions with smoother round crown: SphereGeometry(1.0,20,14), scaleY 1.15, center 1.9, Lambert #4f7d3a; trunk .10/.14x1.05 Lambert #6b523b; exported placements/scales preserved.
 - Chromium proof: tools/run-zone3-controls-hedge-chromium.mjs, evidence/controls-hedge-2026-12-26/, zero page errors. Aaron WP36 verdict governs.
+
+## 2026-12-26 conversion/kills/pathing round
+- Zone 3 only staged conversion cumulative 25% Moderate, 45% High, 65% Moderately High, 80% Severe of baseline eligible unarmed; population 150, Sergeants Severe-only.
+- Zombie-focused fire: shooter cap 4+threat (max 8), acquire 0.75s, MP cooldown 0.38s, burst interval 0.085s/reload 1.25s, jeep interval 0.05s/reload 1.0s; zombie accuracy 0.64→0.34 foot / 0.62→0.34 jeep by range; zombie damage 1.15× (MP5 soldier7 Sergeant8 jeep9), player damage unchanged MP4 soldier6 Sergeant7 jeep8.
+- ROTATE TO LANDSCAPE indication removed entirely.
+- MP SUV crew opaque depth-tested, glass lightened/transparent last; no transparent crew draw-through.
+- Zombie anti-clump: spatial hash, separation steering + displacement, distributed targets with claim penalty/staggered refresh, A* budget 4/frame + path cache + staggered refresh, stuck sidestep, particle cap 36, infect-burst cap 6, detailed/zombie visibility caps.
+- Chromium proof evidence/conversion-kills-2026-12-26: PASS zero page errors; converted 19/35/50/59, Severe infected41, dense 47 calls/52,176 tris, spread avg nearest 2.28m/min0.77/clumped0, combat zombie deaths90 player HP100. WP36 governs.
