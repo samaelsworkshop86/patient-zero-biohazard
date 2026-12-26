@@ -787,16 +787,19 @@
     // GLB models are used at gameplay distance above.
     var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(),
       pos = new THREE.Vector3(), scale = new THREE.Vector3(1, 1, 1), n = 0;
+    var headM = new THREE.Matrix4(), headScale = new THREE.Vector3(0.82, 0.82, 0.82), headN = 0;
     S.records.forEach(function (r) {
       if (r.state === 'dead') return;
       var d = dist(r, S.player);
       if (!S.player.overview && d <= 36) return;
-      pos.set(r.x, 0.9, r.z);
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw);
-      m4.compose(pos, q, scale);
+      pos.set(r.x, 0.78, r.z); m4.compose(pos, q, scale);
       S.farPeople.setMatrixAt(n++, m4);
+      pos.set(r.x, 1.53, r.z); headM.compose(pos, q, headScale);
+      S.farHeads.setMatrixAt(headN++, headM);
     });
     S.farPeople.count = n; S.farPeople.instanceMatrix.needsUpdate = true;
+    S.farHeads.count = headN; S.farHeads.instanceMatrix.needsUpdate = true;
   }
   function syncZombies(dt) {
     var infected = S.records.filter(function (r) { return r.state === 'infected'; })
@@ -835,6 +838,19 @@
       S.infRing.setMatrixAt(n++, m4);
     });
     S.infRing.count = n; S.infRing.instanceMatrix.needsUpdate = true;
+    var bodyN = 0, headN = 0, headMatrix = new THREE.Matrix4();
+    var headScale = new THREE.Vector3(0.9, 0.9, 0.9);
+    infected.forEach(function (r) {
+      var d = dist(r, S.player);
+      if (!S.player.overview && d <= 30) return;
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw);
+      pos.set(r.x, 0.78, r.z); m4.compose(pos, q, scale);
+      S.farZombieBodies.setMatrixAt(bodyN++, m4);
+      pos.set(r.x, 1.55, r.z); headMatrix.compose(pos, q, headScale);
+      S.farZombieHeads.setMatrixAt(headN++, headMatrix);
+    });
+    S.farZombieBodies.count = bodyN; S.farZombieBodies.instanceMatrix.needsUpdate = true;
+    S.farZombieHeads.count = headN; S.farZombieHeads.instanceMatrix.needsUpdate = true;
   }
   function stepWorld(dt, skipInput) {
     if (!S || S.over) return;
@@ -949,7 +965,7 @@
     S.gasClouds.forEach(function (gc) {
       S.ctx.scene.remove(gc.mesh); gc.mesh.geometry.dispose(); gc.mesh.material.dispose();
     });
-    [S.environment, S.playerRoot, S.playerRing, S.infRing, S.farPeople].forEach(function (o) {
+    [S.environment, S.playerRoot, S.playerRing, S.infRing, S.farPeople, S.farHeads, S.farZombieBodies, S.farZombieHeads].forEach(function (o) {
       if (!o) return; S.ctx.scene.remove(o); disposeObject(o);
     });
     S.vehicles.forEach(function (v) { S.ctx.scene.remove(v.root); });
@@ -1093,11 +1109,23 @@
             infRing.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
             scene.add(infRing);
             var farPeople = new THREE.InstancedMesh(
-              new THREE.CapsuleGeometry(0.28, 1.15, 3, 8),
+              new THREE.CapsuleGeometry(0.22, 0.82, 3, 7),
               new THREE.MeshStandardMaterial({ color: 0x6b705c, roughness: 0.9 }), 160);
             farPeople.count = 0; farPeople.frustumCulled = false;
             farPeople.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
             scene.add(farPeople);
+            var farHeads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.15, 7, 5),
+              new THREE.MeshStandardMaterial({ color: 0xb99a7b, roughness: 0.92 }), 160);
+            farHeads.count = 0; farHeads.frustumCulled = false;
+            farHeads.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(farHeads);
+            var farZombieBodies = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.23, 0.82, 3, 7),
+              new THREE.MeshStandardMaterial({ color: 0x53604c, roughness: 0.96 }), 160);
+            farZombieBodies.count = 0; farZombieBodies.frustumCulled = false;
+            farZombieBodies.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(farZombieBodies);
+            var farZombieHeads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 7, 5),
+              new THREE.MeshStandardMaterial({ color: 0x7d8870, roughness: 0.95 }), 160);
+            farZombieHeads.count = 0; farZombieHeads.frustumCulled = false;
+            farZombieHeads.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(farZombieHeads);
 
             var hud = makeHud(ctx);
             S = { ctx: ctx, manifest: manifest, layout: layout, districts: layout.districts,
@@ -1107,7 +1135,7 @@
                   hx: c.size[0] / 2, hz: c.size[2] / 2, height: c.size[1] };
               }),
               playerRoot: playerRoot, playerRing: playerRing, infRing: infRing,
-              farPeople: farPeople, hud: hud, groundDetailTexture: groundDetailTexture, lights: [hemi, sun, fill], sun: sun,
+              farPeople: farPeople, farHeads: farHeads, farZombieBodies: farZombieBodies, farZombieHeads: farZombieHeads, hud: hud, groundDetailTexture: groundDetailTexture, lights: [hemi, sun, fill], sun: sun,
               listeners: [], gasClouds: [], frame: 0, simT: 0, fps: 0, fpsT: 0, fpsFrames: 0,
               frozen: false, over: false, disposed: false, view: 'spawn',
               shotsFired: 0, shotsHit: 0, zombieDeaths: 0, infections: 0, mutations: 0,
