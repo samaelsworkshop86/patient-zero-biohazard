@@ -46,8 +46,12 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   Sergeant Severe rate 8.25% recorded in manifest/locked data;
   MP damage 3; soldier/Sergeant 5-round bursts × 5 damage;
   jeep 6-round bursts × 6 damage; LIFE 0 terminal.
-- Detailed exact personnel GLBs are used at gameplay distance; simplified
-  instanced markers are far/overview tier only.
+- Detailed exact personnel GLBs are used at gameplay distance: adaptive cap
+  18 humans within 44 m before infection, 14 during infection, 12 above
+  Threat 4; detailed legacy zombies cap 14 within 38 m (20 above Threat 4).
+  Beyond that, role-readable instanced humanoids are used to 64 m and in
+  overview. This is an unavoidable exact-asset/performance compromise, not
+  proof every one of 150 can be detailed simultaneously within budget.
 - Six placed vehicles patrol and return to parking; other placed vehicles
   remain parked. Traffic uses right-side road lanes, intersection stop/yield,
   and vehicle/person avoidance.
@@ -56,11 +60,22 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
 
 - This is staging evidence, not Aaron WP36 approval and not production release.
 - Headless SwiftShader FPS/render counts do not prove WP36 sustained 30 FPS.
-- Measured headless render counts exceed the provisional budget: gameplay views
-  were about 92–128 draw calls and 64k–79k triangles; specials view was
-  335 calls / 78k triangles. This is a plain mismatch against the 40–70 call
-  and 53k target / 60k ceiling discussion and needs Orin/Aaron review before
-  any production claim.
+- Johnny Five visual-parity fix (2026-12-26) restored exact environment
+  colors/gray slab, Zone 1 lighting/fog/exposure, locked HUD, non-blocking
+  portrait prompt, merged environment/vehicles/characters/rigs, blob shadows
+  instead of a duplicate shadow pass, derived tree/light/barrel colliders,
+  dynamic vehicle/helicopter collision, fuel-canopy post colliders, and
+  combat tracers.
+- Headless Chromium after the fix: spawn 70 calls / 51,266 tris; parade
+  65 / 54,806; HQ 65 / 53,594; helipad 50 / 40,706; overview 39 / 57,962;
+  squad infected 66 / 58,206. Motor pool remains 76 / 64,218 and the
+  clustered all-specials view 88 / 62,898, so those two views still exceed
+  the 40–70 call and 60k ceiling discussion. Sustained headless SwiftShader
+  was about 2.9 FPS over 10.7 s; that is CPU-renderer evidence only and does
+  not prove or disprove WP36 performance.
+- Exported low-poly tree-crown/hedge geometry remains geometry-limited.
+  Engine material/lighting fixes do not replace it; Studio correction and
+  Aaron-approved re-export are still needed if Aaron rejects that geometry.
 - Combat uses central-engine hitscan/LOS approximations adapted from the prior
   Zone 3 staging candidate; projectile-by-projectile legacy parity is not
   claimed.
