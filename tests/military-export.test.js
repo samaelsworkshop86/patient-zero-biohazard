@@ -49,7 +49,7 @@ for (const literal of [
   "id: 'military-export'", 'population: 150', 'biomassCap: 100',
   'infectRange: 72 * 0.045', 'mutationRange: 72 * 0.045',
   'infector: 20', 'runner: 40', 'mutator: 50', 'brute: 60',
-  'severeConversion: 0.55', 'sergeantSevereConversion: 0.0825',
+  'severeConversion: 0.80', 'sergeantSevereConversion: 0.0825',
   'damage: { mp: 4, soldier: 6, sergeant: 7, jeep: 8 }',
   'burst: { soldier: 5, sergeant: 5, jeep: 6 }',
   'window.PZLegacy.makePlayer()', 'window.PZLegacy.makeZombie',
@@ -61,9 +61,9 @@ for (const literal of [
 for (const literal of [
   'mergeCharacterRoot', 'mergeRigMeshes', 'mergeStaticRoot',
   'renderer.shadowMap.enabled = false', 'blobShadows',
-  'detailedCap = infectedCount > 40 ? 8 : infectedCount > 0 ? 10 : 15',
-  'zombieCap = counts().infected > 40 ? 14 : 10',
-  'ROTATE TO LANDSCAPE', 'clusterColliders', 'addTracer'
+  'detailedCap = infectedCount > 40 ? 6 : infectedCount > 0 ? 7 : 15',
+  'zombieCap = counts().infected > 40 ? 10 : 8',
+  'clusterColliders', 'addTracer'
 ]) assert.ok(zone.includes(literal), 'missing visual parity literal ' + literal);
 assert.ok(!zone.includes('groundDetailTexture is not defined'));
 assert.ok(!zone.includes('#z3-fps') && !zone.includes('#z3-draws'),
@@ -139,10 +139,13 @@ for (const literal of [
   '#z3-grenade{right:61px;bottom:168px', '#z3-runner{right:115px;bottom:63px',
   'south_gate_closed', 'districtFenceColliders', 'buildNavGrid',
   'findNavPath', 'moveToward', 'segmentClear', 'SouthGateClosedBars',
-  'cumulative 15% at Moderate, 30% at High, 45% at Moderately High, and 55% at Severe',
+  'cumulative 25% at Moderate, 45% at High, 65% at Moderately High, and 80% at Severe',
   'MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit',
   'applyThreatConversion', 'conversionCounts', 'huntRange',
-  'var deployRange = v.activePatrol ? 14 : 14'
+  'var deployRange = v.activePatrol ? 14 : 14',
+  'var cumulative = [0, 0.25, 0.45, 0.65, LOCKED.severeConversion][level]',
+  'var cap = Math.min(8, 4 + threat)', 'Math.round(LOCKED.damage[r.role] * 1.15)',
+  'Against zombies only, focused fire deals 1.15× damage'
 ]) assert.ok(zone.includes(literal), 'missing next-fix literal ' + literal);
 
 for (const literal of [
@@ -154,3 +157,6 @@ for (const literal of [
 ]) assert.ok(zone.includes(literal), 'missing HQ/tree/fence literal ' + literal);
 assert.ok(!zone.includes("['west_barracks'") && !zone.includes("['east_motor_pool'"),
   'invented invisible district fences must stay removed');
+
+assert.ok(!zone.includes('ROTATE TO LANDSCAPE') && !zone.includes('z3-rotate'), 'rotate indication must stay removed');
+assert.ok(zone.includes('depthWrite: true, side: THREE.FrontSide') && zone.includes('suvGlass.renderOrder = 7'), 'SUV crew/glass depth order');
