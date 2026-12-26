@@ -7,7 +7,7 @@
   var LOCKED = { population: 150, biomassCap: 100, infectRange: 72 * 0.045,
     mutationRange: 72 * 0.045, costs: { infector: 20, runner: 40, mutator: 50, brute: 60 },
     threat: [10, 20, 30, 40], severeConversion: 0.55, sergeantSevereConversion: 0.0825,
-    damage: { mp: 3, soldier: 5, sergeant: 5, jeep: 6 },
+    damage: { mp: 4, soldier: 6, sergeant: 7, jeep: 8 },
     burst: { soldier: 5, sergeant: 5, jeep: 6 } };
   var LEG = { playerSpeed: 235 * 0.045, attackCd: 0.38, grenadeCost: 5,
     grenadeRadius: 96 * 0.045, grenadeThrow: 230 * 0.045,
@@ -340,7 +340,7 @@
   }
   function makeBuildingFadeUniforms() {
     var boxes = [], meta = [];
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 12; i++) {
       boxes.push(new THREE.Vector4(0, 0, -1, -1));
       meta.push(new THREE.Vector2(1, 0));
     }
@@ -354,20 +354,20 @@
       shader.vertexShader = 'varying vec3 vZ3World;\n' + shader.vertexShader.replace(
         '#include <project_vertex>',
         'vZ3World = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#include <project_vertex>');
-      shader.fragmentShader = 'varying vec3 vZ3World;\nuniform vec4 uZ3FadeBox[6];\nuniform vec2 uZ3FadeMeta[6];\n' +
+      shader.fragmentShader = 'varying vec3 vZ3World;\nuniform vec4 uZ3FadeBox[12];\nuniform vec2 uZ3FadeMeta[12];\n' +
         shader.fragmentShader.replace('#include <color_fragment>', [
           '#include <color_fragment>',
           'float z3Fade = 1.0;',
-          'for (int z3i = 0; z3i < 6; z3i++) {',
+          'for (int z3i = 0; z3i < 12; z3i++) {',
           '  vec4 z3b = uZ3FadeBox[z3i]; vec2 z3m = uZ3FadeMeta[z3i];',
           '  if (z3m.y > 0.0 && vZ3World.y > 0.12 && vZ3World.y < z3m.y &&',
           '      abs(vZ3World.x - z3b.x) <= z3b.z && abs(vZ3World.z - z3b.y) <= z3b.w)',
           '    z3Fade = min(z3Fade, z3m.x);',
           '}',
-          'diffuseColor.a *= z3Fade;'
+          'if (z3Fade < 0.60) discard; diffuseColor.a *= z3Fade;'
         ].join('\n'));
     };
-    material.customProgramCacheKey = function () { return 'z3-building-fade-v1'; };
+    material.customProgramCacheKey = function () { return 'z3-building-fade-v2'; };
     return material;
   }
   function makeHumanoidGeometry(bodyColor, legColor, headColor, armsForward) {
@@ -451,6 +451,66 @@
       group.geometries.forEach(function (g) { g.dispose(); });
     });
     return root;
+  }
+  function splitMpSuvCrew(root) {
+    // Studio exported MP SUV occupants baked into MP_SUV_Body (no crew node):
+    // heads/caps/torsos/vests/badges/arms/hands are separate connected
+    // components inside the cabin. Separate those exact triangles into a
+    // crew mesh so they are visible before deploy and hidden after exit or
+    // infection, instead of leaving ghost occupants in an empty SUV.
+    var bodyNode = findNamedNode(root, 'MP_SUV_Body');
+    var body = null;
+    if (bodyNode) bodyNode.traverse(function (o) { if (!body && o.isMesh) body = o; });
+    if (!body || !body.geometry || !body.geometry.attributes.position ||
+        !body.geometry.attributes.color) return null;
+    var geo = body.geometry.index ? body.geometry.toNonIndexed() : body.geometry;
+    var pos = geo.attributes.position, col = geo.attributes.color;
+    var bodyTris = [], crewTris = [];
+    function near(v, target) { return Math.abs(v - target) < 0.035; }
+    for (var t = 0; t < pos.count; t += 3) {
+      var cx = 0, cy = 0, cz = 0, cr = 0, cg = 0, cb = 0;
+      for (var k = 0; k < 3; k++) {
+        cx += pos.getX(t + k) / 3; cy += pos.getY(t + k) / 3; cz += pos.getZ(t + k) / 3;
+        cr += col.getX(t + k) / 3; cg += col.getY(t + k) / 3; cb += col.getZ(t + k) / 3;
+      }
+      // GLB loader linearizes vertex colors, so classify by hue family,
+      // not the authored sRGB literals. Spatial cabin bounds exclude seats
+      // (z<0.02), dashboard (z>0.66) and steering wheel (black, z>0.42).
+      var skin = cr > 0.35 && cr > cg * 1.35 && cg > cb * 1.25;
+      var navy = cb > cr * 1.8 && cb > cg * 1.25 && cb > 0.008;
+      var black = cr < 0.035 && cg < 0.035 && cb < 0.045;
+      var badgeWhite = cr > 0.65 && cg > 0.65 && cb > 0.65;
+      var occupant = Math.abs(cx) < 0.65 && cy > 0.90 && cz > 0.02 && cz < 0.60 &&
+        (skin || navy || ((black || badgeWhite) && cz < 0.42));
+      (occupant ? crewTris : bodyTris).push(t);
+    }
+    if (!crewTris.length || !bodyTris.length) return null;
+    function subset(tris) {
+      var out = new THREE.BufferGeometry();
+      ['position', 'normal', 'uv', 'color'].forEach(function (name) {
+        var a = geo.attributes[name]; if (!a) return;
+        var arr = new Float32Array(tris.length * 3 * a.itemSize), off = 0;
+        tris.forEach(function (start) {
+          for (var v = 0; v < 3; v++) for (var c = 0; c < a.itemSize; c++)
+            arr[off++] = c === 0 ? a.getX(start + v) : c === 1 ? a.getY(start + v) :
+              c === 2 ? a.getZ(start + v) : a.getW(start + v);
+        });
+        out.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize));
+      });
+      out.computeBoundingSphere();
+      return out;
+    }
+    var crewGeo = subset(crewTris);
+    body.geometry = subset(bodyTris);
+    if (geo !== body.geometry && geo !== crewGeo) geo.dispose();
+    // Exact occupant geometry/colors; unlit material so the real crew is
+    // actually readable through the tinted glass (standard material rendered
+    // as black silhouettes inside the cabin).
+    var crewMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 1, depthWrite: false });
+    var crew = new THREE.Mesh(crewGeo, crewMat);
+    crew.name = 'MP_SUV_Crew_Separated'; crew.renderOrder = 6;
+    crew.userData.triangles = crewTris.length;
+    return crew;
   }
   function mergeRigMeshes(root) {
     // Convert the exact legacy articulated builder to merged SkinnedMeshes.
@@ -620,6 +680,202 @@
     }
     return true;
   }
+  function staticBlocked(x, z, r) {
+    if (x < -105.75 + r || x > 105.75 - r || z < -75.825 + r || z > 75.825 - r) return true;
+    for (var i = 0; i < S.colliders.length; i++) {
+      var c = S.colliders[i];
+      if (Math.abs(x - c.cx) < c.hx + r && Math.abs(z - c.cz) < c.hz + r) return true;
+    }
+    if (Math.hypot(x - 78, z + 60) < 4.2 + r) return true;
+    return false;
+  }
+  function segmentClear(x1, z1, x2, z2, r) {
+    var d = Math.hypot(x2 - x1, z2 - z1), steps = Math.max(1, Math.ceil(d / 0.45));
+    for (var i = 1; i < steps; i++) {
+      var t = i / steps;
+      if (staticBlocked(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, r)) return false;
+    }
+    return !staticBlocked(x2, z2, r);
+  }
+  function buildNavGrid() {
+    var cell = 2, ox = -105, oz = -75, nx = 106, nz = 76;
+    var grid = new Uint8Array(nx * nz);
+    for (var j = 0; j < nz; j++) for (var i = 0; i < nx; i++) {
+      grid[j * nx + i] = staticBlocked(ox + i * cell, oz + j * cell, 0.48) ? 1 : 0;
+    }
+    return { cell: cell, ox: ox, oz: oz, nx: nx, nz: nz, grid: grid,
+      stamp: new Int32Array(nx * nz), came: new Int32Array(nx * nz),
+      g: new Float32Array(nx * nz), run: 0 };
+  }
+  function navCell(nav, x, z) {
+    var i = clamp(Math.round((x - nav.ox) / nav.cell), 0, nav.nx - 1);
+    var j = clamp(Math.round((z - nav.oz) / nav.cell), 0, nav.nz - 1);
+    if (!nav.grid[j * nav.nx + i]) return { i: i, j: j };
+    for (var rad = 1; rad <= 5; rad++) {
+      for (var dj = -rad; dj <= rad; dj++) for (var di = -rad; di <= rad; di++) {
+        var ii = i + di, jj = j + dj;
+        if (ii < 0 || jj < 0 || ii >= nav.nx || jj >= nav.nz) continue;
+        if (!nav.grid[jj * nav.nx + ii]) return { i: ii, j: jj };
+      }
+    }
+    return { i: i, j: j };
+  }
+  function findNavPath(x1, z1, x2, z2) {
+    var nav = S.navGrid; if (!nav) return null;
+    var start = navCell(nav, x1, z1), goal = navCell(nav, x2, z2);
+    var startIdx = start.j * nav.nx + start.i, goalIdx = goal.j * nav.nx + goal.i;
+    nav.run++;
+    var open = [startIdx], inOpen = {};
+    nav.stamp[startIdx] = nav.run; nav.g[startIdx] = 0; nav.came[startIdx] = -1;
+    inOpen[startIdx] = true;
+    function h(idx) {
+      var i = idx % nav.nx, j = Math.floor(idx / nav.nx);
+      return Math.hypot(i - goal.i, j - goal.j);
+    }
+    var expansions = 0;
+    while (open.length && expansions++ < 7000) {
+      var bestPos = 0, bestF = 1e18;
+      for (var oi = 0; oi < open.length; oi++) {
+        var f = nav.g[open[oi]] + h(open[oi]);
+        if (f < bestF) { bestF = f; bestPos = oi; }
+      }
+      var cur = open.splice(bestPos, 1)[0]; delete inOpen[cur];
+      if (cur === goalIdx) {
+        var cells = [], at = cur;
+        while (at >= 0) { cells.push(at); at = nav.came[at]; }
+        cells.reverse();
+        var pts = cells.map(function (idx) {
+          return { x: nav.ox + (idx % nav.nx) * nav.cell,
+            z: nav.oz + Math.floor(idx / nav.nx) * nav.cell };
+        });
+        pts.push({ x: x2, z: z2 });
+        // Smooth grid path wherever a straight leg is genuinely clear.
+        var smooth = [], from = { x: x1, z: z1 }, idx2 = 0;
+        while (idx2 < pts.length) {
+          var far = idx2;
+          while (far + 1 < pts.length &&
+              segmentClear(from.x, from.z, pts[far + 1].x, pts[far + 1].z, 0.42)) far++;
+          smooth.push(pts[far]); from = pts[far]; idx2 = far + 1;
+        }
+        return smooth;
+      }
+      var ci = cur % nav.nx, cj = Math.floor(cur / nav.nx);
+      for (var dj = -1; dj <= 1; dj++) for (var di = -1; di <= 1; di++) {
+        if (!di && !dj) continue;
+        var ni = ci + di, nj = cj + dj;
+        if (ni < 0 || nj < 0 || ni >= nav.nx || nj >= nav.nz) continue;
+        var nidx = nj * nav.nx + ni;
+        if (nav.grid[nidx]) continue;
+        if (di && dj && (nav.grid[cj * nav.nx + ni] || nav.grid[nj * nav.nx + ci])) continue;
+        var ng = nav.g[cur] + (di && dj ? 1.414 : 1);
+        if (nav.stamp[nidx] === nav.run && ng >= nav.g[nidx]) continue;
+        nav.stamp[nidx] = nav.run; nav.g[nidx] = ng; nav.came[nidx] = cur;
+        if (!inOpen[nidx]) { open.push(nidx); inOpen[nidx] = true; }
+      }
+    }
+    return null;
+  }
+  function moveToward(e, tx, tz, speed, dt, radius) {
+    radius = radius || 0.35;
+    var dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz);
+    if (d < 0.05) return true;
+    var wx = tx, wz = tz;
+    if (!segmentClear(e.x, e.z, tx, tz, radius + 0.07)) {
+      var targetMoved = !e.navTarget ||
+        Math.hypot(tx - e.navTarget.x, tz - e.navTarget.z) > 4;
+      e.navAge = (e.navAge || 0) + dt;
+      if ((!e.navPath || !e.navPath.length || targetMoved || e.navAge > 2.5) &&
+          S.navBudget > 0) {
+        S.navBudget--;
+        e.navPath = findNavPath(e.x, e.z, tx, tz);
+        e.navTarget = { x: tx, z: tz }; e.navAge = 0;
+      }
+      if (e.navPath && e.navPath.length) {
+        while (e.navPath.length > 1 &&
+            Math.hypot(e.navPath[0].x - e.x, e.navPath[0].z - e.z) < 0.75)
+          e.navPath.shift();
+        wx = e.navPath[0].x; wz = e.navPath[0].z;
+      }
+    } else e.navPath = null;
+    var wdx = wx - e.x, wdz = wz - e.z, wd = Math.hypot(wdx, wdz) || 1;
+    var beforeX = e.x, beforeZ = e.z;
+    var moved = moveEntity(e, wdx / wd, wdz / wd, speed, dt, radius);
+    // Stuck recovery: clear stale route and sidestep around the blocker.
+    e.stuckT = (e.stuckT || 0) + dt;
+    if (e.stuckT > 0.7) {
+      if (Math.hypot(e.x - (e.stuckX || e.x), e.z - (e.stuckZ || e.z)) < 0.08 &&
+          d > 1.2) {
+        e.navPath = null; e.navAge = 99;
+        var side = ((e.id || 0) % 2) ? 1 : -1;
+        moveEntity(e, -wdz / wd * side, wdx / wd * side, speed, dt * 3, radius);
+      }
+      e.stuckT = 0; e.stuckX = e.x; e.stuckZ = e.z;
+    }
+    return moved || e.x !== beforeX || e.z !== beforeZ;
+  }
+  function fenceSegments(id, b, gaps) {
+    // gaps: {side:'n|s|e|w', at:center, width}
+    var out = [], t = 0.3, h = 2.6;
+    function addHorizontal(z, x1, x2, side) {
+      var cuts = [[x1, x2]];
+      gaps.filter(function (g) { return g.side === side; }).forEach(function (g) {
+        var next = [];
+        cuts.forEach(function (c) {
+          if (g.at - g.width / 2 > c[0]) next.push([c[0], Math.min(c[1], g.at - g.width / 2)]);
+          if (g.at + g.width / 2 < c[1]) next.push([Math.max(c[0], g.at + g.width / 2), c[1]]);
+        });
+        cuts = next;
+      });
+      cuts.forEach(function (c, i) {
+        if (c[1] - c[0] < 0.5) return;
+        out.push({ id: id + '_' + side + '_' + i, kind: 'fence',
+          cx: (c[0] + c[1]) / 2, cz: z, hx: (c[1] - c[0]) / 2, hz: t / 2, height: h });
+      });
+    }
+    function addVertical(x, z1, z2, side) {
+      var cuts = [[z1, z2]];
+      gaps.filter(function (g) { return g.side === side; }).forEach(function (g) {
+        var next = [];
+        cuts.forEach(function (c) {
+          if (g.at - g.width / 2 > c[0]) next.push([c[0], Math.min(c[1], g.at - g.width / 2)]);
+          if (g.at + g.width / 2 < c[1]) next.push([Math.max(c[0], g.at + g.width / 2), c[1]]);
+        });
+        cuts = next;
+      });
+      cuts.forEach(function (c, i) {
+        if (c[1] - c[0] < 0.5) return;
+        out.push({ id: id + '_' + side + '_' + i, kind: 'fence',
+          cx: x, cz: (c[0] + c[1]) / 2, hx: t / 2, hz: (c[1] - c[0]) / 2, height: h });
+      });
+    }
+    addHorizontal(b.minZ, b.minX, b.maxX, 'n');
+    addHorizontal(b.maxZ, b.minX, b.maxX, 's');
+    addVertical(b.minX, b.minZ, b.maxZ, 'w');
+    addVertical(b.maxX, b.minZ, b.maxZ, 'e');
+    return out;
+  }
+  function districtFenceColliders(layout) {
+    var byId = {};
+    (layout.districts || []).forEach(function (d) { byId[d.id] = d.bounds; });
+    var specs = [
+      ['west_barracks', [{ side: 'e', at: -24, width: 6 }, { side: 's', at: -68, width: 6 }]],
+      ['west_tents', [{ side: 'e', at: 20, width: 6 }, { side: 'n', at: -68, width: 6 }, { side: 's', at: -68, width: 6 }]],
+      ['medical_facility', [{ side: 'n', at: -66, width: 7 }, { side: 'e', at: 60, width: 6 }]],
+      ['northwest_obstacle_pt', [{ side: 'e', at: -60, width: 6 }, { side: 's', at: -76, width: 6 }]],
+      ['northwest_firing_range', [{ side: 's', at: -22, width: 6 }, { side: 'e', at: -60, width: 6 }, { side: 'w', at: -60, width: 6 }]],
+      ['northeast_supply', [{ side: 's', at: 30, width: 6 }, { side: 'w', at: -60, width: 6 }, { side: 'e', at: -60, width: 6 }]],
+      ['northeast_helipad', [{ side: 'w', at: -60, width: 6 }, { side: 's', at: 78, width: 7 }]],
+      ['communications_towers', [{ side: 'w', at: -24, width: 6 }, { side: 's', at: 68, width: 6 }]],
+      ['east_motor_pool', [{ side: 'w', at: 20, width: 8 }, { side: 'n', at: 68, width: 8 }, { side: 's', at: 68, width: 8 }]],
+      ['fuel_depot', [{ side: 'w', at: 60, width: 8 }, { side: 'n', at: 52, width: 8 }]]
+    ];
+    var out = [{ id: 'south_gate_closed', kind: 'gate', cx: 0, cz: 73,
+      hx: 7.4, hz: 0.45, height: 2.8 }];
+    specs.forEach(function (spec) {
+      if (byId[spec[0]]) out = out.concat(fenceSegments(spec[0], byId[spec[0]], spec[1]));
+    });
+    return out;
+  }
   function makeHud(ctx) {
     var host = document.createElement('div');
     host.id = 'zone3-export-host';
@@ -644,21 +900,21 @@
       '#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}' +
       '#z3-stick:before{content:"MOVE";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}' +
       '#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}' +
-      '#z3-actions{pointer-events:none;position:relative;width:312px;height:300px}' +
+      '#z3-actions{pointer-events:none;position:relative;width:292px;height:292px;flex:0 0 292px}' +
       '.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}' +
       '.z3-action:active{transform:scale(.94)}.z3-action.denied{animation:z3Deny .32s ease;border-color:#ff5a4e!important;box-shadow:0 0 12px rgba(255,90,78,.65)!important}@keyframes z3Deny{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}.z3-cost{font-size:14px;font-weight:900;text-shadow:0 1px 3px #000}.z3-mut{width:74px;height:74px;font-size:11.5px;letter-spacing:0;padding:3px;text-shadow:0 1px 3px #000}' +
-      '#z3-attack{right:4px;bottom:4px;width:112px;height:112px;font-size:19px;text-shadow:0 1px 3px #000;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
-      '#z3-grenade{right:86px;bottom:224px;width:70px;height:70px;font-size:11px;text-shadow:0 1px 3px #000;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
+      '#z3-attack{right:10px;bottom:10px;width:112px;height:112px;font-size:19px;text-shadow:0 1px 3px #000;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
+      '#z3-grenade{right:112px;bottom:214px;width:70px;height:70px;font-size:11px;text-shadow:0 1px 3px #000;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
       '#z3-grenade .z3-cost{font-size:11px;margin-top:2px;color:#d9ffb8}' +
-      '#z3-brute{right:24px;bottom:160px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}' +
-      '#z3-mutator{right:104px;bottom:142px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}' +
-      '#z3-runner{right:160px;bottom:82px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
-      '#z3-infector{right:154px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
+      '#z3-brute{right:38px;bottom:150px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}' +
+      '#z3-mutator{right:126px;bottom:132px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}' +
+      '#z3-runner{right:196px;bottom:88px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
+      '#z3-infector{right:150px;bottom:14px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
       '.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}#z3-grenade.on-cd,#z3-grenade.no-bio{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.25)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.locked .z3-cost{color:#ffb3ab}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55);animation:z3Pulse 1.1s infinite}@keyframes z3Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){.z3-mut.ready{animation:none}}' +
       '#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}' +
       '#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}' +
-      '@media (orientation:portrait){#z3-rotate{display:flex;top:238px}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:calc(100% - 108px);min-width:0;max-width:236px;gap:4px}.z3-bar-label{width:64px;flex-basis:64px;font-size:10px}.z3-num{min-width:46px;font-size:11px}#z3-stats{margin-left:0;width:calc(100% - 108px);max-width:none;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px}#z3-minimap{top:8px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:66px}#z3-minimap div{display:flex;font-size:6.5px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-left:-58px;margin-bottom:-18px}}' +
-      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 142px 6px 8px;gap:6px}#z3-bars{width:190px;min-width:0;flex-basis:190px}.z3-bar-label{width:70px;flex-basis:70px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:4px;max-width:300px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:34px;min-height:32px;padding:4px 6px;font-size:11px}#z3-stats{max-width:300px;gap:4px}#z3-minimap{top:6px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:64px}#z3-minimap div{display:flex;font-size:6.5px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.88);transform-origin:bottom right;margin-bottom:-22px}}' +
+      '@media (orientation:portrait){#z3-rotate{display:flex;top:238px}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:calc(100% - 108px);min-width:0;max-width:236px;gap:4px}.z3-bar-label{width:64px;flex-basis:64px;font-size:10px}.z3-num{min-width:46px;font-size:11px}#z3-stats{margin-left:0;width:calc(100% - 108px);max-width:none;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px}#z3-minimap{top:8px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:66px}#z3-minimap div{display:flex;font-size:6.5px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.80);transform-origin:bottom right;margin:0}}' +
+      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 142px 6px 8px;gap:6px}#z3-bars{width:190px;min-width:0;flex-basis:190px}.z3-bar-label{width:70px;flex-basis:70px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:4px;max-width:300px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:34px;min-height:32px;padding:4px 6px;font-size:11px}#z3-stats{max-width:300px;gap:4px}#z3-minimap{top:6px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:64px}#z3-minimap div{display:flex;font-size:6.5px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.86);transform-origin:bottom right;margin:0}}' +
       '</style>' +
       '<div id="z3-hud"><div id="z3-bars">' +
       '<div class="z3-bar-row"><div class="z3-bar-label">♥ LIFE</div><div class="z3-track"><div class="z3-fill z3-life-fill" id="z3-life-fill"></div></div><div class="z3-num" id="z3-life">100%</div></div>' +
@@ -683,7 +939,7 @@
       '<h1 id="z3-guide-title">📖 GUIDE — MILITARY BASE</h1>' +
       '<p><b>Move</b> with the left joystick or WASD / arrow keys. The third-person camera stays in the original fixed position behind Patient Zero; use <b>1st Person</b> only if you choose it.</p>' +
       '<p><b>INFECT</b> when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, or Brute. <b>GRENADE</b> costs <b>5 Biomass</b> with a <b>4s cooldown</b>: it arcs ahead, bursts, and leaves a lingering toxic gas cloud that infects humans and vehicle crews inside it. The bubble reads <b>READY</b>, <b>5 BIO</b> when you cannot afford it, or the cooldown seconds remaining.</p>' +
-      '<p>Armed personnel and jeep gunners will fight back. MP SUV crews get out and chase you after an outbreak; INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Sergeants deploy only at Severe (40 infected), when 55% of remaining unarmed personnel convert to regular soldiers. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
+      '<p>Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: <b>MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit</b>; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Unarmed personnel convert to soldiers in stages — cumulative 15% at Moderate, 30% at High, 45% at Moderately High, and 55% at Severe, based on the unarmed count when conversion begins. Gates and fences are solid; use the openings. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
       '<p>Eliminate or infect all 150 humans. If LIFE reaches 0%, Patient Zero is eliminated.</p>' +
       '<button id="z3-guide-close">✓ GOT IT — CLOSE GUIDE</button></div></div>' +
       '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
@@ -889,12 +1145,13 @@
       removeDetailed(r);
       if (infected) infect(r, elite);
     });
-    if (!infected) sfx('deploy', v.type === 'jeep' ? 'mil' : 'police');
+    if (!infected) { burstParticles(v.x, v.z, v.type === 'jeep' ? 0xffd9a0 : 0x9fc2ff, 8); sfx('deploy', v.type === 'jeep' ? 'mil' : 'police'); }
     refreshHud();
     return crew.length;
   }
   function infectVehicleCrew(v, elite) {
     if (!v || v.wrecked || !vehicleCrew(v).length) return 0;
+    burstParticles(v.x, v.z, 0xffc857, 8);
     sfx('infect');
     return exitVehicleCrew(v, true, elite !== false);
   }
@@ -909,6 +1166,8 @@
     r.hp = LEG.hp.standard; r.maxhp = LEG.hp.standard;
     r.atkCd = 0; r.lungeCd = 0; r.lungeT = 0; r.throwAnimT = 0; r.lungeAnimT = 0; r.walk = rng() * 6; r.chasing = true;
     r.grenadeCd = 1.5 + rng() * 1.2; r.chaseT = 0; r.mutateCd = 0;
+    r.shudderT = 0.55;
+    spawnInfectBurst(r.x, r.z);
     removeDetailed(r);
     S.player.biomass = Math.min(LOCKED.biomassCap,
       S.player.biomass + bioValue(r.role, elite !== false));
@@ -944,6 +1203,8 @@
     });
     if (bestVehicle && vehicleEdge < bestEdge) {
       S.player.attackCd = LEG.attackCd;
+      burstParticles(S.player.x + Math.sin(S.player.yaw) * 18 * 0.045,
+        S.player.z + Math.cos(S.player.yaw) * 18 * 0.045, 0x57e389, 5);
       var convertedCrew = infectVehicleCrew(bestVehicle, true);
       refreshHud();
       return { ok: convertedCrew > 0, vehicle: bestVehicle.id,
@@ -952,10 +1213,14 @@
     }
     if (!best) {
       S.player.ringMissT = 0.45;
+      burstParticles(S.player.x + Math.sin(S.player.yaw) * 18 * 0.045,
+        S.player.z + Math.cos(S.player.yaw) * 18 * 0.045, 0xff7b6b, 3);
       sfx('infectWhiff');
       return { ok: false, reason: 'no human in infect range' };
     }
     S.player.attackCd = LEG.attackCd;
+    burstParticles(S.player.x + Math.sin(S.player.yaw) * 18 * 0.045,
+      S.player.z + Math.cos(S.player.yaw) * 18 * 0.045, 0x57e389, 5);
     sfx('infect');
     var squad = best.squadId ? S.records.filter(function (r) {
       return r.squadId === best.squadId && r.state === 'human';
@@ -990,16 +1255,67 @@
     if (!S.parts) S.parts = [];
     for (var i = 0; i < n; i++) {
       var a = rng() * Math.PI * 2, sp = (40 + rng() * 130) * 0.045;
-      var mesh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 5, 4),
-        new THREE.MeshBasicMaterial({ color: color }));
+      if (!S.partGeo) { S.partGeo = new THREE.SphereGeometry(0.11, 5, 4); S.partMats = {}; }
+      var mesh = new THREE.Mesh(S.partGeo,
+        S.partMats[color] || (S.partMats[color] = new THREE.MeshBasicMaterial({ color: color })));
       mesh.position.set(x, 1 + rng() * 0.6, z);
       S.ctx.scene.add(mesh);
       if (S.parts.length >= 72) {
         var old = S.parts.shift();
-        S.ctx.scene.remove(old.mesh); old.mesh.geometry.dispose(); old.mesh.material.dispose();
+        S.ctx.scene.remove(old.mesh);
       }
       S.parts.push({ x: x, z: z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp,
         vy: 2.2 + rng() * 2.5, life: 0.5 + rng() * 0.4, mesh: mesh });
+    }
+  }
+  function spawnInfectBurst(x, z) {
+    // Exact Zones 1/2 spawnInfectBurst: 14 green + 10 lime balls plus
+    // expanding ring/fill/puff, 0.72s. Fires for EVERY infection event:
+    // player, zombie touch, grenade gas, Infector, vehicle crew.
+    burstParticles(x, z, 0x57e389, 14);
+    burstParticles(x, z, 0xa8ff6b, 10);
+    if (!S.infectBursts) S.infectBursts = [];
+    while (S.infectBursts.length >= 12) {
+      var old = S.infectBursts.shift();
+      [old.ring, old.fill, old.puff].forEach(function (m) {
+        if (m) { S.ctx.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
+      });
+    }
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.92, 20),
+      new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: 0.95,
+        side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.16, z);
+    ring.scale.set(0.45, 0.45, 1); ring.renderOrder = 4; S.ctx.scene.add(ring);
+    var fill = new THREE.Mesh(new THREE.CircleGeometry(0.75, 16),
+      new THREE.MeshBasicMaterial({ color: 0x8ee63f, transparent: true, opacity: 0.52,
+        side: THREE.DoubleSide, depthWrite: false }));
+    fill.rotation.x = -Math.PI / 2; fill.position.set(x, 0.14, z);
+    fill.scale.set(0.45, 0.45, 1); fill.renderOrder = 4; S.ctx.scene.add(fill);
+    var puff = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0x7dff9e, transparent: true, opacity: 0.72,
+        depthWrite: false }));
+    puff.position.set(x, 0.95, z); puff.scale.set(0.55, 0.55, 0.55);
+    puff.renderOrder = 5; S.ctx.scene.add(puff);
+    S.infectBursts.push({ x: x, z: z, t: 0, dur: 0.72, ring: ring, fill: fill, puff: puff });
+  }
+  function updateInfectBursts(dt) {
+    if (!S.infectBursts) return;
+    for (var i = S.infectBursts.length - 1; i >= 0; i--) {
+      var ib = S.infectBursts[i]; ib.t += dt;
+      var k = Math.min(1, ib.t / ib.dur), sc = 0.45 + 2.45 * k;
+      ib.ring.scale.set(sc, sc, 1); ib.ring.material.opacity = 0.95 * (1 - k);
+      var fsc = 0.45 + 1.65 * k;
+      ib.fill.scale.set(fsc, fsc, 1);
+      ib.fill.material.opacity = 0.52 * Math.max(0, 1 - k * 1.15);
+      var psc = 0.55 + 1.45 * k;
+      ib.puff.scale.set(psc, psc, psc); ib.puff.position.y = 0.95 + k * 1.35;
+      ib.puff.material.opacity = 0.72 * Math.max(0, 1 - k * 1.1);
+      if (k >= 1) {
+        [ib.ring, ib.fill, ib.puff].forEach(function (m) {
+          S.ctx.scene.remove(m); m.geometry.dispose(); m.material.dispose();
+        });
+        S.infectBursts.splice(i, 1);
+      }
     }
   }
   function landGrenade(tx, tz, elite) {
@@ -1108,7 +1424,7 @@
       sfx('mutateDenied'); flashDenied(kind);
       return { ok: false, reason: 'no standard zombie in ring' };
     }
-    S.player.biomass -= cost; setZombieClass(best, kind); S.mutations++;
+    S.player.biomass -= cost; burstParticles(best.x, best.z, 0xc77dff, 22); setZombieClass(best, kind); S.mutations++;
     sfx('mutate', kind === 'brute' ? 'brutal' : kind, false);
     refreshHud(); return { ok: true, kind: kind, biomass: S.player.biomass };
   }
@@ -1130,8 +1446,7 @@
       var ox = r.x - o.x, oz = r.z - o.z, od = Math.hypot(ox, oz);
       if (od > 0.01 && od < 1.1) { sx += ox / od * (1.1 - od); sz += oz / od * (1.1 - od); }
     });
-    var ux = dx / d + sx * 0.85, uz = dz / d + sz * 0.85, ul = Math.hypot(ux, uz) || 1;
-    moveEntity(r, ux / ul, uz / ul, speed, dt, 0.35);
+    moveToward(r, tx + sx * 1.6, tz + sz * 1.6, speed, dt, 0.35);
     r.yaw = turnToward(r.yaw, Math.atan2(dx, dz), dt * 5);
     r.moving = true; r.walk = (r.walk || 0) + dt * 9;
   }
@@ -1153,6 +1468,7 @@
   function killHuman(r) {
     if (r.state !== 'human') return;
     r.state = 'dead'; r.hp = Math.min(r.hp, 0); removeDetailed(r);
+    burstParticles(r.x, r.z, 0xff5a4e, 14);
     sfx('humanKilled');
     if (counts().humans <= 0) endRun(true);
   }
@@ -1166,9 +1482,12 @@
     ring.rotation.x = -Math.PI / 2; ring.position.set(r.x, 0.14, r.z);
     ring.renderOrder = 3; S.ctx.scene.add(ring);
     S.smashes.push({ t: 0, dur: 0.6, mesh: ring });
+    burstParticles(r.x, r.z, 0xff5a3c, 16);
+    burstParticles(r.x, r.z, 0x8a7a5f, 10);
+    burstParticles(r.x, r.z, 0xd9cdb4, 6);
     S.vehicles.forEach(function (v) {
       if (v.wrecked || dist(v, r) > radius + 1.2) return;
-      v.hp -= 130;
+      v.hp -= 130; burstParticles(v.x, v.z, 0xffc857, 10);
       if (v.hp <= 0 && !v.wrecked) {
         v.wrecked = true; v.state = 'wrecked'; v.speed = 0;
         sfx('explosion', true);
@@ -1184,9 +1503,9 @@
       var nx = h.x + dx / d * 30 * 0.045, nz = h.z + dz / d * 30 * 0.045;
       if (!blocked(nx, nz, 0.35)) { h.x = nx; h.z = nz; }
       if (h.role === 'unarmed') {
-        h.hp -= 34; h.turnT = 0.35;
+        h.hp -= 34; burstParticles(h.x, h.z, 0xe8dcc8, 5); h.turnT = 0.35;
       } else {
-        h.hp -= 45;
+        h.hp -= 45; burstParticles(h.x, h.z, 0xff5a4e, 8);
         if (h.hp <= 0) killHuman(h);
       }
     });
@@ -1213,6 +1532,8 @@
           r.mutateAnimT -= dt;
           if (r.mutateAnimT <= 0) {
             var evolved = chooseMutatorClass(r);
+            burstParticles(mt.x, mt.z, 0x39ff9e, 18);
+            burstParticles(mt.x, mt.z, 0x00d9ff, 12);
             setZombieClass(mt, evolved);
             sfx('mutate', evolved === 'brute' ? 'brutal' : evolved, true);
             r.mutateCd = 4; r.mutateTarget = null;
@@ -1290,6 +1611,7 @@
       } else if (r.atkCd <= 0) {
         r.atkCd = 0.8;
         occupiedVehicle.hp -= cls === 'brute' ? 34 : 12;
+        burstParticles(occupiedVehicle.x, occupiedVehicle.z, 0xffc857, 6);
         if (occupiedVehicle.hp <= 0 && !occupiedVehicle.wrecked) {
           occupiedVehicle.wrecked = true; occupiedVehicle.state = 'wrecked';
           sfx('explosion', true);
@@ -1335,9 +1657,10 @@
         infect(h, cls !== 'standard');
       } else if (r.atkCd <= 0) {
         if (cls === 'brute') {
-          r.atkCd = 0.8; h.hp -= 34;
+          r.atkCd = 0.8; h.hp -= 34; burstParticles(h.x, h.z, 0xff5a4e, 6);
           if (h.hp <= 0) killHuman(h);
         } else {
+          burstParticles(h.x, h.z, 0x7dff9e, 5);
           if (cls === 'infector') r.lungeAnimT = 0.35;
           r.atkCd = cls === 'runner' ? 0.65 : 0.75;
           h.infHits = (h.infHits || 0) + (cls === 'runner' ? 2 : 1);
@@ -1368,51 +1691,86 @@
     refreshHud();
     return deployed;
   }
-  function applySevereConversion() {
-    if (S.severeConverted) return;
+  function applyThreatConversion() {
+    var level = threatLevel();
     var deployableHumans = S.records.some(function (r) {
       return r.state === 'human' && !isReservedSergeant(r);
     });
-    if (threatLevel() < 4 && deployableHumans) return;
-    deploySergeants(threatLevel() >= 4 ? 'severe' : 'no-deployable-humans');
-    S.severeConverted = true;
-    sfx('severe');
+    if (level >= 4 || !deployableHumans)
+      deploySergeants(level >= 4 ? 'severe' : 'no-deployable-humans');
+    if (level < 1) return;
+    if (!S.conversionBaseline) {
+      S.conversionBaseline = S.records.filter(function (r) {
+        return r.state === 'human' && r.role === 'unarmed' && !r.inVehicle && !r.squadId;
+      }).length;
+      S.severeEligibleUnarmed = S.conversionBaseline;
+    }
+    // Aaron staged response, cumulative by Severe: Moderate 15%, High 30%,
+    // Moderately High 45%, Severe 55% of baseline unarmed. Population and
+    // identities are preserved; converted records hunt immediately.
+    var cumulative = [0, 0.15, 0.30, 0.45, LOCKED.severeConversion][level];
+    var targetTotal = Math.floor(S.conversionBaseline * cumulative);
+    S.severeConversionTarget = Math.floor(S.conversionBaseline * LOCKED.severeConversion);
+    if (S.severeConvertedCount >= targetTotal) {
+      if (level >= 4 && !S.severeConverted) { S.severeConverted = true; sfx('severe'); }
+      return;
+    }
     var eligible = S.records.filter(function (r) {
       return r.state === 'human' && r.role === 'unarmed' && !r.inVehicle && !r.squadId;
+    }).sort(function (a, b) {
+      return Math.min(dist(a, S.player), 999) - Math.min(dist(b, S.player), 999) || a.id - b.id;
     });
-    var n = Math.floor(eligible.length * LOCKED.severeConversion);
-    S.severeEligibleUnarmed = eligible.length;
-    S.severeConversionTarget = n;
-    S.severeConvertedIds = [];
-    // Deterministic spread; converted personnel use the exact soldier GLB.
-    eligible.sort(function (a, b) { return a.id - b.id; });
-    for (var i = 0; i < n; i++) {
-      var r = eligible[Math.floor(i * eligible.length / Math.max(1, n))];
+    var want = Math.min(targetTotal - S.severeConvertedCount, eligible.length);
+    // Deterministic spread through eligible list, nearest-biased by sort.
+    for (var i = 0; i < want; i++) {
+      var r = eligible[Math.floor(i * eligible.length / Math.max(1, want))];
       if (!r || r.role !== 'unarmed') continue;
       removeDetailed(r); r.role = 'soldier'; r.severeConverted = true;
+      r.conversionStage = level; r.deployedChase = true;
       r.hp = 85; r.maxhp = 85; r.speed = Math.max(r.speed || 0, 104 * 0.045);
       r.poseMode = 'march'; r.acquireT = 0; r.burstLeft = 0; r.fireT = 0.2;
-      S.severeConvertedCount++; S.severeConvertedIds.push(r.id);
+      r.navPath = null;
+      S.severeConvertedCount++; S.conversionCounts[level]++;
+      S.severeConvertedIds.push(r.id);
     }
+    S.conversionStage = Math.max(S.conversionStage, level);
+    if (level >= 4 && !S.severeConverted) { S.severeConverted = true; sfx('severe'); }
+    else if (want > 0) sfx('deploy', 'mil');
+    refreshHud();
+  }
+  function applySevereConversion() { applyThreatConversion(); }
+  function nearestInfectedDist(r) {
+    var bd = 1e9;
+    S.records.forEach(function (z) {
+      if (z.state === 'infected') bd = Math.min(bd, dist(z, r));
+    });
+    return bd;
   }
   function stepHuman(r, dt) {
     if (r.state !== 'human' || r.inVehicle || isReservedSergeant(r)) return;
     if (r.squadId) return; // squad handled as one grouped tactical unit
-    if (r.deployedChase && counts().infected > 0) {
+    var huntRange = [26, 38, 55, 75, 999][threatLevel()];
+    if (counts().infected > 0 && r.role !== 'unarmed' &&
+        (r.deployedChase || r.severeConverted || threatLevel() >= 1 ||
+         Math.min(dist(r, S.player), nearestInfectedDist(r)) <= huntRange)) {
       var target = S.player, td = dist(S.player, r);
       S.records.forEach(function (z) {
         if (z.state !== 'infected') return;
         var zd = dist(z, r);
         if (zd < td) { td = zd; target = z; }
       });
+      if (!r.deployedChase && !r.severeConverted && td > huntRange && threatLevel() < 4) {
+        // Too far to respond yet; patrol/idle below.
+      } else {
       var combatRange = (r.role === 'mp' ? 180 : 195) * 0.045;
       r.yaw = turnToward(r.yaw, Math.atan2(target.x - r.x, target.z - r.z), dt * 5);
       if (td > combatRange * 0.82 || !losClear(r.x, r.z, target.x, target.z)) {
-        moveEntity(r, (target.x - r.x) / (td || 1), (target.z - r.z) / (td || 1),
+        moveToward(r, target.x, target.z,
           r.role === 'mp' ? 96 * 0.045 : 104 * 0.045, dt, 0.35);
-        r.moving = true; r.poseMode = 'walk';
+        r.moving = true; r.poseMode = r.role === 'mp' ? 'walk' : 'march';
       } else { r.moving = false; r.poseMode = 'aim'; }
       return;
+      }
     }
     if (r.role === 'unarmed' && counts().infected > 0) {
       var threat = null, td = 210 * 0.045;
@@ -1424,7 +1782,8 @@
       var flee = threat || (pd < 150 * 0.045 ? S.player : null);
       if (flee) {
         var fx = r.x - flee.x, fz = r.z - flee.z, fl = Math.hypot(fx, fz) || 1;
-        moveEntity(r, fx / fl, fz / fl, 62 * 0.045 * 2.35, dt, 0.35);
+        moveToward(r, clamp(r.x + fx / fl * 9, -102, 102),
+          clamp(r.z + fz / fl * 9, -72, 72), 62 * 0.045 * 2.35, dt, 0.35);
         r.yaw = turnToward(r.yaw, Math.atan2(fx, fz), dt * 5);
         r.moving = true; r.poseMode = 'walk'; return;
       }
@@ -1434,25 +1793,33 @@
     if (r.home) {
       r.idleT = (r.idleT || 0) - dt;
       if (r.idleT <= 0) {
-        r.idleTarget = r.idleTarget ? null : {
-          x: clamp(r.home.x + (rng() - 0.5) * 8, -102, 102),
-          z: clamp(r.home.z + (rng() - 0.5) * 8, -72, 72)
-        };
+        r.idleTarget = null;
+        for (var idleTry = 0; idleTry < 8 && !r.idleTarget; idleTry++) {
+          var idleCandidate = {
+            x: clamp(r.home.x + (rng() - 0.5) * 8, -102, 102),
+            z: clamp(r.home.z + (rng() - 0.5) * 8, -72, 72)
+          };
+          if (!staticBlocked(idleCandidate.x, idleCandidate.z, 0.4))
+            r.idleTarget = idleCandidate;
+        }
         r.idleT = 3 + rng() * 5;
       }
       var target = r.idleTarget || r.home;
       var dx = target.x - r.x, dz = target.z - r.z, d = Math.hypot(dx, dz);
       if (d > 0.35) {
-        moveEntity(r, dx / d, dz / d, 1.15, dt, 0.35);
+        moveToward(r, target.x, target.z, 1.15, dt, 0.35);
         r.yaw = turnToward(r.yaw, Math.atan2(dx, dz), dt * 4);
         r.moving = true; r.poseMode = 'walk';
       } else { r.moving = false; r.poseMode = 'idle'; }
       return;
     }
-    r.arcDist += r.speed * dt;
-    var p = posAtArc(r.route.arc, r.arcDist);
-    if (!blocked(p.x, p.z, 0.35)) { r.x = p.x; r.z = p.z; }
-    r.yaw = turnToward(r.yaw, p.yaw, dt * 3);
+    var p = posAtArc(r.route.arc, r.arcDist + 3);
+    if (Math.hypot(p.x - r.x, p.z - r.z) < 1.0) {
+      r.arcDist += 3;
+      p = posAtArc(r.route.arc, r.arcDist + 3);
+    }
+    moveToward(r, p.x, p.z, Math.max(r.speed, 1.15), dt, 0.35);
+    r.yaw = turnToward(r.yaw, Math.atan2(p.x - r.x, p.z - r.z), dt * 3);
     r.moving = true;
     r.poseMode = r.role === 'soldier' || r.role === 'sergeant' ? 'march' : 'walk';
   }
@@ -1465,11 +1832,30 @@
     S.squadT += dt;
     var cycle = S.squadT % 24;
     var mode = combat ? 'aim' : cycle < 6 ? 'idle' : cycle < 16 ? 'march' : cycle < 20 ? 'idle' : 'march';
-    if (mode === 'march') {
-      var arc = S.squadArc;
-      S.squadDist += 1.35 * dt;
-      var p = posAtArc(arc, S.squadDist);
-      S.squadX = p.x; S.squadZ = p.z; S.squadYaw = p.yaw;
+    if (mode === 'march' || combat) {
+      var squadTarget = null, squadTd = 1e9;
+      S.records.forEach(function (z) {
+        if (z.state !== 'infected') return;
+        var zd = Math.hypot(z.x - S.squadX, z.z - S.squadZ);
+        if (zd < squadTd) { squadTd = zd; squadTarget = z; }
+      });
+      var pd = Math.hypot(S.player.x - S.squadX, S.player.z - S.squadZ);
+      if (pd < squadTd) { squadTd = pd; squadTarget = S.player; }
+      if (!S.squadNav) S.squadNav = { id: 999 };
+      var center = S.squadNav; center.x = S.squadX; center.z = S.squadZ;
+      if (squadTarget && squadTd > 7) {
+        moveToward(center, squadTarget.x, squadTarget.z, 1.55, dt, 1.25);
+        S.squadX = center.x; S.squadZ = center.z;
+        S.squadYaw = turnToward(S.squadYaw,
+          Math.atan2(squadTarget.x - S.squadX, squadTarget.z - S.squadZ), dt * 3);
+        mode = 'march';
+      } else if (mode === 'march') {
+        var arc = S.squadArc;
+        S.squadDist += 1.35 * dt;
+        var p = posAtArc(arc, S.squadDist);
+        moveToward(center, p.x, p.z, 1.35, dt, 1.25);
+        S.squadX = center.x; S.squadZ = center.z; S.squadYaw = p.yaw;
+      }
     }
     var offsets = combat ?
       [[0, -1.4], [-1.2, 0.7], [0, 0.9], [1.2, 0.7]] : // leader stationary behind front group
@@ -1489,11 +1875,13 @@
   }
   function damageTarget(target, dmg) {
     if (target === S.player) {
+      burstParticles(S.player.x, S.player.z, 0xff5a4e, 4);
       S.player.hp = Math.max(0, S.player.hp - dmg);
       if (S.player.hp <= 0) endRun(false);
     } else {
       target.hp -= dmg;
       if (target.hp <= 0 && target.state === 'infected') {
+        burstParticles(target.x, target.z, 0x3f7a3a, 10);
         target.state = 'dead'; removeLegacyZombie(target); S.zombieDeaths++;
         sfx('humanKilled');
       }
@@ -1585,14 +1973,20 @@
   }
   function vehicleRoute(v) {
     var start = v.home;
+    var exit = v.districtId === 'east_motor_pool' ? { x: 68, z: 44 } :
+      v.districtId === 'fuel_depot' ? { x: 52, z: 44 } :
+      v.districtId === 'medical_facility' ? { x: -66, z: 44 } :
+      { x: clamp(start.x, -43, 43), z: 44 };
     var pts = [
       { x: start.x, z: start.z },
+      exit,
       { x: clamp(start.x, -43, 43), z: 44 },
       { x: -41.4, z: 45.6 }, { x: -44.6, z: 42.4 },
       { x: -44.6, z: -42.4 }, { x: -41.4, z: -45.6 },
       { x: 41.4, z: -45.6 }, { x: 44.6, z: -42.4 },
       { x: 44.6, z: 42.4 }, { x: 41.4, z: 45.6 },
       { x: clamp(start.x, -43, 43), z: 44 },
+      exit,
       { x: start.x, z: start.z }
     ];
     return pts;
@@ -1606,14 +2000,14 @@
       // pull up/stop and put both live MP occupants out to chase/fight.
       // 155 units = 6.975 m original deploy distance; parked Zone 3 SUVs
       // use 12 m so a nearby outbreak does not leave occupants sitting.
-      if (v.type === 'mp_suv' && vehicleCrew(v).length && counts().infected > 0) {
+      if (vehicleCrew(v).length && counts().infected > 0) {
         var target = S.player, td = dist(S.player, v);
         S.records.forEach(function (z) {
           if (z.state !== 'infected') return;
           var zd = dist(z, v);
           if (zd < td) { td = zd; target = z; }
         });
-        var deployRange = v.activePatrol ? 155 * 0.045 : 12;
+        var deployRange = v.activePatrol ? 14 : 14;
         if (v.deploying) {
           v.speed = 0; v.deployT -= dt;
           if (v.deployT <= 0) deployVehicleCrew(v);
@@ -1624,7 +2018,7 @@
           v.yaw = turnToward(v.yaw, Math.atan2(target.x - v.x, target.z - v.z), dt * 2);
           return;
         }
-        if (v.activePatrol && td <= 30 && losClear(v.x, v.z, target.x, target.z)) {
+        if (v.activePatrol && td <= 32 && losClear(v.x, v.z, target.x, target.z)) {
           var desired = Math.atan2(target.x - v.x, target.z - v.z);
           v.yaw = turnToward(v.yaw, desired, dt * 1.5);
           var nx2 = v.x + Math.sin(v.yaw) * 6.5 * dt;
@@ -2003,32 +2397,34 @@
       var ndz = Math.max(Math.abs(p.z - c.cz) - c.hz, 0);
       var nd = Math.hypot(ndx, ndz);
       // Exact Zones 1/2 proximity fade: 45 units -> .20, 115 units -> .42.
-      if (nd < 45 * 0.045) c.target = Math.min(c.target, 0.20);
-      else if (nd < 115 * 0.045) c.target = Math.min(c.target, 0.42);
+      if (nd < 45 * 0.045) c.target = Math.min(c.target, 0.12);
+      else if (nd < 115 * 0.045) c.target = Math.min(c.target, 0.28);
       if (S.viewMode === 'fp') {
         var fx = p.x + Math.sin(p.yaw) * 260 * 0.045;
         var fz = p.z + Math.cos(p.yaw) * 260 * 0.045;
         if (segmentHitsBuildingBox(p.x, 1.7, p.z, fx, 1.7, fz, c)) {
-          c.target = Math.min(c.target, 0.15); occluded = true;
+          c.target = Math.min(c.target, 0.08); occluded = true;
         }
       } else {
         // Exact Zones 1/2 third-person occlusion strengths/heights.
-        if (segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 1.1, p.z, c) ||
-            segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 2.1, p.z, c)) {
-          c.target = Math.min(c.target, 0.10); occluded = true;
+        if (segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 0.4, p.z, c) ||
+            segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 1.1, p.z, c) ||
+            segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 2.1, p.z, c) ||
+            segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 4.0, p.z, c)) {
+          c.target = Math.min(c.target, 0.03); occluded = true;
         }
       }
     });
-    var alpha = dt ? 1 - Math.pow(0.65, Math.min(dt, 0.05) * 60) : 1;
+    var alpha = dt ? 1 - Math.pow(0.45, Math.min(dt, 0.05) * 60) : 1;
     S.buildingFadeColliders.forEach(function (c) {
       c.opacity += (c.target - c.opacity) * alpha;
       if (Math.abs(c.target - c.opacity) < 0.01) c.opacity = c.target;
     });
     var active = S.buildingFadeColliders.filter(function (c) {
       return c.opacity < 0.999;
-    }).sort(function (a, b) { return a.opacity - b.opacity; }).slice(0, 6);
+    }).sort(function (a, b) { return a.opacity - b.opacity; }).slice(0, 12);
     if (S.buildingFadeUniforms) {
-      for (var i = 0; i < 6; i++) {
+      for (var i = 0; i < 12; i++) {
         var c2 = active[i];
         if (c2) {
           S.buildingFadeUniforms.boxes.value[i].set(c2.cx, c2.cz, c2.hx + 0.35, c2.hz + 0.35);
@@ -2042,11 +2438,14 @@
     var fadeActive = active.length > 0;
     if (S.buildingEnvironment && S.buildingFadeActive !== fadeActive) {
       S.buildingFadeActive = fadeActive;
-      S.buildingEnvironment.traverse(function (o) {
-        if (!o.isMesh) return;
-        o.renderOrder = fadeActive ? 5 : 0;
-        var mats = Array.isArray(o.material) ? o.material : [o.material];
-        mats.forEach(function (m) { if (m) m.depthWrite = !fadeActive; });
+      [S.buildingEnvironment, S.propsEnvironment, S.terrainEnvironment].forEach(function (root) {
+        if (!root) return;
+        root.traverse(function (o) {
+          if (!o.isMesh) return;
+          o.renderOrder = fadeActive ? 5 : 0;
+          var mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach(function (m) { if (m) m.depthWrite = !fadeActive; });
+        });
       });
     }
     S.fadedBuildings = active.map(function (c) {
@@ -2056,7 +2455,7 @@
   }
   function stepWorld(dt, skipInput) {
     if (!S || S.over) return;
-    S.frame++; S.simT += dt;
+    S.frame++; S.simT += dt; S.navBudget = 12;
     if (S.tracerLife) {
       var tracerDirty = false;
       for (var ti = 0; ti < S.tracerLife.length; ti++) {
@@ -2155,9 +2554,9 @@
       pt.mesh.position.x = pt.x; pt.mesh.position.z = pt.z;
       pt.mesh.position.y = Math.max(0.15, pt.mesh.position.y + pt.vy * dt);
       pt.life -= dt;
-      if (pt.life <= 0) { S.ctx.scene.remove(pt.mesh);
-        pt.mesh.geometry.dispose(); pt.mesh.material.dispose(); S.parts.splice(pti, 1); }
+      if (pt.life <= 0) { S.ctx.scene.remove(pt.mesh); S.parts.splice(pti, 1); }
     }
+    updateInfectBursts(dt);
     applySevereConversion();
     S.records.forEach(function (r) {
       if (r.state === 'human') stepHuman(r, dt);
@@ -2430,11 +2829,40 @@
               var mats = Array.isArray(o.material) ? o.material : [o.material];
               mats.forEach(function (m) { patchBuildingFadeMaterial(m, buildingFadeUniforms); });
             });
+            var propsEnvironment = mergeStaticRoot(exportedEnvironment, 'Zone3PropsMerged');
+            propsEnvironment.traverse(function (o) {
+              if (!o.isMesh || !o.material) return;
+              var mats = Array.isArray(o.material) ? o.material : [o.material];
+              mats.forEach(function (m) { patchBuildingFadeMaterial(m, buildingFadeUniforms); });
+            });
             var environment = new THREE.Group();
             environment.name = 'Zone3EnvironmentMerged';
-            if (terrainNode) environment.add(mergeStaticRoot(terrainNode, 'Zone3TerrainMerged'));
-            environment.add(mergeStaticRoot(exportedEnvironment, 'Zone3PropsMerged'));
+            var terrainEnvironment = terrainNode ? mergeStaticRoot(terrainNode, 'Zone3TerrainMerged') : null;
+            if (terrainEnvironment) {
+              terrainEnvironment.traverse(function (o) {
+                if (!o.isMesh || !o.material) return;
+                var mats = Array.isArray(o.material) ? o.material : [o.material];
+                mats.forEach(function (m) { patchBuildingFadeMaterial(m, buildingFadeUniforms); });
+              });
+              environment.add(terrainEnvironment);
+            }
+            environment.add(propsEnvironment);
             environment.add(buildingEnvironment);
+            var gateParts = [];
+            var gateMat = new THREE.MeshStandardMaterial({ color: 0x3d4a42, roughness: 0.65, metalness: 0.35 });
+            function gateBar(w, h, d, x, y, z) {
+              var g = bakeMaterialColor(new THREE.BoxGeometry(w, h, d), gateMat);
+              g.translate(x, y, z); gateParts.push(g);
+            }
+            for (var gx = -7; gx <= 7.01; gx += 1) gateBar(0.12, 2.7, 0.12, gx, 1.35, 73);
+            gateBar(14.6, 0.18, 0.16, 0, 2.62, 73);
+            gateBar(14.6, 0.18, 0.16, 0, 1.35, 73);
+            gateBar(14.6, 0.18, 0.16, 0, 0.18, 73);
+            var gateMesh = new THREE.Mesh(mergedGeometry(gateParts),
+              new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, metalness: 0.35 }));
+            gateMesh.name = 'SouthGateClosedBars';
+            environment.add(gateMesh);
+            gateParts.forEach(function (g) { g.dispose(); }); gateMat.dispose();
             scene.add(environment);
 
             var templates = {};
@@ -2476,9 +2904,26 @@
               var crewNode = null;
               cloned.traverse(function (o) { if (o.name === 'Jeep_Crew') crewNode = o; });
               if (crewNode && crewNode.parent) crewNode.parent.remove(crewNode);
+              var suvCrewMesh = v.type === 'mp_suv' ? splitMpSuvCrew(cloned) : null;
+              var suvGlass = null;
+              if (v.type === 'mp_suv') {
+                var glassNode = findNamedNode(cloned, 'MP_SUV_Glass');
+                if (glassNode) glassNode.traverse(function (o) { if (!suvGlass && o.isMesh) suvGlass = o; });
+                if (suvGlass && suvGlass.parent) suvGlass.parent.remove(suvGlass);
+              }
               var root = mergeStaticRoot(cloned, v.id, 0, true);
-              var crewMesh = crewNode ? mergeStaticRoot(crewNode, v.id + '_crew', 0, true) : null;
+              var crewMesh = crewNode ? mergeStaticRoot(crewNode, v.id + '_crew', 0, true) : suvCrewMesh;
               if (crewMesh) root.add(crewMesh);
+              if (suvGlass) {
+                // Glass separate with depthWrite off so separated crew renders
+                // through it instead of being depth-rejected behind tint.
+                suvGlass.material = suvGlass.material.clone();
+                suvGlass.material.transparent = true;
+                suvGlass.material.opacity = 0.28;
+                suvGlass.material.depthWrite = false;
+                suvGlass.renderOrder = 5;
+                root.add(suvGlass);
+              }
               root.position.set(v.position[0], 0, v.position[2]);
               root.rotation.y = v.rotationY || 0;
               scene.add(root);
@@ -2617,6 +3062,7 @@
             var hud = makeHud(ctx);
             S = { ctx: ctx, manifest: manifest, layout: layout, districts: layout.districts,
               environment: environment, buildingEnvironment: buildingEnvironment,
+              propsEnvironment: propsEnvironment, terrainEnvironment: terrainEnvironment, gateMesh: gateMesh,
               buildingFadeUniforms: buildingFadeUniforms, buildingFadeActive: false,
               fadedBuildings: [], treeCount: treeCount,
               buildingFadeColliders: colliders.colliders.filter(function (c) {
@@ -2639,17 +3085,20 @@
                   { id: 'fuel_canopy_post_nw', kind: 'prop', cx: 43.6, cz: 64.9, hx: 0.35, hz: 0.35, height: 5.4 },
                   { id: 'fuel_canopy_post_ne', kind: 'prop', cx: 60.4, cz: 64.9, hx: 0.35, hz: 0.35, height: 5.4 }
                 ])
-                .concat(derivedColliders),
+                .concat(derivedColliders)
+                .concat(districtFenceColliders(layout)),
               playerRoot: playerRoot, playerGhost: playerGhost, playerOccluded: false,
               sergeantLabel: sergeantLabel, playerRing: playerRing,
               infRing: infRing,
               farByRole: farByRole, farZombies: farZombies, blobShadows: blobShadows, vehicleShadows: vehicleShadows, tracers: tracers, tracerPositions: tracerPositions, tracerLife: new Float32Array(48), tracerCursor: 0, hud: hud, lights: [hemi, sun, fill], sun: sun, fill: fill,
-              listeners: [], gasClouds: [], grenades: [], smashes: [], parts: [], frame: 0, simT: 0, fps: 0, fpsT: 0, fpsFrames: 0,
+              listeners: [], gasClouds: [], grenades: [], smashes: [], parts: [], infectBursts: [], frame: 0, simT: 0, fps: 0, fpsT: 0, fpsFrames: 0,
               paused: false, guideOpen: false, viewMode: 'third', camX: 0, camZ: 56,
               outbreakStarted: false, lastThreat: 0,
               frozen: false, over: false, disposed: false, view: 'spawn',
               shotsFired: 0, shotsHit: 0, zombieDeaths: 0, infections: 0, mutations: 0,
               severeConverted: false, severeConvertedCount: 0, severeEligibleUnarmed: 0,
+              conversionBaseline: 0, conversionStage: 0, conversionCounts: [0, 0, 0, 0, 0],
+              navGrid: null, navBudget: 12,
               severeConversionTarget: 0, severeConvertedIds: [],
               sergeantsDeployed: false, sergeantDeployReason: null,
               squadT: 0, squadDist: 0, squadX: -21, squadZ: 17.5, squadYaw: 0,
@@ -2662,6 +3111,7 @@
                 ringMissT: 0, throwAnimT: 0 },
               keys: {}, joy: { x: 0, y: 0, active: false, id: null } };
             S.squadDist = nearestArcDist(S.squadArc, S.squadX, S.squadZ);
+            S.navGrid = buildNavGrid();
             if (window.PZLegacyAudio) {
               var engineAudio = null;
               try { engineAudio = ctx.audio && ctx.audio.context(); } catch (e) {}
@@ -2834,6 +3284,11 @@
             severeEligibleUnarmed: S.severeEligibleUnarmed,
             severeConversionTarget: S.severeConversionTarget,
             severeConvertedIds: S.severeConvertedIds.slice(),
+            conversionBaseline: S.conversionBaseline, conversionStage: S.conversionStage,
+            conversionCounts: S.conversionCounts.slice(),
+            gateClosed: S.colliders.some(function (c) { return c.id === 'south_gate_closed'; }),
+            fenceColliders: S.colliders.filter(function (c) { return c.kind === 'fence' || c.kind === 'gate'; }).length,
+            navGridCells: S.navGrid ? S.navGrid.nx * S.navGrid.nz : 0,
             sergeantsDeployed: !!S.sergeantsDeployed,
             sergeantDeployReason: S.sergeantDeployReason,
             reservedSergeants: S.records.filter(function (r) {
@@ -2868,6 +3323,12 @@
                 distanceFromPlayer: +dist(leader, S.player).toFixed(2) } : null;
             })(),
             playerOccluded: !!S.playerOccluded,
+            buildingFadeDebug: S.buildingFadeUniforms ? {
+              boxes: S.buildingFadeUniforms.boxes.value.map(function (v) { return [v.x, v.y, v.z, v.w]; }),
+              meta: S.buildingFadeUniforms.meta.value.map(function (v) { return [v.x, v.y]; }),
+              active: !!S.buildingFadeActive,
+              materials: (function () { var out = []; [S.buildingEnvironment, S.propsEnvironment, S.terrainEnvironment].forEach(function (root) { if (!root) return; root.traverse(function (o) { if (o.isMesh && out.length < 8) out.push({ transparent: o.material.transparent, depthWrite: o.material.depthWrite, renderOrder: o.renderOrder, hasPatch: !!o.material.onBeforeCompile }); }); }); return out; })()
+            } : null,
             threatLabel: threatLabel(), fadedBuildings: S.fadedBuildings || [],
             treeCount: S.treeCount || 0,
             playerGhostVisible: !!(S.playerGhost && S.playerGhost.visible),
@@ -2880,6 +3341,11 @@
               discOpacity: +g.discMat.opacity.toFixed(3),
               ringOpacity: +g.ringMat.opacity.toFixed(3) }; }),
             parts: (S.parts || []).length,
+            partColors: (S.parts || []).reduce(function (acc, q) {
+              var hex = q.mesh.material.color.getHexString();
+              acc[hex] = (acc[hex] || 0) + 1; return acc;
+            }, {}),
+            infectBursts: (S.infectBursts || []).length,
             playerRing: { visible: !!S.playerRing.visible,
               y: +S.playerRing.position.y.toFixed(3),
               depthTest: S.playerRing.material.depthTest,
@@ -2893,6 +3359,7 @@
                 yaw: +v.yaw.toFixed(3), state: v.state, activePatrol: v.activePatrol,
                 wrecked: v.wrecked, deploying: !!v.deploying,
                 crewMeshVisible: v.crewMesh ? v.crewMesh.visible : null,
+                crewTriangles: v.crewMesh && v.crewMesh.userData ? v.crewMesh.userData.triangles || null : null,
                 crew: S.records.filter(function (r) {
                   return r.vehicleId === v.id || r.lastVehicleId === v.id;
                 }).map(function (r) {
@@ -2906,7 +3373,8 @@
               return { id: r.id, role: r.role, state: r.state,
                 x: +r.x.toFixed(2), z: +r.z.toFixed(2),
                 inVehicle: !!r.inVehicle, reserved: isReservedSergeant(r),
-                severeConverted: !!r.severeConverted, poseMode: r.poseMode,
+                severeConverted: !!r.severeConverted, conversionStage: r.conversionStage || 0,
+                deployedChase: !!r.deployedChase, poseMode: r.poseMode,
                 detailed: !!(r.detailed && r.detailed.root.visible) };
             }),
             vehicleCrewInVehicles: S.records.filter(function (r) { return r.inVehicle; }).length,
@@ -3031,8 +3499,7 @@
             if (best) {
               if (bd <= LOCKED.infectRange + 0.5) attack();
               else if (S.player.hp >= 35 || bd < 8) {
-                moveEntity(S.player, (best.x - S.player.x) / bd,
-                  (best.z - S.player.z) / bd, LEG.playerSpeed, dt, 0.45);
+                moveToward(S.player, best.x, best.z, LEG.playerSpeed, dt, 0.45);
                 S.player.yaw = Math.atan2(best.x - S.player.x, best.z - S.player.z);
                 S.camX = S.player.x; S.camZ = S.player.z; S.player.moving = true;
                 S.player.walk += dt * 10;
