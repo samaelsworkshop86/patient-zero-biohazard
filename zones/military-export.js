@@ -38,6 +38,52 @@
       document.head.appendChild(sc);
     });
   }
+  function makeGroundDetailTexture() {
+    var canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    var g = canvas.getContext('2d');
+    g.fillStyle = '#a9c28a'; g.fillRect(0, 0, 256, 256);
+    var seed = 31072026;
+    function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    for (var i = 0; i < 3400; i++) {
+      var x = rand() * 256, y = rand() * 256, v = Math.floor(70 + rand() * 70);
+      g.fillStyle = 'rgba(' + Math.floor(v * 0.82) + ',' + v + ',' + Math.floor(v * 0.66) + ',' + (0.12 + rand() * 0.2) + ')';
+      g.fillRect(x, y, 1 + rand() * 2, 1 + rand() * 2);
+    }
+    for (var j = 0; j < 180; j++) {
+      var gx = rand() * 256, gy = rand() * 256;
+      g.strokeStyle = 'rgba(52,91,43,' + (0.12 + rand() * 0.2) + ')';
+      g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy);
+      g.lineTo(gx + (rand() - 0.5) * 4, gy - 2 - rand() * 5); g.stroke();
+    }
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 2;
+    return tex;
+  }
+  function harmonizeEnvironment(root) {
+    var grassTexture = makeGroundDetailTexture();
+    root.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      var mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(function (m) {
+        if (!m || !m.color || m.map) return;
+        var r = m.color.r, g = m.color.g, b = m.color.b;
+        if (g > r * 1.08 && g > b * 1.06 && g > 0.18) {
+          m.map = grassTexture;
+          m.color.setRGB(0.82, 0.9, 0.76);
+          m.roughness = Math.max(m.roughness || 0, 0.86);
+          m.needsUpdate = true;
+        } else if (Math.abs(r - g) < 0.1 && Math.abs(g - b) < 0.1 &&
+                   r > 0.18 && r < 0.72 && !m.map) {
+          m.roughness = Math.max(m.roughness || 0, 0.78);
+        }
+      });
+    });
+    return grassTexture;
+  }
   function fetchJson(name) {
     return fetch(BASE + name).then(function (r) {
       if (!r.ok) throw new Error('Zone3 export fetch failed ' + name + ' HTTP ' + r.status);
@@ -1061,7 +1107,7 @@
                   hx: c.size[0] / 2, hz: c.size[2] / 2, height: c.size[1] };
               }),
               playerRoot: playerRoot, playerRing: playerRing, infRing: infRing,
-              farPeople: farPeople, hud: hud, lights: [hemi, sun, fill], sun: sun,
+              farPeople: farPeople, hud: hud, groundDetailTexture: groundDetailTexture, lights: [hemi, sun, fill], sun: sun,
               listeners: [], gasClouds: [], frame: 0, simT: 0, fps: 0, fpsT: 0, fpsFrames: 0,
               frozen: false, over: false, disposed: false, view: 'spawn',
               shotsFired: 0, shotsHit: 0, zombieDeaths: 0, infections: 0, mutations: 0,
