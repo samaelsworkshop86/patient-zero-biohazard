@@ -842,7 +842,7 @@
     var headScale = new THREE.Vector3(0.9, 0.9, 0.9);
     infected.forEach(function (r) {
       var d = dist(r, S.player);
-      if (!S.player.overview && d <= 30) return;
+      if (r.legacyMesh) return;
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw);
       pos.set(r.x, 0.78, r.z); m4.compose(pos, q, scale);
       S.farZombieBodies.setMatrixAt(bodyN++, m4);
