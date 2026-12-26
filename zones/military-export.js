@@ -715,7 +715,7 @@
     var detailedCount = 0;
     humans.forEach(function (r) {
       var d = dist(r, S.player);
-      var want = S.player.overview ? false : d <= 42 && detailedCount < 18;
+      var want = S.player.overview ? false : d <= 36 && detailedCount < 10;
       if (want) {
         ensureDetailed(r); detailedCount++;
         r.detailed.root.visible = true;
@@ -732,7 +732,7 @@
         }
         r.detailed.mixer.update(dt);
       } else if (r.detailed) {
-        if (d > 54 || S.player.overview) removeDetailed(r);
+        if (d > 50 || S.player.overview) removeDetailed(r);
         else r.detailed.root.visible = false;
       }
     });
@@ -758,7 +758,7 @@
     var active = 0;
     infected.forEach(function (r) {
       var d = dist(r, S.player);
-      var want = !S.player.overview && d <= 30 && active < 10;
+      var want = !S.player.overview && d <= 26 && active < 8;
       if (want && !r.legacyMesh) {
         r.legacyMesh = window.PZLegacy.makeZombie(r.mutation || 'standard');
         r.legacyMesh.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
@@ -767,7 +767,7 @@
         r.legacyMesh.add(hb); r.hpBar = hb;
         S.ctx.scene.add(r.legacyMesh);
       }
-      if (!want && r.legacyMesh && (d > 34 || S.player.overview)) removeLegacyZombie(r);
+      if (!want && r.legacyMesh && (d > 30 || S.player.overview)) removeLegacyZombie(r);
       if (r.legacyMesh) {
         active++;
         r.legacyMesh.position.set(r.x, 0, r.z);
