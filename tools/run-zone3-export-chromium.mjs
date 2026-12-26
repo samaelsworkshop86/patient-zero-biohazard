@@ -170,7 +170,7 @@ const ok = screenshots.length === 9 && sustained.frames > 0 && rotationChecks.le
   first.state.counts.mp === 25 && first.state.counts.soldier === 25 &&
   first.state.counts.sergeant === 10 &&
   first.hud.present && !first.hud.debug &&
-  first.hud.text.includes('ATTACK') && first.hud.text.includes('INFECT') &&
+  first.hud.text.includes('INFECT') && first.hud.text.includes('Guide') &&
   first.hud.text.includes('GRENADE') &&
   squadAttack.attack.converted === 4 && squadAttack.after.infected >= 4 &&
   lethal.hp === 0 && lethal.dead === true && lethal.frozen === true &&
