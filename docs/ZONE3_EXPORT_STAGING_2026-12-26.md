@@ -316,3 +316,27 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   15 sim-seconds each sustained: median 4.74 ms/frame, worst chunk
   10.59, calls 46-70, triangles 48,978-61,014, zero page errors.
   Headless SwiftShader only; Aaron WP36 sustained FPS/heat governs.
+
+## Vehicle health bars + Brute wreck — 2026-12-26 (Aaron)
+- Zones 1/2 audit: squad/MP SUV 300 HP (bar 1.9 wide at y2.1), jeep
+  390 HP (bar 2.0 at y2.3), exact legacy sprite bar (dark 0.22 track,
+  blue 0x9fc2ff 0.14 fill, hidden until damaged), Brute slam 130 vehicle
+  damage (two slams alive, third destroys), crew climbs out turned,
+  +10 Biomass, explosion + charred burning wreck (scorch/ember/flames/
+  smoke). Batter damage = class damage (Standard 9, Runner 11, 0.8s).
+- Zone 3 fix: VEHICLE_STATS + maxhp + legacy hpBar on every jeep/MP SUV
+  (fill counter-rotated/render-ordered so it stays visible at any
+  heading), centralized damageVehicle/wreckVehicle (idempotent, crew are
+  existing population records, no duplicates), charred exact GLB vehicle
+  sagging/tilted with instanced flames/smoke (4 FX draw calls), glass/crew
+  hidden, bar hidden on wreck. Slam stuns vehicle/crew 2.6s (Zones 1/2
+  traffic stun) so Zone 3's harder jeep gunner cannot kill the Brute
+  before the third slam. Guide updated.
+- Proof: tools/run-zone3-vehicle-health-chromium.mjs,
+  evidence/vehicle-health-2026-12-26/ — jeep 390->260->130->0 and MP SUV
+  300->170->40->0 over three real Brute windup/impact slams, bars visible
+  at correct fractions, wrecked on third, crew turned, 150 records,
+  zero page errors, screenshots inspected, render within 70 calls/65k.
+  Fixture holds crew deployment to isolate wreck crew outcome; normal
+  play may deploy crew first (they remain human records, no duplicates).
+  Headless only; Aaron WP36 verdict governs bar readability/wreck/FPS.
