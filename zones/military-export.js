@@ -173,7 +173,7 @@
     host.innerHTML =
       '<style>' +
       '#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}' +
-      '#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 178px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}' +
+      '#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}' +
       '#z3-bars{display:flex;flex-direction:column;gap:6px;width:236px;min-width:200px;flex:0 0 auto}' +
       '.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:12px;font-weight:800;letter-spacing:.08em;width:78px;text-shadow:0 1px 3px #000;white-space:nowrap}' +
       '.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}' +
