@@ -80,7 +80,7 @@ async function capture(name) {
   await sleep(700);
   const result = await evalJs(`(() => ({ zone: window.PatientZeroShell.currentZoneId(),
     diag: window.PatientZeroShell.currentDiagnostics(), state: ${hooks}.state(),
-    render: ${hooks}.renderInfo(), hud: (() => { const root = document.querySelector('#zone3-export-host'); const ids = ['#z3-life','#z3-bio','#z3-threat','#z3-hum','#z3-inf','#z3-stick','#z3-attack','#z3-infector','#z3-runner','#z3-mutator','#z3-brute','#z3-grenade']; const nodes = ids.map(id => root?.querySelector(id)); const rects = nodes.map(n => n ? (() => { const r=n.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })() : null); return {present: nodes.every(Boolean), ids, rects, rotatePrompt:getComputedStyle(root.querySelector('#z3-rotate')).display, debug:!!root.querySelector('#z3-fps,#z3-draws,#z3-view,#z3-hide'), text:root.innerText}; })() }))()`);
+    render: ${hooks}.renderInfo(), breakdown: ${hooks}.renderBreakdown(), hud: (() => { const root = document.querySelector('#zone3-export-host'); const ids = ['#z3-life','#z3-bio','#z3-threat','#z3-hum','#z3-inf','#z3-stick','#z3-attack','#z3-infector','#z3-runner','#z3-mutator','#z3-brute','#z3-grenade']; const nodes = ids.map(id => root?.querySelector(id)); const rects = nodes.map(n => n ? (() => { const r=n.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })() : null); return {present: nodes.every(Boolean), ids, rects, rotatePrompt:getComputedStyle(root.querySelector('#z3-rotate')).display, debug:!!root.querySelector('#z3-fps,#z3-draws,#z3-view,#z3-hide'), text:root.innerText}; })() }))()`);
   const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   if (!shot.result?.data) throw new Error('screenshot capture failed: ' + name);
   fs.writeFileSync(path.join(outDir, name + '.png'), Buffer.from(shot.result.data, 'base64'));
@@ -115,6 +115,9 @@ await rotateViewport(354, 788, 'flex');
 await rotateViewport(788, 354, 'none');
 await rotateViewport(354, 788, 'flex');
 await rotateViewport(788, 354, 'none');
+await rotateViewport(354, 788, 'flex');
+await capture('09-portrait-spawn');
+await rotateViewport(788, 354, 'none');
 await evalJs(`${hooks}.setView('parade')`); await capture('02-parade-squad');
 await evalJs(`${hooks}.setView('hq')`); await capture('03-headquarters');
 await evalJs(`${hooks}.setView('motorpool')`); await capture('04-motor-pool');
@@ -137,6 +140,17 @@ const mutations = await evalJs(`(() => {
   return { out, state: h.state(), zombies: h.zombieList() };
 })()`);
 await capture('08-specials');
+const sustained = await (async () => {
+  await evalJs(`${hooks}.setView('parade')`);
+  await evalJs(`(() => { window.__z3Frames = 0; window.__z3Start = performance.now();
+    const tick = () => { window.__z3Frames++; if (performance.now() - window.__z3Start < 10000) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); return true; })()`);
+  await sleep(10500);
+  return evalJs(`(() => ({ seconds: (performance.now() - window.__z3Start) / 1000,
+    frames: window.__z3Frames,
+    fps: window.__z3Frames / ((performance.now() - window.__z3Start) / 1000),
+    render: ${hooks}.renderInfo(), state: ${hooks}.state() }))()`);
+})();
 const beforeDeath = await evalJs(`${hooks}.state()`);
 const lethal = await evalJs(`${hooks}.damagePlayer(100)`);
 await sleep(200);
@@ -145,12 +159,12 @@ const death = await evalJs(`(() => ({ state:${hooks}.state(),
 const afterDeathStep = await evalJs(`${hooks}.stepSim(3)`);
 const afterDeath = await evalJs(`${hooks}.state()`);
 const output = { viewport: await evalJs('({width:innerWidth,height:innerHeight,dpr:devicePixelRatio})'),
-  rotationChecks, screenshots, sim, squadAttack, mutations, beforeDeath, lethal, death,
+  rotationChecks, screenshots, sustained, sim, squadAttack, mutations, beforeDeath, lethal, death,
   afterDeathStep, afterDeath, pageErrors,
   note: 'Desktop headless Chromium/SwiftShader only. WP36 manual validation not performed.' };
 fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(output, null, 2));
 const first = screenshots[0].result;
-const ok = screenshots.length === 8 && rotationChecks.length === 4 &&
+const ok = screenshots.length === 9 && sustained.frames > 0 && rotationChecks.length === 6 &&
   rotationChecks.every(c => c.pointerEvents === 'none' && c.controls && c.active) && pageErrors.length === 0 &&
   first.state.counts.humans === 150 && first.state.counts.unarmed === 90 &&
   first.state.counts.mp === 25 && first.state.counts.soldier === 25 &&
@@ -165,7 +179,7 @@ const ok = screenshots.length === 8 && rotationChecks.length === 4 &&
 console.log(JSON.stringify({ captures: screenshots.map(s => s.name),
   initial: { counts: first.state.counts, render: first.render },
   sim, squadAttack: { attack: squadAttack.attack, after: squadAttack.after },
-  mutations: mutations.out, lethal, pageErrors }, null, 2));
+  mutations: mutations.out, sustained: { seconds: sustained.seconds, frames: sustained.frames, fps: sustained.fps, render: sustained.render }, lethal, pageErrors }, null, 2));
 ws.close(); proc.kill('SIGKILL'); server.close();
 console.log(ok ? 'ZONE 3 EXPORT STAGING CHROMIUM PASS' : 'ZONE 3 EXPORT STAGING CHROMIUM FAIL');
 process.exit(ok ? 0 : 1);
