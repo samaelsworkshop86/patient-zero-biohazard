@@ -1,0 +1,970 @@
+{
+  "initial": {
+    "name": "01-portrait-spawn-ring-hud",
+    "file": "evidence/screenshot-parity-2026-12-26/01-portrait-spawn-ring-hud.png",
+    "counts": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 25,
+      "sergeant": 10,
+      "humans": 150,
+      "infected": 0,
+      "dead": 0
+    },
+    "threat": 0,
+    "threatLabel": "Calm",
+    "player": {
+      "x": 0,
+      "z": 56,
+      "yaw": 3.142,
+      "hp": 100,
+      "dead": false,
+      "biomass": 0,
+      "attackCd": 0,
+      "grenadeCd": 0
+    },
+    "playerRing": {
+      "visible": true,
+      "y": 0.14,
+      "depthTest": true,
+      "renderOrder": 4,
+      "color": "57e389",
+      "innerRadius": 2.9808,
+      "outerRadius": 3.24,
+      "opacity": 0.55
+    },
+    "playerOccluded": false,
+    "playerGhostVisible": false,
+    "fadedBuildings": [],
+    "treeCount": 24,
+    "grenades": [],
+    "gasClouds": [],
+    "parts": 0,
+    "sergeantsDeployed": false,
+    "reservedSergeants": 13,
+    "severeConvertedCount": 0,
+    "hud": {
+      "threat": "Calm",
+      "level": "0",
+      "color": "rgb(87, 227, 137)",
+      "minimap": {
+        "x": 231.578125,
+        "y": 8,
+        "w": 114.421875,
+        "h": 88
+      },
+      "grenade": "GRENADE5 BIO",
+      "grenadeClass": "z3-action no-bio",
+      "mutations": [
+        {
+          "id": "z3-brute",
+          "text": "BRUTE60",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-mutator",
+          "text": "MUTATOR50",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-runner",
+          "text": "RUNNER40",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-infector",
+          "text": "INFECTOR20",
+          "class": "z3-action z3-mut locked"
+        }
+      ]
+    },
+    "render": {
+      "calls": 51,
+      "triangles": 40386,
+      "geometries": 51,
+      "textures": 21,
+      "pixelRatio": 1,
+      "view": "spawn",
+      "detailed": 9
+    }
+  },
+  "grenadeReady": "GRENADEREADY",
+  "grenadeThrow": {
+    "ok": true,
+    "kind": "grenade",
+    "biomass": 0
+  },
+  "grenadeArc": {
+    "name": "01b-portrait-grenade-arc-target-ring-cooldown",
+    "file": "evidence/screenshot-parity-2026-12-26/01b-portrait-grenade-arc-target-ring-cooldown.png",
+    "counts": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 25,
+      "sergeant": 10,
+      "humans": 150,
+      "infected": 0,
+      "dead": 0
+    },
+    "threat": 0,
+    "threatLabel": "Calm",
+    "player": {
+      "x": 0,
+      "z": 56,
+      "yaw": 3.142,
+      "hp": 100,
+      "dead": false,
+      "biomass": 0,
+      "attackCd": 0,
+      "grenadeCd": 3.417
+    },
+    "playerRing": {
+      "visible": true,
+      "y": 0.14,
+      "depthTest": true,
+      "renderOrder": 4,
+      "color": "57e389",
+      "innerRadius": 2.9808,
+      "outerRadius": 3.24,
+      "opacity": 0.55
+    },
+    "playerOccluded": false,
+    "playerGhostVisible": false,
+    "fadedBuildings": [],
+    "treeCount": 24,
+    "grenades": [
+      {
+        "t": 0.583,
+        "dur": 0.85,
+        "x": 0,
+        "y": 4.2,
+        "z": 48.9,
+        "tx": 0,
+        "tz": 45.65,
+        "targetRing": true
+      }
+    ],
+    "gasClouds": [],
+    "parts": 0,
+    "sergeantsDeployed": false,
+    "reservedSergeants": 13,
+    "severeConvertedCount": 0,
+    "hud": {
+      "threat": "Calm",
+      "level": "0",
+      "color": "rgb(87, 227, 137)",
+      "minimap": {
+        "x": 231.578125,
+        "y": 8,
+        "w": 114.421875,
+        "h": 88
+      },
+      "grenade": "GRENADE3.5s",
+      "grenadeClass": "z3-action on-cd",
+      "mutations": [
+        {
+          "id": "z3-brute",
+          "text": "BRUTE60",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-mutator",
+          "text": "MUTATOR50",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-runner",
+          "text": "RUNNER40",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-infector",
+          "text": "INFECTOR20",
+          "class": "z3-action z3-mut locked"
+        }
+      ]
+    },
+    "render": {
+      "calls": 56,
+      "triangles": 41786,
+      "geometries": 53,
+      "textures": 23,
+      "pixelRatio": 1,
+      "view": "spawn",
+      "detailed": 10
+    }
+  },
+  "grenadeGas": {
+    "name": "01c-portrait-grenade-gas-cloud-cooldown",
+    "file": "evidence/screenshot-parity-2026-12-26/01c-portrait-grenade-gas-cloud-cooldown.png",
+    "counts": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 25,
+      "sergeant": 10,
+      "humans": 150,
+      "infected": 0,
+      "dead": 0
+    },
+    "threat": 0,
+    "threatLabel": "Calm",
+    "player": {
+      "x": 0,
+      "z": 56,
+      "yaw": 3.142,
+      "hp": 100,
+      "dead": false,
+      "biomass": 0,
+      "attackCd": 0,
+      "grenadeCd": 2.517
+    },
+    "playerRing": {
+      "visible": true,
+      "y": 0.14,
+      "depthTest": true,
+      "renderOrder": 4,
+      "color": "57e389",
+      "innerRadius": 2.9808,
+      "outerRadius": 3.24,
+      "opacity": 0.55
+    },
+    "playerOccluded": false,
+    "playerGhostVisible": false,
+    "fadedBuildings": [],
+    "treeCount": 24,
+    "grenades": [],
+    "gasClouds": [
+      {
+        "t": 0.65,
+        "dur": 4.5,
+        "x": 0,
+        "z": 45.65,
+        "puffs": 6,
+        "discOpacity": 0.28,
+        "ringOpacity": 0.682
+      }
+    ],
+    "parts": 12,
+    "sergeantsDeployed": false,
+    "reservedSergeants": 13,
+    "severeConvertedCount": 0,
+    "hud": {
+      "threat": "Calm",
+      "level": "0",
+      "color": "rgb(87, 227, 137)",
+      "minimap": {
+        "x": 231.578125,
+        "y": 8,
+        "w": 114.421875,
+        "h": 88
+      },
+      "grenade": "GRENADE2.6s",
+      "grenadeClass": "z3-action on-cd",
+      "mutations": [
+        {
+          "id": "z3-brute",
+          "text": "BRUTE60",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-mutator",
+          "text": "MUTATOR50",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-runner",
+          "text": "RUNNER40",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-infector",
+          "text": "INFECTOR20",
+          "class": "z3-action z3-mut locked"
+        }
+      ]
+    },
+    "render": {
+      "calls": 72,
+      "triangles": 42308,
+      "geometries": 68,
+      "textures": 23,
+      "pixelRatio": 1,
+      "view": "spawn",
+      "detailed": 10
+    }
+  },
+  "tree": {
+    "name": "02-portrait-zone1-tree-ring",
+    "file": "evidence/screenshot-parity-2026-12-26/02-portrait-zone1-tree-ring.png",
+    "counts": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 25,
+      "sergeant": 10,
+      "humans": 150,
+      "infected": 0,
+      "dead": 0
+    },
+    "threat": 0,
+    "threatLabel": "Calm",
+    "player": {
+      "x": -36,
+      "z": -27,
+      "yaw": 3.142,
+      "hp": 100,
+      "dead": false,
+      "biomass": 0,
+      "attackCd": 0,
+      "grenadeCd": 1.701
+    },
+    "playerRing": {
+      "visible": true,
+      "y": 0.14,
+      "depthTest": true,
+      "renderOrder": 4,
+      "color": "57e389",
+      "innerRadius": 2.9808,
+      "outerRadius": 3.24,
+      "opacity": 0.55
+    },
+    "playerOccluded": false,
+    "playerGhostVisible": false,
+    "fadedBuildings": [
+      {
+        "id": "col_hq_annex_west",
+        "opacity": 0.42,
+        "target": 0.42
+      }
+    ],
+    "treeCount": 24,
+    "grenades": [],
+    "gasClouds": [
+      {
+        "t": 1.466,
+        "dur": 4.5,
+        "x": 0,
+        "z": 45.65,
+        "puffs": 6,
+        "discOpacity": 0.28,
+        "ringOpacity": 0.696
+      }
+    ],
+    "parts": 0,
+    "sergeantsDeployed": false,
+    "reservedSergeants": 13,
+    "severeConvertedCount": 0,
+    "hud": {
+      "threat": "Calm",
+      "level": "0",
+      "color": "rgb(87, 227, 137)",
+      "minimap": {
+        "x": 231.578125,
+        "y": 8,
+        "w": 114.421875,
+        "h": 88
+      },
+      "grenade": "GRENADE1.8s",
+      "grenadeClass": "z3-action on-cd",
+      "mutations": [
+        {
+          "id": "z3-brute",
+          "text": "BRUTE60",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-mutator",
+          "text": "MUTATOR50",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-runner",
+          "text": "RUNNER40",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-infector",
+          "text": "INFECTOR20",
+          "class": "z3-action z3-mut locked"
+        }
+      ]
+    },
+    "render": {
+      "calls": 59,
+      "triangles": 49834,
+      "geometries": 52,
+      "textures": 48,
+      "pixelRatio": 1,
+      "view": "spawn",
+      "detailed": 15
+    }
+  },
+  "faded": {
+    "name": "03-landscape-building-transparent",
+    "file": "evidence/screenshot-parity-2026-12-26/03-landscape-building-transparent.png",
+    "counts": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 25,
+      "sergeant": 10,
+      "humans": 150,
+      "infected": 0,
+      "dead": 0
+    },
+    "threat": 0,
+    "threatLabel": "Calm",
+    "player": {
+      "x": -27.5,
+      "z": -30,
+      "yaw": 3.142,
+      "hp": 100,
+      "dead": false,
+      "biomass": 0,
+      "attackCd": 0,
+      "grenadeCd": 0.585
+    },
+    "playerRing": {
+      "visible": true,
+      "y": 0.14,
+      "depthTest": true,
+      "renderOrder": 4,
+      "color": "57e389",
+      "innerRadius": 2.9808,
+      "outerRadius": 3.24,
+      "opacity": 0.55
+    },
+    "playerOccluded": true,
+    "playerGhostVisible": false,
+    "fadedBuildings": [
+      {
+        "id": "col_hq_annex_west",
+        "opacity": 0.1,
+        "target": 0.1
+      }
+    ],
+    "treeCount": 24,
+    "grenades": [],
+    "gasClouds": [
+      {
+        "t": 2.582,
+        "dur": 4.5,
+        "x": 0,
+        "z": 45.65,
+        "puffs": 6,
+        "discOpacity": 0.28,
+        "ringOpacity": 0.528
+      }
+    ],
+    "parts": 0,
+    "sergeantsDeployed": false,
+    "reservedSergeants": 13,
+    "severeConvertedCount": 0,
+    "hud": {
+      "threat": "Calm",
+      "level": "0",
+      "color": "rgb(87, 227, 137)",
+      "minimap": {
+        "x": 665.578125,
+        "y": 6,
+        "w": 114.421875,
+        "h": 86
+      },
+      "grenade": "GRENADE0.6s",
+      "grenadeClass": "z3-action on-cd",
+      "mutations": [
+        {
+          "id": "z3-brute",
+          "text": "BRUTE60",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-mutator",
+          "text": "MUTATOR50",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-runner",
+          "text": "RUNNER40",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-infector",
+          "text": "INFECTOR20",
+          "class": "z3-action z3-mut locked"
+        }
+      ]
+    },
+    "render": {
+      "calls": 58,
+      "triangles": 49474,
+      "geometries": 52,
+      "textures": 52,
+      "pixelRatio": 1,
+      "view": "spawn",
+      "detailed": 15
+    }
+  },
+  "restored": {
+    "name": "04-landscape-building-restored",
+    "file": "evidence/screenshot-parity-2026-12-26/04-landscape-building-restored.png",
+    "counts": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 25,
+      "sergeant": 10,
+      "humans": 150,
+      "infected": 0,
+      "dead": 0
+    },
+    "threat": 0,
+    "threatLabel": "Calm",
+    "player": {
+      "x": -21,
+      "z": 31,
+      "yaw": 3.142,
+      "hp": 100,
+      "dead": false,
+      "biomass": 0,
+      "attackCd": 0,
+      "grenadeCd": 0
+    },
+    "playerRing": {
+      "visible": true,
+      "y": 0.14,
+      "depthTest": true,
+      "renderOrder": 4,
+      "color": "57e389",
+      "innerRadius": 2.9808,
+      "outerRadius": 3.24,
+      "opacity": 0.55
+    },
+    "playerOccluded": false,
+    "playerGhostVisible": false,
+    "fadedBuildings": [],
+    "treeCount": 24,
+    "grenades": [],
+    "gasClouds": [
+      {
+        "t": 4.298,
+        "dur": 4.5,
+        "x": 0,
+        "z": 45.65,
+        "puffs": 6,
+        "discOpacity": 0.045,
+        "ringOpacity": 0.116
+      }
+    ],
+    "parts": 0,
+    "sergeantsDeployed": false,
+    "reservedSergeants": 13,
+    "severeConvertedCount": 0,
+    "hud": {
+      "threat": "Calm",
+      "level": "0",
+      "color": "rgb(87, 227, 137)",
+      "minimap": {
+        "x": 665.578125,
+        "y": 6,
+        "w": 114.421875,
+        "h": 86
+      },
+      "grenade": "GRENADE5 BIO",
+      "grenadeClass": "z3-action no-bio",
+      "mutations": [
+        {
+          "id": "z3-brute",
+          "text": "BRUTE60",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-mutator",
+          "text": "MUTATOR50",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-runner",
+          "text": "RUNNER40",
+          "class": "z3-action z3-mut locked"
+        },
+        {
+          "id": "z3-infector",
+          "text": "INFECTOR20",
+          "class": "z3-action z3-mut locked"
+        }
+      ]
+    },
+    "render": {
+      "calls": 56,
+      "triangles": 45008,
+      "geometries": 61,
+      "textures": 71,
+      "pixelRatio": 1,
+      "view": "parade",
+      "detailed": 13
+    }
+  },
+  "thresholds": [
+    {
+      "target": 10,
+      "name": "05-threat-moderate-10",
+      "file": "evidence/screenshot-parity-2026-12-26/05-threat-moderate-10.png",
+      "counts": {
+        "unarmed": 79,
+        "mp": 25,
+        "soldier": 25,
+        "sergeant": 10,
+        "humans": 139,
+        "infected": 11,
+        "dead": 0
+      },
+      "threat": 1,
+      "threatLabel": "Moderate",
+      "player": {
+        "x": -21,
+        "z": 31,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 19,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "playerRing": {
+        "visible": true,
+        "y": 0.14,
+        "depthTest": true,
+        "renderOrder": 4,
+        "color": "57e389",
+        "innerRadius": 2.9808,
+        "outerRadius": 3.24,
+        "opacity": 0.55
+      },
+      "playerOccluded": false,
+      "playerGhostVisible": false,
+      "fadedBuildings": [],
+      "treeCount": 24,
+      "grenades": [],
+      "gasClouds": [],
+      "parts": 0,
+      "sergeantsDeployed": false,
+      "reservedSergeants": 13,
+      "severeConvertedCount": 0,
+      "hud": {
+        "threat": "Moderate",
+        "level": "1",
+        "color": "rgb(159, 194, 255)",
+        "minimap": {
+          "x": 665.578125,
+          "y": 6,
+          "w": 114.421875,
+          "h": 86
+        },
+        "grenade": "GRENADEREADY",
+        "grenadeClass": "z3-action",
+        "mutations": [
+          {
+            "id": "z3-brute",
+            "text": "BRUTE60",
+            "class": "z3-action z3-mut locked"
+          },
+          {
+            "id": "z3-mutator",
+            "text": "MUTATOR50",
+            "class": "z3-action z3-mut locked"
+          },
+          {
+            "id": "z3-runner",
+            "text": "RUNNER40",
+            "class": "z3-action z3-mut locked"
+          },
+          {
+            "id": "z3-infector",
+            "text": "INFECTOR20",
+            "class": "z3-action z3-mut locked"
+          }
+        ]
+      },
+      "render": {
+        "calls": 58,
+        "triangles": 47268,
+        "geometries": 54,
+        "textures": 142,
+        "pixelRatio": 1,
+        "view": "parade",
+        "detailed": 10
+      }
+    },
+    {
+      "target": 20,
+      "name": "06-threat-high-20",
+      "file": "evidence/screenshot-parity-2026-12-26/06-threat-high-20.png",
+      "counts": {
+        "unarmed": 70,
+        "mp": 25,
+        "soldier": 25,
+        "sergeant": 10,
+        "humans": 130,
+        "infected": 20,
+        "dead": 0
+      },
+      "threat": 2,
+      "threatLabel": "High",
+      "player": {
+        "x": -21,
+        "z": 31,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 32,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "playerRing": {
+        "visible": true,
+        "y": 0.14,
+        "depthTest": true,
+        "renderOrder": 4,
+        "color": "57e389",
+        "innerRadius": 2.9808,
+        "outerRadius": 3.24,
+        "opacity": 0.55
+      },
+      "playerOccluded": false,
+      "playerGhostVisible": false,
+      "fadedBuildings": [],
+      "treeCount": 24,
+      "grenades": [],
+      "gasClouds": [],
+      "parts": 0,
+      "sergeantsDeployed": false,
+      "reservedSergeants": 13,
+      "severeConvertedCount": 0,
+      "hud": {
+        "threat": "High",
+        "level": "2",
+        "color": "rgb(255, 200, 87)",
+        "minimap": {
+          "x": 665.578125,
+          "y": 6,
+          "w": 114.421875,
+          "h": 86
+        },
+        "grenade": "GRENADEREADY",
+        "grenadeClass": "z3-action",
+        "mutations": [
+          {
+            "id": "z3-brute",
+            "text": "BRUTE60",
+            "class": "z3-action z3-mut locked"
+          },
+          {
+            "id": "z3-mutator",
+            "text": "MUTATOR50",
+            "class": "z3-action z3-mut locked"
+          },
+          {
+            "id": "z3-runner",
+            "text": "RUNNER40",
+            "class": "z3-action z3-mut locked"
+          },
+          {
+            "id": "z3-infector",
+            "text": "INFECTOR20",
+            "class": "z3-action z3-mut ready"
+          }
+        ]
+      },
+      "render": {
+        "calls": 60,
+        "triangles": 48760,
+        "geometries": 56,
+        "textures": 193,
+        "pixelRatio": 1,
+        "view": "parade",
+        "detailed": 10
+      }
+    },
+    {
+      "target": 30,
+      "name": "07-threat-moderately-high-30",
+      "file": "evidence/screenshot-parity-2026-12-26/07-threat-moderately-high-30.png",
+      "counts": {
+        "unarmed": 62,
+        "mp": 25,
+        "soldier": 23,
+        "sergeant": 10,
+        "humans": 120,
+        "infected": 30,
+        "dead": 0
+      },
+      "threat": 3,
+      "threatLabel": "Moderately High",
+      "player": {
+        "x": -21,
+        "z": 31,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 55,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "playerRing": {
+        "visible": true,
+        "y": 0.14,
+        "depthTest": true,
+        "renderOrder": 4,
+        "color": "57e389",
+        "innerRadius": 2.9808,
+        "outerRadius": 3.24,
+        "opacity": 0.55
+      },
+      "playerOccluded": false,
+      "playerGhostVisible": false,
+      "fadedBuildings": [],
+      "treeCount": 24,
+      "grenades": [],
+      "gasClouds": [],
+      "parts": 0,
+      "sergeantsDeployed": false,
+      "reservedSergeants": 13,
+      "severeConvertedCount": 0,
+      "hud": {
+        "threat": "Moderately High",
+        "level": "3",
+        "color": "rgb(255, 159, 67)",
+        "minimap": {
+          "x": 665.578125,
+          "y": 6,
+          "w": 114.421875,
+          "h": 86
+        },
+        "grenade": "GRENADEREADY",
+        "grenadeClass": "z3-action",
+        "mutations": [
+          {
+            "id": "z3-brute",
+            "text": "BRUTE60",
+            "class": "z3-action z3-mut locked"
+          },
+          {
+            "id": "z3-mutator",
+            "text": "MUTATOR50",
+            "class": "z3-action z3-mut ready"
+          },
+          {
+            "id": "z3-runner",
+            "text": "RUNNER40",
+            "class": "z3-action z3-mut ready"
+          },
+          {
+            "id": "z3-infector",
+            "text": "INFECTOR20",
+            "class": "z3-action z3-mut ready"
+          }
+        ]
+      },
+      "render": {
+        "calls": 66,
+        "triangles": 55884,
+        "geometries": 73,
+        "textures": 250,
+        "pixelRatio": 1,
+        "view": "parade",
+        "detailed": 10
+      }
+    },
+    {
+      "target": 40,
+      "name": "08-threat-severe-40-sergeant-conversion",
+      "file": "evidence/screenshot-parity-2026-12-26/08-threat-severe-40-sergeant-conversion.png",
+      "counts": {
+        "unarmed": 24,
+        "mp": 25,
+        "soldier": 51,
+        "sergeant": 10,
+        "humans": 110,
+        "infected": 40,
+        "dead": 0
+      },
+      "threat": 4,
+      "threatLabel": "Severe",
+      "player": {
+        "x": -21,
+        "z": 31,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 69,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "playerRing": {
+        "visible": true,
+        "y": 0.14,
+        "depthTest": true,
+        "renderOrder": 4,
+        "color": "57e389",
+        "innerRadius": 2.9808,
+        "outerRadius": 3.24,
+        "opacity": 0.55
+      },
+      "playerOccluded": false,
+      "playerGhostVisible": false,
+      "fadedBuildings": [],
+      "treeCount": 24,
+      "grenades": [],
+      "gasClouds": [],
+      "parts": 0,
+      "sergeantsDeployed": true,
+      "reservedSergeants": 0,
+      "severeConvertedCount": 28,
+      "hud": {
+        "threat": "Severe",
+        "level": "4",
+        "color": "rgb(255, 90, 78)",
+        "minimap": {
+          "x": 665.578125,
+          "y": 6,
+          "w": 114.421875,
+          "h": 86
+        },
+        "grenade": "GRENADEREADY",
+        "grenadeClass": "z3-action",
+        "mutations": [
+          {
+            "id": "z3-brute",
+            "text": "BRUTE60",
+            "class": "z3-action z3-mut ready"
+          },
+          {
+            "id": "z3-mutator",
+            "text": "MUTATOR50",
+            "class": "z3-action z3-mut ready"
+          },
+          {
+            "id": "z3-runner",
+            "text": "RUNNER40",
+            "class": "z3-action z3-mut ready"
+          },
+          {
+            "id": "z3-infector",
+            "text": "INFECTOR20",
+            "class": "z3-action z3-mut ready"
+          }
+        ]
+      },
+      "render": {
+        "calls": 72,
+        "triangles": 61374,
+        "geometries": 72,
+        "textures": 319,
+        "pixelRatio": 1,
+        "view": "parade",
+        "detailed": 10
+      }
+    }
+  ],
+  "guide": "📖 GUIDE — MILITARY BASEMove with the left joystick or WASD / arrow keys. The third-person camera stays in the original fixed position behind Patient Zero; use 1st Person only if you choose it.INFECT when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, or Brute. GRENADE costs 5 Biomass with a 4s cooldown: it arcs ahead, bursts, and leaves a lingering toxic gas cloud that infects humans and vehicle crews inside it. The bubble reads READY, 5 BIO when you cannot afford it, or the cooldown seconds remaining.Armed personnel and jeep gunners will fight back. MP SUV crews get out and chase you after an outbreak; INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40). Sergeants deploy only at Severe (40 infected), when 55% of remaining unarmed personnel convert to regular soldiers. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.Eliminate or infect all 150 humans. If LIFE reaches 0%, Patient Zero is eliminated.✓ GOT IT — CLOSE GUIDE",
+  "pageErrors": [],
+  "note": "Headless Chromium/SwiftShader only; Aaron WP36 verdict governs."
+}
