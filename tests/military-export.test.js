@@ -75,7 +75,7 @@ for (const literal of [
   "sfx('infectWhiff')", "sfx('gunshot'", "sfx('mutate'",
   'engine/legacy-audio.js', 'drawMinimap', 'z3-guide-btn',
   'z3-view-btn', 'z3-sound-btn', 'z3-pause-btn',
-  'playerOccludedByBuilding', 'playerGhost', 'depthTest: false',
+  'updateBuildingFade', 'playerGhost', 'depthTest = false',
   'vehicleCrew', 'infectVehicleCrew', 'deployVehicleCrew',
   'assignedCrew !== 26', 'SERGEANT', 'sergeantLabel',
   '155 * 0.045', 'deployedChase', 'isReservedSergeant',
@@ -84,6 +84,39 @@ for (const literal of [
 ]) assert.ok(zone.includes(literal), 'missing fix literal ' + literal);
 assert.ok(!zone.includes('camYaw') && !zone.includes('camZoom'),
   'orbit/zoom camera state must stay removed');
+for (const literal of [
+  "THREAT_LABELS = ['Calm', 'Moderate', 'High', 'Moderately High', 'Severe']",
+  'Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)',
+  '.z3-threat[data-lvl=\"1\"] span{color:#9fc2ff}',
+  '.z3-threat[data-lvl=\"4\"] span{color:#ff5a4e}',
+  'RingGeometry(LOCKED.infectRange * 0.92, LOCKED.infectRange, 40)',
+  'opacity: 0.55', 'depthTest: true', 'playerRing.renderOrder = 4',
+  'restyleExportedTrees', 'IcosahedronGeometry(0.95, 1)',
+  'crown.scale(1, 1.15, 1)', 'color: 0x538446', 'color: 0x6b523b',
+  'mesh.isInstancedMesh', 'patchBuildingFadeMaterial',
+  'segmentHitsBuildingBox', 'c.target = Math.min(c.target, 0.10)',
+  'nd < 45 * 0.045', 'nd < 115 * 0.045',
+  'S.playerGhost.visible = false; // building itself fades'
+]) assert.ok(zone.includes(literal), 'missing screenshot parity literal ' + literal);
+assert.ok(!zone.includes('playerRingOutline'), 'dark ring outline must stay removed');
+assert.ok(!zone.includes("'Low'") && !zone.includes('Critical threat'),
+  'wrong threat labels must stay removed');
+for (const literal of [
+  "S.player.grenadeCd.toFixed(1) + 's'", "LEG.grenadeCost + ' BIO' : 'READY'",
+  '#z3-grenade.on-cd,#z3-grenade.no-bio', '.z3-mut.locked .z3-cost{color:#ffb3ab}',
+  'animation:z3Pulse 1.1s infinite', 'SphereGeometry(0.42, 10, 8)',
+  'RingGeometry(LEG.grenadeRadius * 0.88, LEG.grenadeRadius, 32)',
+  't: 0, dur: 0.85', '0.7 + Math.sin(gk * Math.PI) * 4.2',
+  'burstParticles(tx, tz, 0xa8ff6b, 16)', 'burstParticles(tx, tz, 0x8ee63f, 10)',
+  'color: 0x7dff66', 'Math.min(6, Math.max(2, 28 - activePuffs))',
+  'dur: 4.5', 'gck < 0.72', 'gasTick(gc, gc.elite)',
+  '4s cooldown', 'lingering toxic gas cloud'
+]) assert.ok(zone.includes(literal), 'missing grenade parity literal ' + literal);
+assert.ok(!zone.includes("'COOLDOWN'"), 'grenade COOLDOWN label must stay removed');
+const audit = read('docs/ZONE3_PARITY_AUDIT_2026-12-26.md');
+for (const literal of ['HUD','Minimap','Grenade burst/gas','Building occlusion',
+  'Studio geometry separate','Screenshot pairs','WP36'])
+  assert.ok(audit.includes(literal), 'missing parity audit section ' + literal);
 const audio = read('engine/legacy-audio.js');
 assert.ok(audio.includes('a3f918a697e78173ef565ec3c51649775f25e100b9f5ffd39bb522430f666f06'));
 for (const literal of [
