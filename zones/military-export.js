@@ -189,7 +189,7 @@
       '#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}' +
       '.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}' +
       '.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:56px;height:56px;font-size:9px}' +
-      '#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:14px;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
+      '#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
       '#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
       '#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}' +
       '#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}' +
@@ -213,7 +213,7 @@
       '<button class="z3-action z3-mut locked" id="z3-runner">RUNNER<span class="z3-cost">40</span></button>' +
       '<button class="z3-action z3-mut locked" id="z3-infector">INFECTOR<span class="z3-cost">20</span></button>' +
       '<button class="z3-action" id="z3-grenade">GRENADE<span class="z3-cost">5</span></button>' +
-      '<button class="z3-action" id="z3-attack">INFECT</button></div></div>' +
+      '<button class="z3-action" id="z3-attack">ATTACK<span style="font-size:11px;display:block;margin-top:3px">INFECT</span></button></div></div>' +
       '<div id="z3-rotate">↻ ROTATE YOUR DEVICE TO LANDSCAPE<span>Patient Zero is designed for landscape gameplay.</span></div>' +
       '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
       '<div style="max-width:320px;background:rgba(12,18,16,.98);border:1px solid #ff5a4e;border-radius:12px;padding:18px;color:#fff">' +
