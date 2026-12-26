@@ -125,7 +125,10 @@ const first = screenshots[0].result;
 const ok = screenshots.length === 8 && pageErrors.length === 0 &&
   first.state.counts.humans === 150 && first.state.counts.unarmed === 90 &&
   first.state.counts.mp === 25 && first.state.counts.soldier === 25 &&
-  first.state.counts.sergeant === 10 &&\n  first.hud.present && !first.hud.debug &&\n  first.hud.text.includes('ATTACK') && first.hud.text.includes('INFECT') &&\n  first.hud.text.includes('GRENADE') &&
+  first.state.counts.sergeant === 10 &&
+  first.hud.present && !first.hud.debug &&
+  first.hud.text.includes('ATTACK') && first.hud.text.includes('INFECT') &&
+  first.hud.text.includes('GRENADE') &&
   squadAttack.attack.converted === 4 && squadAttack.after.infected >= 4 &&
   lethal.hp === 0 && lethal.dead === true && lethal.frozen === true &&
   death.overlay === 'flex' && afterDeath.player.x === beforeDeath.player.x &&
