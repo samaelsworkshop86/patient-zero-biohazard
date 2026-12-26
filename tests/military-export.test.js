@@ -58,6 +58,17 @@ for (const literal of [
   'character_sergeant.glb', 'vehicle_military_jeep.glb', 'vehicle_mp_suv.glb'
 ]) assert.ok(zone.includes(literal), 'missing literal ' + literal);
 
+for (const literal of [
+  'mergeCharacterRoot', 'mergeRigMeshes', 'mergeStaticRoot',
+  'renderer.shadowMap.enabled = false', 'blobShadows',
+  'detailedCap = infectedCount > 40 ? 12 : infectedCount > 0 ? 14 : 18',
+  'zombieCap = counts().infected > 40 ? 20 : 14',
+  'ROTATE TO LANDSCAPE', 'clusterColliders', 'addTracer'
+]) assert.ok(zone.includes(literal), 'missing visual parity literal ' + literal);
+assert.ok(!zone.includes('groundDetailTexture is not defined'));
+assert.ok(!zone.includes('#z3-fps') && !zone.includes('#z3-draws'),
+  'debug HUD must stay removed');
+
 const loader = read('engine/glb-loader.js');
 assert.ok(loader.includes('global.PZGLB'), 'GLB loader global');
 assert.ok(loader.includes('EXT_mesh_gpu_instancing'), 'instancing support');
