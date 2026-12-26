@@ -90,3 +90,6 @@ No merge, publish, unlock, Zones 1/2 change, or public-game change.
   Bursts unchanged: soldier/Sergeant 5, jeep 6. Zones 1/2 unchanged.
 
 - Infection/death particles exact Zones 1/2: spawnInfectBurst 14x #57e389 + 10x #a8ff6b balls (0.11 spheres, speed 40-170u, vy 2.2-4.7, gravity 6, life 0.5-0.9s, cap 72) + ring/fill/puff 0.72s on every infection (player/zombie/gas/specials/crew); player hit +5 green, miss 3 red #ff7b6b; zombie armed hit 5x #7dff9e, Brute hit 6x #ff5a4e, kill 14x #ff5a4e + humanKilled sound; zombie death 10x #3f7a3a; player hurt 4x #ff5a4e; mutate 22x #c77dff; Mutator evolve 18x #39ff9e + 12x #00d9ff; Brute smash 16/10/6; grenade detonation 16x #a8ff6b + 10x #8ee63f. Player/gas infect sound is exact legacy playInfectSound via legacy-audio.
+
+## Aaron screenshot correction — controls/HQ/hedges/trees
+HQ transparent not invisible/gray; hedges solid/pathing; joystick perfect circle; bubbles Zone 2 size/spacing; trees rounder Zone 2 proportions/material. See evidence/controls-hedge-2026-12-26/results.json.

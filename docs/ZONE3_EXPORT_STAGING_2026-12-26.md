@@ -224,3 +224,10 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   fade after 72%, infect every update). Mutation locked/ready states match
   legacy while retaining Aaron's enlarged bubbles.
 - Systematic audit: `docs/ZONE3_PARITY_AUDIT_2026-12-26.md`.
+
+## 2026-12-26 controls / HQ transparency / hedges / round trees
+- Building fade now matches Zones 1/2 opacity: occlusion 0.10, proximity 0.20/0.42, first-person 0.15; no discard/invisible HQ. Exact player colors draw after faded building only while occluded, preventing gray wash.
+- Derived 24 hedge/shrub colliders from exact green vertex-colored exported components; all roles use collision + A* pathing around them.
+- Controls match Zone 2 screenshots/code: joystick 132px landscape / 118px portrait, knob 58px, perfect circle via flex-none/aspect-ratio; cluster 232x226, INFECT 92, grenade 54, mutations 56, exact positions, portrait scale .84, all inside edge.
+- Trees match Zone 2 street-tree proportions with smoother round crown: SphereGeometry(1.0,20,14), scaleY 1.15, center 1.9, Lambert #4f7d3a; trunk .10/.14x1.05 Lambert #6b523b; exported placements/scales preserved.
+- Chromium proof: tools/run-zone3-controls-hedge-chromium.mjs, evidence/controls-hedge-2026-12-26/, zero page errors. Aaron WP36 verdict governs.
