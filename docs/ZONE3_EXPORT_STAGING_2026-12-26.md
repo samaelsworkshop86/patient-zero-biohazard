@@ -239,3 +239,22 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
 - MP SUV crew opaque depth-tested, glass lightened/transparent last; no transparent crew draw-through.
 - Zombie anti-clump: spatial hash, separation steering + displacement, distributed targets with claim penalty/staggered refresh, A* budget 4/frame + path cache + staggered refresh, stuck sidestep, particle cap 36, infect-burst cap 6, detailed/zombie visibility caps.
 - Chromium proof evidence/conversion-kills-2026-12-26: PASS zero page errors; converted 19/35/50/59, Severe infected41, dense 47 calls/52,176 tris, spread avg nearest 2.28m/min0.77/clumped0, combat zombie deaths90 player HP100. WP36 governs.
+
+## Fence entrances/exits audit — 2026-12-26 (Aaron screenshots)
+- One FENCE_PLAN drives visible chain-link geometry, colliders and A* nav:
+  no invisible walls, no walk-through visible fences.
+- 19 marked gates (5m pedestrian / 9m vehicle), 38 dark end posts,
+  concrete aprons aligned to roads/paths.
+- PT yard: south + east entrances. Firing range: west, south, east.
+  Supply depot: west, south, east. Communications/radar: north, south,
+  west, and east side fenced closed except the radar-stairs gate.
+  Motor pool: fenced with north/east pedestrian and west/south vehicle
+  gates. Fuel depot: north vehicle gate plus east/west entrances; south
+  side stays open to the perimeter strip (hedge-blocked, no redundant fence).
+- HQ, parade, barracks, tents, medical and helipad remain unfenced/open.
+  South perimeter gate remains closed.
+- Proof: `evidence/fence-gates-2026-12-26/results.json` — every gate
+  centre clear, fence away from gates solid, inside->outside A* routes for
+  every fenced district, unfenced crossings open, zero page errors.
+  Gameplay views 43-67 calls / 44,846-59,392 triangles; overview
+  60 / 69,684 (above 60k, disclosed). WP36 verdict governs FPS/feel.
