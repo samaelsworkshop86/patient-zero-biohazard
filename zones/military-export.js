@@ -1260,7 +1260,7 @@
       '<h1 id="z3-guide-title">📖 GUIDE — MILITARY BASE</h1>' +
       '<p><b>Move</b> with the left joystick or WASD / arrow keys. The third-person camera stays in the original fixed position behind Patient Zero; use <b>1st Person</b> only if you choose it.</p>' +
       '<p><b>INFECT</b> when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, or Brute. <b>GRENADE</b> costs <b>5 Biomass</b> with a <b>4s cooldown</b>: it arcs ahead, bursts, and leaves a lingering toxic gas cloud that infects humans and vehicle crews inside it. The bubble reads <b>READY</b>, <b>5 BIO</b> when you cannot afford it, or the cooldown seconds remaining.</p>' +
-      '<p>Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: <b>MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit</b>; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. Against zombies only, focused fire deals 1.15× damage (MP 5, soldier 7, Sergeant 8, jeep 9); damage to Patient Zero is unchanged. INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Unarmed personnel convert to soldiers in stages — cumulative 25% at Moderate, 45% at High, 65% at Moderately High, and 80% at Severe, based on the unarmed count when conversion begins. There is no fencing inside the base — every district is open. Only the perimeter fence and closed south gate are solid. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
+      '<p>Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: <b>MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit</b>; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. Against zombies only, focused fire deals 1.15× damage (MP 5, soldier 7, Sergeant 8, jeep 9); damage to Patient Zero is unchanged. INFECT beside a jeep or MP SUV turns its whole crew. Vehicles show a Zones 1/2 health bar once damaged — MP SUV 300 HP, jeep 390 HP. A Brute slam deals 130 vehicle damage, so three slams destroy either vehicle; the crew climbs out turned and the wreck burns. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Unarmed personnel convert to soldiers in stages — cumulative 25% at Moderate, 45% at High, 65% at Moderately High, and 80% at Severe, based on the unarmed count when conversion begins. There is no fencing inside the base — every district is open. Only the perimeter fence and closed south gate are solid. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
       '<p>Eliminate or infect all 150 humans. If LIFE reaches 0%, Patient Zero is eliminated.</p>' +
       '<button id="z3-guide-close">✓ GOT IT — CLOSE GUIDE</button></div></div>' +
       '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
@@ -1455,6 +1455,146 @@
       if (!blocked(tx, tz, 0.35)) return { x: tx, z: tz };
     }
     return { x: clamp(x, -102, 102), z: clamp(z, -72, 72) };
+  }
+  // Zones 1/2 VEH_STATS parity: squad/MP SUV 300 HP, jeep 390 HP.
+  // Brute slam deals 130, so two slams leave either alive and the third
+  // destroys it. Health bar is the exact legacy sprite bar (dark track
+  // 0.22 high, blue 0x9fc2ff fill 0.14 high), hidden until damaged.
+  var VEHICLE_STATS = {
+    mp_suv: { hp: 300, barW: 1.9, barY: 2.1 },
+    jeep: { hp: 390, barW: 2.0, barY: 2.3 }
+  };
+  function vehicleStats(v) { return VEHICLE_STATS[v.type] || VEHICLE_STATS.mp_suv; }
+  function syncVehicleHpBar(v) {
+    if (!v.hpBar) return;
+    if (v.wrecked) { v.hpBar.visible = false; return; }
+    // Counter vehicle yaw so legacy left-aligned fill offset stays
+    // screen-left at every heading instead of sliding behind the track.
+    v.hpBar.rotation.y = -v.yaw;
+    window.PZLegacy.setHpBar(v.hpBar, v.hp / v.maxhp, 0x9fc2ff);
+    var fg = v.hpBar.userData.fg;
+    if (fg && !fg.userData.z3VehicleBarMat) {
+      fg.material = fg.material.clone();
+      fg.material.depthTest = false;
+      fg.userData.z3VehicleBarMat = true;
+    }
+  }
+  function makeVehicleWreckFx(v) {
+    // Zones 1/2 makeWreckMesh presentation on the exact exported vehicle:
+    // scorch disc, ember, 3 flickering flames, 8 rising smoke puffs.
+    // Flames/smoke are InstancedMeshes (4 draw calls total, not 13) to
+    // protect the 40-70 call budget when several wrecks are on screen.
+    var grp = new THREE.Group(); grp.name = v.id + '_wreck_fx';
+    var scorch = new THREE.Mesh(new THREE.CircleGeometry(1, 24),
+      new THREE.MeshBasicMaterial({ color: 0x0c0b0a, transparent: true,
+        opacity: 0.76, depthWrite: false }));
+    scorch.rotation.x = -Math.PI / 2; scorch.scale.set(1.75, 1.35, 1);
+    scorch.position.y = 0.05; scorch.renderOrder = 2; grp.add(scorch);
+    var emberMat = new THREE.MeshBasicMaterial({ color: 0xff5a12 });
+    var ember = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), emberMat);
+    ember.scale.set(0.8, 0.32, 0.55); ember.position.set(0.32, 0.72, 0);
+    grp.add(ember);
+    var flameMesh = new THREE.InstancedMesh(
+      new THREE.ConeGeometry(0.24, 0.65, 6),
+      new THREE.MeshBasicMaterial({ color: 0xff8c1a, transparent: true,
+        opacity: 0.9, depthWrite: false }), 3);
+    flameMesh.frustumCulled = false; grp.add(flameMesh);
+    var smokeMesh = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(0.36, 8, 6),
+      new THREE.MeshBasicMaterial({ color: 0x2a2724, transparent: true,
+        opacity: 0.5, depthWrite: false }), 8);
+    smokeMesh.frustumCulled = false; grp.add(smokeMesh);
+    grp.userData.emberMat = emberMat;
+    grp.userData.flameMesh = flameMesh; grp.userData.smokeMesh = smokeMesh;
+    grp.userData.smokePhase = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
+    return grp;
+  }
+  function updateVehicleWrecks(dt) {
+    if (!S._wreckM4) {
+      S._wreckM4 = new THREE.Matrix4(); S._wreckP = new THREE.Vector3();
+      S._wreckQ = new THREE.Quaternion(); S._wreckS = new THREE.Vector3();
+    }
+    S.vehicles.forEach(function (v, vi) {
+      if (!v.wrecked || !v.wreckFx) return;
+      v.wreckT = (v.wreckT || 0) + dt;
+      if (!v.root.visible) return;
+      var ud = v.wreckFx.userData, t = v.wreckT;
+      if (ud.emberMat) {
+        var eb = 0.65 + 0.35 * Math.sin(t * 7.5 + vi);
+        ud.emberMat.color.setRGB(eb, 0.35 * eb, 0.06 * eb);
+      }
+      if (ud.flameMesh) {
+        for (var fi = 0; fi < 3; fi++) {
+          var flick = 0.65 + 0.45 * Math.sin(t * 13 + fi * 2.1);
+          S._wreckP.set(0.18 + (fi - 1) * 0.24,
+            0.92 + (flick - 0.65) * 0.16, fi % 2 ? 0.12 : -0.10);
+          S._wreckS.set(1.5 + 0.35 * Math.cos(t * 11 + fi * 2.1), flick * 1.6, 1.5);
+          S._wreckM4.compose(S._wreckP, S._wreckQ, S._wreckS);
+          ud.flameMesh.setMatrixAt(fi, S._wreckM4);
+        }
+        ud.flameMesh.instanceMatrix.needsUpdate = true;
+      }
+      if (ud.smokeMesh) {
+        for (var si = 0; si < 8; si++) {
+          ud.smokePhase[si] = (ud.smokePhase[si] +
+            dt * (0.26 + (si % 3) * 0.04)) % 1;
+          var ph = ud.smokePhase[si], sc = 0.65 + ph * 1.9;
+          S._wreckP.set(((si % 3) - 1) * 0.16 + ph * 0.95 +
+              Math.sin(t * 1.8 + vi) * 0.14,
+            0.95 + ph * 4.5,
+            (((si + 1) % 3) - 1) * 0.14 + ph * 0.45 +
+              Math.cos(t * 1.5 + vi) * 0.12);
+          S._wreckS.set(sc, sc * 0.85, sc);
+          S._wreckM4.compose(S._wreckP, S._wreckQ, S._wreckS);
+          ud.smokeMesh.setMatrixAt(si, S._wreckM4);
+        }
+        ud.smokeMesh.instanceMatrix.needsUpdate = true;
+      }
+    });
+  }
+  function wreckVehicle(v) {
+    // Zones 1/2 wreckVehicleByBrute, idempotent: explosion, crew climbs
+    // out turned (existing population records, never duplicates), +10
+    // Biomass, charred burning wreck stays as a solid husk.
+    if (!v || v.wrecked) return false;
+    v.wrecked = true; v.hp = 0; v.speed = 0; v.activePatrol = false;
+    v.deploying = false; v.deployT = 0; v.burstLeft = 0; v.wreckT = rng() * 10;
+    syncVehicleHpBar(v);
+    if (v.crewMesh) v.crewMesh.visible = false;
+    if (v.glassMesh) v.glassMesh.visible = false;
+    v.root.traverse(function (o) {
+      if (!o.isMesh || o === v.crewMesh || o === v.glassMesh) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+        if (!m || !m.color) return;
+        m.color.setRGB(0.03, 0.03, 0.035);
+        if (m.roughness !== undefined) m.roughness = 0.94;
+        if (m.metalness !== undefined) m.metalness = 0.18;
+        if (m.emissive) { m.emissive.setHex(0x2a0d04); m.emissiveIntensity = 0.35; }
+      });
+    });
+    if (!v.wreckFx) { v.wreckFx = makeVehicleWreckFx(v); v.root.add(v.wreckFx); }
+    v.wreckFx.visible = true;
+    v.root.scale.y = 0.82; v.root.rotation.x = -0.04; v.root.rotation.z = 0.045;
+    burstParticles(v.x, v.z, 0xff8c42, 14);
+    burstParticles(v.x, v.z, 0xffd166, 8);
+    sfx('explosion', true);
+    S.player.biomass = Math.min(LOCKED.biomassCap, S.player.biomass + 10);
+    exitVehicleCrew(v, true, true);
+    v.wrecked = true; v.state = 'wrecked'; v.activePatrol = false; v.speed = 0;
+    syncVehicleHpBar(v); refreshHud();
+    return true;
+  }
+  function damageVehicle(v, amount, burstCount, stunSeconds) {
+    if (!v || v.wrecked || !(amount > 0)) return false;
+    v.hp = Math.max(0, v.hp - amount);
+    // Zones 1/2 traffic stun on slam (2.6s): vehicle/crew cannot drive,
+    // deploy, or fire while rocked, so a Brute can land the third slam
+    // instead of Zone 3's harder jeep gunner killing it first.
+    if (stunSeconds) { v.stunT = Math.max(v.stunT || 0, stunSeconds); v.speed = 0; v.burstLeft = 0; }
+    burstParticles(v.x, v.z, 0xffc857, burstCount || 10);
+    syncVehicleHpBar(v);
+    if (v.hp <= 0) wreckVehicle(v);
+    return true;
   }
   function disableVehicle(v, state) {
     v.state = state || 'disabled'; v.speed = 0; v.activePatrol = false;
@@ -1881,15 +2021,8 @@
     burstParticles(r.x, r.z, 0xd9cdb4, 6);
     S.vehicles.forEach(function (v) {
       if (v.wrecked || dist(v, r) > radius + 1.2) return;
-      v.hp -= 130; burstParticles(v.x, v.z, 0xffc857, 10);
-      if (v.hp <= 0 && !v.wrecked) {
-        v.wrecked = true; v.state = 'wrecked'; v.speed = 0;
-        sfx('explosion', true);
-        S.player.biomass = Math.min(LOCKED.biomassCap, S.player.biomass + 10);
-        // Zones 1/2 wreckVehicleByBrute: crew climbs out turned.
-        exitVehicleCrew(v, true, true);
-        v.wrecked = true; v.state = 'wrecked'; v.activePatrol = false;
-      }
+      // Zones 1/2: Brute slam deals 130 vehicle damage; third slam wrecks.
+      damageVehicle(v, 130, 10, 2.6);
     });
     S.records.slice().forEach(function (h) {
       if (h.state !== 'human' || h.inVehicle || isReservedSergeant(h) || dist(h, r) > radius + 11 * 0.045) return;
@@ -2002,17 +2135,12 @@
         moveZombie(r, occupiedVehicle.x, occupiedVehicle.z, LEG.speed[cls], dt);
       } else if (cls === 'infector') {
         r.lungeAnimT = 0.35; infectVehicleCrew(occupiedVehicle, false);
-      } else if (r.atkCd <= 0) {
+      } else if (cls !== 'brute' && r.atkCd <= 0) {
+        // Zones 1/2 batter damage = zombie class damage, 0.8s cooldown:
+        // Standard 9, Runner 11 (Infector turns crew, Brute smashes).
         r.atkCd = 0.8;
-        occupiedVehicle.hp -= cls === 'brute' ? 34 : 12;
-        burstParticles(occupiedVehicle.x, occupiedVehicle.z, 0xffc857, 6);
-        if (occupiedVehicle.hp <= 0 && !occupiedVehicle.wrecked) {
-          occupiedVehicle.wrecked = true; occupiedVehicle.state = 'wrecked';
-          sfx('explosion', true);
-          S.player.biomass = Math.min(LOCKED.biomassCap, S.player.biomass + 10);
-          exitVehicleCrew(occupiedVehicle, true, true);
-          occupiedVehicle.wrecked = true; occupiedVehicle.state = 'wrecked';
-        }
+        damageVehicle(occupiedVehicle,
+          cls === 'runner' ? 11 : cls === 'standard' ? 9 : 0, 6);
       }
       return;
     }
@@ -2387,6 +2515,7 @@
       }
     });
     S.vehicles.forEach(function (v) {
+      if (v.stunT > 0) { v.stunT = Math.max(0, v.stunT - dt); return; }
       if (v.type !== 'jeep' || v.wrecked || !vehicleCrew(v).length) return;
       var target = null, d = 1e9;
       v.combatRefreshT = (v.combatRefreshT || 0) - dt;
@@ -2480,6 +2609,7 @@
       syncVehicleCrew(v);
       if (v.wrecked || v.state === 'disabled' || v.state === 'crew-deployed' ||
           v.state === 'crew-infected') { v.speed = 0; return; }
+      if (v.stunT > 0) { v.speed = 0; return; }
       // Zones 1/2 squad-car behavior adapted to MP SUV: after outbreak,
       // pull up/stop and put both live MP occupants out to chase/fight.
       // 155 units = 6.975 m original deploy distance; parked Zone 3 SUVs
@@ -3140,7 +3270,9 @@
       var vd = dist(v, S.player);
       v.root.visible = S.player.overview || vd <= 24;
       v.root.position.set(v.x, 0, v.z); v.root.rotation.y = v.yaw;
+      syncVehicleHpBar(v);
     });
+    updateVehicleWrecks(dt);
     if (S.blobShadows) {
       var bm = new THREE.Matrix4(), bq = new THREE.Quaternion()
         .setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
@@ -3520,11 +3652,23 @@
               var vehicle = { id: v.id, type: v.type, districtId: v.districtId,
                 x: v.position[0], z: v.position[2], yaw: v.rotationY || 0,
                 home: { x: v.position[0], z: v.position[2], yaw: v.rotationY || 0 },
-                root: root, crewMesh: crewMesh, hp: v.type === 'jeep' ? 390 : 320, wrecked: false,
+                root: root, crewMesh: crewMesh, glassMesh: suvGlass,
+                hp: VEHICLE_STATS[v.type].hp, maxhp: VEHICLE_STATS[v.type].hp,
+                wrecked: false, wreckFx: null, wreckT: 0,
                 deploying: false, deployT: 0,
                 activePatrol: activeIds.indexOf(v.id) >= 0,
                 state: 'parked', stateT: 2 + vehiclesStagger(v.id) + rng() * 3, wpIdx: 1, speed: 0,
                 fireT: 0, burstLeft: 0, acquireT: 0 };
+              var hpBar = window.PZLegacy.makeHpBar(VEHICLE_STATS[v.type].barW);
+              hpBar.position.y = VEHICLE_STATS[v.type].barY;
+              // Track/fill sprites share a plane; force fill above track
+              // or the black track can depth-cover the blue fill.
+              hpBar.children.forEach(function (sp, i) {
+                sp.renderOrder = 20 + i;
+                if (sp.material) sp.material = sp.material.clone();
+                if (sp.material) sp.material.depthTest = false;
+              });
+              root.add(hpBar); vehicle.hpBar = hpBar;
               vehicle.route = vehicleRoute(vehicle);
               return vehicle;
             });
@@ -3972,6 +4116,13 @@
               return { id: v.id, type: v.type, x: +v.x.toFixed(1), z: +v.z.toFixed(1),
                 yaw: +v.yaw.toFixed(3), state: v.state, activePatrol: v.activePatrol, wpIdx: v.wpIdx, blockedT: +(v.blockedT||0).toFixed(1), blockerInfo: v.blockerInfo || null, speed: +(v.speed||0).toFixed(2), route: v.route,
                 wrecked: v.wrecked, deploying: !!v.deploying,
+                hp: v.hp, maxhp: v.maxhp,
+                hpBar: v.hpBar ? { visible: v.hpBar.visible,
+                  y: v.hpBar.position.y, w: v.hpBar.userData.w,
+                  fgScaleX: +v.hpBar.userData.fg.scale.x.toFixed(3),
+                  color: v.hpBar.userData.col.toString(16) } : null,
+                wreckFx: !!v.wreckFx, wreckFxVisible: !!(v.wreckFx && v.wreckFx.visible),
+                rootScaleY: v.root.scale.y, rootTiltZ: +v.root.rotation.z.toFixed(3),
                 crewMeshVisible: v.crewMesh ? v.crewMesh.visible : null,
                 crewTriangles: v.crewMesh && v.crewMesh.userData ? v.crewMesh.userData.triangles || null : null,
                 crew: S.records.filter(function (r) {
@@ -4129,8 +4280,19 @@
           });
           S.vehicles.forEach(function (v) {
             v.wrecked = false; v.state = 'parked'; v.activePatrol = false;
-            v.deploying = false; v.speed = 0;
+            v.deploying = false; v.speed = 0; v.hp = v.maxhp;
             if (v.crewMesh) v.crewMesh.visible = false;
+            if (v.wreckFx) v.wreckFx.visible = false;
+            if (v.glassMesh) v.glassMesh.visible = true;
+            v.root.traverse(function (o) {
+              if (!o.isMesh || o === v.crewMesh || o === v.glassMesh || o.isSprite) return;
+              (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+                if (m && m.color) m.color.setRGB(1, 1, 1);
+                if (m && m.emissive) m.emissiveIntensity = 0;
+              });
+            });
+            v.root.scale.y = 1; v.root.rotation.x = 0; v.root.rotation.z = 0;
+            syncVehicleHpBar(v);
           });
           S.player.x = 0; S.player.z = 18; S.player.hp = 100;
           S.player.biomass = 100; S.player.overview = false; S.over = false;
@@ -4139,6 +4301,66 @@
           if (S.countsCache) S.countsCache = null;
           stepWorld(0.016, true); updateCamera(S.ctx); refreshHud();
           return { wanted: wanted, counts: counts() };
+        },
+        vehicleBruteProof: function (type, maxSlams) {
+          // Deterministic fixture: park one crewed vehicle of the type by
+          // the player, mutate nearest standard zombie to Brute beside it,
+          // then run real smash cycles. Returns per-slam HP/bar/crew state.
+          var preferred = type === 'jeep' ? 'veh_jeep_hq_1' : 'veh_mp_suv_pool_1';
+          var v = S.vehicles.find(function (o) {
+            return o.id === preferred && vehicleCrew(o).length > 0;
+          }) || S.vehicles.find(function (o) {
+            return o.type === type && vehicleCrew(o).length > 0;
+          });
+          if (!v) return { ok: false, reason: 'no crewed ' + type };
+          S.player.x = v.x; S.player.z = v.z + 8.5;
+          S.camX = S.player.x; S.camZ = S.player.z; S.player.overview = false;
+          S.player.biomass = 100; S.outbreakStarted = true;
+          var brute = S.records.find(function (r) { return r.state === 'infected'; });
+          if (!brute) {
+            brute = S.records.find(function (r) {
+              return r.state === 'human' && !r.inVehicle && !isReservedSergeant(r);
+            });
+            brute.x = v.x + 2.2; brute.z = v.z;
+            infect(brute, true);
+          }
+          brute.x = v.x + 2.2; brute.z = v.z; brute.inVehicle = false;
+          setZombieClass(brute, 'brute');
+          brute.smashCd = 0; brute.smashAnimT = 0; brute.smashPending = false;
+          v.state = 'parked'; v.activePatrol = false; v.speed = 0;
+          v.deploying = false; v.deployT = 0;
+          var crewIds = vehicleCrew(v).map(function (r) { return r.id; });
+          var before = { counts: counts(), biomass: S.player.biomass,
+            crewIds: crewIds, hp: v.hp, maxhp: v.maxhp };
+          var slams = [];
+          for (var i = 0; i < Math.min(3, maxSlams || 3); i++) {
+            brute.x = v.x + 2.2; brute.z = v.z;
+            brute.smashCd = 0; brute.smashAnimT = 0; brute.smashPending = false;
+            // Real windup+impact path (1.15s anim, impact at 0.43 left).
+            // Hold crew deployment in fixture to isolate wreck crew outcome;
+            // normal play may deploy crew first, who then remain human records.
+            for (var f = 0; f < 50; f++) {
+              if (v.deploying) v.deployT = 999;
+              stepWorld(1 / 30, true);
+            }
+            slams.push({ slam: i + 1, hp: v.hp, maxhp: v.maxhp,
+              wrecked: v.wrecked, state: v.state, stunT: +(v.stunT || 0).toFixed(2),
+              barVisible: !!(v.hpBar && v.hpBar.visible),
+              barFrac: v.hpBar ? +(v.hpBar.userData.fg.scale.x / v.hpBar.userData.w).toFixed(3) : null,
+              crewInVehicle: vehicleCrew(v).length,
+              crewStates: crewIds.map(function (id) {
+                var r = S.records.find(function (o) { return o.id === id; });
+                return r ? r.state : 'missing';
+              }),
+              counts: counts(), biomass: S.player.biomass });
+            if (v.wrecked) break;
+          }
+          updateCamera(S.ctx); refreshHud();
+          return { ok: true, vehicleId: v.id, type: v.type, x: v.x, z: v.z,
+            before: before, slams: slams, counts: counts(),
+            totalRecords: S.records.length,
+            wreckFx: !!v.wreckFx, crewMeshVisible: v.crewMesh ? v.crewMesh.visible : null,
+            glassVisible: v.glassMesh ? v.glassMesh.visible : null };
         },
         zombieList: function () {
           return S.records.filter(function (r) { return r.state === 'infected'; })
