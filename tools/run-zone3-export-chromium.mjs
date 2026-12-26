@@ -80,7 +80,7 @@ async function capture(name) {
   await sleep(700);
   const result = await evalJs(`(() => ({ zone: window.PatientZeroShell.currentZoneId(),
     diag: window.PatientZeroShell.currentDiagnostics(), state: ${hooks}.state(),
-    render: ${hooks}.renderInfo() }))()`);
+    render: ${hooks}.renderInfo(), hud: (() => { const root = document.querySelector('#zone3-export-host'); const ids = ['#z3-life','#z3-bio','#z3-threat','#z3-hum','#z3-inf','#z3-stick','#z3-attack','#z3-infector','#z3-runner','#z3-mutator','#z3-brute','#z3-grenade']; const nodes = ids.map(id => root?.querySelector(id)); const rects = nodes.map(n => n ? (() => { const r=n.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })() : null); return {present: nodes.every(Boolean), ids, rects, rotatePrompt:getComputedStyle(root.querySelector('#z3-rotate')).display, debug:!!root.querySelector('#z3-fps,#z3-draws,#z3-view,#z3-hide'), text:root.innerText}; })() }))()`);
   const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   if (!shot.result?.data) throw new Error('screenshot capture failed: ' + name);
   fs.writeFileSync(path.join(outDir, name + '.png'), Buffer.from(shot.result.data, 'base64'));
@@ -125,7 +125,7 @@ const first = screenshots[0].result;
 const ok = screenshots.length === 8 && pageErrors.length === 0 &&
   first.state.counts.humans === 150 && first.state.counts.unarmed === 90 &&
   first.state.counts.mp === 25 && first.state.counts.soldier === 25 &&
-  first.state.counts.sergeant === 10 &&
+  first.state.counts.sergeant === 10 &&\n  first.hud.present && !first.hud.debug &&\n  first.hud.text.includes('ATTACK') && first.hud.text.includes('INFECT') &&\n  first.hud.text.includes('GRENADE') &&
   squadAttack.attack.converted === 4 && squadAttack.after.infected >= 4 &&
   lethal.hp === 0 && lethal.dead === true && lethal.frozen === true &&
   death.overlay === 'flex' && afterDeath.player.x === beforeDeath.player.x &&
