@@ -125,9 +125,30 @@ await evalJs(`${hooks}.setView('helipad')`); await capture('05-helipad');
 await evalJs(`${hooks}.setView('overview')`); await capture('06-overview');
 const sim = await evalJs(`${hooks}.stepSim(5)`);
 const squadAttack = await evalJs(`(() => {
-  const h = ${hooks}; h.setView('parade'); const leader = h.state().squad.find(r => r.squadRole === 'leader'); h.teleportPlayer(leader.x, leader.z + 1);
+  const h = ${hooks}; h.setView('parade');
+  const leader = h.state().squad.find(r => r.squadRole === 'leader');
+  h.teleportPlayer(leader.x, leader.z + 1);
+  const beforeSevere = h.state(); const reservedAttack = h.attack();
+  let attacks = 0;
+  for (let i = 0; i < 70 && h.state().counts.infected < 42 && !h.state().player.dead; i++) {
+    const st = h.state();
+    const target = st.records.find(r => r.state === 'human' && r.role === 'unarmed' && !r.inVehicle && !r.reserved) ||
+      st.records.find(r => r.state === 'human' && !r.inVehicle && !r.reserved);
+    if (!target) break;
+    h.teleportPlayer(target.x, target.z + 0.8);
+    if (h.attack().ok) attacks++;
+    h.stepSim(0.42);
+  }
+  const deployed = h.state();
+  const deployedLeader = deployed.squad.find(r => r.squadRole === 'leader');
+  h.teleportPlayer(deployedLeader.x, deployedLeader.z + 1);
   const before = h.state(); const attack = h.attack(); const after = h.state();
-  return { before: before.counts, attack, after: after.counts, squad: after.squad,
+  return { beforeSevere: beforeSevere.counts, reservedAttack,
+    reservedSergeants: beforeSevere.reservedSergeants, attacks,
+    deployed: { counts: deployed.counts, sergeantsDeployed: deployed.sergeantsDeployed,
+      severeEligibleUnarmed: deployed.severeEligibleUnarmed,
+      severeConvertedCount: deployed.severeConvertedCount },
+    before: before.counts, attack, after: after.counts, squad: after.squad,
     zombies: h.zombieList() };
 })()`);
 await capture('07-squad-infected');
@@ -172,7 +193,7 @@ const ok = screenshots.length === 9 && sustained.frames > 0 && rotationChecks.le
   first.hud.present && !first.hud.debug &&
   first.hud.text.includes('INFECT') && first.hud.text.includes('Guide') &&
   first.hud.text.includes('GRENADE') &&
-  squadAttack.attack.converted === 4 && squadAttack.after.infected >= 4 &&
+  squadAttack.reservedAttack.ok === false && squadAttack.reservedSergeants === 13 && squadAttack.deployed.sergeantsDeployed && squadAttack.attack.converted === 4 && squadAttack.after.infected >= 4 &&
   lethal.hp === 0 && lethal.dead === true && lethal.frozen === true &&
   death.overlay === 'flex' && afterDeath.player.x === beforeDeath.player.x &&
   afterDeath.player.z === beforeDeath.player.z;
