@@ -150,13 +150,15 @@ for (const literal of [
 
 for (const literal of [
   'trunk.clearGroups()', 'CylinderGeometry(0.15, 0.20, 1.45, 10)',
-  'relocatedFromParkingLot', 'visible_fence_comms_west',
-  'visible_fence_fuel_north', 'col_hq_forecourt_details',
+  'relocatedFromParkingLot', 'FENCE_PLAN', 'FENCE_GATES',
+  'rebuildFenceGeometry', 'makeGatePaths', 'Radar stairs entrance',
+  'PT yard entrance', 'Firing range entrance', 'Supply depot entrance',
+  'Motor pool vehicle exit', 'Fuel depot vehicle entrance', 'col_hq_forecourt_details',
   'o.userData.z3Fade', 'm.depthWrite = !fadeActive',
   'o.renderOrder = S.playerOccluded ? 6 : 0'
 ]) assert.ok(zone.includes(literal), 'missing HQ/tree/fence literal ' + literal);
-assert.ok(!zone.includes("['west_barracks'") && !zone.includes("['east_motor_pool'"),
-  'invented invisible district fences must stay removed');
+assert.ok(zone.includes("'motorpool_south','east_motor_pool'") && zone.includes('one plan drives BOTH visible fence'),
+  'motor pool fence must be visible geometry + collider from same plan, never invisible');
 
 assert.ok(!zone.includes('ROTATE TO LANDSCAPE') && !zone.includes('z3-rotate'), 'rotate indication must stay removed');
 assert.ok(zone.includes('depthWrite: true, side: THREE.FrontSide') && zone.includes('suvGlass.renderOrder = 7'), 'SUV crew/glass depth order');
