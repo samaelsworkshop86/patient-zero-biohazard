@@ -151,14 +151,17 @@ for (const literal of [
 for (const literal of [
   'trunk.clearGroups()', 'CylinderGeometry(0.15, 0.20, 1.45, 10)',
   'relocatedFromParkingLot', 'FENCE_PLAN', 'FENCE_GATES',
-  'rebuildFenceGeometry', 'makeGatePaths', 'Radar stairs entrance',
-  'PT yard entrance', 'Firing range entrance', 'Supply depot entrance',
-  'Motor pool vehicle exit', 'Fuel depot vehicle entrance', 'col_hq_forecourt_details',
+  'rebuildFenceGeometry', 'Zone3_PerimeterFenceOnly',
+  'NO internal fencing inside the base whatsoever',
+  'There is no fencing inside the base',
+  'ONE-WAY loop in right-hand lanes', 'blockedByVehicle',
+  'col_hq_forecourt_details',
   'o.userData.z3Fade', 'm.depthWrite = !fadeActive',
   'o.renderOrder = S.playerOccluded ? 6 : 0'
 ]) assert.ok(zone.includes(literal), 'missing HQ/tree/fence literal ' + literal);
-assert.ok(zone.includes("'motorpool_south','east_motor_pool'") && zone.includes('one plan drives BOTH visible fence'),
-  'motor pool fence must be visible geometry + collider from same plan, never invisible');
+assert.ok(!zone.includes("'motorpool_south','east_motor_pool'") &&
+  !zone.includes('PT yard entrance') && !zone.includes('environment.add(makeGatePaths())'),
+  'all internal district fencing, gate posts and aprons must stay removed');
 
 assert.ok(!zone.includes('ROTATE TO LANDSCAPE') && !zone.includes('z3-rotate'), 'rotate indication must stay removed');
 assert.ok(zone.includes('depthWrite: true, side: THREE.FrontSide') && zone.includes('suvGlass.renderOrder = 7'), 'SUV crew/glass depth order');
