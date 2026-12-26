@@ -183,7 +183,7 @@
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     return g;
   }
-  function mergeStaticRoot(root, label, cellSize, sampleTextures) {
+  function mergeStaticRoot(root, label, cellSize, sampleTextures, fadeColliders) {
     // Exact geometry/textures, fewer draw calls: bake each material color
     // into vertex colors and merge by texture/transparency/side/emissive.
     root.updateMatrixWorld(true);
@@ -226,7 +226,46 @@
       var local = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld);
       if (entry.matrix) local.multiply(entry.matrix);
       g.applyMatrix4(local);
-      if (!cellSize) { groups[key].geometries.push(g); return; }
+      if (!cellSize) {
+        if (!fadeColliders || !fadeColliders.length) { groups[key].geometries.push(g); return; }
+        // Split triangles belonging to a building/HQ detail box into a
+        // separate fade mesh. This catches exported HQ antenna/steps/
+        // flagpoles/hedges that live in TerrainAndRoads, not Buildings.
+        var ng2 = g.index ? g.toNonIndexed() : g;
+        var buckets = { normal: [], fade: [] };
+        for (var ti2 = 0; ti2 < ng2.attributes.position.count; ti2 += 3) {
+          var cx2 = 0, cy2 = 0, cz2 = 0;
+          for (var vj2 = 0; vj2 < 3; vj2++) {
+            cx2 += ng2.attributes.position.getX(ti2 + vj2) / 3;
+            cy2 += ng2.attributes.position.getY(ti2 + vj2) / 3;
+            cz2 += ng2.attributes.position.getZ(ti2 + vj2) / 3;
+          }
+          var inFade = cy2 > 0.12 && fadeColliders.some(function (c) {
+            return Math.abs(cx2 - c.cx) <= c.hx + 0.35 &&
+              Math.abs(cz2 - c.cz) <= c.hz + 0.35 && cy2 < c.height + 0.35;
+          });
+          buckets[inFade ? 'fade' : 'normal'].push(ti2);
+        }
+        ['normal', 'fade'].forEach(function (bucket) {
+          var indices = buckets[bucket]; if (!indices.length) return;
+          var part = new THREE.BufferGeometry();
+          ['position', 'normal', 'uv', 'color'].forEach(function (name) {
+            var a = ng2.attributes[name], itemSize = name === 'uv' ? 2 : 3;
+            var arr = new Float32Array(indices.length * 3 * itemSize), off = 0;
+            indices.forEach(function (vi) {
+              for (var vj = 0; vj < 3; vj++) for (var k = 0; k < itemSize; k++) {
+                arr[off++] = !a ? (name === 'color' ? 1 : 0) :
+                  k === 0 ? a.getX(vi + vj) : k === 1 ? a.getY(vi + vj) : a.getZ(vi + vj);
+              }
+            });
+            part.setAttribute(name, new THREE.BufferAttribute(arr, itemSize));
+          });
+          var partKey = bucket === 'fade' ? key + '|z3fade' : key;
+          if (!groups[partKey]) groups[partKey] = { material: m, geometries: [], z3Fade: bucket === 'fade' };
+          groups[partKey].geometries.push(part);
+        });
+        if (ng2 !== g) ng2.dispose(); g.dispose(); return;
+      }
       var ng = g.index ? g.toNonIndexed() : g;
       var cells = {};
       for (var ti = 0; ti < ng.attributes.position.count; ti += 3) {
@@ -270,6 +309,7 @@
       material.metalness = Math.min(material.metalness || 0, 0.18);
       var mesh = new THREE.Mesh(mergedGeometry(group.geometries), material);
       mesh.receiveShadow = false; mesh.castShadow = false;
+      mesh.userData.z3Fade = !!group.z3Fade;
       mesh.frustumCulled = !!cellSize;
       merged.add(mesh);
       group.geometries.forEach(function (g) { g.dispose(); });
@@ -366,30 +406,49 @@
     return found;
   }
   function restyleExportedTrees(root) {
-    // Aaron screenshot correction: exported crowns were tall/angular cones.
-    // Keep every exported tree placement/scale, but use the exact Zone 1
-    // street-tree proportions/material: cylinder trunk + detail-1
-    // Zone 2 street tree: smooth round crown r1.0 scaled 1.15 vertically,
-    // center 1.9, Lambert #4f7d3a; trunk .10/.14 x 1.05, Lambert #6b523b.
-    var count = 0;
+    // Aaron corrections: round Zone 2 crowns, clearly visible brown wooden
+    // trunks, and no trees in the cement parking lot behind HQ. The four
+    // exported z=-35 parking-lot trees move to grass beside the south gate;
+    // count stays 24 and colliders/nav are derived after relocation.
+    var count = 0, crownMesh = null, trunkMesh = null;
     root.traverse(function (o) {
       if (!o.isMesh) return;
       if (/Props_TreeCrowns/.test(o.name || '')) {
-        count = o.isInstancedMesh ? o.count : 1;
+        crownMesh = o; count = o.isInstancedMesh ? o.count : 1;
         if (o.geometry) o.geometry.dispose();
         var crown = new THREE.SphereGeometry(1.0, 20, 14);
-        crown.scale(1, 1.15, 1); crown.translate(0, 1.9, 0);
+        crown.scale(1, 1.15, 1); crown.translate(0, 2.25, 0);
         o.geometry = crown;
         o.material = new THREE.MeshLambertMaterial({ color: 0x4f7d3a });
       } else if (/Props_TreeTrunks/.test(o.name || '')) {
+        trunkMesh = o;
         if (o.geometry) o.geometry.dispose();
-        var trunk = new THREE.CylinderGeometry(0.10, 0.14, 1.05, 8);
-        trunk.translate(0, 0.525, 0);
+        var trunk = new THREE.CylinderGeometry(0.15, 0.20, 1.45, 10);
+        trunk.clearGroups(); // mergeStaticRoot skips multi-group geometry; this dropped every trunk
+        trunk.translate(0, 0.725, 0);
         o.geometry = trunk;
         o.material = new THREE.MeshLambertMaterial({ color: 0x6b523b });
       }
     });
-    return count;
+    var destinations = [[-24, 57], [24, 57], [-22, 64], [22, 64]], moved = 0;
+    var placements = [];
+    if (crownMesh && crownMesh.isInstancedMesh) {
+      var matrix = new THREE.Matrix4(), pos = new THREE.Vector3(),
+        quat = new THREE.Quaternion(), scale = new THREE.Vector3();
+      for (var i = 0; i < crownMesh.count; i++) {
+        crownMesh.getMatrixAt(i, matrix); matrix.decompose(pos, quat, scale);
+        if (pos.z < -32 && Math.abs(pos.x) <= 40 && moved < destinations.length) {
+          pos.x = destinations[moved][0]; pos.z = destinations[moved][1]; moved++;
+          matrix.compose(pos, quat, scale);
+          crownMesh.setMatrixAt(i, matrix);
+          if (trunkMesh && trunkMesh.isInstancedMesh) trunkMesh.setMatrixAt(i, matrix);
+        }
+        placements.push({ x: +pos.x.toFixed(2), z: +pos.z.toFixed(2) });
+      }
+      crownMesh.instanceMatrix.needsUpdate = true;
+      if (trunkMesh && trunkMesh.isInstancedMesh) trunkMesh.instanceMatrix.needsUpdate = true;
+    }
+    return { count: count, placements: placements, relocatedFromParkingLot: moved };
   }
   function makeBuildingFadeUniforms() {
     var boxes = [], meta = [];
@@ -908,24 +967,35 @@
     return out;
   }
   function districtFenceColliders(layout) {
-    var byId = {};
-    (layout.districts || []).forEach(function (d) { byId[d.id] = d.bounds; });
-    var specs = [
-      ['west_barracks', [{ side: 'e', at: -24, width: 6 }, { side: 's', at: -68, width: 6 }]],
-      ['west_tents', [{ side: 'e', at: 20, width: 6 }, { side: 'n', at: -68, width: 6 }, { side: 's', at: -68, width: 6 }]],
-      ['medical_facility', [{ side: 'n', at: -66, width: 7 }, { side: 'e', at: 60, width: 6 }]],
-      ['northwest_obstacle_pt', [{ side: 'e', at: -60, width: 6 }, { side: 's', at: -76, width: 6 }]],
-      ['northwest_firing_range', [{ side: 's', at: -22, width: 6 }, { side: 'e', at: -60, width: 6 }, { side: 'w', at: -60, width: 6 }]],
-      ['northeast_supply', [{ side: 's', at: 30, width: 6 }, { side: 'w', at: -60, width: 6 }, { side: 'e', at: -60, width: 6 }]],
-      ['northeast_helipad', [{ side: 'w', at: -60, width: 6 }, { side: 's', at: 78, width: 7 }]],
-      ['communications_towers', [{ side: 'w', at: -24, width: 6 }, { side: 's', at: 68, width: 6 }]],
-      ['east_motor_pool', [{ side: 'w', at: 20, width: 8 }, { side: 'n', at: 68, width: 8 }, { side: 's', at: 68, width: 8 }]],
-      ['fuel_depot', [{ side: 'w', at: 60, width: 8 }, { side: 'n', at: 52, width: 8 }]]
+    // Exact visible internal fence segments decoded from exported
+    // Zone3_BuildingsAndFences_Batch_12. Do NOT invent rectangles around
+    // unfenced districts (barracks/tents/medical/motor pool/helipad):
+    // those were Aaron's invisible walls. Perimeter fences already come
+    // from colliders.json. Openings preserved: comms east side, fuel
+    // west/south, north-district road gaps x[-52,-49] and x[4,7].
+    var segments = [
+      // [id, cx, cz, hx, hz, height]
+      ['visible_fence_fuel_east', 96, 60, 0.15, 10.5, 2.0],
+      ['visible_fence_fuel_north', 63.5, 49.5, 32.5, 0.15, 2.0],
+      ['visible_fence_comms_north', 67.5, -9.5, 19, 0.15, 2.0],
+      ['visible_fence_comms_south', 67.5, -38.5, 19, 0.15, 2.0],
+      ['visible_fence_comms_west', 48.5, -24, 0.15, 14.5, 2.0],
+      ['visible_fence_north_pt_south', -75.75, -49.5, 23.75, 0.15, 2.0],
+      ['visible_fence_north_firing_south', -22.5, -49.5, 26.5, 0.15, 2.0],
+      ['visible_fence_north_supply_south', 30.5, -49.5, 23.5, 0.15, 2.0],
+      ['visible_fence_divider_pt_west', -52, -60.25, 0.15, 10.75, 2.0],
+      ['visible_fence_divider_firing_west', -49, -60.25, 0.15, 10.75, 2.0],
+      ['visible_fence_divider_firing_east', 4, -60.25, 0.15, 10.75, 2.0],
+      ['visible_fence_divider_supply_west', 7, -60.25, 0.15, 10.75, 2.0],
+      ['visible_fence_divider_supply_east', 54, -60.25, 0.15, 10.75, 2.0],
+      ['visible_fence_gate_side_west', -11.4, 71.5, 0.15, 1.5, 3.0],
+      ['visible_fence_gate_side_east', 11.4, 71.5, 0.15, 1.5, 3.0]
     ];
     var out = [{ id: 'south_gate_closed', kind: 'gate', cx: 0, cz: 73,
       hx: 7.4, hz: 0.45, height: 2.8 }];
-    specs.forEach(function (spec) {
-      if (byId[spec[0]]) out = out.concat(fenceSegments(spec[0], byId[spec[0]], spec[1]));
+    segments.forEach(function (seg) {
+      out.push({ id: seg[0], kind: 'fence', cx: seg[1], cz: seg[2],
+        hx: seg[3], hz: seg[4], height: seg[5] });
     });
     return out;
   }
@@ -2450,13 +2520,13 @@
       var ndz = Math.max(Math.abs(p.z - c.cz) - c.hz, 0);
       var nd = Math.hypot(ndx, ndz);
       // Exact Zones 1/2 proximity fade: 45 units -> .20, 115 units -> .42.
-      if (nd < 45 * 0.045) c.target = Math.min(c.target, 0.20);
-      else if (nd < 115 * 0.045) c.target = Math.min(c.target, 0.42);
+      if (nd < 45 * 0.045) c.target = Math.min(c.target, 0.16); // multi-layer exported geometry, still clearly transparent
+      else if (nd < 115 * 0.045) c.target = Math.min(c.target, 0.32);
       if (S.viewMode === 'fp') {
         var fx = p.x + Math.sin(p.yaw) * 260 * 0.045;
         var fz = p.z + Math.cos(p.yaw) * 260 * 0.045;
         if (segmentHitsBuildingBox(p.x, 1.7, p.z, fx, 1.7, fz, c)) {
-          c.target = Math.min(c.target, 0.15); occluded = true;
+          c.target = Math.min(c.target, 0.12); occluded = true;
         }
       } else {
         // Exact Zones 1/2 third-person occlusion strengths/heights.
@@ -2467,6 +2537,15 @@
           c.target = Math.min(c.target, 0.10); occluded = true;
         }
       }
+    });
+    // HQ is one building to Aaron: main + both annexes + forecourt details
+    // fade together, never main-only with opaque annex roofs.
+    var hqTarget = 1;
+    S.buildingFadeColliders.forEach(function (c) {
+      if (c.group === 'hq') hqTarget = Math.min(hqTarget, c.target);
+    });
+    S.buildingFadeColliders.forEach(function (c) {
+      if (c.group === 'hq') c.target = hqTarget;
     });
     var alpha = dt ? 1 - Math.pow(0.45, Math.min(dt, 0.05) * 60) : 1;
     S.buildingFadeColliders.forEach(function (c) {
@@ -2481,7 +2560,7 @@
         var c2 = active[i];
         if (c2) {
           S.buildingFadeUniforms.boxes.value[i].set(c2.cx, c2.cz, c2.hx + 0.35, c2.hz + 0.35);
-          S.buildingFadeUniforms.meta.value[i].set(c2.opacity, c2.height + 0.35);
+          S.buildingFadeUniforms.meta.value[i].set(c2.opacity, c2.height + 2.85); // roof antenna/details above collider
         } else {
           S.buildingFadeUniforms.boxes.value[i].set(0, 0, -1, -1);
           S.buildingFadeUniforms.meta.value[i].set(1, 0);
@@ -2489,15 +2568,16 @@
       }
     }
     var fadeActive = active.length > 0;
-    if (S.buildingEnvironment && S.buildingFadeActive !== fadeActive) {
+    if (S.buildingFadeActive !== fadeActive) {
       S.buildingFadeActive = fadeActive;
-      [S.buildingEnvironment].forEach(function (root) {
+      [S.buildingEnvironment, S.terrainEnvironment, S.propsEnvironment].forEach(function (root) {
         if (!root) return;
         root.traverse(function (o) {
-          if (!o.isMesh) return;
+          if (!o.isMesh || !(root === S.buildingEnvironment || o.userData.z3Fade)) return;
           o.renderOrder = fadeActive ? 5 : 0;
           var mats = Array.isArray(o.material) ? o.material : [o.material];
-          mats.forEach(function (m) { if (m) m.depthWrite = true; }); // single faded layer
+          // Exact Zones 1/2 faded-building depth behavior.
+          mats.forEach(function (m) { if (m) m.depthWrite = !fadeActive; });
         });
       });
     }
@@ -2664,6 +2744,9 @@
       // colors draw after it only while occluded, never gray-washed.
       m.transparent = !!S.playerOccluded; m.opacity = 1;
       m.depthTest = !S.playerOccluded; m.depthWrite = true; m.needsUpdate = true;
+      if (S.playerRoot) S.playerRoot.traverse(function (o) {
+        if (o.isMesh) o.renderOrder = S.playerOccluded ? 6 : 0;
+      });
     });
     if (S.playerGhost) {
       S.playerGhost.visible = false; // building itself fades, Zones 1/2 style
@@ -2869,7 +2952,8 @@
 
             var exportedEnvironment = models[0].scene;
             harmonizeEnvironment(exportedEnvironment);
-            var treeCount = restyleExportedTrees(exportedEnvironment);
+            var treeInfo = restyleExportedTrees(exportedEnvironment);
+            var treeCount = treeInfo.count;
             var derivedColliders = []
               .concat(clusterColliders(exportedEnvironment, 'Props_TreeTrunks', 0.42, 3.2, 'tree'))
               .concat(clusterColliders(exportedEnvironment, 'Props_StreetlightPoles', 0.28, 4.5, 'streetlight'))
@@ -2882,6 +2966,15 @@
             if (terrainNode && terrainNode.parent) terrainNode.parent.remove(terrainNode);
             if (buildingNode && buildingNode.parent) buildingNode.parent.remove(buildingNode);
             var buildingFadeUniforms = makeBuildingFadeUniforms();
+            var fadeColliders = colliders.colliders.filter(function (c) {
+              return c.kind === 'building';
+            }).map(function (c) {
+              return { id: c.id, cx: c.center[0], cz: c.center[2],
+                hx: c.size[0] / 2, hz: c.size[2] / 2, height: c.size[1],
+                group: c.id.indexOf('col_hq_') === 0 ? 'hq' : null,
+                opacity: 1, target: 1 };
+            }).concat([{ id: 'col_hq_forecourt_details', cx: 0, cz: -11.25,
+              hx: 18, hz: 2.75, height: 11.5, group: 'hq', opacity: 1, target: 1 }]);
             var buildingEnvironment = buildingNode ?
               mergeStaticRoot(buildingNode, 'Zone3BuildingsMerged') : new THREE.Group();
             buildingEnvironment.traverse(function (o) {
@@ -2889,10 +2982,19 @@
               var mats = Array.isArray(o.material) ? o.material : [o.material];
               mats.forEach(function (m) { patchBuildingFadeMaterial(m, buildingFadeUniforms); });
             });
-            var propsEnvironment = mergeStaticRoot(exportedEnvironment, 'Zone3PropsMerged');
+            var propsEnvironment = mergeStaticRoot(exportedEnvironment, 'Zone3PropsMerged', null, false, fadeColliders);
             var environment = new THREE.Group();
             environment.name = 'Zone3EnvironmentMerged';
-            var terrainEnvironment = terrainNode ? mergeStaticRoot(terrainNode, 'Zone3TerrainMerged') : null;
+            var terrainEnvironment = terrainNode ?
+              mergeStaticRoot(terrainNode, 'Zone3TerrainMerged', null, false, fadeColliders) : null;
+            [terrainEnvironment, propsEnvironment].forEach(function (root) {
+              if (!root) return;
+              root.traverse(function (o) {
+                if (!o.isMesh || !o.userData.z3Fade || !o.material) return;
+                var mats = Array.isArray(o.material) ? o.material : [o.material];
+                mats.forEach(function (m) { patchBuildingFadeMaterial(m, buildingFadeUniforms); });
+              });
+            });
             if (terrainEnvironment) environment.add(terrainEnvironment);
             environment.add(propsEnvironment);
             environment.add(buildingEnvironment);
@@ -3119,13 +3221,8 @@
               propsEnvironment: propsEnvironment, terrainEnvironment: terrainEnvironment, gateMesh: gateMesh,
               buildingFadeUniforms: buildingFadeUniforms, buildingFadeActive: false,
               fadedBuildings: [], treeCount: treeCount,
-              buildingFadeColliders: colliders.colliders.filter(function (c) {
-                return c.kind === 'building';
-              }).map(function (c) {
-                return { id: c.id, cx: c.center[0], cz: c.center[2],
-                  hx: c.size[0] / 2, hz: c.size[2] / 2, height: c.size[1],
-                  opacity: 1, target: 1 };
-              }),
+              buildingFadeColliders: fadeColliders, treePlacements: treeInfo.placements,
+              relocatedParkingLotTrees: treeInfo.relocatedFromParkingLot,
               templates: templates, records: records,
               vehicles: vehicles, colliders: colliders.colliders
                 .filter(function (c) { return c.id !== 'col_fuel_canopy'; })
@@ -3342,6 +3439,9 @@
             conversionCounts: S.conversionCounts.slice(),
             gateClosed: S.colliders.some(function (c) { return c.id === 'south_gate_closed'; }),
             fenceColliders: S.colliders.filter(function (c) { return c.kind === 'fence' || c.kind === 'gate'; }).length,
+            fenceColliderList: S.colliders.filter(function (c) { return c.kind === 'fence' || c.kind === 'gate'; }),
+            treePlacements: S.treePlacements || [],
+            relocatedParkingLotTrees: S.relocatedParkingLotTrees || 0,
             hedgeColliders: S.colliders.filter(function (c) { return c.kind === 'hedge'; }),
             navGridCells: S.navGrid ? S.navGrid.nx * S.navGrid.nz : 0,
             sergeantsDeployed: !!S.sergeantsDeployed,
@@ -3382,7 +3482,7 @@
               boxes: S.buildingFadeUniforms.boxes.value.map(function (v) { return [v.x, v.y, v.z, v.w]; }),
               meta: S.buildingFadeUniforms.meta.value.map(function (v) { return [v.x, v.y]; }),
               active: !!S.buildingFadeActive,
-              materials: (function () { var out = []; [S.buildingEnvironment].forEach(function (root) { if (!root) return; root.traverse(function (o) { if (o.isMesh && out.length < 8) out.push({ transparent: o.material.transparent, depthWrite: o.material.depthWrite, renderOrder: o.renderOrder, hasPatch: !!o.material.onBeforeCompile }); }); }); return out; })()
+              materials: (function () { var out = []; [S.buildingEnvironment, S.terrainEnvironment, S.propsEnvironment].forEach(function (root) { if (!root) return; root.traverse(function (o) { if (o.isMesh && (root === S.buildingEnvironment || o.userData.z3Fade)) out.push({ root: root.name, z3Fade: !!o.userData.z3Fade, transparent: o.material.transparent, depthWrite: o.material.depthWrite, renderOrder: o.renderOrder, hasPatch: !!o.material.onBeforeCompile, triangles: Math.round((o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3) }); }); }); return out; })()
             } : null,
             threatLabel: threatLabel(), fadedBuildings: S.fadedBuildings || [],
             treeCount: S.treeCount || 0,
