@@ -180,3 +180,17 @@ for (const literal of [
   'infectedCount >= 80 ? 4', 'counts().infected >= 80 ? 7',
   'Endgame stagger', 'Minimap: every refresh normally'
 ]) assert.ok(zone.includes(literal), 'missing fence-remnant/endgame literal ' + literal);
+
+for (const literal of [
+  'VEHICLE_STATS', 'mp_suv: { hp: 300, barW: 1.9, barY: 2.1 }',
+  'jeep: { hp: 390, barW: 2.0, barY: 2.3 }',
+  'window.PZLegacy.makeHpBar(VEHICLE_STATS[v.type].barW)',
+  'window.PZLegacy.setHpBar(v.hpBar, v.hp / v.maxhp, 0x9fc2ff)',
+  'damageVehicle(v, 130, 10, 2.6)', 'function wreckVehicle(v)',
+  'function damageVehicle(v, amount, burstCount, stunSeconds)',
+  'makeVehicleWreckFx', 'updateVehicleWrecks',
+  'MP SUV 300 HP, jeep 390 HP', 'three slams destroy either vehicle',
+  'vehicleBruteProof'
+]) assert.ok(zone.includes(literal), 'missing vehicle health literal ' + literal);
+assert.ok(!zone.includes("hp: v.type === 'jeep' ? 390 : 320"),
+  'old MP SUV 320 HP must stay removed');
