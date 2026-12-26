@@ -61,13 +61,30 @@ for (const literal of [
 for (const literal of [
   'mergeCharacterRoot', 'mergeRigMeshes', 'mergeStaticRoot',
   'renderer.shadowMap.enabled = false', 'blobShadows',
-  'detailedCap = infectedCount > 40 ? 12 : infectedCount > 0 ? 14 : 18',
-  'zombieCap = counts().infected > 40 ? 20 : 14',
+  'detailedCap = infectedCount > 40 ? 8 : infectedCount > 0 ? 10 : 15',
+  'zombieCap = counts().infected > 40 ? 14 : 10',
   'ROTATE TO LANDSCAPE', 'clusterColliders', 'addTracer'
 ]) assert.ok(zone.includes(literal), 'missing visual parity literal ' + literal);
 assert.ok(!zone.includes('groundDetailTexture is not defined'));
 assert.ok(!zone.includes('#z3-fps') && !zone.includes('#z3-draws'),
   'debug HUD must stay removed');
+for (const literal of [
+  'pp.armL.rotation.x = -1.62', 'pp.armR.rotation.x = -1.62',
+  'fixed orientation south of', 'No canvas drag orbit / wheel zoom',
+  'fire on pointerdown, not click-up', 'LOCKED.infectRange + 11 * 0.045',
+  "sfx('infectWhiff')", "sfx('gunshot'", "sfx('mutate'",
+  'engine/legacy-audio.js', 'drawMinimap', 'z3-guide-btn',
+  'z3-view-btn', 'z3-sound-btn', 'z3-pause-btn'
+]) assert.ok(zone.includes(literal), 'missing fix literal ' + literal);
+assert.ok(!zone.includes('camYaw') && !zone.includes('camZoom'),
+  'orbit/zoom camera state must stay removed');
+const audio = read('engine/legacy-audio.js');
+assert.ok(audio.includes('a3f918a697e78173ef565ec3c51649775f25e100b9f5ffd39bb522430f666f06'));
+for (const literal of [
+  'function playGunshotSound(role)', 'function playInfectSound()',
+  'function playMutateSound(cls, isAI)', 'function startAmbientBed()',
+  'window.PZLegacyAudio'
+]) assert.ok(audio.includes(literal), 'missing audio literal ' + literal);
 
 const loader = read('engine/glb-loader.js');
 assert.ok(loader.includes('global.PZGLB'), 'GLB loader global');
