@@ -4,6 +4,74 @@
     "height": 354,
     "dpr": 1
   },
+  "rotationChecks": [
+    {
+      "expected": "flex",
+      "viewport": {
+        "width": 354,
+        "height": 788
+      },
+      "prompt": "flex",
+      "pointerEvents": "none",
+      "controls": true,
+      "active": true
+    },
+    {
+      "expected": "none",
+      "viewport": {
+        "width": 788,
+        "height": 354
+      },
+      "prompt": "none",
+      "pointerEvents": "none",
+      "controls": true,
+      "active": true
+    },
+    {
+      "expected": "flex",
+      "viewport": {
+        "width": 354,
+        "height": 788
+      },
+      "prompt": "flex",
+      "pointerEvents": "none",
+      "controls": true,
+      "active": true
+    },
+    {
+      "expected": "none",
+      "viewport": {
+        "width": 788,
+        "height": 354
+      },
+      "prompt": "none",
+      "pointerEvents": "none",
+      "controls": true,
+      "active": true
+    },
+    {
+      "expected": "flex",
+      "viewport": {
+        "width": 354,
+        "height": 788
+      },
+      "prompt": "flex",
+      "pointerEvents": "none",
+      "controls": true,
+      "active": true
+    },
+    {
+      "expected": "none",
+      "viewport": {
+        "width": 788,
+        "height": 354
+      },
+      "prompt": "none",
+      "pointerEvents": "none",
+      "controls": true,
+      "active": true
+    }
+  ],
   "screenshots": [
     {
       "name": "01-spawn-gate",
@@ -22,7 +90,10 @@
           "playerHp": 100,
           "biomass": 0,
           "fps": 0,
-          "detailed": 10,
+          "detailed": 18,
+          "detailedCap": 18,
+          "farHumans": 24,
+          "farZombies": 0,
           "legacyZombies": 0
         },
         "state": {
@@ -70,7 +141,7 @@
               "jeep": 6
             }
           },
-          "colliders": 42,
+          "colliders": 45,
           "player": {
             "x": 0,
             "z": 56,
@@ -231,28 +302,159 @@
               "wrecked": false
             }
           ],
-          "detailed": 10,
+          "detailed": 18,
+          "detailedCap": 18,
+          "detailedRange": 44,
+          "farHumans": 24,
+          "farZombies": 0,
           "legacyZombies": 0,
           "shotsFired": 0,
           "shotsHit": 0,
           "infections": 0,
           "mutations": 0,
-          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0South Gate & Checkpoint · 0 FPS · DC 0 · 0k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+          "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS0 / 100Threat CalmHumans 150Infected 0BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
         },
         "render": {
-          "calls": 115,
-          "triangles": 66246,
-          "geometries": 83,
-          "textures": 23,
+          "calls": 70,
+          "triangles": 51266,
+          "geometries": 69,
+          "textures": 30,
           "pixelRatio": 1,
           "view": "spawn",
-          "detailed": 10
+          "detailed": 18
+        },
+        "breakdown": {
+          "environment": {
+            "meshes": 8,
+            "triangles": 16676
+          },
+          "player": {
+            "meshes": 5,
+            "triangles": 4080
+          },
+          "detailedHumans": {
+            "meshes": 46,
+            "triangles": 23856
+          },
+          "legacyZombies": {
+            "meshes": 0,
+            "triangles": 0
+          },
+          "vehicles": {
+            "meshes": 2,
+            "triangles": 2046
+          },
+          "farHumans": {
+            "meshes": 4,
+            "instances": 24
+          },
+          "farZombies": {
+            "meshes": 0,
+            "instances": 0
+          },
+          "instancedFx": {
+            "meshes": 4
+          }
+        },
+        "hud": {
+          "present": true,
+          "ids": [
+            "#z3-life",
+            "#z3-bio",
+            "#z3-threat",
+            "#z3-hum",
+            "#z3-inf",
+            "#z3-stick",
+            "#z3-attack",
+            "#z3-infector",
+            "#z3-runner",
+            "#z3-mutator",
+            "#z3-brute",
+            "#z3-grenade"
+          ],
+          "rects": [
+            {
+              "x": 150,
+              "y": 6,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 150,
+              "y": 29,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 565.625,
+              "y": 11,
+              "w": 30.34375,
+              "h": 17
+            },
+            {
+              "x": 670.046875,
+              "y": 11,
+              "w": 20.59375,
+              "h": 17
+            },
+            {
+              "x": 765.125,
+              "y": 11,
+              "w": 6.875,
+              "h": 17
+            },
+            {
+              "x": 10,
+              "y": 244,
+              "w": 104,
+              "h": 104
+            },
+            {
+              "x": 703.1200561523438,
+              "y": 283.1199951171875,
+              "w": 71.75994873046875,
+              "h": 71.760009765625
+            },
+            {
+              "x": 637.6000366210938,
+              "y": 309.6400146484375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 643.06005859375,
+              "y": 263.6199951171875,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 673.4800415039062,
+              "y": 227.739990234375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 718.7200317382812,
+              "y": 216.04000854492188,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 688.300048828125,
+              "y": 184.83999633789062,
+              "w": 42.1199951171875,
+              "h": 42.1199951171875
+            }
+          ],
+          "rotatePrompt": "none",
+          "debug": false,
+          "text": "♥ LIFE\n100%\n☣ BIOMASS\n0 / 100\nThreat Calm\nHumans 150\nInfected 0\nBRUTE\n60\nMUTATOR\n50\nRUNNER\n40\nINFECTOR\n20\nGRENADE\n5\nATTACK\nINFECT"
         }
       }
     },
     {
-      "name": "02-parade-squad",
-      "file": "evidence/zone3-export-staging/02-parade-squad.png",
+      "name": "09-portrait-spawn",
+      "file": "evidence/zone3-export-staging/09-portrait-spawn.png",
       "result": {
         "zone": "military-export",
         "diag": {
@@ -266,8 +468,11 @@
           "threat": 0,
           "playerHp": 100,
           "biomass": 0,
-          "fps": 21,
-          "detailed": 10,
+          "fps": 20,
+          "detailed": 18,
+          "detailedCap": 18,
+          "farHumans": 24,
+          "farZombies": 0,
           "legacyZombies": 0
         },
         "state": {
@@ -315,7 +520,386 @@
               "jeep": 6
             }
           },
-          "colliders": 42,
+          "colliders": 45,
+          "player": {
+            "x": 0,
+            "z": 56,
+            "hp": 100,
+            "dead": false,
+            "biomass": 0
+          },
+          "squad": [
+            {
+              "role": "sergeant",
+              "squadRole": "leader",
+              "state": "human",
+              "x": -21.65,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -21.65,
+              "z": 18.15,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 18.15,
+              "poseMode": "idle"
+            }
+          ],
+          "vehicles": [
+            {
+              "id": "veh_mpsuv_gate",
+              "type": "mp_suv",
+              "x": -5.2,
+              "z": 59.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_1",
+              "type": "jeep",
+              "x": -14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_2",
+              "type": "jeep",
+              "x": 14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mpsuv_med",
+              "type": "mp_suv",
+              "x": -46,
+              "z": 58,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_fuel",
+              "type": "jeep",
+              "x": 52,
+              "z": 62.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_1",
+              "type": "mp_suv",
+              "x": 54,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_2",
+              "type": "mp_suv",
+              "x": 69,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            }
+          ],
+          "detailed": 18,
+          "detailedCap": 18,
+          "detailedRange": 44,
+          "farHumans": 24,
+          "farZombies": 0,
+          "legacyZombies": 0,
+          "shotsFired": 0,
+          "shotsHit": 0,
+          "infections": 0,
+          "mutations": 0,
+          "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS0 / 100Threat CalmHumans 150Infected 0BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
+        },
+        "render": {
+          "calls": 70,
+          "triangles": 51266,
+          "geometries": 69,
+          "textures": 30,
+          "pixelRatio": 1,
+          "view": "spawn",
+          "detailed": 18
+        },
+        "breakdown": {
+          "environment": {
+            "meshes": 8,
+            "triangles": 16676
+          },
+          "player": {
+            "meshes": 5,
+            "triangles": 4080
+          },
+          "detailedHumans": {
+            "meshes": 46,
+            "triangles": 23856
+          },
+          "legacyZombies": {
+            "meshes": 0,
+            "triangles": 0
+          },
+          "vehicles": {
+            "meshes": 2,
+            "triangles": 2046
+          },
+          "farHumans": {
+            "meshes": 4,
+            "instances": 24
+          },
+          "farZombies": {
+            "meshes": 0,
+            "instances": 0
+          },
+          "instancedFx": {
+            "meshes": 4
+          }
+        },
+        "hud": {
+          "present": true,
+          "ids": [
+            "#z3-life",
+            "#z3-bio",
+            "#z3-threat",
+            "#z3-hum",
+            "#z3-inf",
+            "#z3-stick",
+            "#z3-attack",
+            "#z3-infector",
+            "#z3-runner",
+            "#z3-mutator",
+            "#z3-brute",
+            "#z3-grenade"
+          ],
+          "rects": [
+            {
+              "x": 186,
+              "y": 6,
+              "w": 58,
+              "h": 18
+            },
+            {
+              "x": 186,
+              "y": 28,
+              "w": 58,
+              "h": 18
+            },
+            {
+              "x": 54.15625,
+              "y": 57,
+              "w": 27.8125,
+              "h": 15
+            },
+            {
+              "x": 148.625,
+              "y": 57,
+              "w": 18.890625,
+              "h": 15
+            },
+            {
+              "x": 234.546875,
+              "y": 57,
+              "w": 6.296875,
+              "h": 15
+            },
+            {
+              "x": 8,
+              "y": 676,
+              "w": 104,
+              "h": 104
+            },
+            {
+              "x": 276.8800048828125,
+              "y": 718.8800048828125,
+              "w": 66.239990234375,
+              "h": 66.239990234375
+            },
+            {
+              "x": 216.39999389648438,
+              "y": 743.3599853515625,
+              "w": 41.760009765625,
+              "h": 41.760009765625
+            },
+            {
+              "x": 221.44000244140625,
+              "y": 700.8800048828125,
+              "w": 41.760009765625,
+              "h": 41.760009765625
+            },
+            {
+              "x": 249.51998901367188,
+              "y": 667.760009765625,
+              "w": 41.760009765625,
+              "h": 41.760009765625
+            },
+            {
+              "x": 291.2799987792969,
+              "y": 656.9600219726562,
+              "w": 41.759979248046875,
+              "h": 41.75994873046875
+            },
+            {
+              "x": 263.20001220703125,
+              "y": 628.1599731445312,
+              "w": 38.879974365234375,
+              "h": 38.8800048828125
+            }
+          ],
+          "rotatePrompt": "flex",
+          "debug": false,
+          "text": "♥ LIFE\n100%\n☣ BIOMASS\n0 / 100\nThreat Calm\nHumans 150\nInfected 0\nBRUTE\n60\nMUTATOR\n50\nRUNNER\n40\nINFECTOR\n20\nGRENADE\n5\nATTACK\nINFECT\n↻ ROTATE TO LANDSCAPE\nfor full controls"
+        }
+      }
+    },
+    {
+      "name": "02-parade-squad",
+      "file": "evidence/zone3-export-staging/02-parade-squad.png",
+      "result": {
+        "zone": "military-export",
+        "diag": {
+          "zone": "military-export",
+          "demo": true,
+          "active": true,
+          "over": false,
+          "dead": false,
+          "totalHumans": 150,
+          "infected": 0,
+          "threat": 0,
+          "playerHp": 100,
+          "biomass": 0,
+          "fps": 20,
+          "detailed": 18,
+          "detailedCap": 18,
+          "farHumans": 57,
+          "farZombies": 0,
+          "legacyZombies": 0
+        },
+        "state": {
+          "zone": "military-export",
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 25,
+            "sergeant": 10,
+            "humans": 150,
+            "infected": 0,
+            "dead": 0
+          },
+          "threat": 0,
+          "severeConverted": false,
+          "severeConvertedCount": 0,
+          "locked": {
+            "population": 150,
+            "biomassCap": 100,
+            "infectRange": 3.2399999999999998,
+            "mutationRange": 3.2399999999999998,
+            "costs": {
+              "infector": 20,
+              "runner": 40,
+              "mutator": 50,
+              "brute": 60
+            },
+            "threat": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "severeConversion": 0.55,
+            "sergeantSevereConversion": 0.0825,
+            "damage": {
+              "mp": 3,
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            },
+            "burst": {
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            }
+          },
+          "colliders": 45,
           "player": {
             "x": -21,
             "z": 31,
@@ -476,22 +1060,153 @@
               "wrecked": false
             }
           ],
-          "detailed": 10,
+          "detailed": 18,
+          "detailedCap": 18,
+          "detailedRange": 44,
+          "farHumans": 57,
+          "farZombies": 0,
           "legacyZombies": 0,
           "shotsFired": 0,
           "shotsHit": 0,
           "infections": 0,
           "mutations": 0,
-          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0Central Parade Ground · 21 FPS · DC 128 · 64k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+          "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS0 / 100Threat CalmHumans 150Infected 0BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
         },
         "render": {
-          "calls": 128,
-          "triangles": 64310,
+          "calls": 65,
+          "triangles": 54806,
           "geometries": 86,
-          "textures": 43,
+          "textures": 38,
           "pixelRatio": 1,
           "view": "parade",
-          "detailed": 10
+          "detailed": 18
+        },
+        "breakdown": {
+          "environment": {
+            "meshes": 8,
+            "triangles": 16676
+          },
+          "player": {
+            "meshes": 5,
+            "triangles": 4080
+          },
+          "detailedHumans": {
+            "meshes": 41,
+            "triangles": 25020
+          },
+          "legacyZombies": {
+            "meshes": 0,
+            "triangles": 0
+          },
+          "vehicles": {
+            "meshes": 2,
+            "triangles": 2046
+          },
+          "farHumans": {
+            "meshes": 4,
+            "instances": 57
+          },
+          "farZombies": {
+            "meshes": 0,
+            "instances": 0
+          },
+          "instancedFx": {
+            "meshes": 4
+          }
+        },
+        "hud": {
+          "present": true,
+          "ids": [
+            "#z3-life",
+            "#z3-bio",
+            "#z3-threat",
+            "#z3-hum",
+            "#z3-inf",
+            "#z3-stick",
+            "#z3-attack",
+            "#z3-infector",
+            "#z3-runner",
+            "#z3-mutator",
+            "#z3-brute",
+            "#z3-grenade"
+          ],
+          "rects": [
+            {
+              "x": 150,
+              "y": 6,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 150,
+              "y": 29,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 565.625,
+              "y": 11,
+              "w": 30.34375,
+              "h": 17
+            },
+            {
+              "x": 670.046875,
+              "y": 11,
+              "w": 20.59375,
+              "h": 17
+            },
+            {
+              "x": 765.125,
+              "y": 11,
+              "w": 6.875,
+              "h": 17
+            },
+            {
+              "x": 10,
+              "y": 244,
+              "w": 104,
+              "h": 104
+            },
+            {
+              "x": 703.1200561523438,
+              "y": 283.1199951171875,
+              "w": 71.75994873046875,
+              "h": 71.760009765625
+            },
+            {
+              "x": 637.6000366210938,
+              "y": 309.6400146484375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 643.06005859375,
+              "y": 263.6199951171875,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 673.4800415039062,
+              "y": 227.739990234375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 718.7200317382812,
+              "y": 216.04000854492188,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 688.300048828125,
+              "y": 184.83999633789062,
+              "w": 42.1199951171875,
+              "h": 42.1199951171875
+            }
+          ],
+          "rotatePrompt": "none",
+          "debug": false,
+          "text": "♥ LIFE\n100%\n☣ BIOMASS\n0 / 100\nThreat Calm\nHumans 150\nInfected 0\nBRUTE\n60\nMUTATOR\n50\nRUNNER\n40\nINFECTOR\n20\nGRENADE\n5\nATTACK\nINFECT"
         }
       }
     },
@@ -511,8 +1226,11 @@
           "threat": 0,
           "playerHp": 100,
           "biomass": 0,
-          "fps": 21,
-          "detailed": 10,
+          "fps": 20,
+          "detailed": 18,
+          "detailedCap": 18,
+          "farHumans": 51,
+          "farZombies": 0,
           "legacyZombies": 0
         },
         "state": {
@@ -560,7 +1278,7 @@
               "jeep": 6
             }
           },
-          "colliders": 42,
+          "colliders": 45,
           "player": {
             "x": 0,
             "z": -2,
@@ -721,22 +1439,153 @@
               "wrecked": false
             }
           ],
-          "detailed": 10,
+          "detailed": 18,
+          "detailedCap": 18,
+          "detailedRange": 44,
+          "farHumans": 51,
+          "farZombies": 0,
           "legacyZombies": 0,
           "shotsFired": 0,
           "shotsHit": 0,
           "infections": 0,
           "mutations": 0,
-          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0Military Base · 21 FPS · DC 128 · 64k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+          "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS0 / 100Threat CalmHumans 150Infected 0BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
         },
         "render": {
-          "calls": 105,
-          "triangles": 63968,
-          "geometries": 91,
-          "textures": 62,
+          "calls": 65,
+          "triangles": 53594,
+          "geometries": 84,
+          "textures": 63,
           "pixelRatio": 1,
           "view": "hq",
-          "detailed": 10
+          "detailed": 18
+        },
+        "breakdown": {
+          "environment": {
+            "meshes": 8,
+            "triangles": 16676
+          },
+          "player": {
+            "meshes": 5,
+            "triangles": 4080
+          },
+          "detailedHumans": {
+            "meshes": 41,
+            "triangles": 22880
+          },
+          "legacyZombies": {
+            "meshes": 0,
+            "triangles": 0
+          },
+          "vehicles": {
+            "meshes": 2,
+            "triangles": 3404
+          },
+          "farHumans": {
+            "meshes": 4,
+            "instances": 51
+          },
+          "farZombies": {
+            "meshes": 0,
+            "instances": 0
+          },
+          "instancedFx": {
+            "meshes": 4
+          }
+        },
+        "hud": {
+          "present": true,
+          "ids": [
+            "#z3-life",
+            "#z3-bio",
+            "#z3-threat",
+            "#z3-hum",
+            "#z3-inf",
+            "#z3-stick",
+            "#z3-attack",
+            "#z3-infector",
+            "#z3-runner",
+            "#z3-mutator",
+            "#z3-brute",
+            "#z3-grenade"
+          ],
+          "rects": [
+            {
+              "x": 150,
+              "y": 6,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 150,
+              "y": 29,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 565.625,
+              "y": 11,
+              "w": 30.34375,
+              "h": 17
+            },
+            {
+              "x": 670.046875,
+              "y": 11,
+              "w": 20.59375,
+              "h": 17
+            },
+            {
+              "x": 765.125,
+              "y": 11,
+              "w": 6.875,
+              "h": 17
+            },
+            {
+              "x": 10,
+              "y": 244,
+              "w": 104,
+              "h": 104
+            },
+            {
+              "x": 703.1200561523438,
+              "y": 283.1199951171875,
+              "w": 71.75994873046875,
+              "h": 71.760009765625
+            },
+            {
+              "x": 637.6000366210938,
+              "y": 309.6400146484375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 643.06005859375,
+              "y": 263.6199951171875,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 673.4800415039062,
+              "y": 227.739990234375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 718.7200317382812,
+              "y": 216.04000854492188,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 688.300048828125,
+              "y": 184.83999633789062,
+              "w": 42.1199951171875,
+              "h": 42.1199951171875
+            }
+          ],
+          "rotatePrompt": "none",
+          "debug": false,
+          "text": "♥ LIFE\n100%\n☣ BIOMASS\n0 / 100\nThreat Calm\nHumans 150\nInfected 0\nBRUTE\n60\nMUTATOR\n50\nRUNNER\n40\nINFECTOR\n20\nGRENADE\n5\nATTACK\nINFECT"
         }
       }
     },
@@ -757,7 +1606,10 @@
           "playerHp": 100,
           "biomass": 0,
           "fps": 20,
-          "detailed": 10,
+          "detailed": 18,
+          "detailedCap": 18,
+          "farHumans": 16,
+          "farZombies": 0,
           "legacyZombies": 0
         },
         "state": {
@@ -805,7 +1657,7 @@
               "jeep": 6
             }
           },
-          "colliders": 42,
+          "colliders": 45,
           "player": {
             "x": 62,
             "z": 38,
@@ -966,22 +1818,153 @@
               "wrecked": false
             }
           ],
-          "detailed": 10,
+          "detailed": 18,
+          "detailedCap": 18,
+          "detailedRange": 44,
+          "farHumans": 16,
+          "farZombies": 0,
           "legacyZombies": 0,
           "shotsFired": 0,
           "shotsHit": 0,
           "infections": 0,
           "mutations": 0,
-          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0East Motor Pool · 20 FPS · DC 105 · 64k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+          "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS0 / 100Threat CalmHumans 150Infected 0BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
         },
         "render": {
-          "calls": 128,
-          "triangles": 78630,
-          "geometries": 91,
-          "textures": 78,
+          "calls": 76,
+          "triangles": 64290,
+          "geometries": 72,
+          "textures": 86,
           "pixelRatio": 1,
           "view": "motorpool",
-          "detailed": 10
+          "detailed": 18
+        },
+        "breakdown": {
+          "environment": {
+            "meshes": 8,
+            "triangles": 16676
+          },
+          "player": {
+            "meshes": 5,
+            "triangles": 4080
+          },
+          "detailedHumans": {
+            "meshes": 44,
+            "triangles": 23480
+          },
+          "legacyZombies": {
+            "meshes": 0,
+            "triangles": 0
+          },
+          "vehicles": {
+            "meshes": 11,
+            "triangles": 16006
+          },
+          "farHumans": {
+            "meshes": 3,
+            "instances": 16
+          },
+          "farZombies": {
+            "meshes": 0,
+            "instances": 0
+          },
+          "instancedFx": {
+            "meshes": 4
+          }
+        },
+        "hud": {
+          "present": true,
+          "ids": [
+            "#z3-life",
+            "#z3-bio",
+            "#z3-threat",
+            "#z3-hum",
+            "#z3-inf",
+            "#z3-stick",
+            "#z3-attack",
+            "#z3-infector",
+            "#z3-runner",
+            "#z3-mutator",
+            "#z3-brute",
+            "#z3-grenade"
+          ],
+          "rects": [
+            {
+              "x": 150,
+              "y": 6,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 150,
+              "y": 29,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 565.625,
+              "y": 11,
+              "w": 30.34375,
+              "h": 17
+            },
+            {
+              "x": 670.046875,
+              "y": 11,
+              "w": 20.59375,
+              "h": 17
+            },
+            {
+              "x": 765.125,
+              "y": 11,
+              "w": 6.875,
+              "h": 17
+            },
+            {
+              "x": 10,
+              "y": 244,
+              "w": 104,
+              "h": 104
+            },
+            {
+              "x": 703.1200561523438,
+              "y": 283.1199951171875,
+              "w": 71.75994873046875,
+              "h": 71.760009765625
+            },
+            {
+              "x": 637.6000366210938,
+              "y": 309.6400146484375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 643.06005859375,
+              "y": 263.6199951171875,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 673.4800415039062,
+              "y": 227.739990234375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 718.7200317382812,
+              "y": 216.04000854492188,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 688.300048828125,
+              "y": 184.83999633789062,
+              "w": 42.1199951171875,
+              "h": 42.1199951171875
+            }
+          ],
+          "rotatePrompt": "none",
+          "debug": false,
+          "text": "♥ LIFE\n100%\n☣ BIOMASS\n0 / 100\nThreat Calm\nHumans 150\nInfected 0\nBRUTE\n60\nMUTATOR\n50\nRUNNER\n40\nINFECTOR\n20\nGRENADE\n5\nATTACK\nINFECT"
         }
       }
     },
@@ -1002,7 +1985,10 @@
           "playerHp": 100,
           "biomass": 0,
           "fps": 20,
-          "detailed": 10,
+          "detailed": 14,
+          "detailedCap": 18,
+          "farHumans": 12,
+          "farZombies": 0,
           "legacyZombies": 0
         },
         "state": {
@@ -1050,7 +2036,7 @@
               "jeep": 6
             }
           },
-          "colliders": 42,
+          "colliders": 45,
           "player": {
             "x": 78,
             "z": -43,
@@ -1211,22 +2197,153 @@
               "wrecked": false
             }
           ],
-          "detailed": 10,
+          "detailed": 14,
+          "detailedCap": 18,
+          "detailedRange": 44,
+          "farHumans": 12,
+          "farZombies": 0,
           "legacyZombies": 0,
           "shotsFired": 0,
           "shotsHit": 0,
           "infections": 0,
           "mutations": 0,
-          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0Military Base · 20 FPS · DC 128 · 79k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+          "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS0 / 100Threat CalmHumans 150Infected 0BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
         },
         "render": {
-          "calls": 92,
-          "triangles": 64070,
-          "geometries": 91,
-          "textures": 95,
+          "calls": 51,
+          "triangles": 42168,
+          "geometries": 59,
+          "textures": 109,
           "pixelRatio": 1,
           "view": "helipad",
-          "detailed": 10
+          "detailed": 14
+        },
+        "breakdown": {
+          "environment": {
+            "meshes": 8,
+            "triangles": 16676
+          },
+          "player": {
+            "meshes": 5,
+            "triangles": 4080
+          },
+          "detailedHumans": {
+            "meshes": 31,
+            "triangles": 17670
+          },
+          "legacyZombies": {
+            "meshes": 0,
+            "triangles": 0
+          },
+          "vehicles": {
+            "meshes": 0,
+            "triangles": 0
+          },
+          "farHumans": {
+            "meshes": 3,
+            "instances": 12
+          },
+          "farZombies": {
+            "meshes": 0,
+            "instances": 0
+          },
+          "instancedFx": {
+            "meshes": 4
+          }
+        },
+        "hud": {
+          "present": true,
+          "ids": [
+            "#z3-life",
+            "#z3-bio",
+            "#z3-threat",
+            "#z3-hum",
+            "#z3-inf",
+            "#z3-stick",
+            "#z3-attack",
+            "#z3-infector",
+            "#z3-runner",
+            "#z3-mutator",
+            "#z3-brute",
+            "#z3-grenade"
+          ],
+          "rects": [
+            {
+              "x": 150,
+              "y": 6,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 150,
+              "y": 29,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 565.625,
+              "y": 11,
+              "w": 30.34375,
+              "h": 17
+            },
+            {
+              "x": 670.046875,
+              "y": 11,
+              "w": 20.59375,
+              "h": 17
+            },
+            {
+              "x": 765.125,
+              "y": 11,
+              "w": 6.875,
+              "h": 17
+            },
+            {
+              "x": 10,
+              "y": 244,
+              "w": 104,
+              "h": 104
+            },
+            {
+              "x": 703.1200561523438,
+              "y": 283.1199951171875,
+              "w": 71.75994873046875,
+              "h": 71.760009765625
+            },
+            {
+              "x": 637.6000366210938,
+              "y": 309.6400146484375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 643.06005859375,
+              "y": 263.6199951171875,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 673.4800415039062,
+              "y": 227.739990234375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 718.7200317382812,
+              "y": 216.04000854492188,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 688.300048828125,
+              "y": 184.83999633789062,
+              "w": 42.1199951171875,
+              "h": 42.1199951171875
+            }
+          ],
+          "rotatePrompt": "none",
+          "debug": false,
+          "text": "♥ LIFE\n100%\n☣ BIOMASS\n0 / 100\nThreat Calm\nHumans 150\nInfected 0\nBRUTE\n60\nMUTATOR\n50\nRUNNER\n40\nINFECTOR\n20\nGRENADE\n5\nATTACK\nINFECT"
         }
       }
     },
@@ -1248,6 +2365,9 @@
           "biomass": 0,
           "fps": 20,
           "detailed": 0,
+          "detailedCap": 18,
+          "farHumans": 150,
+          "farZombies": 0,
           "legacyZombies": 0
         },
         "state": {
@@ -1295,7 +2415,7 @@
               "jeep": 6
             }
           },
-          "colliders": 42,
+          "colliders": 45,
           "player": {
             "x": 78,
             "z": -43,
@@ -1397,7 +2517,7 @@
               "type": "jeep",
               "x": 62,
               "z": 9.5,
-              "state": "parked",
+              "state": "drive",
               "activePatrol": true,
               "wrecked": false
             },
@@ -1457,21 +2577,152 @@
             }
           ],
           "detailed": 0,
+          "detailedCap": 18,
+          "detailedRange": 44,
+          "farHumans": 150,
+          "farZombies": 0,
           "legacyZombies": 0,
           "shotsFired": 0,
           "shotsHit": 0,
           "infections": 0,
           "mutations": 0,
-          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0Military Base · 20 FPS · DC 92 · 64k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+          "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS0 / 100Threat CalmHumans 150Infected 0BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
         },
         "render": {
-          "calls": 124,
-          "triangles": 77830,
-          "geometries": 93,
-          "textures": 96,
+          "calls": 39,
+          "triangles": 57962,
+          "geometries": 40,
+          "textures": 109,
           "pixelRatio": 1,
           "view": "overview",
           "detailed": 0
+        },
+        "breakdown": {
+          "environment": {
+            "meshes": 8,
+            "triangles": 16676
+          },
+          "player": {
+            "meshes": 5,
+            "triangles": 4080
+          },
+          "detailedHumans": {
+            "meshes": 0,
+            "triangles": 0
+          },
+          "legacyZombies": {
+            "meshes": 0,
+            "triangles": 0
+          },
+          "vehicles": {
+            "meshes": 17,
+            "triangles": 23502
+          },
+          "farHumans": {
+            "meshes": 4,
+            "instances": 150
+          },
+          "farZombies": {
+            "meshes": 0,
+            "instances": 0
+          },
+          "instancedFx": {
+            "meshes": 4
+          }
+        },
+        "hud": {
+          "present": true,
+          "ids": [
+            "#z3-life",
+            "#z3-bio",
+            "#z3-threat",
+            "#z3-hum",
+            "#z3-inf",
+            "#z3-stick",
+            "#z3-attack",
+            "#z3-infector",
+            "#z3-runner",
+            "#z3-mutator",
+            "#z3-brute",
+            "#z3-grenade"
+          ],
+          "rects": [
+            {
+              "x": 150,
+              "y": 6,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 150,
+              "y": 29,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 565.625,
+              "y": 11,
+              "w": 30.34375,
+              "h": 17
+            },
+            {
+              "x": 670.046875,
+              "y": 11,
+              "w": 20.59375,
+              "h": 17
+            },
+            {
+              "x": 765.125,
+              "y": 11,
+              "w": 6.875,
+              "h": 17
+            },
+            {
+              "x": 10,
+              "y": 244,
+              "w": 104,
+              "h": 104
+            },
+            {
+              "x": 703.1200561523438,
+              "y": 283.1199951171875,
+              "w": 71.75994873046875,
+              "h": 71.760009765625
+            },
+            {
+              "x": 637.6000366210938,
+              "y": 309.6400146484375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 643.06005859375,
+              "y": 263.6199951171875,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 673.4800415039062,
+              "y": 227.739990234375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 718.7200317382812,
+              "y": 216.04000854492188,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 688.300048828125,
+              "y": 184.83999633789062,
+              "w": 42.1199951171875,
+              "h": 42.1199951171875
+            }
+          ],
+          "rotatePrompt": "none",
+          "debug": false,
+          "text": "♥ LIFE\n100%\n☣ BIOMASS\n0 / 100\nThreat Calm\nHumans 150\nInfected 0\nBRUTE\n60\nMUTATOR\n50\nRUNNER\n40\nINFECTOR\n20\nGRENADE\n5\nATTACK\nINFECT"
         }
       }
     },
@@ -1492,7 +2743,10 @@
           "playerHp": 100,
           "biomass": 24,
           "fps": 20,
-          "detailed": 10,
+          "detailed": 14,
+          "detailedCap": 14,
+          "farHumans": 56,
+          "farZombies": 0,
           "legacyZombies": 4
         },
         "state": {
@@ -1540,10 +2794,10 @@
               "jeep": 6
             }
           },
-          "colliders": 42,
+          "colliders": 45,
           "player": {
             "x": -13.65,
-            "z": 19.33,
+            "z": 21.63,
             "hp": 100,
             "dead": false,
             "biomass": 24
@@ -1553,32 +2807,32 @@
               "role": "sergeant",
               "squadRole": "leader",
               "state": "infected",
-              "x": -14.18,
-              "z": 18.77,
+              "x": -13.97,
+              "z": 20.74,
               "poseMode": "walk"
             },
             {
               "role": "soldier",
               "squadRole": "follower",
               "state": "infected",
-              "x": -12.92,
-              "z": 18.7,
+              "x": -12.68,
+              "z": 20.72,
               "poseMode": "walk"
             },
             {
               "role": "soldier",
               "squadRole": "follower",
               "state": "infected",
-              "x": -14.25,
-              "z": 19.96,
+              "x": -13.99,
+              "z": 21.94,
               "poseMode": "walk"
             },
             {
               "role": "soldier",
               "squadRole": "follower",
               "state": "infected",
-              "x": -12.98,
-              "z": 19.89,
+              "x": -12.69,
+              "z": 21.94,
               "poseMode": "walk"
             }
           ],
@@ -1586,8 +2840,8 @@
             {
               "id": "veh_mpsuv_gate",
               "type": "mp_suv",
-              "x": -4.6,
-              "z": 59.8,
+              "x": -2.2,
+              "z": 53.1,
               "state": "drive",
               "activePatrol": true,
               "wrecked": false
@@ -1596,7 +2850,7 @@
               "id": "veh_jeep_hq_1",
               "type": "jeep",
               "x": -14,
-              "z": -2.4,
+              "z": 7.3,
               "state": "drive",
               "activePatrol": true,
               "wrecked": false
@@ -1613,8 +2867,8 @@
             {
               "id": "veh_mpsuv_med",
               "type": "mp_suv",
-              "x": -46.8,
-              "z": 57.3,
+              "x": -44.7,
+              "z": 48.9,
               "state": "drive",
               "activePatrol": true,
               "wrecked": false
@@ -1622,8 +2876,8 @@
             {
               "id": "veh_jeep_fuel",
               "type": "jeep",
-              "x": 53,
-              "z": 60.2,
+              "x": 47.7,
+              "z": 51.4,
               "state": "drive",
               "activePatrol": true,
               "wrecked": false
@@ -1685,8 +2939,8 @@
             {
               "id": "veh_mp_suv_pool_1",
               "type": "mp_suv",
-              "x": 47.2,
-              "z": 41.2,
+              "x": 43.4,
+              "z": 43.7,
               "state": "drive",
               "activePatrol": true,
               "wrecked": false
@@ -1701,22 +2955,153 @@
               "wrecked": false
             }
           ],
-          "detailed": 10,
+          "detailed": 14,
+          "detailedCap": 14,
+          "detailedRange": 44,
+          "farHumans": 56,
+          "farZombies": 0,
           "legacyZombies": 4,
           "shotsFired": 0,
           "shotsHit": 0,
           "infections": 4,
           "mutations": 0,
-          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 24/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 124 · 78k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+          "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS24 / 100Threat CalmHumans 146Infected 4BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
         },
         "render": {
-          "calls": 190,
-          "triangles": 72684,
-          "geometries": 104,
-          "textures": 115,
+          "calls": 66,
+          "triangles": 58206,
+          "geometries": 77,
+          "textures": 129,
           "pixelRatio": 1,
           "view": "parade",
-          "detailed": 10
+          "detailed": 14
+        },
+        "breakdown": {
+          "environment": {
+            "meshes": 8,
+            "triangles": 16676
+          },
+          "player": {
+            "meshes": 5,
+            "triangles": 4080
+          },
+          "detailedHumans": {
+            "meshes": 31,
+            "triangles": 19052
+          },
+          "legacyZombies": {
+            "meshes": 8,
+            "triangles": 7224
+          },
+          "vehicles": {
+            "meshes": 3,
+            "triangles": 3748
+          },
+          "farHumans": {
+            "meshes": 4,
+            "instances": 56
+          },
+          "farZombies": {
+            "meshes": 0,
+            "instances": 0
+          },
+          "instancedFx": {
+            "meshes": 4
+          }
+        },
+        "hud": {
+          "present": true,
+          "ids": [
+            "#z3-life",
+            "#z3-bio",
+            "#z3-threat",
+            "#z3-hum",
+            "#z3-inf",
+            "#z3-stick",
+            "#z3-attack",
+            "#z3-infector",
+            "#z3-runner",
+            "#z3-mutator",
+            "#z3-brute",
+            "#z3-grenade"
+          ],
+          "rects": [
+            {
+              "x": 150,
+              "y": 6,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 150,
+              "y": 29,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 565.625,
+              "y": 11,
+              "w": 30.34375,
+              "h": 17
+            },
+            {
+              "x": 670.046875,
+              "y": 11,
+              "w": 20.59375,
+              "h": 17
+            },
+            {
+              "x": 765.125,
+              "y": 11,
+              "w": 6.875,
+              "h": 17
+            },
+            {
+              "x": 10,
+              "y": 244,
+              "w": 104,
+              "h": 104
+            },
+            {
+              "x": 703.1200561523438,
+              "y": 283.1199951171875,
+              "w": 71.75994873046875,
+              "h": 71.760009765625
+            },
+            {
+              "x": 637.6000366210938,
+              "y": 309.6400146484375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 643.06005859375,
+              "y": 263.6199951171875,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 673.4800415039062,
+              "y": 227.739990234375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 718.7200317382812,
+              "y": 216.04000854492188,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 688.300048828125,
+              "y": 184.83999633789062,
+              "w": 42.1199951171875,
+              "h": 42.1199951171875
+            }
+          ],
+          "rotatePrompt": "none",
+          "debug": false,
+          "text": "♥ LIFE\n100%\n☣ BIOMASS\n24 / 100\nThreat Calm\nHumans 146\nInfected 4\nBRUTE\n60\nMUTATOR\n50\nRUNNER\n40\nINFECTOR\n20\nGRENADE\n5\nATTACK\nINFECT"
         }
       }
     },
@@ -1737,7 +3122,10 @@
           "playerHp": 100,
           "biomass": 40,
           "fps": 20,
-          "detailed": 10,
+          "detailed": 14,
+          "detailedCap": 14,
+          "farHumans": 55,
+          "farZombies": 0,
           "legacyZombies": 4
         },
         "state": {
@@ -1785,10 +3173,10 @@
               "jeep": 6
             }
           },
-          "colliders": 42,
+          "colliders": 45,
           "player": {
-            "x": -15.23,
-            "z": 19.6,
+            "x": -15.28,
+            "z": 21.02,
             "hp": 100,
             "dead": false,
             "biomass": 40
@@ -1798,32 +3186,32 @@
               "role": "sergeant",
               "squadRole": "leader",
               "state": "infected",
-              "x": -15.46,
-              "z": 19.79,
+              "x": -15.58,
+              "z": 21.07,
               "poseMode": "walk"
             },
             {
               "role": "soldier",
               "squadRole": "follower",
               "state": "infected",
-              "x": -14.93,
-              "z": 19.9,
+              "x": -14.1,
+              "z": 20.97,
               "poseMode": "walk"
             },
             {
               "role": "soldier",
               "squadRole": "follower",
               "state": "infected",
-              "x": -15.48,
-              "z": 20.73,
+              "x": -16.32,
+              "z": 22.05,
               "poseMode": "walk"
             },
             {
               "role": "soldier",
               "squadRole": "follower",
               "state": "infected",
-              "x": -14.42,
-              "z": 20.59,
+              "x": -14.29,
+              "z": 21.96,
               "poseMode": "walk"
             }
           ],
@@ -1831,8 +3219,8 @@
             {
               "id": "veh_mpsuv_gate",
               "type": "mp_suv",
-              "x": -3.8,
-              "z": 59.8,
+              "x": -2.7,
+              "z": 51.5,
               "state": "drive",
               "activePatrol": true,
               "wrecked": false
@@ -1841,7 +3229,7 @@
               "id": "veh_jeep_hq_1",
               "type": "jeep",
               "x": -14,
-              "z": -1.2,
+              "z": 9,
               "state": "drive",
               "activePatrol": true,
               "wrecked": false
@@ -1858,8 +3246,8 @@
             {
               "id": "veh_mpsuv_med",
               "type": "mp_suv",
-              "x": -47,
-              "z": 56.4,
+              "x": -44.7,
+              "z": 48.9,
               "state": "drive",
               "activePatrol": true,
               "wrecked": false
@@ -1867,8 +3255,8 @@
             {
               "id": "veh_jeep_fuel",
               "type": "jeep",
-              "x": 52.4,
-              "z": 58.9,
+              "x": 46.8,
+              "z": 49.9,
               "state": "drive",
               "activePatrol": true,
               "wrecked": false
@@ -1930,8 +3318,8 @@
             {
               "id": "veh_mp_suv_pool_1",
               "type": "mp_suv",
-              "x": 47.2,
-              "z": 41.3,
+              "x": 41.8,
+              "z": 44,
               "state": "drive",
               "activePatrol": true,
               "wrecked": false
@@ -1946,30 +3334,393 @@
               "wrecked": false
             }
           ],
-          "detailed": 10,
+          "detailed": 14,
+          "detailedCap": 14,
+          "detailedRange": 44,
+          "farHumans": 55,
+          "farZombies": 0,
           "legacyZombies": 4,
           "shotsFired": 0,
           "shotsHit": 0,
           "infections": 4,
           "mutations": 4,
-          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 40/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 191 · 73k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+          "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS40 / 100Threat CalmHumans 146Infected 4BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
         },
         "render": {
-          "calls": 335,
-          "triangles": 78094,
-          "geometries": 235,
-          "textures": 133,
+          "calls": 88,
+          "triangles": 62898,
+          "geometries": 97,
+          "textures": 151,
           "pixelRatio": 1,
           "view": "parade",
-          "detailed": 10
+          "detailed": 14
+        },
+        "breakdown": {
+          "environment": {
+            "meshes": 8,
+            "triangles": 16676
+          },
+          "player": {
+            "meshes": 5,
+            "triangles": 4080
+          },
+          "detailedHumans": {
+            "meshes": 32,
+            "triangles": 19142
+          },
+          "legacyZombies": {
+            "meshes": 29,
+            "triangles": 11898
+          },
+          "vehicles": {
+            "meshes": 3,
+            "triangles": 3748
+          },
+          "farHumans": {
+            "meshes": 4,
+            "instances": 55
+          },
+          "farZombies": {
+            "meshes": 0,
+            "instances": 0
+          },
+          "instancedFx": {
+            "meshes": 4
+          }
+        },
+        "hud": {
+          "present": true,
+          "ids": [
+            "#z3-life",
+            "#z3-bio",
+            "#z3-threat",
+            "#z3-hum",
+            "#z3-inf",
+            "#z3-stick",
+            "#z3-attack",
+            "#z3-infector",
+            "#z3-runner",
+            "#z3-mutator",
+            "#z3-brute",
+            "#z3-grenade"
+          ],
+          "rects": [
+            {
+              "x": 150,
+              "y": 6,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 150,
+              "y": 29,
+              "w": 48,
+              "h": 17
+            },
+            {
+              "x": 565.625,
+              "y": 11,
+              "w": 30.34375,
+              "h": 17
+            },
+            {
+              "x": 670.046875,
+              "y": 11,
+              "w": 20.59375,
+              "h": 17
+            },
+            {
+              "x": 765.125,
+              "y": 11,
+              "w": 6.875,
+              "h": 17
+            },
+            {
+              "x": 10,
+              "y": 244,
+              "w": 104,
+              "h": 104
+            },
+            {
+              "x": 703.1200561523438,
+              "y": 283.1199951171875,
+              "w": 71.75994873046875,
+              "h": 71.760009765625
+            },
+            {
+              "x": 637.6000366210938,
+              "y": 309.6400146484375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 643.06005859375,
+              "y": 263.6199951171875,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 673.4800415039062,
+              "y": 227.739990234375,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 718.7200317382812,
+              "y": 216.04000854492188,
+              "w": 45.239990234375,
+              "h": 45.239990234375
+            },
+            {
+              "x": 688.300048828125,
+              "y": 184.83999633789062,
+              "w": 42.1199951171875,
+              "h": 42.1199951171875
+            }
+          ],
+          "rotatePrompt": "none",
+          "debug": false,
+          "text": "♥ LIFE\n100%\n☣ BIOMASS\n40 / 100\nThreat Calm\nHumans 146\nInfected 4\nBRUTE\n60\nMUTATOR\n50\nRUNNER\n40\nINFECTOR\n20\nGRENADE\n5\nATTACK\nINFECT"
         }
       }
     }
   ],
+  "sustained": {
+    "seconds": 10.54060000000149,
+    "frames": 32,
+    "fps": 3.035851508913285,
+    "render": {
+      "calls": 128,
+      "triangles": 66862,
+      "geometries": 135,
+      "textures": 157,
+      "pixelRatio": 1,
+      "view": "parade",
+      "detailed": 14
+    },
+    "state": {
+      "zone": "military-export",
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 21,
+        "sergeant": 9,
+        "humans": 145,
+        "infected": 5,
+        "dead": 0
+      },
+      "threat": 0,
+      "severeConverted": false,
+      "severeConvertedCount": 0,
+      "locked": {
+        "population": 150,
+        "biomassCap": 100,
+        "infectRange": 3.2399999999999998,
+        "mutationRange": 3.2399999999999998,
+        "costs": {
+          "infector": 20,
+          "runner": 40,
+          "mutator": 50,
+          "brute": 60
+        },
+        "threat": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "severeConversion": 0.55,
+        "sergeantSevereConversion": 0.0825,
+        "damage": {
+          "mp": 3,
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        },
+        "burst": {
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        }
+      },
+      "colliders": 45,
+      "player": {
+        "x": -21,
+        "z": 31,
+        "hp": 85,
+        "dead": false,
+        "biomass": 46
+      },
+      "squad": [
+        {
+          "role": "sergeant",
+          "squadRole": "leader",
+          "state": "infected",
+          "x": -18.01,
+          "z": 23.86,
+          "poseMode": "walk"
+        },
+        {
+          "role": "soldier",
+          "squadRole": "follower",
+          "state": "infected",
+          "x": -18.02,
+          "z": 22.01,
+          "poseMode": "walk"
+        },
+        {
+          "role": "soldier",
+          "squadRole": "follower",
+          "state": "infected",
+          "x": -17.91,
+          "z": 24.48,
+          "poseMode": "walk"
+        },
+        {
+          "role": "soldier",
+          "squadRole": "follower",
+          "state": "infected",
+          "x": -17.25,
+          "z": 24.17,
+          "poseMode": "walk"
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "veh_mpsuv_gate",
+          "type": "mp_suv",
+          "x": -4.4,
+          "z": 46.5,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_jeep_hq_1",
+          "type": "jeep",
+          "x": -14,
+          "z": 21.2,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_jeep_hq_2",
+          "type": "jeep",
+          "x": 14,
+          "z": -10.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mpsuv_med",
+          "type": "mp_suv",
+          "x": -43.1,
+          "z": 44.5,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_jeep_fuel",
+          "type": "jeep",
+          "x": 44.6,
+          "z": 46.6,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row1_0",
+          "type": "jeep",
+          "x": 53,
+          "z": 9.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row1_1",
+          "type": "jeep",
+          "x": 54.6,
+          "z": 16.3,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row1_2",
+          "type": "jeep",
+          "x": 71,
+          "z": 9.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row2_0",
+          "type": "jeep",
+          "x": 53,
+          "z": 22,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row2_1",
+          "type": "jeep",
+          "x": 62,
+          "z": 22,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row2_2",
+          "type": "jeep",
+          "x": 71,
+          "z": 22,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_suv_pool_1",
+          "type": "mp_suv",
+          "x": 29.7,
+          "z": 44.3,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_suv_pool_2",
+          "type": "mp_suv",
+          "x": 69,
+          "z": 32.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        }
+      ],
+      "detailed": 14,
+      "detailedCap": 14,
+      "detailedRange": 44,
+      "farHumans": 55,
+      "farZombies": 0,
+      "legacyZombies": 5,
+      "shotsFired": 16,
+      "shotsHit": 9,
+      "infections": 5,
+      "mutations": 4,
+      "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS46 / 100Threat CalmHumans 145Infected 5BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
+    }
+  },
   "sim": {
     "seconds": 5,
     "movedRecords": 62,
-    "maxDisplacement": 8.12,
+    "maxDisplacement": 8.81,
     "counts": {
       "unarmed": 90,
       "mp": 25,
@@ -2020,7 +3771,7 @@
         "squadRole": "leader",
         "state": "infected",
         "x": -13.65,
-        "z": 18.36,
+        "z": 20.65,
         "poseMode": "walk"
       },
       {
@@ -2028,7 +3779,7 @@
         "squadRole": "follower",
         "state": "infected",
         "x": -12.35,
-        "z": 18.36,
+        "z": 20.65,
         "poseMode": "walk"
       },
       {
@@ -2036,7 +3787,7 @@
         "squadRole": "follower",
         "state": "infected",
         "x": -13.65,
-        "z": 19.66,
+        "z": 21.95,
         "poseMode": "walk"
       },
       {
@@ -2044,7 +3795,7 @@
         "squadRole": "follower",
         "state": "infected",
         "x": -12.35,
-        "z": 19.66,
+        "z": 21.95,
         "poseMode": "walk"
       }
     ],
@@ -2053,7 +3804,7 @@
         "cls": "standard",
         "role": "sergeant",
         "x": -13.65,
-        "z": 18.36,
+        "z": 20.65,
         "hp": 20,
         "legacy": false
       },
@@ -2061,7 +3812,7 @@
         "cls": "standard",
         "role": "soldier",
         "x": -12.35,
-        "z": 18.36,
+        "z": 20.65,
         "hp": 20,
         "legacy": false
       },
@@ -2069,7 +3820,7 @@
         "cls": "standard",
         "role": "soldier",
         "x": -13.65,
-        "z": 19.66,
+        "z": 21.95,
         "hp": 20,
         "legacy": false
       },
@@ -2077,7 +3828,7 @@
         "cls": "standard",
         "role": "soldier",
         "x": -12.35,
-        "z": 19.66,
+        "z": 21.95,
         "hp": 20,
         "legacy": false
       }
@@ -2151,10 +3902,10 @@
           "jeep": 6
         }
       },
-      "colliders": 42,
+      "colliders": 45,
       "player": {
-        "x": -15.23,
-        "z": 19.6,
+        "x": -15.28,
+        "z": 21.02,
         "hp": 100,
         "dead": false,
         "biomass": 40
@@ -2164,32 +3915,32 @@
           "role": "sergeant",
           "squadRole": "leader",
           "state": "infected",
-          "x": -15.31,
-          "z": 19.67,
+          "x": -15.39,
+          "z": 21.04,
           "poseMode": "walk"
         },
         {
           "role": "soldier",
           "squadRole": "follower",
           "state": "infected",
-          "x": -14.16,
-          "z": 19.46,
+          "x": -14.1,
+          "z": 20.97,
           "poseMode": "walk"
         },
         {
           "role": "soldier",
           "squadRole": "follower",
           "state": "infected",
-          "x": -15.48,
-          "z": 20.73,
+          "x": -15.43,
+          "z": 21.97,
           "poseMode": "walk"
         },
         {
           "role": "soldier",
           "squadRole": "follower",
           "state": "infected",
-          "x": -14.28,
-          "z": 20.52,
+          "x": -14.13,
+          "z": 21.95,
           "poseMode": "walk"
         }
       ],
@@ -2197,8 +3948,8 @@
         {
           "id": "veh_mpsuv_gate",
           "type": "mp_suv",
-          "x": -4,
-          "z": 59.8,
+          "x": -2.6,
+          "z": 51.8,
           "state": "drive",
           "activePatrol": true,
           "wrecked": false
@@ -2207,7 +3958,7 @@
           "id": "veh_jeep_hq_1",
           "type": "jeep",
           "x": -14,
-          "z": -1.5,
+          "z": 8.7,
           "state": "drive",
           "activePatrol": true,
           "wrecked": false
@@ -2224,8 +3975,8 @@
         {
           "id": "veh_mpsuv_med",
           "type": "mp_suv",
-          "x": -47,
-          "z": 56.6,
+          "x": -44.7,
+          "z": 48.9,
           "state": "drive",
           "activePatrol": true,
           "wrecked": false
@@ -2233,8 +3984,8 @@
         {
           "id": "veh_jeep_fuel",
           "type": "jeep",
-          "x": 52.6,
-          "z": 59.2,
+          "x": 46.9,
+          "z": 50.2,
           "state": "drive",
           "activePatrol": true,
           "wrecked": false
@@ -2296,8 +4047,8 @@
         {
           "id": "veh_mp_suv_pool_1",
           "type": "mp_suv",
-          "x": 47.2,
-          "z": 41.3,
+          "x": 42.1,
+          "z": 44,
           "state": "drive",
           "activePatrol": true,
           "wrecked": false
@@ -2312,44 +4063,48 @@
           "wrecked": false
         }
       ],
-      "detailed": 10,
+      "detailed": 14,
+      "detailedCap": 14,
+      "detailedRange": 44,
+      "farHumans": 55,
+      "farZombies": 0,
       "legacyZombies": 4,
       "shotsFired": 0,
       "shotsHit": 0,
       "infections": 4,
       "mutations": 4,
-      "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 40/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 191 · 73k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+      "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS40 / 100Threat CalmHumans 146Infected 4BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
     },
     "zombies": [
       {
         "cls": "infector",
         "role": "sergeant",
-        "x": -15.31,
-        "z": 19.67,
-        "hp": 30,
-        "legacy": false
-      },
-      {
-        "cls": "runner",
-        "role": "soldier",
-        "x": -14.16,
-        "z": 19.46,
+        "x": -15.39,
+        "z": 21.04,
         "hp": 30,
         "legacy": false
       },
       {
         "cls": "mutator",
         "role": "soldier",
-        "x": -15.48,
-        "z": 20.73,
+        "x": -14.1,
+        "z": 20.97,
         "hp": 50,
+        "legacy": false
+      },
+      {
+        "cls": "runner",
+        "role": "soldier",
+        "x": -15.43,
+        "z": 21.97,
+        "hp": 30,
         "legacy": false
       },
       {
         "cls": "brute",
         "role": "soldier",
-        "x": -14.28,
-        "z": 20.52,
+        "x": -14.13,
+        "z": 21.95,
         "hp": 60,
         "legacy": false
       }
@@ -2360,10 +4115,10 @@
     "counts": {
       "unarmed": 90,
       "mp": 25,
-      "soldier": 22,
+      "soldier": 21,
       "sergeant": 9,
-      "humans": 146,
-      "infected": 4,
+      "humans": 145,
+      "infected": 5,
       "dead": 0
     },
     "threat": 0,
@@ -2400,45 +4155,45 @@
         "jeep": 6
       }
     },
-    "colliders": 42,
+    "colliders": 45,
     "player": {
-      "x": -15.23,
-      "z": 19.6,
-      "hp": 100,
+      "x": -21,
+      "z": 31,
+      "hp": 85,
       "dead": false,
-      "biomass": 40
+      "biomass": 46
     },
     "squad": [
       {
         "role": "sergeant",
         "squadRole": "leader",
         "state": "infected",
-        "x": -16.15,
-        "z": 20.05,
+        "x": -18.01,
+        "z": 23.86,
         "poseMode": "walk"
       },
       {
         "role": "soldier",
         "squadRole": "follower",
         "state": "infected",
-        "x": -17.21,
-        "z": 21.27,
+        "x": -18.02,
+        "z": 22.01,
         "poseMode": "walk"
       },
       {
         "role": "soldier",
         "squadRole": "follower",
         "state": "infected",
-        "x": -15.48,
-        "z": 20.73,
+        "x": -17.91,
+        "z": 24.48,
         "poseMode": "walk"
       },
       {
         "role": "soldier",
         "squadRole": "follower",
         "state": "infected",
-        "x": -14.97,
-        "z": 20.84,
+        "x": -17.25,
+        "z": 24.17,
         "poseMode": "walk"
       }
     ],
@@ -2446,8 +4201,8 @@
       {
         "id": "veh_mpsuv_gate",
         "type": "mp_suv",
-        "x": -3.1,
-        "z": 59.5,
+        "x": -4.4,
+        "z": 46.3,
         "state": "drive",
         "activePatrol": true,
         "wrecked": false
@@ -2456,7 +4211,7 @@
         "id": "veh_jeep_hq_1",
         "type": "jeep",
         "x": -14,
-        "z": -0.2,
+        "z": 21.5,
         "state": "drive",
         "activePatrol": true,
         "wrecked": false
@@ -2473,8 +4228,8 @@
       {
         "id": "veh_mpsuv_med",
         "type": "mp_suv",
-        "x": -46.9,
-        "z": 55.5,
+        "x": -43,
+        "z": 44.3,
         "state": "drive",
         "activePatrol": true,
         "wrecked": false
@@ -2482,8 +4237,8 @@
       {
         "id": "veh_jeep_fuel",
         "type": "jeep",
-        "x": 51.8,
-        "z": 57.9,
+        "x": 44.5,
+        "z": 46.4,
         "state": "drive",
         "activePatrol": true,
         "wrecked": false
@@ -2545,8 +4300,8 @@
       {
         "id": "veh_mp_suv_pool_1",
         "type": "mp_suv",
-        "x": 47,
-        "z": 41.4,
+        "x": 29.3,
+        "z": 44.3,
         "state": "drive",
         "activePatrol": true,
         "wrecked": false
@@ -2561,13 +4316,17 @@
         "wrecked": false
       }
     ],
-    "detailed": 10,
-    "legacyZombies": 4,
-    "shotsFired": 0,
-    "shotsHit": 0,
-    "infections": 4,
+    "detailed": 14,
+    "detailedCap": 14,
+    "detailedRange": 44,
+    "farHumans": 55,
+    "farZombies": 0,
+    "legacyZombies": 5,
+    "shotsFired": 16,
+    "shotsHit": 9,
+    "infections": 5,
     "mutations": 4,
-    "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 40/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 191 · 73k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+    "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE100%☣ BIOMASS46 / 100Threat CalmHumans 145Infected 5BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
   },
   "lethal": {
     "hp": 0,
@@ -2580,10 +4339,10 @@
       "counts": {
         "unarmed": 90,
         "mp": 25,
-        "soldier": 22,
+        "soldier": 21,
         "sergeant": 9,
-        "humans": 146,
-        "infected": 4,
+        "humans": 145,
+        "infected": 5,
         "dead": 0
       },
       "threat": 0,
@@ -2620,45 +4379,45 @@
           "jeep": 6
         }
       },
-      "colliders": 42,
+      "colliders": 45,
       "player": {
-        "x": -15.23,
-        "z": 19.6,
+        "x": -21,
+        "z": 31,
         "hp": 0,
         "dead": true,
-        "biomass": 40
+        "biomass": 46
       },
       "squad": [
         {
           "role": "sergeant",
           "squadRole": "leader",
           "state": "infected",
-          "x": -16.3,
-          "z": 20.16,
+          "x": -18.01,
+          "z": 23.86,
           "poseMode": "walk"
         },
         {
           "role": "soldier",
           "squadRole": "follower",
           "state": "infected",
-          "x": -17.21,
-          "z": 21.27,
+          "x": -18.02,
+          "z": 22.01,
           "poseMode": "walk"
         },
         {
           "role": "soldier",
           "squadRole": "follower",
           "state": "infected",
-          "x": -15.48,
-          "z": 20.73,
+          "x": -17.91,
+          "z": 24.48,
           "poseMode": "walk"
         },
         {
           "role": "soldier",
           "squadRole": "follower",
           "state": "infected",
-          "x": -15.09,
-          "z": 20.94,
+          "x": -17.25,
+          "z": 24.17,
           "poseMode": "walk"
         }
       ],
@@ -2666,8 +4425,8 @@
         {
           "id": "veh_mpsuv_gate",
           "type": "mp_suv",
-          "x": -2.9,
-          "z": 59.4,
+          "x": -4.5,
+          "z": 46.2,
           "state": "drive",
           "activePatrol": true,
           "wrecked": false
@@ -2676,7 +4435,7 @@
           "id": "veh_jeep_hq_1",
           "type": "jeep",
           "x": -14,
-          "z": 0,
+          "z": 21.8,
           "state": "drive",
           "activePatrol": true,
           "wrecked": false
@@ -2693,8 +4452,8 @@
         {
           "id": "veh_mpsuv_med",
           "type": "mp_suv",
-          "x": -46.8,
-          "z": 55.3,
+          "x": -42.8,
+          "z": 44,
           "state": "drive",
           "activePatrol": true,
           "wrecked": false
@@ -2702,8 +4461,8 @@
         {
           "id": "veh_jeep_fuel",
           "type": "jeep",
-          "x": 51.6,
-          "z": 57.6,
+          "x": 44.4,
+          "z": 46.2,
           "state": "drive",
           "activePatrol": true,
           "wrecked": false
@@ -2765,8 +4524,8 @@
         {
           "id": "veh_mp_suv_pool_1",
           "type": "mp_suv",
-          "x": 46.9,
-          "z": 41.4,
+          "x": 29,
+          "z": 44.3,
           "state": "drive",
           "activePatrol": true,
           "wrecked": false
@@ -2781,13 +4540,17 @@
           "wrecked": false
         }
       ],
-      "detailed": 10,
-      "legacyZombies": 4,
-      "shotsFired": 0,
-      "shotsHit": 0,
-      "infections": 4,
+      "detailed": 14,
+      "detailedCap": 14,
+      "detailedRange": 44,
+      "farHumans": 55,
+      "farZombies": 0,
+      "legacyZombies": 5,
+      "shotsFired": 16,
+      "shotsHit": 9,
+      "infections": 5,
       "mutations": 4,
-      "hudText": "ZONE 3 · MILITARY BASELIFE 0% · BIOMASS 40/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 335 · 78k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+      "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE0%☣ BIOMASS46 / 100Threat CalmHumans 145Infected 5BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
     },
     "overlay": "flex"
   },
@@ -2798,10 +4561,10 @@
     "counts": {
       "unarmed": 90,
       "mp": 25,
-      "soldier": 22,
+      "soldier": 21,
       "sergeant": 9,
-      "humans": 146,
-      "infected": 4,
+      "humans": 145,
+      "infected": 5,
       "dead": 0
     }
   },
@@ -2810,10 +4573,10 @@
     "counts": {
       "unarmed": 90,
       "mp": 25,
-      "soldier": 22,
+      "soldier": 21,
       "sergeant": 9,
-      "humans": 146,
-      "infected": 4,
+      "humans": 145,
+      "infected": 5,
       "dead": 0
     },
     "threat": 0,
@@ -2850,45 +4613,45 @@
         "jeep": 6
       }
     },
-    "colliders": 42,
+    "colliders": 45,
     "player": {
-      "x": -15.23,
-      "z": 19.6,
+      "x": -21,
+      "z": 31,
       "hp": 0,
       "dead": true,
-      "biomass": 40
+      "biomass": 46
     },
     "squad": [
       {
         "role": "sergeant",
         "squadRole": "leader",
         "state": "infected",
-        "x": -16.3,
-        "z": 20.16,
+        "x": -18.01,
+        "z": 23.86,
         "poseMode": "walk"
       },
       {
         "role": "soldier",
         "squadRole": "follower",
         "state": "infected",
-        "x": -17.21,
-        "z": 21.27,
+        "x": -18.02,
+        "z": 22.01,
         "poseMode": "walk"
       },
       {
         "role": "soldier",
         "squadRole": "follower",
         "state": "infected",
-        "x": -15.48,
-        "z": 20.73,
+        "x": -17.91,
+        "z": 24.48,
         "poseMode": "walk"
       },
       {
         "role": "soldier",
         "squadRole": "follower",
         "state": "infected",
-        "x": -15.09,
-        "z": 20.94,
+        "x": -17.25,
+        "z": 24.17,
         "poseMode": "walk"
       }
     ],
@@ -2896,8 +4659,8 @@
       {
         "id": "veh_mpsuv_gate",
         "type": "mp_suv",
-        "x": -2.9,
-        "z": 59.4,
+        "x": -4.5,
+        "z": 46.2,
         "state": "drive",
         "activePatrol": true,
         "wrecked": false
@@ -2906,7 +4669,7 @@
         "id": "veh_jeep_hq_1",
         "type": "jeep",
         "x": -14,
-        "z": 0,
+        "z": 21.8,
         "state": "drive",
         "activePatrol": true,
         "wrecked": false
@@ -2923,8 +4686,8 @@
       {
         "id": "veh_mpsuv_med",
         "type": "mp_suv",
-        "x": -46.8,
-        "z": 55.3,
+        "x": -42.8,
+        "z": 44,
         "state": "drive",
         "activePatrol": true,
         "wrecked": false
@@ -2932,8 +4695,8 @@
       {
         "id": "veh_jeep_fuel",
         "type": "jeep",
-        "x": 51.6,
-        "z": 57.6,
+        "x": 44.4,
+        "z": 46.2,
         "state": "drive",
         "activePatrol": true,
         "wrecked": false
@@ -2995,8 +4758,8 @@
       {
         "id": "veh_mp_suv_pool_1",
         "type": "mp_suv",
-        "x": 46.9,
-        "z": 41.4,
+        "x": 29,
+        "z": 44.3,
         "state": "drive",
         "activePatrol": true,
         "wrecked": false
@@ -3011,13 +4774,17 @@
         "wrecked": false
       }
     ],
-    "detailed": 10,
-    "legacyZombies": 4,
-    "shotsFired": 0,
-    "shotsHit": 0,
-    "infections": 4,
+    "detailed": 14,
+    "detailedCap": 14,
+    "detailedRange": 44,
+    "farHumans": 55,
+    "farZombies": 0,
+    "legacyZombies": 5,
+    "shotsFired": 16,
+    "shotsHit": 9,
+    "infections": 5,
     "mutations": 4,
-    "hudText": "ZONE 3 · MILITARY BASELIFE 0% · BIOMASS 40/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 335 · 78k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+    "hudText": "#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}#z3-bars{display:flex;flex-direction:column;gap:6px;width:248px;min-width:210px;flex:0 0 auto}.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:11px;font-weight:800;letter-spacing:.04em;width:88px;flex:0 0 88px;text-shadow:0 1px 3px #000;white-space:nowrap}.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}#z3-stick:before{content:\"MOVE\";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:12px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}♥ LIFE0%☣ BIOMASS46 / 100Threat CalmHumans 145Infected 5BRUTE60MUTATOR50RUNNER40INFECTOR20GRENADE5ATTACKINFECT↻ ROTATE TO LANDSCAPEfor full controlsYOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENU"
   },
   "pageErrors": [],
   "note": "Desktop headless Chromium/SwiftShader only. WP36 manual validation not performed."
