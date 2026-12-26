@@ -281,3 +281,38 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   distance 6.8m, zero page errors, gameplay 51-61 calls /
   48,836-55,254 triangles, overview 56 / 68,876 (above 60k, disclosed).
   WP36 verdict governs FPS/heat/feel.
+
+## Fence remnants + endgame FPS — 2026-12-26 (Aaron screenshots)
+- Root cause gate parts still visible: previous round replaced transparent
+  panels in BuildingsAndFences_Batch_12 only; exported internal fence
+  POSTS and top RAILS were merged into TerrainAndRoads_Batch_10.
+- Fix strips exact internal fence-line triangles from every exported mesh:
+  408 frame triangles removed, 0 remaining, 156 panel triangles removed.
+  Only perimeter fence (7 segments / 14 tris incl. south-gate returns) and
+  closed south gate remain. No internal colliders/gates/posts/nav walls.
+- Proof: tools/run-zone3-fence-remnants-chromium.mjs,
+  evidence/fence-remnants-2026-12-26/ — 12 district screenshots inspected,
+  former crossings clear, perimeter/south gate solid, zero page errors,
+  gameplay 41-64 calls / 43,846-56,118 tris, overview 59 / 68,630
+  (above 60k, disclosed).
+- Endgame FPS profile (120 infected sustained, headless): baseline
+  12.85-27.34 ms/frame sim, 48-102 calls, 57,798-66,884 tris.
+  Hotspots: sampled segmentClear (distance/0.45 x all colliders per mover),
+  counts() full scans per zombie, O(n^2) target/combat/vehicle scans,
+  36 individual particle meshes, HUD querySelector/minimap, sort
+  comparators recomputing distance, per-frame allocations/traversals.
+- Fixes: analytic segment-AABB LOS/segmentClear, collider spatial grid,
+  cached counts, foot/infected lists + target-claim cache, staggered
+  hunt/flee/combat/vehicle target refresh, spatial-hash vehicle blockers
+  and separation (no array allocation), far-AI 2-frame stagger with
+  doubled dt (near AI every frame), nav budget 2 endgame, one instanced
+  particle mesh (far endgame bursts trimmed, near full), burst caps,
+  cached HUD elements + 1s endgame minimap, cached sort distances,
+  reused temp objects, far cull 44m, detailed caps 4 humans / 7 zombies
+  at 80+ infected (nearest real models preserved), HP bars damaged/near
+  only, player-material traverse on occlusion change only.
+- Proof: tools/run-zone3-endgame-fps-chromium.mjs,
+  evidence/endgame-fps-2026-12-26/ — seeded 100/120/140 infected,
+  15 sim-seconds each sustained: median 4.74 ms/frame, worst chunk
+  10.59, calls 46-70, triangles 48,978-61,014, zero page errors.
+  Headless SwiftShader only; Aaron WP36 sustained FPS/heat governs.
