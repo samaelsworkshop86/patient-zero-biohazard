@@ -32,6 +32,13 @@ for (const zone of ['zone1-city', 'zone2-residential']) {
       /var POP_TOTAL = 150, POP_ON_FOOT = 135, POP_CIVILIANS = 122, POP_POLICE = 13, POP_DRIVERS = 15;/);
   }
 }
-console.log('MANUAL-ONLY (report audit): Residential pop 150 (12 police + 138 civ), threat 10/20/30/40, gun 3/4/5/6, police 0.50s, HUD layout.');
+console.log('MANUAL-ONLY (report audit): Residential pop 150 (12 police + 138 civ), threat 10/20/30/40, Zones1/2 gun 3/4/5/6, police 0.50s, HUD layout.');
+try {
+  const z3 = fs.readFileSync(path.join(root, 'zones', 'military-export.js'), 'utf8');
+  checkExactlyOnce('zone3-military', 'Zone3-only damage MP4 soldier6 Sergeant7 jeep8', z3,
+    /damage: \{ mp: 4, soldier: 6, sergeant: 7, jeep: 8 \}/);
+  checkExactlyOnce('zone3-military', 'Zone3 bursts soldier/Sergeant5 jeep6', z3,
+    /burst: \{ soldier: 5, sergeant: 5, jeep: 6 \}/);
+} catch (e) { console.log('FAIL missing Zone3 military-export', e.message); fail++; }
 console.log(fail ? `GUARD FAIL (${fail})` : 'GUARD PASS');
 process.exit(fail ? 1 : 0);
