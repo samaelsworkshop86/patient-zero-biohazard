@@ -126,3 +126,59 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   camera drag left camera/FOV unchanged; City and Residential pointerdown
   infection/audio regression passed; zero page errors. WP36 remains the
   governing phone test.
+
+## Aaron phone partly-fixed round — 2026-12-26
+
+- Main character behind buildings/canopies: exact player builder is duplicated
+  as an occlusion-only translucent ghost. A throttled environment raycast
+  shows it with depth-test off only when geometry blocks camera→player; the
+  YOU label remains depth-test off as in Zones 1/2.
+- Infection ring: raised to y=0.16, dark outline added, depth-test/write off,
+  renderOrder 997, stronger opacity. It remains visible on grass, roads,
+  parade slab, concrete, and through occluding geometry; infected-person
+  rings use the same always-visible treatment.
+- Vehicle crew population: existing records only, no duplicates. Nine jeeps
+  carry driver+gunner soldiers and four MP SUVs carry two MP each: 26 of the
+  locked 150, role totals unchanged, Sergeant squad untouched. INFECT beside
+  a jeep/MP SUV, Biomass gas, Infector contact, or Brute wreck turns the whole
+  crew; they exit at door-side positions as zombies and the vehicle stops as
+  a husk. Jeep crew geometry is a separate GLB node and hides on exit.
+- MP SUV occupants: after outbreak an active SUV responds toward the nearest
+  player/zombie and deploys at the Zones 1/2 squad-car distance (155 units =
+  6.975 m) after 1.4 s; parked SUVs deploy within 12 m. Both MP exit doors,
+  chase at legacy police speed, then aim/shoot with existing MP damage/LOS.
+  They do not reboard, matching Zones 1/2 deployOfficers.
+- Sergeant: designated leader+squad spawn/march on the central parade ground
+  west of HQ (initial leader about -21.65, 16.85; loop x -29..-13,
+  z 8..31). Squad is detailed-priority to 64 m, leader has a gold SERGEANT
+  label and gold minimap marker; one squad + nine individual Sergeants and
+  population 150 are preserved.
+- Evidence: `evidence/crew-occlusion-2026-12-26/results.json` and screenshots
+  for spawn/parade/HQ/motor-pool rings, behind-building ghost, labelled
+  Sergeant squad, jeep crew infection/exit, and MP SUV deploy/chase.
+  Headless only; Aaron WP36 verdict still governs. SUV occupant geometry is
+  baked into the exported body/glass rather than a separate node, so faint
+  baked occupants may remain visible after the real MP records exit; jeep
+  crew does not have that limitation.
+
+### Sergeant Severe gate, conversion, bubbles
+
+- Aaron correction supersedes the earlier always-visible Sergeant note above:
+  all 10 Sergeants plus the designated squad's three soldier followers are
+  reserved before Severe. They are counted in the locked 150/HUD/win total
+  but are not rendered, labelled, minimapped, walking, combat-capable, or
+  infectable before deployment. At Threat Critical/Severe (40 infected),
+  the designated squad deploys on the central parade ground and the other
+  nine Sergeants deploy at their posts. A no-deployable-humans failsafe
+  prevents an invisible-reserve soft-lock if all other humans are gone first.
+- Severe conversion remains exactly `floor(55% of remaining human unarmed
+  personnel)` to regular soldiers only; MP do not convert. Converted records
+  keep identity/position, switch to the exact regular-soldier GLB/MP6,
+  soldier HP/speed, march/aim/shooting AI, and locked soldier burst/damage.
+  Evidence run: 50 eligible unarmed -> 27 converted, population still 150.
+  The locked Sergeant 8.25% value remains accounting only; no extra
+  unarmed-to-Sergeant conversion is invented because all 10 Sergeants are
+  already reserved and deploy at Severe.
+- Ability bubbles enlarged beyond Zones 1/2: mutation bubbles 74 px with
+  11.5 px labels/14 px costs, grenade 70 px, INFECT 112 px/19 px, strong
+  text shadow/contrast, spread arc, landscape/portrait evidence screenshots.
