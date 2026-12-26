@@ -50,7 +50,7 @@ for (const literal of [
   'infectRange: 72 * 0.045', 'mutationRange: 72 * 0.045',
   'infector: 20', 'runner: 40', 'mutator: 50', 'brute: 60',
   'severeConversion: 0.55', 'sergeantSevereConversion: 0.0825',
-  'damage: { mp: 3, soldier: 5, sergeant: 5, jeep: 6 }',
+  'damage: { mp: 4, soldier: 6, sergeant: 7, jeep: 8 }',
   'burst: { soldier: 5, sergeant: 5, jeep: 6 }',
   'window.PZLegacy.makePlayer()', 'window.PZLegacy.makeZombie',
   'zone3_environment.glb', 'character_unarmed_personnel.glb',
@@ -78,7 +78,7 @@ for (const literal of [
   'updateBuildingFade', 'playerGhost', 'depthTest = false',
   'vehicleCrew', 'infectVehicleCrew', 'deployVehicleCrew',
   'assignedCrew !== 26', 'SERGEANT', 'sergeantLabel',
-  '155 * 0.045', 'deployedChase', 'isReservedSergeant',
+  'deployedChase', 'isReservedSergeant',
   'deploySergeants', 'sergeantsDeployed', 'severeConvertedIds',
   'width:74px;height:74px', 'width:112px;height:112px'
 ]) assert.ok(zone.includes(literal), 'missing fix literal ' + literal);
@@ -94,7 +94,7 @@ for (const literal of [
   'restyleExportedTrees', 'IcosahedronGeometry(0.95, 1)',
   'crown.scale(1, 1.15, 1)', 'color: 0x538446', 'color: 0x6b523b',
   'mesh.isInstancedMesh', 'patchBuildingFadeMaterial',
-  'segmentHitsBuildingBox', 'c.target = Math.min(c.target, 0.10)',
+  'segmentHitsBuildingBox', 'c.target = Math.min(c.target, 0.03)',
   'nd < 45 * 0.045', 'nd < 115 * 0.045',
   'S.playerGhost.visible = false; // building itself fades'
 ]) assert.ok(zone.includes(literal), 'missing screenshot parity literal ' + literal);
@@ -133,3 +133,14 @@ console.log('military-export staging guard PASS');
 console.log('package files', manifest.files.length,
   'sha256-manifest', crypto.createHash('sha256')
     .update(fs.readFileSync(path.join(pkg, 'manifest.json'))).digest('hex'));
+
+for (const literal of [
+  'width:292px;height:292px', '#z3-attack{right:10px;bottom:10px',
+  '#z3-grenade{right:112px;bottom:214px', '#z3-runner{right:196px;bottom:88px',
+  'south_gate_closed', 'districtFenceColliders', 'buildNavGrid',
+  'findNavPath', 'moveToward', 'segmentClear', 'SouthGateClosedBars',
+  'cumulative 15% at Moderate, 30% at High, 45% at Moderately High, and 55% at Severe',
+  'MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit',
+  'applyThreatConversion', 'conversionCounts', 'huntRange',
+  'var deployRange = v.activePatrol ? 14 : 14'
+]) assert.ok(zone.includes(literal), 'missing next-fix literal ' + literal);
