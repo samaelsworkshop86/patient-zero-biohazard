@@ -1,0 +1,1142 @@
+{
+  "fenceInfo": {
+    "gates": 19,
+    "posts": 38
+  },
+  "gates": [
+    {
+      "id": "pt_south_gate",
+      "districtId": "northwest_obstacle_pt",
+      "label": "PT yard entrance",
+      "x": -75,
+      "z": -49.5,
+      "width": 5,
+      "axis": "x"
+    },
+    {
+      "id": "pt_east_gate",
+      "districtId": "northwest_obstacle_pt",
+      "label": "PT east entrance",
+      "x": -52,
+      "z": -61,
+      "width": 5,
+      "axis": "z"
+    },
+    {
+      "id": "firing_west_gate",
+      "districtId": "northwest_firing_range",
+      "label": "Firing range west entrance",
+      "x": -49,
+      "z": -61,
+      "width": 5,
+      "axis": "z"
+    },
+    {
+      "id": "firing_south_gate",
+      "districtId": "northwest_firing_range",
+      "label": "Firing range entrance",
+      "x": -45,
+      "z": -49.5,
+      "width": 5,
+      "axis": "x"
+    },
+    {
+      "id": "firing_east_gate",
+      "districtId": "northwest_firing_range",
+      "label": "Firing range east exit",
+      "x": 4,
+      "z": -55,
+      "width": 5,
+      "axis": "z"
+    },
+    {
+      "id": "supply_west_gate",
+      "districtId": "northeast_supply",
+      "label": "Supply west entrance",
+      "x": 7,
+      "z": -55,
+      "width": 5,
+      "axis": "z"
+    },
+    {
+      "id": "supply_south_gate",
+      "districtId": "northeast_supply",
+      "label": "Supply depot entrance",
+      "x": 31,
+      "z": -49.5,
+      "width": 5,
+      "axis": "x"
+    },
+    {
+      "id": "supply_east_gate",
+      "districtId": "northeast_supply",
+      "label": "Supply east exit",
+      "x": 54,
+      "z": -61,
+      "width": 5,
+      "axis": "z"
+    },
+    {
+      "id": "comms_north_gate",
+      "districtId": "communications_towers",
+      "label": "Comms north entrance",
+      "x": 67,
+      "z": -38.5,
+      "width": 5,
+      "axis": "x"
+    },
+    {
+      "id": "comms_south_gate",
+      "districtId": "communications_towers",
+      "label": "Comms south entrance",
+      "x": 67,
+      "z": -9.5,
+      "width": 5,
+      "axis": "x"
+    },
+    {
+      "id": "comms_west_gate",
+      "districtId": "communications_towers",
+      "label": "Comms west entrance",
+      "x": 48.5,
+      "z": -25,
+      "width": 5,
+      "axis": "z"
+    },
+    {
+      "id": "comms_east_radar_gate",
+      "districtId": "communications_towers",
+      "label": "Radar stairs entrance",
+      "x": 86.5,
+      "z": -15,
+      "width": 5,
+      "axis": "z"
+    },
+    {
+      "id": "motorpool_north_gate",
+      "districtId": "east_motor_pool",
+      "label": "Motor pool north entrance",
+      "x": 67,
+      "z": 1.5,
+      "width": 5,
+      "axis": "x"
+    },
+    {
+      "id": "motorpool_south_gate",
+      "districtId": "east_motor_pool",
+      "label": "Motor pool vehicle exit",
+      "x": 67,
+      "z": 38.5,
+      "width": 9,
+      "axis": "x"
+    },
+    {
+      "id": "motorpool_west_gate",
+      "districtId": "east_motor_pool",
+      "label": "Motor pool west vehicle entrance",
+      "x": 48.5,
+      "z": 21,
+      "width": 9,
+      "axis": "z"
+    },
+    {
+      "id": "motorpool_east_gate",
+      "districtId": "east_motor_pool",
+      "label": "Motor pool east entrance",
+      "x": 86.5,
+      "z": 35,
+      "width": 5,
+      "axis": "z"
+    },
+    {
+      "id": "fuel_north_gate",
+      "districtId": "fuel_depot",
+      "label": "Fuel depot vehicle entrance",
+      "x": 53,
+      "z": 49.5,
+      "width": 9,
+      "axis": "x"
+    },
+    {
+      "id": "fuel_east_gate",
+      "districtId": "fuel_depot",
+      "label": "Fuel depot east entrance",
+      "x": 96,
+      "z": 61,
+      "width": 5,
+      "axis": "z"
+    },
+    {
+      "id": "fuel_west_gate",
+      "districtId": "fuel_depot",
+      "label": "Fuel depot west entrance",
+      "x": 31,
+      "z": 61,
+      "width": 5,
+      "axis": "z"
+    }
+  ],
+  "audit": [
+    {
+      "id": "south_gate",
+      "name": "South Gate & Checkpoint",
+      "fenced": true,
+      "gates": []
+    },
+    {
+      "id": "headquarters",
+      "name": "Command Headquarters",
+      "fenced": false,
+      "gates": []
+    },
+    {
+      "id": "central_parade_ground",
+      "name": "Central Parade Ground",
+      "fenced": false,
+      "gates": []
+    },
+    {
+      "id": "west_barracks",
+      "name": "West Barracks",
+      "fenced": false,
+      "gates": []
+    },
+    {
+      "id": "west_tents",
+      "name": "West Field Tents",
+      "fenced": false,
+      "gates": []
+    },
+    {
+      "id": "medical_facility",
+      "name": "Medical Facility",
+      "fenced": false,
+      "gates": []
+    },
+    {
+      "id": "northwest_obstacle_pt",
+      "name": "Northwest Obstacle & PT Area",
+      "fenced": true,
+      "gates": [
+        "PT yard entrance @-75,-49.5 w5",
+        "PT east entrance @-52,-61 w5"
+      ]
+    },
+    {
+      "id": "northwest_firing_range",
+      "name": "Northwest Firing Range",
+      "fenced": true,
+      "gates": [
+        "Firing range west entrance @-49,-61 w5",
+        "Firing range entrance @-45,-49.5 w5",
+        "Firing range east exit @4,-55 w5"
+      ]
+    },
+    {
+      "id": "northeast_supply",
+      "name": "Northeast Supply Area",
+      "fenced": true,
+      "gates": [
+        "Supply west entrance @7,-55 w5",
+        "Supply depot entrance @31,-49.5 w5",
+        "Supply east exit @54,-61 w5"
+      ]
+    },
+    {
+      "id": "northeast_helipad",
+      "name": "Northeast Helipad",
+      "fenced": false,
+      "gates": []
+    },
+    {
+      "id": "communications_towers",
+      "name": "Communications Towers",
+      "fenced": true,
+      "gates": [
+        "Comms north entrance @67,-38.5 w5",
+        "Comms south entrance @67,-9.5 w5",
+        "Comms west entrance @48.5,-25 w5",
+        "Radar stairs entrance @86.5,-15 w5"
+      ]
+    },
+    {
+      "id": "east_motor_pool",
+      "name": "East Motor Pool",
+      "fenced": false,
+      "gates": [
+        "Motor pool north entrance @67,1.5 w5",
+        "Motor pool vehicle exit @67,38.5 w9",
+        "Motor pool west vehicle entrance @48.5,21 w9",
+        "Motor pool east entrance @86.5,35 w5"
+      ]
+    },
+    {
+      "id": "fuel_depot",
+      "name": "Fuel Depot",
+      "fenced": true,
+      "gates": [
+        "Fuel depot vehicle entrance @53,49.5 w9",
+        "Fuel depot east entrance @96,61 w5",
+        "Fuel depot west entrance @31,61 w5"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "label": "intersection",
+      "file": "evidence/fence-gates-2026-12-26/01-intersection-gate-paths.png",
+      "render": {
+        "calls": 67,
+        "triangles": 58966,
+        "geometries": 55,
+        "textures": 45,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      },
+      "player": {
+        "x": 0,
+        "z": -4,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      }
+    },
+    {
+      "label": "pt",
+      "file": "evidence/fence-gates-2026-12-26/02-pt-yard-entrance.png",
+      "render": {
+        "calls": 57,
+        "triangles": 55990,
+        "geometries": 40,
+        "textures": 75,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      },
+      "player": {
+        "x": -75,
+        "z": -42,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      }
+    },
+    {
+      "label": "firing",
+      "file": "evidence/fence-gates-2026-12-26/03-firing-range-entrance.png",
+      "render": {
+        "calls": 57,
+        "triangles": 56668,
+        "geometries": 46,
+        "textures": 90,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      },
+      "player": {
+        "x": -45,
+        "z": -42,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      }
+    },
+    {
+      "label": "supply",
+      "file": "evidence/fence-gates-2026-12-26/04-supply-depot-entrance.png",
+      "render": {
+        "calls": 58,
+        "triangles": 55324,
+        "geometries": 43,
+        "textures": 119,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      },
+      "player": {
+        "x": 31,
+        "z": -42,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      }
+    },
+    {
+      "label": "comms-south",
+      "file": "evidence/fence-gates-2026-12-26/05-comms-south-entrance.png",
+      "render": {
+        "calls": 54,
+        "triangles": 52672,
+        "geometries": 52,
+        "textures": 132,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 9
+      },
+      "player": {
+        "x": 67,
+        "z": -2,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      }
+    },
+    {
+      "label": "radar-east",
+      "file": "evidence/fence-gates-2026-12-26/06-radar-stairs-east-gate.png",
+      "render": {
+        "calls": 40,
+        "triangles": 43552,
+        "geometries": 52,
+        "textures": 132,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 6
+      },
+      "player": {
+        "x": 93,
+        "z": -15,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      }
+    },
+    {
+      "label": "motorpool",
+      "file": "evidence/fence-gates-2026-12-26/07-motorpool-vehicle-exit.png",
+      "render": {
+        "calls": 57,
+        "triangles": 53342,
+        "geometries": 64,
+        "textures": 146,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 9
+      },
+      "player": {
+        "x": 67,
+        "z": 46,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      }
+    },
+    {
+      "label": "fuel",
+      "file": "evidence/fence-gates-2026-12-26/08-fuel-depot-vehicle-entrance.png",
+      "render": {
+        "calls": 66,
+        "triangles": 59320,
+        "geometries": 68,
+        "textures": 152,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 11
+      },
+      "player": {
+        "x": 53,
+        "z": 44,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      }
+    },
+    {
+      "label": "overview",
+      "file": "evidence/fence-gates-2026-12-26/09-overview-fence-map.png",
+      "render": {
+        "calls": 60,
+        "triangles": 69684,
+        "geometries": 58,
+        "textures": 152,
+        "pixelRatio": 1,
+        "view": "overview",
+        "detailed": 0
+      },
+      "player": {
+        "x": 53,
+        "z": 44,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      }
+    }
+  ],
+  "nav": {
+    "pt": {
+      "path": [
+        {
+          "x": -75,
+          "z": -42
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "firing": {
+      "path": [
+        {
+          "x": -45,
+          "z": -42
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "supply": {
+      "path": [
+        {
+          "x": 31,
+          "z": -42
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "commsSouth": {
+      "path": [
+        {
+          "x": 65,
+          "z": -11
+        },
+        {
+          "x": 67,
+          "z": -2
+        }
+      ],
+      "points": 2,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "radarEast": {
+      "path": [
+        {
+          "x": 65,
+          "z": -15
+        },
+        {
+          "x": 87,
+          "z": -15
+        },
+        {
+          "x": 93,
+          "z": -24
+        }
+      ],
+      "points": 3,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "motorpool": {
+      "path": [
+        {
+          "x": 67,
+          "z": 46
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "fuel": {
+      "path": [
+        {
+          "x": 53,
+          "z": 42
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "ptToFiring": {
+      "path": [
+        {
+          "x": -53,
+          "z": -57
+        },
+        {
+          "x": -51,
+          "z": -59
+        },
+        {
+          "x": -22,
+          "z": -60
+        }
+      ],
+      "points": 3,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "supplyToHelipad": {
+      "path": [
+        {
+          "x": 53,
+          "z": -55
+        },
+        {
+          "x": 55,
+          "z": -55
+        },
+        {
+          "x": 78,
+          "z": -54
+        }
+      ],
+      "points": 3,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": false
+    }
+  },
+  "solid": {
+    "ptFence": {
+      "path": [
+        {
+          "x": -101,
+          "z": -51
+        },
+        {
+          "x": -99,
+          "z": -47
+        },
+        {
+          "x": -90,
+          "z": -45
+        }
+      ],
+      "points": 3,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "firingFence": {
+      "path": [
+        {
+          "x": -23,
+          "z": -57
+        },
+        {
+          "x": -43,
+          "z": -57
+        },
+        {
+          "x": -43,
+          "z": -47
+        },
+        {
+          "x": -20,
+          "z": -45
+        }
+      ],
+      "points": 4,
+      "directClear": false,
+      "startBlocked": true,
+      "endBlocked": false
+    },
+    "supplyFence": {
+      "path": [
+        {
+          "x": 29,
+          "z": -51
+        },
+        {
+          "x": 29,
+          "z": -47
+        },
+        {
+          "x": 20,
+          "z": -45
+        }
+      ],
+      "points": 3,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "commsEastFence": {
+      "path": [
+        {
+          "x": 85,
+          "z": -31
+        },
+        {
+          "x": 85,
+          "z": -17
+        },
+        {
+          "x": 89,
+          "z": -17
+        },
+        {
+          "x": 93,
+          "z": -35
+        }
+      ],
+      "points": 4,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "motorpoolFence": {
+      "path": [
+        {
+          "x": 63,
+          "z": 37
+        },
+        {
+          "x": 63,
+          "z": 41
+        },
+        {
+          "x": 56,
+          "z": 43
+        }
+      ],
+      "points": 3,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "fuelFence": {
+      "path": [
+        {
+          "x": 79,
+          "z": 57
+        },
+        {
+          "x": 87,
+          "z": 57
+        },
+        {
+          "x": 95,
+          "z": 51
+        },
+        {
+          "x": 97,
+          "z": 51
+        },
+        {
+          "x": 97,
+          "z": 47
+        },
+        {
+          "x": 80,
+          "z": 45
+        }
+      ],
+      "points": 6,
+      "directClear": false,
+      "startBlocked": true,
+      "endBlocked": false
+    }
+  },
+  "gateClear": {
+    "pt_south_gate": {
+      "path": [
+        {
+          "x": -75,
+          "z": -47.7
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "pt_east_gate": {
+      "path": [
+        {
+          "x": -50.2,
+          "z": -61
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "firing_west_gate": {
+      "path": [
+        {
+          "x": -47.2,
+          "z": -61
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "firing_south_gate": {
+      "path": [
+        {
+          "x": -45,
+          "z": -47.7
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "firing_east_gate": {
+      "path": [
+        {
+          "x": 5.8,
+          "z": -55
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "supply_west_gate": {
+      "path": [
+        {
+          "x": 8.8,
+          "z": -55
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "supply_south_gate": {
+      "path": [
+        {
+          "x": 31,
+          "z": -47.7
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "supply_east_gate": {
+      "path": [
+        {
+          "x": 55.8,
+          "z": -61
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "comms_north_gate": {
+      "path": [
+        {
+          "x": 67,
+          "z": -36.7
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "comms_south_gate": {
+      "path": [
+        {
+          "x": 67,
+          "z": -7.7
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "comms_west_gate": {
+      "path": [
+        {
+          "x": 50.3,
+          "z": -25
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "comms_east_radar_gate": {
+      "path": [
+        {
+          "x": 88.3,
+          "z": -15
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "motorpool_north_gate": {
+      "path": [
+        {
+          "x": 67,
+          "z": 3.3
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "motorpool_south_gate": {
+      "path": [
+        {
+          "x": 67,
+          "z": 40.3
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "motorpool_west_gate": {
+      "path": [
+        {
+          "x": 50.3,
+          "z": 21
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "motorpool_east_gate": {
+      "path": [
+        {
+          "x": 88.3,
+          "z": 35
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "fuel_north_gate": {
+      "path": [
+        {
+          "x": 53,
+          "z": 51.3
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "fuel_east_gate": {
+      "path": [
+        {
+          "x": 97.8,
+          "z": 61
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "fuel_west_gate": {
+      "path": [
+        {
+          "x": 32.8,
+          "z": 61
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    }
+  },
+  "open": {
+    "barracks": {
+      "path": [
+        {
+          "x": -71,
+          "z": -19
+        },
+        {
+          "x": -55,
+          "z": -19
+        },
+        {
+          "x": -55,
+          "z": -9
+        },
+        {
+          "x": -67,
+          "z": -2
+        }
+      ],
+      "points": 4,
+      "directClear": false,
+      "startBlocked": true,
+      "endBlocked": false
+    },
+    "tents": {
+      "path": [
+        {
+          "x": -67,
+          "z": 25
+        },
+        {
+          "x": -51,
+          "z": 25
+        },
+        {
+          "x": -43,
+          "z": 20
+        }
+      ],
+      "points": 3,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "medical": {
+      "path": [
+        {
+          "x": -81,
+          "z": 69
+        },
+        {
+          "x": -89,
+          "z": 69
+        },
+        {
+          "x": -91,
+          "z": 63
+        },
+        {
+          "x": -91,
+          "z": 55
+        },
+        {
+          "x": -87,
+          "z": 49
+        },
+        {
+          "x": -74,
+          "z": 42
+        }
+      ],
+      "points": 6,
+      "directClear": false,
+      "startBlocked": true,
+      "endBlocked": false
+    },
+    "helipad": {
+      "path": [
+        {
+          "x": 78,
+          "z": -42
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "hq": {
+      "path": [
+        {
+          "x": 0,
+          "z": 8
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "parade": {
+      "path": [
+        {
+          "x": 0,
+          "z": 20
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    }
+  },
+  "fenceColliders": 46,
+  "counts": {
+    "unarmed": 90,
+    "mp": 25,
+    "soldier": 25,
+    "sergeant": 10,
+    "humans": 150,
+    "infected": 0,
+    "dead": 0
+  },
+  "pageErrors": [],
+  "note": "Headless Chromium/SwiftShader only; Aaron WP36 verdict governs FPS/heat/feel.",
+  "checks": {
+    "pageErrors": true,
+    "population150": true,
+    "gates19": true,
+    "posts38": true,
+    "everyFencedDistrictHasGate": true,
+    "southGateClosed": true,
+    "routesAllPath": true,
+    "fencesSolid": true,
+    "gatesClear": true,
+    "unfencedOpen": true,
+    "renderBudget": true
+  }
+}
