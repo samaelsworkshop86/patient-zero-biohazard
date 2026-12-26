@@ -68,10 +68,12 @@
     root.traverse(function (o) {
       if (!o.isMesh || !o.material) return;
       var mats = Array.isArray(o.material) ? o.material : [o.material];
+      var meshName = String(o.name || '').toLowerCase();
       mats.forEach(function (m) {
-        if (!m || !m.color || m.map) return;
+        if (!m || !m.color) return;
         var r = m.color.r, g = m.color.g, b = m.color.b;
-        if (g > r * 1.08 && g > b * 1.06 && g > 0.18) {
+        var namedGround = /(grass|ground|terrain|lawn|turf|field|hedge|foliage|leaves)/.test(meshName);
+        if ((g > r * 1.08 && g > b * 1.06 && g > 0.18) || namedGround) {
           m.map = grassTexture;
           m.color.setRGB(0.82, 0.9, 0.76);
           m.roughness = Math.max(m.roughness || 0, 0.86);
