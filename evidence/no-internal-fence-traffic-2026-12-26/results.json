@@ -1,0 +1,796 @@
+{
+  "fenceInfo": {
+    "gates": 0,
+    "posts": 0,
+    "segments": 7,
+    "triangles": 14
+  },
+  "fenceGates": [],
+  "fenceColliders": 8,
+  "fenceColliderList": [
+    {
+      "id": "col_fence_north",
+      "kind": "fence",
+      "cx": 0,
+      "cz": -73,
+      "hx": 103,
+      "hz": 0.3,
+      "height": 3.2
+    },
+    {
+      "id": "col_fence_west",
+      "kind": "fence",
+      "cx": -103,
+      "cz": 0,
+      "hx": 0.3,
+      "hz": 72.5,
+      "height": 3.2
+    },
+    {
+      "id": "col_fence_east",
+      "kind": "fence",
+      "cx": 103,
+      "cz": 0,
+      "hx": 0.3,
+      "hz": 72.5,
+      "height": 3.2
+    },
+    {
+      "id": "col_fence_south_w",
+      "kind": "fence",
+      "cx": -55,
+      "cz": 73,
+      "hx": 48,
+      "hz": 0.3,
+      "height": 3.2
+    },
+    {
+      "id": "col_fence_south_e",
+      "kind": "fence",
+      "cx": 55,
+      "cz": 73,
+      "hx": 48,
+      "hz": 0.3,
+      "height": 3.2
+    },
+    {
+      "id": "south_gate_closed",
+      "kind": "gate",
+      "cx": 0,
+      "cz": 73,
+      "hx": 7.4,
+      "hz": 0.45,
+      "height": 2.8
+    },
+    {
+      "id": "fence_gate_side_west_0",
+      "kind": "fence",
+      "districtId": "south_gate",
+      "cx": -11.4,
+      "cz": 71.5,
+      "hx": 0.15,
+      "hz": 1.5,
+      "height": 3
+    },
+    {
+      "id": "fence_gate_side_east_0",
+      "kind": "fence",
+      "districtId": "south_gate",
+      "cx": 11.4,
+      "cz": 71.5,
+      "hx": 0.15,
+      "hz": 1.5,
+      "height": 3
+    }
+  ],
+  "internalFenceColliders": [],
+  "cross": {
+    "ptSouth": {
+      "path": [
+        {
+          "x": -90,
+          "z": -45
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "ptEast": {
+      "path": [
+        {
+          "x": -47,
+          "z": -61
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "firingSouth": {
+      "path": [
+        {
+          "x": -45,
+          "z": -45
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "firingEast": {
+      "path": [
+        {
+          "x": 9,
+          "z": -55
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "supplySouth": {
+      "path": [
+        {
+          "x": 20,
+          "z": -45
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "supplyWest": {
+      "path": [
+        {
+          "x": 12,
+          "z": -55
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "commsEast": {
+      "path": [
+        {
+          "x": 93,
+          "z": -35
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "commsSouth": {
+      "path": [
+        {
+          "x": 67,
+          "z": -5
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "motorpoolSouth": {
+      "path": [
+        {
+          "x": 56,
+          "z": 43
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "motorpoolWest": {
+      "path": [
+        {
+          "x": 53,
+          "z": 20
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "fuelNorth": {
+      "path": [
+        {
+          "x": 65,
+          "z": 45
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    },
+    "fuelEast": {
+      "path": [
+        {
+          "x": 100,
+          "z": 61
+        }
+      ],
+      "points": 1,
+      "directClear": true,
+      "startBlocked": false,
+      "endBlocked": false
+    }
+  },
+  "perimeter": {
+    "north": {
+      "path": null,
+      "points": 0,
+      "directClear": false,
+      "startBlocked": true,
+      "endBlocked": true
+    },
+    "west": {
+      "path": null,
+      "points": 0,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": true
+    },
+    "east": {
+      "path": null,
+      "points": 0,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": true
+    },
+    "southGate": {
+      "path": null,
+      "points": 0,
+      "directClear": false,
+      "startBlocked": false,
+      "endBlocked": true
+    }
+  },
+  "track": {
+    "veh_mpsuv_gate": {
+      "dist": 1311.766943692682,
+      "lastX": 44.1,
+      "lastZ": -27.6,
+      "stillDrive": 0,
+      "maxStillDrive": 5,
+      "parkedReturns": 3,
+      "wasParked": false,
+      "states": {
+        "drive": 57,
+        "parked": 3
+      }
+    },
+    "veh_jeep_hq_1": {
+      "dist": 1309.4783059218632,
+      "lastX": 12.9,
+      "lastZ": -5.9,
+      "stillDrive": 0,
+      "maxStillDrive": 0,
+      "parkedReturns": 2,
+      "wasParked": false,
+      "states": {
+        "parked": 3,
+        "drive": 57
+      }
+    },
+    "veh_mpsuv_med": {
+      "dist": 1257.9748685438703,
+      "lastX": 16.1,
+      "lastZ": -42.2,
+      "stillDrive": 0,
+      "maxStillDrive": 5,
+      "parkedReturns": 3,
+      "wasParked": false,
+      "states": {
+        "parked": 6,
+        "drive": 54
+      }
+    },
+    "veh_jeep_fuel": {
+      "dist": 1244.1156324537267,
+      "lastX": -35,
+      "lastZ": 42.5,
+      "stillDrive": 0,
+      "maxStillDrive": 0,
+      "parkedReturns": 3,
+      "wasParked": false,
+      "states": {
+        "parked": 7,
+        "drive": 53
+      }
+    },
+    "veh_mp_jeep_row1_1": {
+      "dist": 1141.244868504327,
+      "lastX": 43.8,
+      "lastZ": 41.7,
+      "stillDrive": 0,
+      "maxStillDrive": 5,
+      "parkedReturns": 3,
+      "wasParked": false,
+      "states": {
+        "parked": 8,
+        "drive": 52
+      }
+    },
+    "veh_mp_suv_pool_1": {
+      "dist": 1140.602259689804,
+      "lastX": -43.5,
+      "lastZ": 42.4,
+      "stillDrive": 0,
+      "maxStillDrive": 0,
+      "parkedReturns": 3,
+      "wasParked": false,
+      "states": {
+        "parked": 10,
+        "drive": 50
+      }
+    }
+  },
+  "minPair": 7.2,
+  "headOnSamples": 0,
+  "samples": [
+    {
+      "t": 0,
+      "vehicles": [
+        {
+          "id": "veh_mpsuv_gate",
+          "x": -4.8,
+          "z": 58.7,
+          "yaw": 2.978,
+          "wpIdx": 1,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 2.6,
+          "state": "drive"
+        },
+        {
+          "id": "veh_jeep_hq_1",
+          "x": -14,
+          "z": -10.5,
+          "yaw": 0,
+          "wpIdx": 1,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 0,
+          "state": "parked"
+        },
+        {
+          "id": "veh_mpsuv_med",
+          "x": -46,
+          "z": 58,
+          "yaw": -1.571,
+          "wpIdx": 1,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 0,
+          "state": "parked"
+        },
+        {
+          "id": "veh_jeep_fuel",
+          "x": 52,
+          "z": 62.5,
+          "yaw": 1.571,
+          "wpIdx": 1,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 0,
+          "state": "parked"
+        },
+        {
+          "id": "veh_mp_jeep_row1_1",
+          "x": 62,
+          "z": 9.5,
+          "yaw": 3.142,
+          "wpIdx": 1,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 0,
+          "state": "parked"
+        },
+        {
+          "id": "veh_mp_suv_pool_1",
+          "x": 54,
+          "z": 32.5,
+          "yaw": 1.571,
+          "wpIdx": 1,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 0,
+          "state": "parked"
+        }
+      ]
+    },
+    {
+      "t": 60,
+      "vehicles": [
+        {
+          "id": "veh_mpsuv_gate",
+          "x": 44.6,
+          "z": 36.3,
+          "yaw": 0.008,
+          "wpIdx": 5,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_jeep_hq_1",
+          "x": -44.5,
+          "z": -30.5,
+          "yaw": -3.134,
+          "wpIdx": 5,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_jeep_fuel",
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mpsuv_med",
+          "x": 44.2,
+          "z": -3.1,
+          "yaw": 0.008,
+          "wpIdx": 4,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_jeep_fuel",
+          "x": -43,
+          "z": -41.7,
+          "yaw": 1.579,
+          "wpIdx": 4,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 3.67,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mp_jeep_row1_1",
+          "x": -44.2,
+          "z": 10.3,
+          "yaw": -3.133,
+          "wpIdx": 5,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mp_suv_pool_1",
+          "x": -43.9,
+          "z": 37.8,
+          "yaw": -3.133,
+          "wpIdx": 5,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_mp_jeep_row1_1",
+          "speed": 6.07,
+          "state": "drive"
+        }
+      ]
+    },
+    {
+      "t": 120,
+      "vehicles": [
+        {
+          "id": "veh_mpsuv_gate",
+          "x": 2.5,
+          "z": -42,
+          "yaw": 1.579,
+          "wpIdx": 4,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_jeep_hq_1",
+          "x": 42.5,
+          "z": -2.4,
+          "yaw": 1.558,
+          "wpIdx": 2,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_jeep_fuel",
+          "speed": 5.93,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mpsuv_med",
+          "x": -29.8,
+          "z": -41.8,
+          "yaw": 1.579,
+          "wpIdx": 3,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_jeep_fuel",
+          "x": -6,
+          "z": 42.7,
+          "yaw": -1.578,
+          "wpIdx": 2,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mp_jeep_row1_1",
+          "x": 44.8,
+          "z": 34.1,
+          "yaw": -0.027,
+          "wpIdx": 3,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_mp_suv_pool_1",
+          "speed": 3,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mp_suv_pool_1",
+          "x": 44.7,
+          "z": 41.3,
+          "yaw": -0.138,
+          "wpIdx": 4,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_mp_jeep_row1_1",
+          "speed": 0,
+          "state": "drive"
+        }
+      ]
+    },
+    {
+      "t": 180,
+      "vehicles": [
+        {
+          "id": "veh_mpsuv_gate",
+          "x": -44,
+          "z": 23.1,
+          "yaw": -3.133,
+          "wpIdx": 3,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_jeep_hq_1",
+          "x": 43.4,
+          "z": -42.4,
+          "yaw": 1.579,
+          "wpIdx": 6,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_jeep_fuel",
+          "speed": 6.47,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mpsuv_med",
+          "x": -45.4,
+          "z": 56.5,
+          "yaw": 3.134,
+          "wpIdx": 2,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 3.8,
+          "state": "drive"
+        },
+        {
+          "id": "veh_jeep_fuel",
+          "x": 50.9,
+          "z": 45.5,
+          "yaw": 1.151,
+          "wpIdx": 7,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 0,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mp_jeep_row1_1",
+          "x": 44.3,
+          "z": -16.8,
+          "yaw": 0.009,
+          "wpIdx": 7,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_mp_suv_pool_1",
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mp_suv_pool_1",
+          "x": 44.3,
+          "z": 2.3,
+          "yaw": 0.009,
+          "wpIdx": 7,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_mp_jeep_row1_1",
+          "speed": 6.5,
+          "state": "drive"
+        }
+      ]
+    },
+    {
+      "t": 240,
+      "vehicles": [
+        {
+          "id": "veh_mpsuv_gate",
+          "x": -5.2,
+          "z": 59.5,
+          "yaw": 0.503,
+          "wpIdx": 8,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 0,
+          "state": "parked"
+        },
+        {
+          "id": "veh_jeep_hq_1",
+          "x": -2.5,
+          "z": 42.1,
+          "yaw": -1.563,
+          "wpIdx": 4,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_mpsuv_gate",
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mpsuv_med",
+          "x": 16.7,
+          "z": 41.9,
+          "yaw": -1.562,
+          "wpIdx": 5,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_jeep_hq_1",
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_jeep_fuel",
+          "x": 16.6,
+          "z": -42.2,
+          "yaw": 1.579,
+          "wpIdx": 4,
+          "blockedT": 0,
+          "blockerInfo": null,
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mp_jeep_row1_1",
+          "x": -44.5,
+          "z": -31.8,
+          "yaw": -3.133,
+          "wpIdx": 5,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_mp_suv_pool_1",
+          "speed": 6.5,
+          "state": "drive"
+        },
+        {
+          "id": "veh_mp_suv_pool_1",
+          "x": -4.6,
+          "z": -42,
+          "yaw": 1.579,
+          "wpIdx": 6,
+          "blockedT": 0,
+          "blockerInfo": "vehicle:veh_mp_jeep_row1_1",
+          "speed": 0,
+          "state": "drive"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "label": "intersection",
+      "file": "evidence/no-internal-fence-traffic-2026-12-26/01-intersection-traffic.png",
+      "render": {
+        "calls": 61,
+        "triangles": 54014,
+        "geometries": 75,
+        "textures": 48,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 14
+      }
+    },
+    {
+      "label": "pt-no-fence",
+      "file": "evidence/no-internal-fence-traffic-2026-12-26/02-pt-yard-no-fence.png",
+      "render": {
+        "calls": 56,
+        "triangles": 55254,
+        "geometries": 45,
+        "textures": 78,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      }
+    },
+    {
+      "label": "comms-no-fence",
+      "file": "evidence/no-internal-fence-traffic-2026-12-26/03-comms-no-fence.png",
+      "render": {
+        "calls": 51,
+        "triangles": 50178,
+        "geometries": 55,
+        "textures": 94,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 9
+      }
+    },
+    {
+      "label": "motorpool-no-fence",
+      "file": "evidence/no-internal-fence-traffic-2026-12-26/04-motorpool-no-fence.png",
+      "render": {
+        "calls": 51,
+        "triangles": 48836,
+        "geometries": 60,
+        "textures": 109,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 9
+      }
+    },
+    {
+      "label": "overview",
+      "file": "evidence/no-internal-fence-traffic-2026-12-26/05-overview-no-internal-fence.png",
+      "render": {
+        "calls": 56,
+        "triangles": 68876,
+        "geometries": 57,
+        "textures": 109,
+        "pixelRatio": 1,
+        "view": "overview",
+        "detailed": 0
+      }
+    }
+  ],
+  "counts": {
+    "unarmed": 90,
+    "mp": 25,
+    "soldier": 25,
+    "sergeant": 10,
+    "humans": 150,
+    "infected": 0,
+    "dead": 0
+  },
+  "pageErrors": [],
+  "note": "Headless Chromium/SwiftShader only; Aaron WP36 verdict governs FPS/heat/feel.",
+  "checks": {
+    "pageErrors": true,
+    "population150": true,
+    "noInternalFenceColliders": true,
+    "noFenceGates": true,
+    "noGatePosts": true,
+    "perimeterFenceOnly": true,
+    "crossingsDirectClear": true,
+    "perimeterSolid": true,
+    "southGateClosed": true,
+    "everyPatrolDrove": true,
+    "noLongStuck": true,
+    "noHeadOn": true,
+    "minPairOk": true,
+    "renderBudget": true
+  }
+}
