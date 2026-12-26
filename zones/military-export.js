@@ -199,7 +199,7 @@
       '#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
       '#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
       '.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}' +
-      '#z3-rotate{display:none;position:absolute;inset:0;z-index:80;align-items:center;justify-content:center;background:rgba(4,8,5,.88);color:#eef7f0;text-align:center;padding:24px;font-weight:800;font-size:18px;pointer-events:auto}' +
+      '#z3-rotate{display:none;position:absolute;inset:0;z-index:80;align-items:center;justify-content:center;background:rgba(4,8,5,.88);color:#eef7f0;text-align:center;padding:24px;font-weight:800;font-size:18px;pointer-events:none;z-index:4}' +
       '#z3-rotate span{display:block;color:#57e389;font-size:13px;font-weight:600;margin-top:8px}' +
       '@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px 8px}#z3-stick{width:108px;height:108px}#z3-knob{width:48px;height:48px;left:30px;top:30px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-left:-42px;margin-bottom:-4px}}' +
       '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px 8px}#z3-stick{width:112px;height:112px}#z3-knob{width:50px;height:50px;left:31px;top:31px}#z3-actions{transform:scale(.86);transform-origin:bottom right}}' +
@@ -1039,6 +1039,8 @@
                 o.castShadow = false; }
             });
             scene.add(environment);
+            // [ORIN] Retain the texture returned by the environment harmonizer in this build scope.
+            var groundDetailTexture = harmonizeEnvironment(environment);
 
             var templates = {};
             Object.keys(ROLE_FILE).forEach(function (role, i) { templates[role] = models[3 + i]; });
