@@ -6,7 +6,7 @@
   var BASE = 'assets/zone3-export-2026-12-26/';
   var LOCKED = { population: 150, biomassCap: 100, infectRange: 72 * 0.045,
     mutationRange: 72 * 0.045, costs: { infector: 20, runner: 40, mutator: 50, brute: 60 },
-    threat: [10, 20, 30, 40], severeConversion: 0.55, sergeantSevereConversion: 0.0825,
+    threat: [10, 20, 30, 40], severeConversion: 0.80, sergeantSevereConversion: 0.0825,
     damage: { mp: 4, soldier: 6, sergeant: 7, jeep: 8 },
     burst: { soldier: 5, sergeant: 5, jeep: 6 } };
   var LEG = { playerSpeed: 235 * 0.045, attackCd: 0.38, grenadeCost: 5,
@@ -618,9 +618,9 @@
     // Exact occupant geometry/colors; unlit material so the real crew is
     // actually readable through the tinted glass (standard material rendered
     // as black silhouettes inside the cabin).
-    var crewMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 1, depthWrite: false });
+    var crewMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.35, 1.35, 1.35), vertexColors: true, transparent: false, opacity: 1, depthTest: true, depthWrite: true, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     var crew = new THREE.Mesh(crewGeo, crewMat);
-    crew.name = 'MP_SUV_Crew_Separated'; crew.renderOrder = 6;
+    crew.name = 'MP_SUV_Crew_Separated'; crew.renderOrder = 1; crew.position.set(0, 0.012, -0.012); crew.frustumCulled = false;
     crew.userData.triangles = crewTris.length;
     return crew;
   }
@@ -835,6 +835,9 @@
   function findNavPath(x1, z1, x2, z2) {
     var nav = S.navGrid; if (!nav) return null;
     var start = navCell(nav, x1, z1), goal = navCell(nav, x2, z2);
+    var cacheKey = start.i + ',' + start.j + '>' + goal.i + ',' + goal.j;
+    if (!S.navCache) S.navCache = {};
+    if (S.navCache[cacheKey]) return S.navCache[cacheKey].map(function (pt) { return { x: pt.x, z: pt.z }; });
     var startIdx = start.j * nav.nx + start.i, goalIdx = goal.j * nav.nx + goal.i;
     nav.run++;
     var open = [startIdx], inOpen = {};
@@ -869,7 +872,9 @@
               segmentClear(from.x, from.z, pts[far + 1].x, pts[far + 1].z, 0.42)) far++;
           smooth.push(pts[far]); from = pts[far]; idx2 = far + 1;
         }
-        return smooth;
+        if (Object.keys(S.navCache).length > 240) S.navCache = {};
+        S.navCache[cacheKey] = smooth;
+        return smooth.map(function (pt) { return { x: pt.x, z: pt.z }; });
       }
       var ci = cur % nav.nx, cj = Math.floor(cur / nav.nx);
       for (var dj = -1; dj <= 1; dj++) for (var di = -1; di <= 1; di++) {
@@ -896,7 +901,7 @@
       var targetMoved = !e.navTarget ||
         Math.hypot(tx - e.navTarget.x, tz - e.navTarget.z) > 4;
       e.navAge = (e.navAge || 0) + dt;
-      if ((!e.navPath || !e.navPath.length || targetMoved || e.navAge > 2.5) &&
+      if ((!e.navPath || !e.navPath.length || targetMoved || e.navAge > 1.8 + ((e.id || 0) % 7) * 0.35) &&
           S.navBudget > 0) {
         S.navBudget--;
         e.navPath = findNavPath(e.x, e.z, tx, tz);
@@ -1034,9 +1039,7 @@
       '#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
       '#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
       '.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}#z3-grenade.on-cd,#z3-grenade.no-bio{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.25)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.locked .z3-cost{color:#ffb3ab}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55);animation:z3Pulse 1.1s infinite}@keyframes z3Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){.z3-mut.ready{animation:none}}' +
-      '#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}' +
-      '#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}' +
-      '@media (orientation:portrait){#z3-rotate{display:flex;top:238px}#z3-hud{padding:8px 136px 8px 8px;gap:5px;flex-wrap:wrap}#z3-bars{flex:1 1 100%;width:100%;min-width:0;max-width:236px;gap:4px}.z3-bar-label{width:72px;flex-basis:72px;font-size:11px}.z3-num{min-width:50px;font-size:11px}#z3-stats{margin-left:0;width:100%;max-width:none;justify-content:flex-start;gap:4px}#z3-hud-btns{gap:4px;justify-content:flex-start}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px}#z3-minimap{top:8px;right:8px;padding:4px}#z3-minimap canvas{width:112px;height:80px}#z3-minimap div{display:flex;font-size:8px}#z3-controls{padding:0 14px calc(14px + env(safe-area-inset-bottom))}#z3-stick{flex-basis:118px;width:118px;height:118px}#z3-knob{width:58px;height:58px;left:30px;top:30px}#z3-actions{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));transform:scale(.84);transform-origin:bottom right;margin:0}}' +
+      '@media (orientation:portrait){#z3-hud{padding:8px 136px 8px 8px;gap:5px;flex-wrap:wrap}#z3-bars{flex:1 1 100%;width:100%;min-width:0;max-width:236px;gap:4px}.z3-bar-label{width:72px;flex-basis:72px;font-size:11px}.z3-num{min-width:50px;font-size:11px}#z3-stats{margin-left:0;width:100%;max-width:none;justify-content:flex-start;gap:4px}#z3-hud-btns{gap:4px;justify-content:flex-start}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px}#z3-minimap{top:8px;right:8px;padding:4px}#z3-minimap canvas{width:112px;height:80px}#z3-minimap div{display:flex;font-size:8px}#z3-controls{padding:0 14px calc(14px + env(safe-area-inset-bottom))}#z3-stick{flex-basis:118px;width:118px;height:118px}#z3-knob{width:58px;height:58px;left:30px;top:30px}#z3-actions{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));transform:scale(.84);transform-origin:bottom right;margin:0}}' +
       '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 142px 6px 8px;gap:6px}#z3-bars{width:190px;min-width:0;flex-basis:190px}.z3-bar-label{width:70px;flex-basis:70px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:4px;max-width:300px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:34px;min-height:32px;padding:4px 6px;font-size:11px}#z3-stats{max-width:300px;gap:4px}#z3-minimap{top:6px;right:8px;padding:4px;transform:scale(.82);transform-origin:top right}#z3-minimap canvas{width:112px;height:80px}#z3-minimap div{display:flex;font-size:8px}#z3-controls{padding:0 14px calc(14px + env(safe-area-inset-bottom))}#z3-stick{flex-basis:132px;width:132px;height:132px}#z3-knob{width:58px;height:58px;left:37px;top:37px}#z3-actions{transform:none;margin:0}}' +
       '</style>' +
       '<div id="z3-hud"><div id="z3-bars">' +
@@ -1056,13 +1059,12 @@
       '<button class="z3-action z3-mut locked" id="z3-infector">INFECTOR<span class="z3-cost">20</span></button>' +
       '<button class="z3-action" id="z3-grenade">GRENADE<span class="z3-cost">5 BIO</span></button>' +
       '<button class="z3-action" id="z3-attack" aria-label="Infect">INFECT</button></div></div>' +
-      '<div id="z3-rotate">↻ ROTATE TO LANDSCAPE<span>for full controls</span></div>' +
       '<div id="z3-paused">⏸ PAUSED</div>' +
       '<div id="z3-guide" role="dialog" aria-modal="true" aria-labelledby="z3-guide-title"><div class="z3-guide-card">' +
       '<h1 id="z3-guide-title">📖 GUIDE — MILITARY BASE</h1>' +
       '<p><b>Move</b> with the left joystick or WASD / arrow keys. The third-person camera stays in the original fixed position behind Patient Zero; use <b>1st Person</b> only if you choose it.</p>' +
       '<p><b>INFECT</b> when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, or Brute. <b>GRENADE</b> costs <b>5 Biomass</b> with a <b>4s cooldown</b>: it arcs ahead, bursts, and leaves a lingering toxic gas cloud that infects humans and vehicle crews inside it. The bubble reads <b>READY</b>, <b>5 BIO</b> when you cannot afford it, or the cooldown seconds remaining.</p>' +
-      '<p>Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: <b>MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit</b>; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Unarmed personnel convert to soldiers in stages — cumulative 15% at Moderate, 30% at High, 45% at Moderately High, and 55% at Severe, based on the unarmed count when conversion begins. Gates and fences are solid; use the openings. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
+      '<p>Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: <b>MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit</b>; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. Against zombies only, focused fire deals 1.15× damage (MP 5, soldier 7, Sergeant 8, jeep 9); damage to Patient Zero is unchanged. INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Unarmed personnel convert to soldiers in stages — cumulative 25% at Moderate, 45% at High, 65% at Moderately High, and 80% at Severe, based on the unarmed count when conversion begins. Gates and fences are solid; use the openings. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
       '<p>Eliminate or infect all 150 humans. If LIFE reaches 0%, Patient Zero is eliminated.</p>' +
       '<button id="z3-guide-close">✓ GOT IT — CLOSE GUIDE</button></div></div>' +
       '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
@@ -1383,7 +1385,7 @@
         S.partMats[color] || (S.partMats[color] = new THREE.MeshBasicMaterial({ color: color })));
       mesh.position.set(x, 1 + rng() * 0.6, z);
       S.ctx.scene.add(mesh);
-      if (S.parts.length >= 72) {
+      if (S.parts.length >= 36) {
         var old = S.parts.shift();
         S.ctx.scene.remove(old.mesh);
       }
@@ -1398,7 +1400,7 @@
     burstParticles(x, z, 0x57e389, 14);
     burstParticles(x, z, 0xa8ff6b, 10);
     if (!S.infectBursts) S.infectBursts = [];
-    while (S.infectBursts.length >= 12) {
+    while (S.infectBursts.length >= 6) {
       var old = S.infectBursts.shift();
       [old.ring, old.fill, old.puff].forEach(function (m) {
         if (m) { S.ctx.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
@@ -1551,6 +1553,44 @@
     sfx('mutate', kind === 'brute' ? 'brutal' : kind, false);
     refreshHud(); return { ok: true, kind: kind, biomass: S.player.biomass };
   }
+  function rebuildSpatialHash() {
+    S.spatialHash = {};
+    S.records.forEach(function (r) {
+      if (r.state === 'dead' || r.inVehicle || isReservedSergeant(r)) return;
+      var key = Math.floor(r.x / 2) + ':' + Math.floor(r.z / 2);
+      (S.spatialHash[key] || (S.spatialHash[key] = [])).push(r);
+    });
+  }
+  function spatialNeighbors(r, radius) {
+    var out = [], cx = Math.floor(r.x / 2), cz = Math.floor(r.z / 2);
+    var span = Math.ceil(radius / 2);
+    for (var j = cz - span; j <= cz + span; j++) for (var i = cx - span; i <= cx + span; i++) {
+      var bucket = S.spatialHash && S.spatialHash[i + ':' + j];
+      if (bucket) bucket.forEach(function (o) { if (o !== r) out.push(o); });
+    }
+    return out;
+  }
+  function distributedHumanTarget(r) {
+    r.targetRefreshT = (r.targetRefreshT || 0) - 1 / 30;
+    if (r.zombieTarget && r.zombieTarget.state === 'human' &&
+        !r.zombieTarget.inVehicle && r.targetRefreshT > 0)
+      return { h: r.zombieTarget, d: dist(r.zombieTarget, r) };
+    var claims = {};
+    S.records.forEach(function (o) {
+      if (o !== r && o.state === 'infected' && o.zombieTarget)
+        claims[o.zombieTarget.id] = (claims[o.zombieTarget.id] || 0) + 1;
+    });
+    var best = null, bestScore = 1e9, bestD = 1e9;
+    S.records.forEach(function (h) {
+      if (h.state !== 'human' || h.inVehicle || isReservedSergeant(h)) return;
+      var d = dist(h, r);
+      var score = d + (claims[h.id] || 0) * 3.2 + ((r.id * 17 + h.id * 31) % 5) * 0.18;
+      if (score < bestScore) { bestScore = score; best = h; bestD = d; }
+    });
+    r.zombieTarget = best;
+    r.targetRefreshT = 0.35 + ((r.id || 0) % 6) * 0.09;
+    return { h: best, d: bestD };
+  }
   function nearestHuman(x, z) {
     var best = null, bd = 1e9;
     S.records.forEach(function (r) {
@@ -1564,12 +1604,16 @@
     var dx = tx - r.x, dz = tz - r.z, d = Math.hypot(dx, dz);
     if (d < 0.01) { r.moving = false; return; }
     var sx = 0, sz = 0;
-    S.records.forEach(function (o) {
-      if (o === r || o.state !== 'infected') return;
+    spatialNeighbors(r, 1.5).forEach(function (o) {
+      if (o.state !== 'infected') return;
       var ox = r.x - o.x, oz = r.z - o.z, od = Math.hypot(ox, oz);
-      if (od > 0.01 && od < 1.1) { sx += ox / od * (1.1 - od); sz += oz / od * (1.1 - od); }
+      if (od > 0.01 && od < 1.35) {
+        var push = (1.35 - od) * 1.8;
+        sx += ox / od * push - oz / od * push * 0.35;
+        sz += oz / od * push + ox / od * push * 0.35;
+      }
     });
-    moveToward(r, tx + sx * 1.6, tz + sz * 1.6, speed, dt, 0.35);
+    moveToward(r, tx + sx * 1.8, tz + sz * 1.8, speed, dt, 0.35);
     r.yaw = turnToward(r.yaw, Math.atan2(dx, dz), dt * 5);
     r.moving = true; r.walk = (r.walk || 0) + dt * 9;
   }
@@ -1725,7 +1769,7 @@
       var d = dist(v, r);
       if (d < ovd) { ovd = d; occupiedVehicle = v; }
     });
-    var footTarget = nearestHuman(r.x, r.z);
+    var footTarget = distributedHumanTarget(r);
     if (occupiedVehicle && ovd < footTarget.d && cls !== 'mutator') {
       if (ovd > 2.05) {
         moveZombie(r, occupiedVehicle.x, occupiedVehicle.z, LEG.speed[cls], dt);
@@ -1828,10 +1872,10 @@
       }).length;
       S.severeEligibleUnarmed = S.conversionBaseline;
     }
-    // Aaron staged response, cumulative by Severe: Moderate 15%, High 30%,
-    // Moderately High 45%, Severe 55% of baseline unarmed. Population and
+    // Aaron staged response, cumulative by Severe: Moderate 25%, High 45%,
+    // Moderately High 65%, Severe 80% of baseline unarmed. Population and
     // identities are preserved; converted records hunt immediately.
-    var cumulative = [0, 0.15, 0.30, 0.45, LOCKED.severeConversion][level];
+    var cumulative = [0, 0.25, 0.45, 0.65, LOCKED.severeConversion][level];
     var targetTotal = Math.floor(S.conversionBaseline * cumulative);
     S.severeConversionTarget = Math.floor(S.conversionBaseline * LOCKED.severeConversion);
     if (S.severeConvertedCount >= targetTotal) {
@@ -2023,12 +2067,15 @@
     var candidates = [];
     S.records.forEach(function (r) {
       if (r.state !== 'human' || r.role === 'unarmed' || r.inVehicle || isReservedSergeant(r)) return;
-      var range = (r.role === 'mp' ? 180 : 195) * 0.045;
-      var target = S.player, td = dist(S.player, r);
+      var range = (r.role === 'mp' ? 190 : 210) * 0.045;
+      var target = null, td = 1e9;
       S.records.forEach(function (z) {
         if (z.state !== 'infected') return;
-        var d = dist(z, r); if (d < td) { td = d; target = z; }
+        var d = dist(z, r) + Math.max(0, z.hp || 0) * 0.035;
+        if (d < td) { td = dist(z, r); target = z; }
       });
+      var pd = dist(S.player, r);
+      if (!target || (pd <= 4.2 && pd < td * 0.6)) { target = S.player; td = pd; }
       if (td > range) {
         if (r.poseMode === 'aim') r.poseMode = r.route ? 'march' : 'idle';
         r.acquireT = 0; r.burstLeft = 0; r.fireT = 0; return;
@@ -2038,7 +2085,7 @@
     candidates.sort(function (a, b) {
       return ((b.r.deployedChase ? 1 : 0) - (a.r.deployedChase ? 1 : 0)) || a.d - b.d;
     });
-    var cap = Math.min(8, 3 + threat);
+    var cap = Math.min(8, 4 + threat);
     candidates.forEach(function (c, idx) {
       var r = c.r;
       if (idx >= cap) {
@@ -2049,49 +2096,60 @@
       r.poseMode = 'aim'; r.moving = false;
       r.yaw = turnToward(r.yaw, Math.atan2(c.target.x - r.x, c.target.z - r.z), dt * 4);
       r.acquireT = (r.acquireT || 0) + dt;
-      if (r.acquireT < 0.9) return;
+      if (r.acquireT < 0.75) return;
       r.fireT = (r.fireT || 0) - dt;
       if (r.fireT > 0) return;
       if (!losClear(r.x, r.z, c.target.x, c.target.z)) {
-        r.fireT = 0.4; r.burstLeft = 0; return;
+        r.fireT = 0.25; r.burstLeft = 0; return;
       }
       S.shotsFired++; addTracer(r.x, r.z, c.target.x, c.target.z);
       sfx('gunshot', r.role === 'mp' ? 'police' : 'mil');
-      var hitChance = 0.62 - 0.38 * (c.d / c.range);
-      if (c.target !== S.player) hitChance *= 0.8;
-      if (rng() < hitChance) { S.shotsHit++; damageTarget(c.target, LOCKED.damage[r.role]); }
-      if (r.role === 'mp') r.fireT = 0.5;
+      var hitChance = c.target === S.player ?
+        0.50 - 0.28 * (c.d / c.range) : 0.64 - 0.30 * (c.d / c.range);
+      if (rng() < hitChance) {
+        S.shotsHit++;
+        damageTarget(c.target, c.target === S.player ? LOCKED.damage[r.role] :
+          Math.round(LOCKED.damage[r.role] * 1.15));
+      }
+      if (r.role === 'mp') r.fireT = 0.38;
       else {
         if (!r.burstLeft) r.burstLeft = LOCKED.burst[r.role];
         r.burstLeft--;
-        r.fireT = r.burstLeft > 0 ? 0.095 : 1.35;
+        r.fireT = r.burstLeft > 0 ? 0.085 : 1.25;
       }
     });
     S.vehicles.forEach(function (v) {
       if (v.type !== 'jeep' || v.wrecked || !vehicleCrew(v).length) return;
-      var target = S.player, d = dist(S.player, v);
+      var target = null, d = 1e9;
       S.records.forEach(function (z) {
         if (z.state !== 'infected') return;
-        var zd = dist(z, v); if (zd < d) { d = zd; target = z; }
+        var zd = dist(z, v) + Math.max(0, z.hp || 0) * 0.035;
+        if (zd < d) { d = dist(z, v); target = z; }
       });
+      var pd = dist(S.player, v);
+      if (!target || (pd <= 4.2 && pd < d * 0.6)) { target = S.player; d = pd; }
       if (d > 235 * 0.045) {
         v.acquireT = 0; v.acquireTarget = null; v.burstLeft = 0; return;
       }
       if (v.acquireTarget !== target) { v.acquireTarget = target; v.acquireT = 0; }
       v.acquireT = (v.acquireT || 0) + dt;
-      if (v.acquireT < 1.1) return;
+      if (v.acquireT < 0.75) return;
       v.fireT = (v.fireT || 0) - dt;
       if (v.fireT > 0) return;
       if (!losClear(v.x, v.z, target.x, target.z)) {
-        v.fireT = 0.5; v.burstLeft = 0; return;
+        v.fireT = 0.3; v.burstLeft = 0; return;
       }
       if (!v.burstLeft) v.burstLeft = LOCKED.burst.jeep;
       S.shotsFired++; addTracer(v.x, v.z, target.x, target.z);
       sfx('gunshot', 'mg');
-      var hitChance = 0.55 - 0.3 * (d / (235 * 0.045));
-      if (target !== S.player) hitChance *= 0.8;
-      if (rng() < hitChance) { S.shotsHit++; damageTarget(target, LOCKED.damage.jeep); }
-      v.burstLeft--; v.fireT = v.burstLeft > 0 ? 0.065 : 1.35;
+      var hitChance = target === S.player ?
+        0.46 - 0.26 * (d / (235 * 0.045)) : 0.62 - 0.28 * (d / (235 * 0.045));
+      if (rng() < hitChance) {
+        S.shotsHit++;
+        damageTarget(target, target === S.player ? LOCKED.damage.jeep :
+          Math.round(LOCKED.damage.jeep * 1.15));
+      }
+      v.burstLeft--; v.fireT = v.burstLeft > 0 ? 0.05 : 1.0;
     });
   }
   function vehicleRoute(v) {
@@ -2262,8 +2320,8 @@
         dist(a, S.player) - dist(b, S.player);
     });
     var infectedCount = counts().infected;
-    var detailedCap = infectedCount > 40 ? 8 : infectedCount > 0 ? 10 : 15;
-    var detailedRange = infectedCount > 40 ? 36 : 40;
+    var detailedCap = infectedCount > 40 ? 6 : infectedCount > 0 ? 7 : 15;
+    var detailedRange = infectedCount > 0 ? 34 : 40;
     var detailedCount = 0;
     humans.forEach(function (r) {
       var d = dist(r, S.player);
@@ -2282,7 +2340,7 @@
           if (r.detailed.actions[clip]) r.detailed.actions[clip].reset().fadeIn(0.12).play();
           r.detailed.current = clip;
         }
-        r.detailed.mixer.update(dt);
+        if (d < 18 || ((S.frame + r.id) % 2 === 0)) r.detailed.mixer.update(d < 18 ? dt : dt * 2);
       } else if (r.detailed) {
         if (d > detailedRange + 14 || S.player.overview) removeDetailed(r);
         else r.detailed.root.visible = false;
@@ -2298,7 +2356,7 @@
     S.records.forEach(function (r) {
       if (r.state !== 'human' || r.inVehicle || isReservedSergeant(r)) return;
       if (r.detailed && r.detailed.root.visible) return;
-      if (!S.player.overview && dist(r, S.player) > 64) return;
+      if (!S.player.overview && dist(r, S.player) > 52) return;
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw);
       pos.set(r.x, 0, r.z); m4.compose(pos, q, scale);
       S.farByRole[r.role].setMatrixAt(farCounts[r.role]++, m4);
@@ -2451,8 +2509,8 @@
     var active = 0;
     infected.forEach(function (r) {
       var d = dist(r, S.player);
-      var zombieCap = counts().infected > 40 ? 14 : 10;
-      var want = !S.player.overview && d <= 38 && active < zombieCap;
+      var zombieCap = counts().infected > 40 ? 10 : 8;
+      var want = !S.player.overview && d <= 34 && active < zombieCap;
       if (want && !r.legacyMesh) {
         r.legacyMesh = mergeRigMeshes(window.PZLegacy.makeZombie(r.mutation || 'standard'));
         r.legacyMesh.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
@@ -2461,8 +2519,10 @@
         r.legacyMesh.add(hb); r.hpBar = hb;
         S.ctx.scene.add(r.legacyMesh);
       }
-      if (!want && r.legacyMesh && (d > 46 || S.player.overview)) removeLegacyZombie(r);
+      if (!want && r.legacyMesh && (d > 40 || S.player.overview)) removeLegacyZombie(r);
       if (r.legacyMesh) {
+        r.legacyMesh.visible = want;
+        if (!want) return;
         active++;
         r.legacyMesh.position.set(r.x, 0, r.z);
         r.legacyMesh.rotation.y = r.yaw;
@@ -2484,8 +2544,8 @@
     S.infRing.count = 0; S.infRing.visible = false;
     var bodyN = 0;
     infected.forEach(function (r) {
-      if (r.legacyMesh) return;
-      if (!S.player.overview && dist(r, S.player) > 64) return;
+      if (r.legacyMesh && r.legacyMesh.visible) return;
+      if (!S.player.overview && dist(r, S.player) > 52) return;
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw);
       pos.set(r.x, 0, r.z);
       var sc = r.mutation === 'brute' ? 1.35 : 1;
@@ -2588,7 +2648,7 @@
   }
   function stepWorld(dt, skipInput) {
     if (!S || S.over) return;
-    S.frame++; S.simT += dt; S.navBudget = 12;
+    S.frame++; S.simT += dt; S.navBudget = 4; rebuildSpatialHash();
     if (S.tracerLife) {
       var tracerDirty = false;
       for (var ti = 0; ti < S.tracerLife.length; ti++) {
@@ -2695,12 +2755,26 @@
       if (r.state === 'human') stepHuman(r, dt);
       else if (r.state === 'infected') stepZombie(r, dt);
     });
+    rebuildSpatialHash();
+    S.records.forEach(function (r) {
+      if (r.state !== 'infected') return;
+      spatialNeighbors(r, 1.2).forEach(function (o) {
+        if (o.state !== 'infected' || o.id <= r.id) return;
+        var dx = o.x - r.x, dz = o.z - r.z, d = Math.hypot(dx, dz);
+        if (d >= 0.9) return;
+        if (d < 0.01) { dx = ((r.id % 5) - 2) || 1; dz = ((o.id % 5) - 2) || -1; d = Math.hypot(dx, dz); }
+        var push = (0.9 - Math.min(d, 0.9)) * 0.5 + 0.015;
+        var ux = dx / d, uz = dz / d;
+        if (!blocked(r.x - ux * push, r.z - uz * push, 0.35)) { r.x -= ux * push; r.z -= uz * push; }
+        if (!blocked(o.x + ux * push, o.z + uz * push, 0.35)) { o.x += ux * push; o.z += uz * push; }
+      });
+    });
     stepSquad(dt);
     stepCombat(dt);
     stepVehicles(dt);
     S.vehicles.forEach(function (v) {
       var vd = dist(v, S.player);
-      v.root.visible = S.player.overview || vd <= 29;
+      v.root.visible = S.player.overview || vd <= 24;
       v.root.position.set(v.x, 0, v.z); v.root.rotation.y = v.yaw;
     });
     if (S.blobShadows) {
@@ -2711,6 +2785,7 @@
       S.blobShadows.setMatrixAt(bn++, bm);
       S.records.forEach(function (r) {
         if (r.state === 'dead' || r.inVehicle || isReservedSergeant(r)) return;
+        if (!S.player.overview && dist(r, S.player) > 42) return;
         var sc = r.mutation === 'brute' ? 1.5 : 1;
         bp.set(r.x, 0.045, r.z); bm.compose(bp, bq, new THREE.Vector3(sc, sc, sc));
         S.blobShadows.setMatrixAt(bn++, bm);
@@ -3069,9 +3144,11 @@
                 // through it instead of being depth-rejected behind tint.
                 suvGlass.material = suvGlass.material.clone();
                 suvGlass.material.transparent = true;
-                suvGlass.material.opacity = 0.28;
-                suvGlass.material.depthWrite = false;
-                suvGlass.renderOrder = 5;
+                suvGlass.material.color.setRGB(0.65, 0.82, 0.95); suvGlass.material.opacity = 0.18;
+                suvGlass.material.depthTest = true; suvGlass.material.depthWrite = false;
+                suvGlass.material.side = THREE.FrontSide;
+                suvGlass.material.polygonOffset = true; suvGlass.material.polygonOffsetFactor = 1; suvGlass.material.polygonOffsetUnits = 1;
+                suvGlass.renderOrder = 7; suvGlass.frustumCulled = false;
                 root.add(suvGlass);
               }
               root.position.set(v.position[0], 0, v.position[2]);
@@ -3534,7 +3611,7 @@
             }),
             vehicleCrewInVehicles: S.records.filter(function (r) { return r.inVehicle; }).length,
             detailed: S.detailedCount, detailedCap: S.detailedCap, detailedRange: S.detailedRange, farHumans: S.farHumanCount, farZombies: S.farZombieCount, legacyZombies: S.legacyZombies,
-            shotsFired: S.shotsFired, shotsHit: S.shotsHit,
+            shotsFired: S.shotsFired, shotsHit: S.shotsHit, zombieDeaths: S.zombieDeaths,
             infections: S.infections, mutations: S.mutations,
             hudText: S.hud.textContent.replace(/\s+/g, ' ').trim() };
         },
