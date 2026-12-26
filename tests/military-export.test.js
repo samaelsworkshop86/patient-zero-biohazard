@@ -74,7 +74,13 @@ for (const literal of [
   'fire on pointerdown, not click-up', 'LOCKED.infectRange + 11 * 0.045',
   "sfx('infectWhiff')", "sfx('gunshot'", "sfx('mutate'",
   'engine/legacy-audio.js', 'drawMinimap', 'z3-guide-btn',
-  'z3-view-btn', 'z3-sound-btn', 'z3-pause-btn'
+  'z3-view-btn', 'z3-sound-btn', 'z3-pause-btn',
+  'playerOccludedByBuilding', 'playerGhost', 'depthTest: false',
+  'vehicleCrew', 'infectVehicleCrew', 'deployVehicleCrew',
+  'assignedCrew !== 26', 'SERGEANT', 'sergeantLabel',
+  '155 * 0.045', 'deployedChase', 'isReservedSergeant',
+  'deploySergeants', 'sergeantsDeployed', 'severeConvertedIds',
+  'width:74px;height:74px', 'width:112px;height:112px'
 ]) assert.ok(zone.includes(literal), 'missing fix literal ' + literal);
 assert.ok(!zone.includes('camYaw') && !zone.includes('camZoom'),
   'orbit/zoom camera state must stay removed');
