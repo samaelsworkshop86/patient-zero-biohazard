@@ -308,6 +308,58 @@
         cx: c.x / c.n, cz: c.z / c.n, hx: radius, hz: radius, height: height };
     });
   }
+
+  function hedgeColliders(root) {
+    // Export has no hedge colliders/nodes: hedges/shrubs are green
+    // vertex-colored boxes merged into BuildingsAndFences batches.
+    // Derive exact component AABBs so every role paths around them.
+    var out = [], seen = {};
+    root.updateMatrixWorld(true);
+    root.traverse(function (o) {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position ||
+          !o.geometry.attributes.color) return;
+      var pos = o.geometry.attributes.position, col = o.geometry.attributes.color;
+      var tris = [];
+      for (var t = 0; t + 2 < pos.count; t += 3) {
+        var r = col.getX(t), g = col.getY(t), b = col.getZ(t);
+        if (g > 0.04 && g > r * 1.35 && g > b * 1.8) tris.push(t);
+      }
+      if (!tris.length) return;
+      var parent = {}, v = new THREE.Vector3(), verts = {};
+      tris.forEach(function (t) { parent[t] = t; });
+      function find(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+      tris.forEach(function (t) {
+        for (var k = 0; k < 3; k++) {
+          v.fromBufferAttribute(pos, t + k).applyMatrix4(o.matrixWorld);
+          var key = v.x.toFixed(3) + ':' + v.y.toFixed(3) + ':' + v.z.toFixed(3);
+          if (verts[key] !== undefined) {
+            var a = find(t), bb = find(verts[key]);
+            if (a !== bb) parent[bb] = a;
+          } else verts[key] = t;
+        }
+      });
+      var comps = {};
+      tris.forEach(function (t) { var rootId = find(t); (comps[rootId] = comps[rootId] || []).push(t); });
+      Object.keys(comps).forEach(function (id) {
+        var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+        comps[id].forEach(function (t) {
+          for (var k = 0; k < 3; k++) {
+            v.fromBufferAttribute(pos, t + k).applyMatrix4(o.matrixWorld);
+            mn[0] = Math.min(mn[0], v.x); mn[1] = Math.min(mn[1], v.y); mn[2] = Math.min(mn[2], v.z);
+            mx[0] = Math.max(mx[0], v.x); mx[1] = Math.max(mx[1], v.y); mx[2] = Math.max(mx[2], v.z);
+          }
+        });
+        var w = mx[0] - mn[0], h = mx[1] - mn[1], d = mx[2] - mn[2];
+        if (mn[1] > 0.12 || h < 0.45 || h > 1.65 || w < 0.75 || d < 0.45) return;
+        var cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2;
+        var key = [cx, cz, w, d].map(function (x) { return x.toFixed(2); }).join(':');
+        if (seen[key]) return; seen[key] = true;
+        out.push({ id: 'derived_hedge_' + out.length, kind: 'hedge',
+          cx: cx, cz: cz, hx: w / 2, hz: d / 2, height: mx[1] });
+      });
+    });
+    return out;
+  }
   function findNamedNode(root, name) {
     var found = null;
     root.traverse(function (o) { if (!found && o.name === name) found = o; });
@@ -317,21 +369,22 @@
     // Aaron screenshot correction: exported crowns were tall/angular cones.
     // Keep every exported tree placement/scale, but use the exact Zone 1
     // street-tree proportions/material: cylinder trunk + detail-1
-    // icosahedron canopy scaled 1.15 vertically, Lambert #538446.
+    // Zone 2 street tree: smooth round crown r1.0 scaled 1.15 vertically,
+    // center 1.9, Lambert #4f7d3a; trunk .10/.14 x 1.05, Lambert #6b523b.
     var count = 0;
     root.traverse(function (o) {
       if (!o.isMesh) return;
       if (/Props_TreeCrowns/.test(o.name || '')) {
         count = o.isInstancedMesh ? o.count : 1;
         if (o.geometry) o.geometry.dispose();
-        var crown = new THREE.IcosahedronGeometry(0.95, 1);
-        crown.scale(1, 1.15, 1); crown.translate(0, 1.8, 0);
+        var crown = new THREE.SphereGeometry(1.0, 20, 14);
+        crown.scale(1, 1.15, 1); crown.translate(0, 1.9, 0);
         o.geometry = crown;
-        o.material = new THREE.MeshLambertMaterial({ color: 0x538446 });
+        o.material = new THREE.MeshLambertMaterial({ color: 0x4f7d3a });
       } else if (/Props_TreeTrunks/.test(o.name || '')) {
         if (o.geometry) o.geometry.dispose();
-        var trunk = new THREE.CylinderGeometry(0.09, 0.13, 1.0, 5);
-        trunk.translate(0, 0.5, 0);
+        var trunk = new THREE.CylinderGeometry(0.10, 0.14, 1.05, 8);
+        trunk.translate(0, 0.525, 0);
         o.geometry = trunk;
         o.material = new THREE.MeshLambertMaterial({ color: 0x6b523b });
       }
@@ -364,10 +417,10 @@
           '      abs(vZ3World.x - z3b.x) <= z3b.z && abs(vZ3World.z - z3b.y) <= z3b.w)',
           '    z3Fade = min(z3Fade, z3m.x);',
           '}',
-          'if (z3Fade < 0.60) discard; diffuseColor.a *= z3Fade;'
+          'diffuseColor.a *= z3Fade;'
         ].join('\n'));
     };
-    material.customProgramCacheKey = function () { return 'z3-building-fade-v2'; };
+    material.customProgramCacheKey = function () { return 'z3-building-fade-v3-transparent'; };
     return material;
   }
   function makeHumanoidGeometry(bodyColor, legColor, headColor, armsForward) {
@@ -889,42 +942,42 @@
       '.z3-track{flex:1 1 auto;min-width:0;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}' +
       '.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}' +
       '.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}' +
-      '#z3-stats{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;max-width:390px}' +
+      '#z3-stats{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;max-width:390px}#z3-hud-btns{display:flex;gap:6px;flex:1 1 100%;justify-content:flex-end}' +
       '.z3-hbtn{flex:0 0 auto;pointer-events:auto;min-width:42px;min-height:38px;padding:6px 9px;border-radius:8px;border:1px solid rgba(140,255,170,.28);background:rgba(10,16,12,.86);color:#eef7f0;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}.z3-hbtn:active{transform:scale(.96)}' +
-      '#z3-minimap{position:absolute;top:10px;right:12px;z-index:6;pointer-events:none;background:rgba(36,54,42,.42);border:1px solid rgba(125,255,158,.42);border-radius:8px;padding:5px;box-shadow:0 4px 16px rgba(0,0,0,.35)}#z3-minimap canvas{display:block;width:104px;height:74px;border-radius:4px}#z3-minimap div{display:flex;justify-content:space-between;gap:2px;font-size:7px;color:#eef7f0;margin-top:3px;font-weight:800;text-shadow:0 1px 2px #000;white-space:nowrap}' +
+      '#z3-minimap{position:absolute;top:10px;right:12px;z-index:6;pointer-events:none;background:rgba(36,54,42,.42);border:1px solid rgba(125,255,158,.42);border-radius:8px;padding:5px;box-shadow:0 4px 16px rgba(0,0,0,.35)}#z3-minimap canvas{display:block;width:112px;height:80px;border-radius:4px}#z3-minimap div{display:flex;justify-content:space-between;gap:3px;font-size:8px;color:#eef7f0;margin-top:3px;font-weight:800;text-shadow:0 1px 2px #000;white-space:nowrap}' +
       '#z3-guide{display:none;position:absolute;inset:0;z-index:80;align-items:center;justify-content:center;background:rgba(4,8,5,.72);padding:16px;pointer-events:auto;overflow:auto}.z3-guide-card{background:#101a12;border:1px solid rgba(140,255,170,.28);border-radius:14px;max-width:620px;width:100%;max-height:calc(100dvh - 24px);overflow-y:auto;padding:14px 18px;box-shadow:0 18px 50px rgba(0,0,0,.65);margin:auto}.z3-guide-card h1{margin:0 0 8px;font-size:22px}.z3-guide-card p{font-size:14px;line-height:1.42;margin:8px 0;color:#d7e6da}.z3-guide-card button{position:sticky;bottom:0;width:100%;min-height:46px;border:0;border-radius:10px;background:linear-gradient(180deg,#2fbf71,#1c7a44);color:#fff;font-size:17px;font-weight:800;cursor:pointer}' +
       '#z3-paused{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:70;background:rgba(10,16,12,.9);border:1px solid rgba(140,255,170,.4);border-radius:12px;padding:14px 22px;font-size:22px;font-weight:900;pointer-events:none}' +
       '.z3-chip{flex:0 0 auto;background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}' +
       '.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}.z3-threat[data-lvl="0"] span{color:#57e389}.z3-threat[data-lvl="1"] span{color:#9fc2ff}.z3-threat[data-lvl="2"] span{color:#ffc857}.z3-threat[data-lvl="3"] span{color:#ff9f43}.z3-threat[data-lvl="4"] span{color:#ff5a4e}' +
       '#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}' +
-      '#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}' +
+      '#z3-stick{pointer-events:auto;position:relative;flex:0 0 132px;width:132px;height:132px;aspect-ratio:1/1;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}' +
       '#z3-stick:before{content:"MOVE";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}' +
       '#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}' +
-      '#z3-actions{pointer-events:none;position:relative;width:292px;height:292px;flex:0 0 292px}' +
+      '#z3-actions{pointer-events:none;position:relative;width:232px;height:226px;flex:0 0 232px}' +
       '.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}' +
-      '.z3-action:active{transform:scale(.94)}.z3-action.denied{animation:z3Deny .32s ease;border-color:#ff5a4e!important;box-shadow:0 0 12px rgba(255,90,78,.65)!important}@keyframes z3Deny{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}.z3-cost{font-size:14px;font-weight:900;text-shadow:0 1px 3px #000}.z3-mut{width:74px;height:74px;font-size:11.5px;letter-spacing:0;padding:3px;text-shadow:0 1px 3px #000}' +
-      '#z3-attack{right:10px;bottom:10px;width:112px;height:112px;font-size:19px;text-shadow:0 1px 3px #000;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
-      '#z3-grenade{right:112px;bottom:214px;width:70px;height:70px;font-size:11px;text-shadow:0 1px 3px #000;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
-      '#z3-grenade .z3-cost{font-size:11px;margin-top:2px;color:#d9ffb8}' +
-      '#z3-brute{right:38px;bottom:150px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}' +
-      '#z3-mutator{right:126px;bottom:132px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}' +
-      '#z3-runner{right:196px;bottom:88px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
-      '#z3-infector{right:150px;bottom:14px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
+      '.z3-action:active{transform:scale(.94)}.z3-action.denied{animation:z3Deny .32s ease;border-color:#ff5a4e!important;box-shadow:0 0 12px rgba(255,90,78,.65)!important}@keyframes z3Deny{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}.z3-cost{font-size:10.5px;font-weight:900;text-shadow:0 1px 3px #000}.z3-mut{width:56px;height:56px;font-size:9px;letter-spacing:0;padding:2px;text-shadow:0 1px 3px #000}' +
+      '#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:15px;text-shadow:0 1px 3px #000;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
+      '#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:9px;text-shadow:0 1px 3px #000;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
+      '#z3-grenade .z3-cost{font-size:8.5px;margin-top:2px;color:#d9ffb8}' +
+      '#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}' +
+      '#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}' +
+      '#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
+      '#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
       '.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}#z3-grenade.on-cd,#z3-grenade.no-bio{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.25)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.locked .z3-cost{color:#ffb3ab}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55);animation:z3Pulse 1.1s infinite}@keyframes z3Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){.z3-mut.ready{animation:none}}' +
       '#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}' +
       '#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}' +
-      '@media (orientation:portrait){#z3-rotate{display:flex;top:238px}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:calc(100% - 108px);min-width:0;max-width:236px;gap:4px}.z3-bar-label{width:64px;flex-basis:64px;font-size:10px}.z3-num{min-width:46px;font-size:11px}#z3-stats{margin-left:0;width:calc(100% - 108px);max-width:none;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px}#z3-minimap{top:8px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:66px}#z3-minimap div{display:flex;font-size:6.5px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.80);transform-origin:bottom right;margin:0}}' +
-      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 142px 6px 8px;gap:6px}#z3-bars{width:190px;min-width:0;flex-basis:190px}.z3-bar-label{width:70px;flex-basis:70px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:4px;max-width:300px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:34px;min-height:32px;padding:4px 6px;font-size:11px}#z3-stats{max-width:300px;gap:4px}#z3-minimap{top:6px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:64px}#z3-minimap div{display:flex;font-size:6.5px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.86);transform-origin:bottom right;margin:0}}' +
+      '@media (orientation:portrait){#z3-rotate{display:flex;top:238px}#z3-hud{padding:8px 136px 8px 8px;gap:5px;flex-wrap:wrap}#z3-bars{flex:1 1 100%;width:100%;min-width:0;max-width:236px;gap:4px}.z3-bar-label{width:72px;flex-basis:72px;font-size:11px}.z3-num{min-width:50px;font-size:11px}#z3-stats{margin-left:0;width:100%;max-width:none;justify-content:flex-start;gap:4px}#z3-hud-btns{gap:4px;justify-content:flex-start}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px}#z3-minimap{top:8px;right:8px;padding:4px}#z3-minimap canvas{width:112px;height:80px}#z3-minimap div{display:flex;font-size:8px}#z3-controls{padding:0 14px calc(14px + env(safe-area-inset-bottom))}#z3-stick{flex-basis:118px;width:118px;height:118px}#z3-knob{width:58px;height:58px;left:30px;top:30px}#z3-actions{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));transform:scale(.84);transform-origin:bottom right;margin:0}}' +
+      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 142px 6px 8px;gap:6px}#z3-bars{width:190px;min-width:0;flex-basis:190px}.z3-bar-label{width:70px;flex-basis:70px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:4px;max-width:300px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:34px;min-height:32px;padding:4px 6px;font-size:11px}#z3-stats{max-width:300px;gap:4px}#z3-minimap{top:6px;right:8px;padding:4px;transform:scale(.82);transform-origin:top right}#z3-minimap canvas{width:112px;height:80px}#z3-minimap div{display:flex;font-size:8px}#z3-controls{padding:0 14px calc(14px + env(safe-area-inset-bottom))}#z3-stick{flex-basis:132px;width:132px;height:132px}#z3-knob{width:58px;height:58px;left:37px;top:37px}#z3-actions{transform:none;margin:0}}' +
       '</style>' +
       '<div id="z3-hud"><div id="z3-bars">' +
       '<div class="z3-bar-row"><div class="z3-bar-label">♥ LIFE</div><div class="z3-track"><div class="z3-fill z3-life-fill" id="z3-life-fill"></div></div><div class="z3-num" id="z3-life">100%</div></div>' +
       '<div class="z3-bar-row"><div class="z3-bar-label">☣ BIOMASS</div><div class="z3-track"><div class="z3-fill z3-bio-fill" id="z3-bio-fill" style="width:0%"></div></div><div class="z3-num" id="z3-bio">0 / 100</div></div>' +
       '</div><div id="z3-stats"><div class="z3-chip z3-threat">Threat <span id="z3-threat">Calm</span></div>' +
-      '<div class="z3-chip">Humans <span id="z3-hum">150</span></div><div class="z3-chip">Infected <span id="z3-inf">0</span></div>' +
+      '<div class="z3-chip">Humans <span id="z3-hum">150</span></div><div class="z3-chip">Infected <span id="z3-inf">0</span></div><div id="z3-hud-btns">' +
       '<button class="z3-hbtn" id="z3-guide-btn" aria-label="Open guide">📖 Guide</button>' +
       '<button class="z3-hbtn" id="z3-view-btn" aria-label="Toggle camera view">🎥 1st Person</button>' +
       '<button class="z3-hbtn" id="z3-sound-btn" aria-label="Toggle sound">🔊</button>' +
-      '<button class="z3-hbtn" id="z3-pause-btn">⏸ Pause</button></div></div>' +
+      '<button class="z3-hbtn" id="z3-pause-btn">⏸ Pause</button></div></div></div>' +
       '<div id="z3-minimap"><canvas id="z3-minimap-canvas" width="140" height="100"></canvas><div><span style="color:#ffd166">● Unarm</span> <span style="color:#60a5fa">● MP</span> <span style="color:#86efac">● Mil</span> <span style="color:#ffd166">● Sgt</span> <span style="color:#39ff14">● Zom</span></div></div>' +
       '<div id="z3-controls"><div id="z3-stick"><div id="z3-knob"></div></div><div id="z3-actions">' +
       '<button class="z3-action z3-mut locked" id="z3-brute">BRUTE<span class="z3-cost">60</span></button>' +
@@ -2397,13 +2450,13 @@
       var ndz = Math.max(Math.abs(p.z - c.cz) - c.hz, 0);
       var nd = Math.hypot(ndx, ndz);
       // Exact Zones 1/2 proximity fade: 45 units -> .20, 115 units -> .42.
-      if (nd < 45 * 0.045) c.target = Math.min(c.target, 0.12);
-      else if (nd < 115 * 0.045) c.target = Math.min(c.target, 0.28);
+      if (nd < 45 * 0.045) c.target = Math.min(c.target, 0.20);
+      else if (nd < 115 * 0.045) c.target = Math.min(c.target, 0.42);
       if (S.viewMode === 'fp') {
         var fx = p.x + Math.sin(p.yaw) * 260 * 0.045;
         var fz = p.z + Math.cos(p.yaw) * 260 * 0.045;
         if (segmentHitsBuildingBox(p.x, 1.7, p.z, fx, 1.7, fz, c)) {
-          c.target = Math.min(c.target, 0.08); occluded = true;
+          c.target = Math.min(c.target, 0.15); occluded = true;
         }
       } else {
         // Exact Zones 1/2 third-person occlusion strengths/heights.
@@ -2411,7 +2464,7 @@
             segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 1.1, p.z, c) ||
             segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 2.1, p.z, c) ||
             segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 4.0, p.z, c)) {
-          c.target = Math.min(c.target, 0.03); occluded = true;
+          c.target = Math.min(c.target, 0.10); occluded = true;
         }
       }
     });
@@ -2438,13 +2491,13 @@
     var fadeActive = active.length > 0;
     if (S.buildingEnvironment && S.buildingFadeActive !== fadeActive) {
       S.buildingFadeActive = fadeActive;
-      [S.buildingEnvironment, S.propsEnvironment, S.terrainEnvironment].forEach(function (root) {
+      [S.buildingEnvironment].forEach(function (root) {
         if (!root) return;
         root.traverse(function (o) {
           if (!o.isMesh) return;
           o.renderOrder = fadeActive ? 5 : 0;
           var mats = Array.isArray(o.material) ? o.material : [o.material];
-          mats.forEach(function (m) { if (m) m.depthWrite = !fadeActive; });
+          mats.forEach(function (m) { if (m) m.depthWrite = true; }); // single faded layer
         });
       });
     }
@@ -2606,6 +2659,12 @@
     }
     S.playerRoot.visible = S.viewMode !== 'fp';
     S.playerOccluded = updateBuildingFade(dt);
+    if (S.playerMats) S.playerMats.forEach(function (m) {
+      // Building is genuinely transparent (Zone 1/2 opacity); exact player
+      // colors draw after it only while occluded, never gray-washed.
+      m.transparent = !!S.playerOccluded; m.opacity = 1;
+      m.depthTest = !S.playerOccluded; m.depthWrite = true; m.needsUpdate = true;
+    });
     if (S.playerGhost) {
       S.playerGhost.visible = false; // building itself fades, Zones 1/2 style
       S.playerGhost.position.set(p.x, 0, p.z);
@@ -2814,7 +2873,8 @@
             var derivedColliders = []
               .concat(clusterColliders(exportedEnvironment, 'Props_TreeTrunks', 0.42, 3.2, 'tree'))
               .concat(clusterColliders(exportedEnvironment, 'Props_StreetlightPoles', 0.28, 4.5, 'streetlight'))
-              .concat(clusterColliders(exportedEnvironment, 'Props_FuelAndSupplyBarrels', 0.55, 1.1, 'barrel'));
+              .concat(clusterColliders(exportedEnvironment, 'Props_FuelAndSupplyBarrels', 0.55, 1.1, 'barrel'))
+              .concat(hedgeColliders(exportedEnvironment));
             // Split exact exported geometry so only building/fence batches
             // carry the Zones 1/2 fade shader; terrain/props stay opaque.
             var terrainNode = findNamedNode(exportedEnvironment, 'Zone3_TerrainAndRoads');
@@ -2830,22 +2890,10 @@
               mats.forEach(function (m) { patchBuildingFadeMaterial(m, buildingFadeUniforms); });
             });
             var propsEnvironment = mergeStaticRoot(exportedEnvironment, 'Zone3PropsMerged');
-            propsEnvironment.traverse(function (o) {
-              if (!o.isMesh || !o.material) return;
-              var mats = Array.isArray(o.material) ? o.material : [o.material];
-              mats.forEach(function (m) { patchBuildingFadeMaterial(m, buildingFadeUniforms); });
-            });
             var environment = new THREE.Group();
             environment.name = 'Zone3EnvironmentMerged';
             var terrainEnvironment = terrainNode ? mergeStaticRoot(terrainNode, 'Zone3TerrainMerged') : null;
-            if (terrainEnvironment) {
-              terrainEnvironment.traverse(function (o) {
-                if (!o.isMesh || !o.material) return;
-                var mats = Array.isArray(o.material) ? o.material : [o.material];
-                mats.forEach(function (m) { patchBuildingFadeMaterial(m, buildingFadeUniforms); });
-              });
-              environment.add(terrainEnvironment);
-            }
+            if (terrainEnvironment) environment.add(terrainEnvironment);
             environment.add(propsEnvironment);
             environment.add(buildingEnvironment);
             var gateParts = [];
@@ -2969,7 +3017,7 @@
             var playerRoot = mergeRigMeshes(window.PZLegacy.makePlayer());
             playerRoot.traverse(function (o) {
               if (!o.isMesh || !o.material) return;
-              o.castShadow = false; o.receiveShadow = false;
+              o.castShadow = false; o.receiveShadow = false; o.renderOrder = 6; o.frustumCulled = false;
               var cloneMat = function (m) {
                 if (!m || !m.clone) return m;
                 var c = m.clone();
@@ -2981,9 +3029,15 @@
                   c.emissiveIntensity = Math.max(c.emissiveIntensity || 0, 0.38);
                 }
                 if (c.roughness !== undefined) c.roughness = Math.min(c.roughness, 0.72);
+                c.transparent = false; c.opacity = 1; c.depthTest = true; c.depthWrite = true;
                 return c;
               };
               o.material = Array.isArray(o.material) ? o.material.map(cloneMat) : cloneMat(o.material);
+            });
+            var playerMats = [];
+            playerRoot.traverse(function (o) {
+              if (!o.isMesh || !o.material) return;
+              (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (playerMats.indexOf(m) < 0) playerMats.push(m); });
             });
             var you = window.PZLegacy.makeLabel('YOU', '#7dff9e');
             you.position.y = 2.6; you.material.depthTest = false; you.renderOrder = 999;
@@ -3087,7 +3141,7 @@
                 ])
                 .concat(derivedColliders)
                 .concat(districtFenceColliders(layout)),
-              playerRoot: playerRoot, playerGhost: playerGhost, playerOccluded: false,
+              playerRoot: playerRoot, playerMats: playerMats, playerGhost: playerGhost, playerOccluded: false,
               sergeantLabel: sergeantLabel, playerRing: playerRing,
               infRing: infRing,
               farByRole: farByRole, farZombies: farZombies, blobShadows: blobShadows, vehicleShadows: vehicleShadows, tracers: tracers, tracerPositions: tracerPositions, tracerLife: new Float32Array(48), tracerCursor: 0, hud: hud, lights: [hemi, sun, fill], sun: sun, fill: fill,
@@ -3288,6 +3342,7 @@
             conversionCounts: S.conversionCounts.slice(),
             gateClosed: S.colliders.some(function (c) { return c.id === 'south_gate_closed'; }),
             fenceColliders: S.colliders.filter(function (c) { return c.kind === 'fence' || c.kind === 'gate'; }).length,
+            hedgeColliders: S.colliders.filter(function (c) { return c.kind === 'hedge'; }),
             navGridCells: S.navGrid ? S.navGrid.nx * S.navGrid.nz : 0,
             sergeantsDeployed: !!S.sergeantsDeployed,
             sergeantDeployReason: S.sergeantDeployReason,
@@ -3327,7 +3382,7 @@
               boxes: S.buildingFadeUniforms.boxes.value.map(function (v) { return [v.x, v.y, v.z, v.w]; }),
               meta: S.buildingFadeUniforms.meta.value.map(function (v) { return [v.x, v.y]; }),
               active: !!S.buildingFadeActive,
-              materials: (function () { var out = []; [S.buildingEnvironment, S.propsEnvironment, S.terrainEnvironment].forEach(function (root) { if (!root) return; root.traverse(function (o) { if (o.isMesh && out.length < 8) out.push({ transparent: o.material.transparent, depthWrite: o.material.depthWrite, renderOrder: o.renderOrder, hasPatch: !!o.material.onBeforeCompile }); }); }); return out; })()
+              materials: (function () { var out = []; [S.buildingEnvironment].forEach(function (root) { if (!root) return; root.traverse(function (o) { if (o.isMesh && out.length < 8) out.push({ transparent: o.material.transparent, depthWrite: o.material.depthWrite, renderOrder: o.renderOrder, hasPatch: !!o.material.onBeforeCompile }); }); }); return out; })()
             } : null,
             threatLabel: threatLabel(), fadedBuildings: S.fadedBuildings || [],
             treeCount: S.treeCount || 0,
