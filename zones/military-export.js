@@ -1092,6 +1092,16 @@
 
             window.PZLegacy.init(renderer);
             var playerRoot = window.PZLegacy.makePlayer();
+            playerRoot.traverse(function (o) {
+              if (!o.isMesh) return;
+              var materials = Array.isArray(o.material) ? o.material : [o.material];
+              materials.forEach(function (m) {
+                if (m && m.emissive && m.emissiveIntensity !== undefined) {
+                  m.emissive.setHex(0x18251a);
+                  m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 0.18);
+                }
+              });
+            });
             var you = window.PZLegacy.makeLabel('YOU', '#7dff9e');
             you.position.y = 2.6; you.material.depthTest = false; you.renderOrder = 999;
             playerRoot.add(you);
