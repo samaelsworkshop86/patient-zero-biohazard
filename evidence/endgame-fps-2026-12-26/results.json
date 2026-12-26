@@ -1,0 +1,337 @@
+{
+  "generatedAt": "2026-12-26T23:25:15.657Z",
+  "baseline": {
+    "note": "pre-fix 120 infected sustained chunks",
+    "msPerFrame": [
+      14.12,
+      12.85,
+      14.44,
+      27.34,
+      15.14
+    ],
+    "renderCalls": [
+      63,
+      102,
+      65,
+      64,
+      48
+    ],
+    "renderTriangles": [
+      66884,
+      62728,
+      61304,
+      61692,
+      57798
+    ]
+  },
+  "runs": [
+    {
+      "wanted": 100,
+      "seed": {
+        "wanted": 100,
+        "counts": {
+          "unarmed": 10,
+          "mp": 0,
+          "soldier": 40,
+          "sergeant": 0,
+          "humans": 50,
+          "infected": 100,
+          "dead": 0
+        }
+      },
+      "chunks": [
+        {
+          "ms": 828.9,
+          "msPerFrame": 5.53,
+          "counts": {
+            "unarmed": 10,
+            "mp": 0,
+            "soldier": 36,
+            "sergeant": 0,
+            "humans": 46,
+            "infected": 94,
+            "dead": 10
+          },
+          "parts": 36,
+          "infectBursts": 1,
+          "legacyZombies": 7,
+          "farZombies": 79,
+          "detailed": 0,
+          "render": {
+            "calls": 70,
+            "triangles": 61014,
+            "geometries": 93,
+            "textures": 50,
+            "pixelRatio": 1,
+            "view": "spawn",
+            "detailed": 0
+          }
+        },
+        {
+          "ms": 794.9,
+          "msPerFrame": 5.3,
+          "counts": {
+            "unarmed": 10,
+            "mp": 0,
+            "soldier": 24,
+            "sergeant": 0,
+            "humans": 34,
+            "infected": 92,
+            "dead": 24
+          },
+          "parts": 36,
+          "infectBursts": 1,
+          "legacyZombies": 5,
+          "farZombies": 2,
+          "detailed": 0,
+          "render": {
+            "calls": 62,
+            "triangles": 48978,
+            "geometries": 73,
+            "textures": 51,
+            "pixelRatio": 1,
+            "view": "spawn",
+            "detailed": 0
+          }
+        },
+        {
+          "ms": 711.5,
+          "msPerFrame": 4.74,
+          "counts": {
+            "unarmed": 7,
+            "mp": 0,
+            "soldier": 24,
+            "sergeant": 0,
+            "humans": 31,
+            "infected": 94,
+            "dead": 25
+          },
+          "parts": 5,
+          "infectBursts": 0,
+          "legacyZombies": 4,
+          "farZombies": 4,
+          "detailed": 4,
+          "render": {
+            "calls": 46,
+            "triangles": 51410,
+            "geometries": 67,
+            "textures": 56,
+            "pixelRatio": 1,
+            "view": "spawn",
+            "detailed": 4
+          }
+        }
+      ]
+    },
+    {
+      "wanted": 120,
+      "seed": {
+        "wanted": 120,
+        "counts": {
+          "unarmed": 10,
+          "mp": 0,
+          "soldier": 20,
+          "sergeant": 0,
+          "humans": 30,
+          "infected": 120,
+          "dead": 0
+        }
+      },
+      "chunks": [
+        {
+          "ms": 567.2,
+          "msPerFrame": 3.78,
+          "counts": {
+            "unarmed": 10,
+            "mp": 0,
+            "soldier": 16,
+            "sergeant": 0,
+            "humans": 26,
+            "infected": 121,
+            "dead": 3
+          },
+          "parts": 8,
+          "infectBursts": 0,
+          "legacyZombies": 7,
+          "farZombies": 79,
+          "detailed": 0,
+          "render": {
+            "calls": 56,
+            "triangles": 57834,
+            "geometries": 78,
+            "textures": 69,
+            "pixelRatio": 1,
+            "view": "spawn",
+            "detailed": 0
+          }
+        },
+        {
+          "ms": 377.6,
+          "msPerFrame": 2.52,
+          "counts": {
+            "unarmed": 7,
+            "mp": 0,
+            "soldier": 8,
+            "sergeant": 0,
+            "humans": 15,
+            "infected": 126,
+            "dead": 9
+          },
+          "parts": 35,
+          "infectBursts": 0,
+          "legacyZombies": 7,
+          "farZombies": 13,
+          "detailed": 0,
+          "render": {
+            "calls": 57,
+            "triangles": 54824,
+            "geometries": 65,
+            "textures": 71,
+            "pixelRatio": 1,
+            "view": "spawn",
+            "detailed": 0
+          }
+        },
+        {
+          "ms": 1588.6,
+          "msPerFrame": 10.59,
+          "counts": {
+            "unarmed": 6,
+            "mp": 0,
+            "soldier": 2,
+            "sergeant": 0,
+            "humans": 8,
+            "infected": 130,
+            "dead": 12
+          },
+          "parts": 0,
+          "infectBursts": 0,
+          "legacyZombies": 7,
+          "farZombies": 17,
+          "detailed": 0,
+          "render": {
+            "calls": 58,
+            "triangles": 54192,
+            "geometries": 65,
+            "textures": 74,
+            "pixelRatio": 1,
+            "view": "spawn",
+            "detailed": 0
+          }
+        }
+      ]
+    },
+    {
+      "wanted": 140,
+      "seed": {
+        "wanted": 140,
+        "counts": {
+          "unarmed": 10,
+          "mp": 0,
+          "soldier": 0,
+          "sergeant": 0,
+          "humans": 10,
+          "infected": 140,
+          "dead": 0
+        }
+      },
+      "chunks": [
+        {
+          "ms": 624.9,
+          "msPerFrame": 4.17,
+          "counts": {
+            "unarmed": 9,
+            "mp": 0,
+            "soldier": 0,
+            "sergeant": 0,
+            "humans": 9,
+            "infected": 141,
+            "dead": 0
+          },
+          "parts": 0,
+          "infectBursts": 0,
+          "legacyZombies": 7,
+          "farZombies": 94,
+          "detailed": 0,
+          "render": {
+            "calls": 68,
+            "triangles": 60102,
+            "geometries": 93,
+            "textures": 88,
+            "pixelRatio": 1,
+            "view": "spawn",
+            "detailed": 0
+          }
+        },
+        {
+          "ms": 569.9,
+          "msPerFrame": 3.8,
+          "counts": {
+            "unarmed": 7,
+            "mp": 0,
+            "soldier": 0,
+            "sergeant": 0,
+            "humans": 7,
+            "infected": 143,
+            "dead": 0
+          },
+          "parts": 24,
+          "infectBursts": 1,
+          "legacyZombies": 7,
+          "farZombies": 13,
+          "detailed": 0,
+          "render": {
+            "calls": 69,
+            "triangles": 54716,
+            "geometries": 83,
+            "textures": 92,
+            "pixelRatio": 1,
+            "view": "spawn",
+            "detailed": 0
+          }
+        },
+        {
+          "ms": 1380.4,
+          "msPerFrame": 9.2,
+          "counts": {
+            "unarmed": 5,
+            "mp": 0,
+            "soldier": 0,
+            "sergeant": 0,
+            "humans": 5,
+            "infected": 145,
+            "dead": 0
+          },
+          "parts": 15,
+          "infectBursts": 0,
+          "legacyZombies": 7,
+          "farZombies": 19,
+          "detailed": 0,
+          "render": {
+            "calls": 56,
+            "triangles": 52674,
+            "geometries": 82,
+            "textures": 97,
+            "pixelRatio": 1,
+            "view": "spawn",
+            "detailed": 0
+          }
+        }
+      ]
+    }
+  ],
+  "medianMsPerFrame": 4.74,
+  "checks": {
+    "pageErrors": true,
+    "seededExact": true,
+    "sustainedInfected": true,
+    "medianFrameUnder8ms": true,
+    "worstChunkUnder12ms": true,
+    "renderCalls70": true,
+    "renderTriangles65k": true,
+    "detailedNearPreserved": true,
+    "particlesInstancedCap": true
+  },
+  "pageErrors": [],
+  "caveat": "Headless SwiftShader CPU/sim + render counts only; Aaron WP36 sustained FPS/heat governs."
+}
