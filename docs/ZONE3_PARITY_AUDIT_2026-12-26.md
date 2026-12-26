@@ -1,0 +1,75 @@
+# [JOHNNY FIVE] Zone 1/2 vs Zone 3 gameplay parity audit — 2026-12-26
+
+Method requested by Aaron: play/inspect Zone 1 and Zone 2, take notes, compare
+Zone 3, fix mismatches. Sources: Aaron screenshots
+`1000003793_41_0aib.png`, `1000003794_42_k3o9.png`,
+`1000003792_43_3w2v.png`, `1000003795_45_6xcp.png`,
+`1000003796_44_83ve.png`; exact legacy code in `zones/city.js` and
+`zones/residential.js`; Zone 3 `zones/military-export.js`; Chromium evidence.
+Headless evidence does not replace Aaron's WP36 verdict.
+
+## Fixed / matched in engine
+
+| Area | Zone 1/2 authority | Zone 3 result |
+|---|---|---|
+| HUD | LIFE/BIOMASS bars, Threat/Humans/Infected chips, Guide/1st Person/Sound/Pause | Same structure/labels; LIFE uses legacy ceil percentage; portrait/landscape stats do not run under minimap |
+| Minimap | Top-right, legend, player/human/zombie markers | Top-right with Zone 3 role legend Unarm/MP/Mil/Sgt/Zom; reserved Sergeants hidden before Severe; squad leader gold |
+| Buttons | Pointerdown action, click dedupe, locked grey, ready green pulse, denied shake for mutations | Same behavior; Aaron's enlarged readable bubbles retained (74px mutations, 70px grenade, 112px INFECT) |
+| Mutation bubbles | Costs 20/40/50/60; locked grayscale + pink cost; ready pulse; no Standard in 72 ring = denied | Matched, including locked cost color and 1.1s ready pulse |
+| Grenade button | `READY` if affordable/off cooldown; `5 BIO` if unaffordable; otherwise `x.xs`; on-cd/no-bio grayscale | Matched exactly; previous permanent `5 BIO`/`COOLDOWN` removed |
+| Grenade throw | Cost 5, cooldown 4s, throw 230 units, flight 0.85s, ball radius 0.42 `#a8ff6b`, arc y `0.7+sin(pi*k)*4.2`, target ring 0.88-1.0 radius opacity 0.65 | Matched; target clamped 40 units inside bounds |
+| Grenade burst/gas | Radius 96 units; burst particles 16+10; detonation ring/fill 0.55s; disc `#7dff66` 0.28; ring `#a8ff6b`; up to 6 puffs/cloud, 28 global; cloud 4.5s; fade after 72%; infect every update | Matched; previous flat green disc replaced with disc+ring+animated puffs. Humans and occupied jeep/MP SUV crews infect in radius |
+| Infection ring | Inner 0.92x72, outer 72 units, `#57e389`, opacity 0.55, y 0.14, depth-test on, renderOrder 4, hidden cooldown, red miss pulse | Matched; thick dark outline/permanent infected rings removed |
+| Camera/controls | Fixed third-person, screen/world movement, optional 1st Person, joystick/WASD, Space/G/1-4/V | Matched in prior rounds; no orbit drag/wheel zoom |
+| Building occlusion | Building itself fades: occlusion 0.10, proximity 0.20/0.42, first-person 0.15, restore opaque | Spatial shader fades only occluding/nearby exported building/fence volumes; player ghost removed |
+| Trees/props | Zone 1 rounded icosahedron crown, Lambert `#538446`, trunk `#6b523b` | All 24 exported placements/scales preserved; instanced props expanded; crown/trunk presentation corrected and disclosed |
+| Vehicles/crew | Crew infectable, deploy/chase, no reboard; traffic right side/yield | 9 jeeps + 4 MP SUVs carry 26 of locked 150; whole crew turns/exits; MP SUV deploys/chases; patrol/yield retained |
+| Threat | Calm 0-9, Moderate 10, High 20, Moderately High 30, Severe 40; exact colors | Matched in HUD and Guide |
+| Sergeant/Severe | Severe conversion 55%; Zone 3 Sergeant lock | Sergeants reserved before Severe; deploy at 40; 55% remaining unarmed convert to soldiers; squad 4 individual people |
+| Specials | Infector/Runner/Mutator/Brute legacy builders, forward arms, abilities | Legacy builders/poses retained; Infector grenades use same gas system; Runner leap, Mutator channel, Brute smash retained |
+| Sound | Legacy procedural WebAudio | Exact legacy audio module wired to infect/grenade/explosion/mutate/combat/threat/win/lose/UI/ambient |
+| Combat/AI | Locked bursts/damage, armed response, panic/chase | MP/soldier/Sergeant/jeep locked values; tracers/LOS; see remaining projectile limit below |
+| Win/lose | Humans 0 wins; LIFE 0 terminal | Matched; population exactly 150, no respawns/duplicates |
+
+## Screenshot pairs
+
+- Aaron Zone 1 ring/HUD `1000003793_41_0aib.png` vs Zone 3
+  `evidence/screenshot-parity-2026-12-26/01-portrait-spawn-ring-hud.png`
+  and `02-portrait-zone1-tree-ring.png`.
+- Aaron Zone 1 building transparency `1000003794_42_k3o9.png` vs Zone 3
+  `03-landscape-building-transparent.png` and restored
+  `04-landscape-building-restored.png`.
+- Aaron Zone 1 grenade ready/cooldown/gas `1000003795_45_6xcp.png` +
+  `1000003796_44_83ve.png` vs Zone 3
+  `01b-portrait-grenade-arc-target-ring-cooldown.png` and
+  `01c-portrait-grenade-gas-cloud-cooldown.png`.
+- Zone 1/2 regression screenshots:
+  `evidence/fix-verification-2026-12-26/09-city-regression.png`,
+  `09-residential-regression.png`.
+- Threat pairs: `05-threat-moderate-10.png`,
+  `06-threat-high-20.png`, `07-threat-moderately-high-30.png`,
+  `08-threat-severe-40-sergeant-conversion.png`.
+
+## Remaining engine limits (not claimed fixed)
+
+1. Combat is hitscan/LOS with tracers, not projectile-by-projectile legacy
+   parity.
+2. Dense Severe/combat views can exceed 40-70 draw calls / 60k triangles;
+   sustained WP36 FPS/heat/stutter unproven.
+3. Exact detailed models for all 150 simultaneously remain impossible within
+   budget; adaptive detailed/far tiers remain.
+4. Traffic/patrol behavior is staging logic, not full Zone 1/2 traffic-light,
+   queue, indicator, abandonment simulation.
+5. Guide is Zone 3-short, not the full Zone 1/2 guide length.
+
+## Studio geometry separate from engine
+
+- Exported hedge/environment detail and some building/prop geometry remain
+  Studio-limited.
+- MP SUV occupant geometry is baked into body/glass; faint baked occupants may
+  remain after real MP records exit/deploy. Jeep crew node hides correctly.
+- No LOD proxy meshes in export; engine tiers are presentation only.
+- Tree placements are exported/authoritative; crown geometry correction is
+  disclosed above and needs Aaron visual approval.
+
+No merge, publish, unlock, Zones 1/2 change, or public-game change.

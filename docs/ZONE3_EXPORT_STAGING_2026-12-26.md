@@ -167,7 +167,7 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   all 10 Sergeants plus the designated squad's three soldier followers are
   reserved before Severe. They are counted in the locked 150/HUD/win total
   but are not rendered, labelled, minimapped, walking, combat-capable, or
-  infectable before deployment. At Threat Critical/Severe (40 infected),
+  infectable before deployment. At Threat Severe (40 infected),
   the designated squad deploys on the central parade ground and the other
   nine Sergeants deploy at their posts. A no-deployable-humans failsafe
   prevents an invisible-reserve soft-lock if all other humans are gone first.
@@ -182,3 +182,41 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
 - Ability bubbles enlarged beyond Zones 1/2: mutation bubbles 74 px with
   11.5 px labels/14 px costs, grenade 70 px, INFECT 112 px/19 px, strong
   text shadow/contrast, spread arc, landscape/portrait evidence screenshots.
+
+## Aaron screenshot parity round — 2026-12-26
+
+- Infection ring now matches Zones 1/2 exactly: inner radius 0.92 x 72
+  units, outer radius 72 units (2.9808/3.24 m), 40 segments, color
+  `#57e389`, opacity 0.55, y=0.14, depth-test on, depth-write off,
+  renderOrder 4, hidden during cooldown, red miss pulse. The thick dark
+  outline and permanent infected-person rings were removed.
+- Trees: all 24 exported placements/scales are preserved and GPU-instanced
+  props are now expanded during static merging (previously only one instance
+  of each prop survived merging). Crown/trunk geometry uses exact Zone 1
+  street-tree proportions/materials: icosahedron radius 0.95 detail 1,
+  vertical scale 1.15, Lambert `#538446`; cylinder trunk Lambert `#6b523b`.
+  This is a disclosed presentation correction, not a silent asset swap;
+  exported placements remain authoritative.
+- Buildings themselves fade like Zones 1/2. Exact exported building/fence
+  geometry is merged separately and a spatial shader fades only occluding or
+  nearby building collider volumes: occlusion opacity 0.10, proximity
+  0.20 within 45 units / 0.42 within 115 units, first-person ahead 0.15,
+  smoothed and restored to opaque. The player ghost no longer displays.
+- Threat markings match Zones 1/2 exactly: Calm 0-9 infected, Moderate 10,
+  High 20, Moderately High 30, Severe 40, with Zone 1/2 label colors and
+  Guide text. Sergeant deployment and 55% unarmed-to-soldier conversion are
+  verified at Severe/40.
+- HUD/minimap audit fixes: minimap returns to top-right with visible legend,
+  landscape/portrait stats no longer run under it, grenade reads `5 BIO`.
+- Evidence: `evidence/screenshot-parity-2026-12-26/results.json` and
+  screenshots. Headless Chromium/SwiftShader only; Aaron WP36 verdict and
+  sustained phone performance remain governing/unproven. Dense Severe views
+  can still exceed the 40-70 draw-call / 60k-triangle ceiling.
+
+- Grenade/buttons now match Zones 1/2 exactly: bubble reads `READY`,
+  `5 BIO`, or cooldown `x.xs`; cost 5/cooldown 4s/throw 230/flight 0.85s;
+  0.42 bright ball, target ring, high arc, burst particles, detonation
+  ring/fill, and 4.5s animated multi-puff toxic gas cloud (disc+ring+puffs,
+  fade after 72%, infect every update). Mutation locked/ready states match
+  legacy while retaining Aaron's enlarged bubbles.
+- Systematic audit: `docs/ZONE3_PARITY_AUDIT_2026-12-26.md`.
