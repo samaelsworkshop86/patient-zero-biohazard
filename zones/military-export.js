@@ -123,51 +123,57 @@
   function makeHud(ctx) {
     var host = document.createElement('div');
     host.id = 'zone3-export-host';
-    host.style.cssText = 'position:fixed;inset:0;z-index:40;pointer-events:none;font-family:system-ui,sans-serif;color:#eaf6ff';
-    var portrait = window.innerHeight > window.innerWidth;
-    var btn = 'pointer-events:auto;padding:' + (portrait ? '4px 7px' : '8px 11px') +
-      ';font-size:' + (portrait ? '12px' : '14px') +
-      ';border-radius:9px;border:2px solid #7cc4ff;background:#173a5e;color:#eaf6ff;font-weight:700';
-    function mutation(id, label, pos) {
-      var sz = portrait ? '42px' : '62px';
-      return '<button id="z3-' + id + '" style="position:absolute;' + pos + ';width:' + sz +
-        ';height:' + sz + ';border-radius:50%;' + btn + ';font-size:10.5px;padding:2px">' + label + '</button>';
-    }
+    host.style.cssText = 'position:fixed;inset:0;z-index:40;pointer-events:none;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:#eef7f0;box-sizing:border-box';
     host.innerHTML =
-      '<div id="z3-hud" style="position:absolute;top:6px;left:6px;right:' + (portrait ? '6px' : 'auto') +
-      ';background:rgba(8,20,32,.88);border:1px solid #7cc4ff;border-radius:9px;padding:' +
-      (portrait ? '4px 6px' : '9px 12px') + ';font-size:' + (portrait ? '10px' : '15px') +
-      ';line-height:1.35;pointer-events:auto;width:' + (portrait ? 'auto' : 'min(58vw,360px)') + '">' +
-      '<div style="font-weight:800">ZONE 3 · MILITARY BASE</div>' +
-      '<div>LIFE <b id="z3-life">100</b>% · BIOMASS <b id="z3-bio">0</b>/100 · INF <b id="z3-inf">0</b>' +
-      ' · HUM <b id="z3-hum">150</b> · THREAT <b id="z3-threat">0</b></div>' +
-      '<div><span id="z3-district">South Gate</span> · <span id="z3-fps">-- FPS</span> · <span id="z3-draws">DC --</span></div>' +
-      '<div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap">' +
-      '<button id="z3-menu" style="' + btn + '">Menu</button>' +
-      '<button id="z3-view" style="' + btn + '">View: spawn</button>' +
-      '<button id="z3-hide" style="' + btn + '">Hide</button></div></div>' +
-      '<button id="z3-show" style="display:none;position:absolute;top:8px;right:8px;' + btn + '">Controls</button>' +
-      '<div id="z3-stick" style="position:absolute;left:12px;bottom:12px;width:' + (portrait ? '76px' : '118px') +
-      ';height:' + (portrait ? '76px' : '118px') + ';border-radius:50%;background:rgba(10,24,40,.45);border:2px solid rgba(124,196,255,.8);pointer-events:auto;touch-action:none">' +
-      '<div id="z3-knob" style="position:absolute;left:' + (portrait ? '22px' : '37px') + ';top:' + (portrait ? '22px' : '37px') +
-      ';width:' + (portrait ? '32px' : '44px') + ';height:' + (portrait ? '32px' : '44px') +
-      ';border-radius:50%;background:rgba(124,196,255,.85)"></div></div>' +
-      '<div id="z3-actions" style="position:absolute;right:8px;bottom:8px;width:' + (portrait ? '128px' : '190px') +
-      ';height:' + (portrait ? '128px' : '190px') + ';pointer-events:none">' +
-      '<button id="z3-attack" style="position:absolute;right:0;bottom:0;width:' + (portrait ? '68px' : '104px') +
-      ';height:' + (portrait ? '68px' : '104px') + ';border-radius:50%;' + btn + ';font-size:15px">ATTACK / INFECT</button>' +
-      mutation('infector', 'INFECTOR 20', portrait ? 'right:74px;bottom:0' : 'right:118px;bottom:6px') +
-      mutation('runner', 'RUNNER 40', portrait ? 'right:66px;bottom:38px' : 'right:104px;bottom:64px') +
-      mutation('mutator', 'MUTATOR 50', portrait ? 'right:38px;bottom:72px' : 'right:64px;bottom:110px') +
-      mutation('brute', 'BRUTE 60', portrait ? 'right:0;bottom:78px' : 'right:6px;bottom:122px') +
-      mutation('grenade', 'GRENADE 5', portrait ? 'right:94px;bottom:72px' : 'right:150px;bottom:118px') +
-      '</div>' +
-      '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:70;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
+      '<style>' +
+      '#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}' +
+      '#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 178px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}' +
+      '#z3-bars{display:flex;flex-direction:column;gap:6px;width:236px;min-width:200px;flex:0 0 auto}' +
+      '.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:12px;font-weight:800;letter-spacing:.08em;width:78px;text-shadow:0 1px 3px #000;white-space:nowrap}' +
+      '.z3-track{flex:1;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}' +
+      '.z3-fill{height:100%;width:100%;transition:width .2s}.z3-life-fill{background:linear-gradient(90deg,#c62f24,#ff6a55)}.z3-bio-fill{background:linear-gradient(90deg,#1f9d55,#7dff9e)}' +
+      '.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}' +
+      '#z3-stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}' +
+      '.z3-chip{background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}' +
+      '.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}' +
+      '#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}' +
+      '#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}' +
+      '#z3-stick:before{content:"MOVE";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}' +
+      '#z3-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);transform:translate(-50%,-50%);box-shadow:0 4px 10px rgba(0,0,0,.5)}' +
+      '#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}' +
+      '.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}' +
+      '.z3-action:active{transform:scale(.94)}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:56px;height:56px;font-size:9px}' +
+      '#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:14px;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
+      '#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
+      '#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}' +
+      '#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}' +
+      '#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}' +
+      '#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
+      '#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
+      '.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}' +
+      '#z3-rotate{display:none;position:absolute;inset:0;z-index:80;align-items:center;justify-content:center;background:rgba(4,8,5,.88);color:#eef7f0;text-align:center;padding:24px;font-weight:800;font-size:18px;pointer-events:auto}' +
+      '#z3-rotate span{display:block;color:#57e389;font-size:13px;font-weight:600;margin-top:8px}' +
+      '@media (orientation:portrait){#z3-rotate{display:flex}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}#z3-controls{padding:0 8px 8px}#z3-stick{width:108px;height:108px}#z3-knob{width:48px;height:48px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-left:-42px;margin-bottom:-4px}}' +
+      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:190px;min-width:160px}.z3-bar-label{width:62px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 7px;font-size:12px}#z3-controls{padding:0 10px 8px}#z3-stick{width:112px;height:112px}#z3-knob{width:50px;height:50px}#z3-actions{transform:scale(.86);transform-origin:bottom right}}' +
+      '</style>' +
+      '<div id="z3-hud"><div id="z3-bars">' +
+      '<div class="z3-bar-row"><div class="z3-bar-label">♥ LIFE</div><div class="z3-track"><div class="z3-fill z3-life-fill" id="z3-life-fill"></div></div><div class="z3-num" id="z3-life">100%</div></div>' +
+      '<div class="z3-bar-row"><div class="z3-bar-label">☣ BIOMASS</div><div class="z3-track"><div class="z3-fill z3-bio-fill" id="z3-bio-fill" style="width:0%"></div></div><div class="z3-num" id="z3-bio">0 / 100</div></div>' +
+      '</div><div id="z3-stats"><div class="z3-chip z3-threat">Threat <span id="z3-threat">Calm</span></div>' +
+      '<div class="z3-chip">Humans <span id="z3-hum">150</span></div><div class="z3-chip">Infected <span id="z3-inf">0</span></div></div></div>' +
+      '<div id="z3-controls"><div id="z3-stick"><div id="z3-knob"></div></div><div id="z3-actions">' +
+      '<button class="z3-action z3-mut locked" id="z3-brute">BRUTE<span class="z3-cost">60</span></button>' +
+      '<button class="z3-action z3-mut locked" id="z3-mutator">MUTATOR<span class="z3-cost">50</span></button>' +
+      '<button class="z3-action z3-mut locked" id="z3-runner">RUNNER<span class="z3-cost">40</span></button>' +
+      '<button class="z3-action z3-mut locked" id="z3-infector">INFECTOR<span class="z3-cost">20</span></button>' +
+      '<button class="z3-action" id="z3-grenade">GRENADE<span class="z3-cost">5</span></button>' +
+      '<button class="z3-action" id="z3-attack">INFECT</button></div></div>' +
+      '<div id="z3-rotate">↻ ROTATE YOUR DEVICE TO LANDSCAPE<span>Patient Zero is designed for landscape gameplay.</span></div>' +
+      '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
       '<div style="max-width:320px;background:rgba(12,18,16,.98);border:1px solid #ff5a4e;border-radius:12px;padding:18px;color:#fff">' +
       '<div id="z3-end-title" style="font-size:25px;font-weight:900;color:#ff6b61">YOU WERE ELIMINATED</div>' +
       '<div id="z3-end-msg" style="font-size:13px;margin:8px 0 14px">The military neutralized Patient Zero.</div>' +
-      '<button id="z3-end-menu" style="' + btn + '">RETURN TO MENU</button></div></div>' +
-      '<div id="startOverlay" style="display:none"><button id="btnStart" type="button">Start</button></div>';
+      '<button id="z3-end-menu" style="pointer-events:auto;padding:10px 14px;border-radius:8px;border:1px solid rgba(140,255,170,.28);background:rgba(10,16,12,.86);color:#eef7f0;font-weight:700">RETURN TO MENU</button></div></div>';
     ctx.mount.appendChild(host);
     return host;
   }
@@ -175,21 +181,31 @@
     if (!S || !S.hud) return;
     var c = counts();
     function set(id, v) { var e = S.hud.querySelector(id); if (e) e.textContent = v; }
-    set('#z3-life', Math.max(0, Math.round(S.player.hp)));
-    set('#z3-bio', S.player.biomass); set('#z3-inf', c.infected);
-    set('#z3-hum', c.humans); set('#z3-threat', threatLevel());
-    set('#z3-fps', S.fps + ' FPS');
-    var d = S.districts.find(function (x) {
-      return S.player.x >= x.bounds.minX && S.player.x <= x.bounds.maxX &&
-        S.player.z >= x.bounds.minZ && S.player.z <= x.bounds.maxZ;
-    });
-    set('#z3-district', d ? d.name : 'Military Base');
-    var info = S.ctx.renderer.info && S.ctx.renderer.info.render;
-    if (info) set('#z3-draws', 'DC ' + info.calls + ' · ' + Math.round(info.triangles / 1000) + 'k tris');
-    [['infector', 20], ['runner', 40], ['mutator', 50], ['brute', 60], ['grenade', 5]].forEach(function (p) {
+    var life = clamp(S.player.hp, 0, 100), bio = clamp(S.player.biomass, 0, LOCKED.biomassCap);
+    set('#z3-life', Math.round(life) + '%');
+    set('#z3-bio', bio + ' / 100');
+    var lf = S.hud.querySelector('#z3-life-fill'), bf = S.hud.querySelector('#z3-bio-fill');
+    if (lf) lf.style.width = life + '%';
+    if (bf) bf.style.width = bio + '%';
+    set('#z3-inf', c.infected); set('#z3-hum', c.humans);
+    var level = threatLevel();
+    set('#z3-threat', ['Calm', 'Low', 'Moderate', 'High', 'Critical'][level]);
+    var chips = S.hud.querySelector('.z3-threat');
+    if (chips) chips.setAttribute('data-lvl', String(level));
+    [['infector', 20], ['runner', 40], ['mutator', 50], ['brute', 60]].forEach(function (p) {
       var e = S.hud.querySelector('#z3-' + p[0]);
-      if (e) e.style.opacity = S.player.biomass >= p[1] ? '1' : '0.45';
+      if (!e) return;
+      var ready = bio >= p[1];
+      e.classList.toggle('locked', !ready);
+      e.classList.toggle('ready', ready);
+      e.setAttribute('aria-disabled', ready ? 'false' : 'true');
     });
+    var grenade = S.hud.querySelector('#z3-grenade');
+    if (grenade) {
+      grenade.classList.toggle('locked', bio < LEG.grenadeCost || S.player.grenadeCd > 0);
+      var cost = grenade.querySelector('.z3-cost');
+      if (cost) cost.textContent = S.player.grenadeCd > 0 ? 'COOLDOWN' : '5';
+    }
   }
   function endRun(won) {
     if (!S || S.over) return;
@@ -699,7 +715,7 @@
     var detailedCount = 0;
     humans.forEach(function (r) {
       var d = dist(r, S.player);
-      var want = S.player.overview ? false : d <= 36 && detailedCount < 10;
+      var want = S.player.overview ? false : d <= 42 && detailedCount < 18;
       if (want) {
         ensureDetailed(r); detailedCount++;
         r.detailed.root.visible = true;
@@ -716,7 +732,7 @@
         }
         r.detailed.mixer.update(dt);
       } else if (r.detailed) {
-        if (d > 50 || S.player.overview) removeDetailed(r);
+        if (d > 54 || S.player.overview) removeDetailed(r);
         else r.detailed.root.visible = false;
       }
     });
@@ -742,7 +758,7 @@
     var active = 0;
     infected.forEach(function (r) {
       var d = dist(r, S.player);
-      var want = !S.player.overview && d <= 26 && active < 8;
+      var want = !S.player.overview && d <= 30 && active < 10;
       if (want && !r.legacyMesh) {
         r.legacyMesh = window.PZLegacy.makeZombie(r.mutation || 'standard');
         r.legacyMesh.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
@@ -751,7 +767,7 @@
         r.legacyMesh.add(hb); r.hpBar = hb;
         S.ctx.scene.add(r.legacyMesh);
       }
-      if (!want && r.legacyMesh && (d > 30 || S.player.overview)) removeLegacyZombie(r);
+      if (!want && r.legacyMesh && (d > 34 || S.player.overview)) removeLegacyZombie(r);
       if (r.legacyMesh) {
         active++;
         r.legacyMesh.position.set(r.x, 0, r.z);
@@ -933,7 +949,7 @@
           return Promise.all(loads).then(function (models) {
             renderer.setPixelRatio(1);
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.25;
+            renderer.toneMappingExposure = 1.0;
             if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -941,15 +957,15 @@
             scene.fog = new THREE.Fog(0x9ed7f7, 95, 260);
             camera.fov = 55; camera.near = 0.4; camera.far = 340; camera.updateProjectionMatrix();
 
-            var hemi = new THREE.HemisphereLight(0xeef7ff, 0x8fa088, 1.65);
-            var sun = new THREE.DirectionalLight(0xfff8e6, 3.1);
+            var hemi = new THREE.HemisphereLight(0xeef7ff, 0x8fa088, 1.9);
+            var sun = new THREE.DirectionalLight(0xfff8e6, 2.4);
             sun.castShadow = true;
             sun.shadow.mapSize.set(512, 512);
             sun.shadow.camera.left = -55; sun.shadow.camera.right = 55;
             sun.shadow.camera.top = 55; sun.shadow.camera.bottom = -55;
             sun.shadow.camera.near = 1; sun.shadow.camera.far = 180;
-            var fill = new THREE.DirectionalLight(0xbad8ff, 0.8);
-            fill.position.set(-30, 24, -28);
+            var fill = new THREE.DirectionalLight(0xf0f4e8, 1.15);
+            fill.position.set(0, 18, 35);
             [hemi, sun, fill].forEach(function (l) { scene.add(l); });
             scene.add(sun.target);
 
@@ -1103,23 +1119,7 @@
             function showMenu() {
               if (window.PatientZeroCampaign) window.PatientZeroCampaign.show();
             }
-            listen(hud.querySelector('#z3-menu'), 'click', showMenu);
             listen(hud.querySelector('#z3-end-menu'), 'click', showMenu);
-            var views = ['spawn', 'parade', 'hq', 'motorpool', 'helipad', 'overview'];
-            listen(hud.querySelector('#z3-view'), 'click', function () {
-              var next = views[(views.indexOf(S.view) + 1) % views.length];
-              setView(next); hud.querySelector('#z3-view').textContent = 'View: ' + S.view;
-            });
-            listen(hud.querySelector('#z3-hide'), 'click', function () {
-              hud.querySelector('#z3-hud').style.display = 'none';
-              hud.querySelector('#z3-actions').style.display = 'none';
-              stick.style.display = 'none'; hud.querySelector('#z3-show').style.display = 'block';
-            });
-            listen(hud.querySelector('#z3-show'), 'click', function () {
-              hud.querySelector('#z3-hud').style.display = 'block';
-              hud.querySelector('#z3-actions').style.display = 'block';
-              stick.style.display = 'block'; hud.querySelector('#z3-show').style.display = 'none';
-            });
             listen(hud.querySelector('#z3-attack'), 'click', function () { attack(); });
             ['infector', 'runner', 'mutator', 'brute', 'grenade'].forEach(function (kind) {
               listen(hud.querySelector('#z3-' + kind), 'click', function () { mutate(kind); });
