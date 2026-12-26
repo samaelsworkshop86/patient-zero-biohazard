@@ -184,8 +184,8 @@
   // (dev HUD); swallow here only to avoid unhandled rejections.
   function safeLoad(def) { return load(def).catch(function () { return null; }); }
 
-  var zoneScripts={city:'zones/city.js',residential:'zones/residential.js',military:'zones/military.js','procedural-test':'zones/procedural-test.js','procedural-mp-test':'zones/procedural-mp-test.js','procedural-zone3-c':'zones/procedural-zone3-c.js','procedural-zone3-mixed':'zones/procedural-zone3-mixed.js'}; // Proof A/B + Zone3C staging only
-  var zoneGlobals={city:'CityZone',residential:'ResidentialZone',military:'MilitaryZone','procedural-test':'ProceduralTestZone','procedural-mp-test':'ProceduralMpTestZone','procedural-zone3-c':'ProceduralZone3CZone','procedural-zone3-mixed':'ProceduralZone3MixedZone'}; // Proof A/B + Zone3C staging only
+  var zoneScripts={city:'zones/city.js',residential:'zones/residential.js',military:'zones/military.js','procedural-test':'zones/procedural-test.js','procedural-mp-test':'zones/procedural-mp-test.js','procedural-zone3-c':'zones/procedural-zone3-c.js','procedural-zone3-mixed':'zones/procedural-zone3-mixed.js','military-export':'zones/military-export.js'}; // Proof A/B + Zone3C staging only
+  var zoneGlobals={city:'CityZone',residential:'ResidentialZone',military:'MilitaryZone','procedural-test':'ProceduralTestZone','procedural-mp-test':'ProceduralMpTestZone','procedural-zone3-c':'ProceduralZone3CZone','procedural-zone3-mixed':'ProceduralZone3MixedZone','military-export':'MilitaryExportZone'}; // Proof A/B + Zone3C staging only
   var zoneLoading={};
   function ensureZone(id){
     if(!zoneScripts[id])return Promise.reject(new Error('unknown zone: '+id));
@@ -194,7 +194,7 @@
     if(statusEl)statusEl.textContent='Loading '+id+'...';
     zoneLoading[id]=new Promise(function(resolve,reject){
       var sc=document.createElement('script');
-      sc.src=zoneScripts[id]+'?v=20261223n';
+      sc.src=zoneScripts[id]+(id==='military-export'?'?v=20261226z3e':'?v=20261223n');
       function drop(){delete zoneLoading[id];if(sc.parentNode&&sc.parentNode.removeChild)sc.parentNode.removeChild(sc);}
       sc.onload=function(){if(window[zoneGlobals[id]])resolve(window[zoneGlobals[id]]);else{drop();reject(new Error(id+' script loaded but zone missing'));}};
       sc.onerror=function(){drop();reject(new Error(id+' script failed to load — check connection and retry'));};
@@ -424,7 +424,7 @@
   if (devMode && document.body && document.body.classList) document.body.classList.add('dev');
   // [JOHNNY FIVE] Direct zone links (?zone=military) must open that zone,
   // never fall through to City/menu. Campaign menu unlock logic unchanged.
-  var bootReq = (/[?&]zone=(military|zone3|residential|city|procedural-zone3-mixed|procedural-zone3-c|procedural-mp-test|procedural-test)\b/.exec(bootSearch)||[])[1] || null; // Proof A/B + Zone3C staging only
+  var bootReq = (/[?&]zone=(military-export|military|zone3|residential|city|procedural-zone3-mixed|procedural-zone3-c|procedural-mp-test|procedural-test)\b/.exec(bootSearch)||[])[1] || null; // Proof A/B + Zone3C staging only
   if (bootReq==='zone3') bootReq='military';
   // [JOHNNY FIVE] Direct-to-gameplay links (Aaron Dec 23): ?zone=military&play=1
   // skips menu AND zone intro, landing straight in gameplay. Without play=1
