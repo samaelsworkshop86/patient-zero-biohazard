@@ -44,14 +44,18 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
 - Locked values: Biomass 100; costs 20/40/50/60; infection/mutation range
   72 units × 0.045; threat 10/20/30/40; Severe conversion 55%;
   Sergeant Severe rate 8.25% recorded in manifest/locked data;
-  MP damage 3; soldier/Sergeant 5-round bursts × 5 damage;
-  jeep 6-round bursts × 6 damage; LIFE 0 terminal.
+  Zone 3-only MP damage 4; soldier 5-round bursts × 6 damage;
+  Sergeant 5-round bursts × 7 damage; jeep 6-round bursts × 8 damage; LIFE 0 terminal.
 - Detailed exact personnel GLBs are used at gameplay distance: adaptive cap
   15 humans within 40 m before infection, 10 during infection, 8 above
   Threat 4; detailed legacy zombies cap 10 within 38 m (14 above Threat 4).
   Beyond that, role-readable instanced humanoids are used to 64 m and in
   overview. This is an unavoidable exact-asset/performance compromise, not
   proof every one of 150 can be detailed simultaneously within budget.
+- Aaron next-fix round: aligned ability cluster; closed solid south gate and
+  district fences with openings; A* navigation around walls/fences/buildings;
+  HQ occlusion discard/full transparency; armed hunting and vehicle-crew
+  deployment; staged conversion cumulative 15/30/45/55% by threat stage.
 - Six placed vehicles patrol and return to parking; other placed vehicles
   remain parked. Traffic uses right-side road lanes, intersection stop/yield,
   and vehicle/person avoidance.
@@ -158,7 +162,7 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   Sergeant squad, jeep crew infection/exit, and MP SUV deploy/chase.
   Headless only; Aaron WP36 verdict still governs. SUV occupant geometry is
   baked into the exported body/glass rather than a separate node, so faint
-  baked occupants may remain visible after the real MP records exit; jeep
+  exact baked occupant triangles are separated at load into a crew mesh and hidden after the real MP records exit or infection; jeep
   crew does not have that limitation.
 
 ### Sergeant Severe gate, conversion, bubbles

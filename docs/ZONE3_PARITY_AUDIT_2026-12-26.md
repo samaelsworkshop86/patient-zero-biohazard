@@ -66,10 +66,27 @@ Headless evidence does not replace Aaron's WP36 verdict.
 
 - Exported hedge/environment detail and some building/prop geometry remain
   Studio-limited.
-- MP SUV occupant geometry is baked into body/glass; faint baked occupants may
-  remain after real MP records exit/deploy. Jeep crew node hides correctly.
+- MP SUV occupant geometry was baked into the single MP_SUV_Body mesh (glass is separate); exact occupant triangles are separated at load into a crew mesh, visible before deploy and hidden after exit/infection. Jeep crew node hides correctly.
 - No LOD proxy meshes in export; engine tiers are presentation only.
 - Tree placements are exported/authoritative; crown geometry correction is
   disclosed above and needs Aaron visual approval.
 
 No merge, publish, unlock, Zones 1/2 change, or public-game change.
+
+## Aaron next-fix round — gates/pathing/hunting/damage
+- Ability bubbles contained in a 292×292 action cluster, aligned inside the
+  right/bottom edges in portrait and landscape.
+- South gate is visibly closed and solid; district fence colliders have
+  authored openings. Player, humans, zombies, and vehicles cannot pass
+  through closed gates/fences.
+- Navigation grid + A* waypoints, segment clearance, path smoothing, and
+  stuck recovery route zombies/humans around walls, fences, buildings, gates.
+- HQ occlusion fade target 0.03 including roof/prop details; restore opaque.
+- Armed foot personnel hunt from outbreak by threat radius; jeep/MP SUV crews
+  deploy and hunt within 14 m. Staged unarmed→soldier conversion is cumulative
+  15% Moderate, 30% High, 45% Moderately High, 55% Severe of conversion
+  baseline; Sergeants remain Severe-only; population remains 150.
+- Zone 3-only damage: MP 4, soldier 6, Sergeant 7, jeep 8 per hit.
+  Bursts unchanged: soldier/Sergeant 5, jeep 6. Zones 1/2 unchanged.
+
+- Infection/death particles exact Zones 1/2: spawnInfectBurst 14x #57e389 + 10x #a8ff6b balls (0.11 spheres, speed 40-170u, vy 2.2-4.7, gravity 6, life 0.5-0.9s, cap 72) + ring/fill/puff 0.72s on every infection (player/zombie/gas/specials/crew); player hit +5 green, miss 3 red #ff7b6b; zombie armed hit 5x #7dff9e, Brute hit 6x #ff5a4e, kill 14x #ff5a4e + humanKilled sound; zombie death 10x #3f7a3a; player hurt 4x #ff5a4e; mutate 22x #c77dff; Mutator evolve 18x #39ff9e + 12x #00d9ff; Brute smash 16/10/6; grenade detonation 16x #a8ff6b + 10x #8ee63f. Player/gas infect sound is exact legacy playInfectSound via legacy-audio.
