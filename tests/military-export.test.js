@@ -80,7 +80,7 @@ for (const literal of [
   'assignedCrew !== 26', 'SERGEANT', 'sergeantLabel',
   'deployedChase', 'isReservedSergeant',
   'deploySergeants', 'sergeantsDeployed', 'severeConvertedIds',
-  'width:74px;height:74px', 'width:112px;height:112px'
+  'width:56px;height:56px', 'width:92px;height:92px', 'flex-basis:118px', 'hedgeColliders'
 ]) assert.ok(zone.includes(literal), 'missing fix literal ' + literal);
 assert.ok(!zone.includes('camYaw') && !zone.includes('camZoom'),
   'orbit/zoom camera state must stay removed');
@@ -91,10 +91,10 @@ for (const literal of [
   '.z3-threat[data-lvl=\"4\"] span{color:#ff5a4e}',
   'RingGeometry(LOCKED.infectRange * 0.92, LOCKED.infectRange, 40)',
   'opacity: 0.55', 'depthTest: true', 'playerRing.renderOrder = 4',
-  'restyleExportedTrees', 'IcosahedronGeometry(0.95, 1)',
-  'crown.scale(1, 1.15, 1)', 'color: 0x538446', 'color: 0x6b523b',
+  'restyleExportedTrees', 'SphereGeometry(1.0, 20, 14)',
+  'crown.scale(1, 1.15, 1)', 'color: 0x4f7d3a', 'color: 0x6b523b',
   'mesh.isInstancedMesh', 'patchBuildingFadeMaterial',
-  'segmentHitsBuildingBox', 'c.target = Math.min(c.target, 0.03)',
+  'segmentHitsBuildingBox', 'c.target = Math.min(c.target, 0.10)',
   'nd < 45 * 0.045', 'nd < 115 * 0.045',
   'S.playerGhost.visible = false; // building itself fades'
 ]) assert.ok(zone.includes(literal), 'missing screenshot parity literal ' + literal);
@@ -135,8 +135,8 @@ console.log('package files', manifest.files.length,
     .update(fs.readFileSync(path.join(pkg, 'manifest.json'))).digest('hex'));
 
 for (const literal of [
-  'width:292px;height:292px', '#z3-attack{right:10px;bottom:10px',
-  '#z3-grenade{right:112px;bottom:214px', '#z3-runner{right:196px;bottom:88px',
+  'width:232px;height:226px', '#z3-attack{right:4px;bottom:4px',
+  '#z3-grenade{right:61px;bottom:168px', '#z3-runner{right:115px;bottom:63px',
   'south_gate_closed', 'districtFenceColliders', 'buildNavGrid',
   'findNavPath', 'moveToward', 'segmentClear', 'SouthGateClosedBars',
   'cumulative 15% at Moderate, 30% at High, 45% at Moderately High, and 55% at Severe',
