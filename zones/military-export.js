@@ -190,8 +190,21 @@
     var inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
     var meshes = [];
     root.traverse(function (o) { if (o.isMesh) meshes.push(o); });
-    var groups = {};
+    var entries = [];
     meshes.forEach(function (mesh) {
+      if (mesh.isInstancedMesh) {
+        var im = new THREE.Matrix4(), ic = new THREE.Color();
+        for (var ii = 0; ii < mesh.count; ii++) {
+          mesh.getMatrixAt(ii, im);
+          var tint = null;
+          if (mesh.instanceColor) { mesh.getColorAt(ii, ic); tint = ic.clone(); }
+          entries.push({ mesh: mesh, matrix: im.clone(), tint: tint });
+        }
+      } else entries.push({ mesh: mesh, matrix: null, tint: null });
+    });
+    var groups = {};
+    entries.forEach(function (entry) {
+      var mesh = entry.mesh;
       var mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       // Exported static meshes have one primitive/material each. If a future
       // asset has material groups, leave it untouched rather than corrupt it.
@@ -202,7 +215,16 @@
         m.side, emissive, m.type].join('|');
       if (!groups[key]) groups[key] = { material: m, geometries: [] };
       var g = sampleTextures ? bakeSampledMaterialColor(mesh.geometry, m) : bakeMaterialColor(mesh.geometry, m);
+      if (entry.tint && g.attributes.color) {
+        for (var ci = 0; ci < g.attributes.color.count; ci++) {
+          g.attributes.color.setXYZ(ci,
+            g.attributes.color.getX(ci) * entry.tint.r,
+            g.attributes.color.getY(ci) * entry.tint.g,
+            g.attributes.color.getZ(ci) * entry.tint.b);
+        }
+      }
       var local = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld);
+      if (entry.matrix) local.multiply(entry.matrix);
       g.applyMatrix4(local);
       if (!cellSize) { groups[key].geometries.push(g); return; }
       var ng = g.index ? g.toNonIndexed() : g;
@@ -259,20 +281,94 @@
     root.traverse(function (o) { if (o.name === nodeName) node = o; });
     if (!node || !node.geometry || !node.geometry.attributes.position) return [];
     node.updateMatrixWorld(true);
-    var pos = node.geometry.attributes.position;
     var cells = {};
     var v = new THREE.Vector3();
-    for (var i = 0; i < pos.count; i += 3) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(node.matrixWorld);
-      var key = Math.round(v.x / 2) + ':' + Math.round(v.z / 2);
+    function addPoint(x, z) {
+      var key = Math.round(x / 2) + ':' + Math.round(z / 2);
       if (!cells[key]) cells[key] = { x: 0, z: 0, n: 0 };
-      cells[key].x += v.x; cells[key].z += v.z; cells[key].n++;
+      cells[key].x += x; cells[key].z += z; cells[key].n++;
+    }
+    if (node.isInstancedMesh) {
+      var im = new THREE.Matrix4();
+      for (var ii = 0; ii < node.count; ii++) {
+        node.getMatrixAt(ii, im);
+        v.setFromMatrixPosition(im).applyMatrix4(node.matrixWorld);
+        addPoint(v.x, v.z);
+      }
+    } else {
+      var pos = node.geometry.attributes.position;
+      for (var i = 0; i < pos.count; i += 3) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(node.matrixWorld);
+        addPoint(v.x, v.z);
+      }
     }
     return Object.keys(cells).map(function (key, i) {
       var c = cells[key];
       return { id: 'derived_' + kind + '_' + i, kind: kind,
         cx: c.x / c.n, cz: c.z / c.n, hx: radius, hz: radius, height: height };
     });
+  }
+  function findNamedNode(root, name) {
+    var found = null;
+    root.traverse(function (o) { if (!found && o.name === name) found = o; });
+    return found;
+  }
+  function restyleExportedTrees(root) {
+    // Aaron screenshot correction: exported crowns were tall/angular cones.
+    // Keep every exported tree placement/scale, but use the exact Zone 1
+    // street-tree proportions/material: cylinder trunk + detail-1
+    // icosahedron canopy scaled 1.15 vertically, Lambert #538446.
+    var count = 0;
+    root.traverse(function (o) {
+      if (!o.isMesh) return;
+      if (/Props_TreeCrowns/.test(o.name || '')) {
+        count = o.isInstancedMesh ? o.count : 1;
+        if (o.geometry) o.geometry.dispose();
+        var crown = new THREE.IcosahedronGeometry(0.95, 1);
+        crown.scale(1, 1.15, 1); crown.translate(0, 1.8, 0);
+        o.geometry = crown;
+        o.material = new THREE.MeshLambertMaterial({ color: 0x538446 });
+      } else if (/Props_TreeTrunks/.test(o.name || '')) {
+        if (o.geometry) o.geometry.dispose();
+        var trunk = new THREE.CylinderGeometry(0.09, 0.13, 1.0, 5);
+        trunk.translate(0, 0.5, 0);
+        o.geometry = trunk;
+        o.material = new THREE.MeshLambertMaterial({ color: 0x6b523b });
+      }
+    });
+    return count;
+  }
+  function makeBuildingFadeUniforms() {
+    var boxes = [], meta = [];
+    for (var i = 0; i < 6; i++) {
+      boxes.push(new THREE.Vector4(0, 0, -1, -1));
+      meta.push(new THREE.Vector2(1, 0));
+    }
+    return { boxes: { value: boxes }, meta: { value: meta } };
+  }
+  function patchBuildingFadeMaterial(material, uniforms) {
+    material.transparent = true;
+    material.onBeforeCompile = function (shader) {
+      shader.uniforms.uZ3FadeBox = uniforms.boxes;
+      shader.uniforms.uZ3FadeMeta = uniforms.meta;
+      shader.vertexShader = 'varying vec3 vZ3World;\n' + shader.vertexShader.replace(
+        '#include <project_vertex>',
+        'vZ3World = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#include <project_vertex>');
+      shader.fragmentShader = 'varying vec3 vZ3World;\nuniform vec4 uZ3FadeBox[6];\nuniform vec2 uZ3FadeMeta[6];\n' +
+        shader.fragmentShader.replace('#include <color_fragment>', [
+          '#include <color_fragment>',
+          'float z3Fade = 1.0;',
+          'for (int z3i = 0; z3i < 6; z3i++) {',
+          '  vec4 z3b = uZ3FadeBox[z3i]; vec2 z3m = uZ3FadeMeta[z3i];',
+          '  if (z3m.y > 0.0 && vZ3World.y > 0.12 && vZ3World.y < z3m.y &&',
+          '      abs(vZ3World.x - z3b.x) <= z3b.z && abs(vZ3World.z - z3b.y) <= z3b.w)',
+          '    z3Fade = min(z3Fade, z3m.x);',
+          '}',
+          'diffuseColor.a *= z3Fade;'
+        ].join('\n'));
+    };
+    material.customProgramCacheKey = function () { return 'z3-building-fade-v1'; };
+    return material;
   }
   function makeHumanoidGeometry(bodyColor, legColor, headColor, armsForward) {
     function part(geo, color, x, y, z, rx, rz) {
@@ -468,10 +564,12 @@
     });
     return c;
   }
+  var THREAT_LABELS = ['Calm', 'Moderate', 'High', 'Moderately High', 'Severe'];
   function threatLevel() {
     var n = counts().infected;
     return n >= 40 ? 4 : n >= 30 ? 3 : n >= 20 ? 2 : n >= 10 ? 1 : 0;
   }
+  function threatLabel() { return THREAT_LABELS[threatLevel()]; }
   function bioValue(role, elite) {
     if (role === 'unarmed') return elite ? 2 : 1;
     if (role === 'mp') return elite ? 4 : 3;
@@ -529,7 +627,7 @@
     host.innerHTML =
       '<style>' +
       '#zone3-export-host *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}' +
-      '#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}' +
+      '#z3-hud{position:absolute;top:0;left:0;right:0;padding:10px 136px 10px 12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:5}' +
       '#z3-bars{display:flex;flex-direction:column;gap:6px;width:220px;min-width:0;flex:0 1 220px}' +
       '.z3-bar-row{display:flex;align-items:center;gap:6px}.z3-bar-label{font-size:12px;font-weight:800;letter-spacing:.08em;width:78px;flex:0 0 78px;text-shadow:0 1px 3px #000;white-space:nowrap}' +
       '.z3-track{flex:1 1 auto;min-width:0;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(140,255,170,.28);border-radius:4px;overflow:hidden}' +
@@ -537,11 +635,11 @@
       '.z3-num{font-size:13px;font-weight:700;min-width:58px;text-align:right;text-shadow:0 1px 3px #000;white-space:nowrap}' +
       '#z3-stats{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;max-width:390px}' +
       '.z3-hbtn{flex:0 0 auto;pointer-events:auto;min-width:42px;min-height:38px;padding:6px 9px;border-radius:8px;border:1px solid rgba(140,255,170,.28);background:rgba(10,16,12,.86);color:#eef7f0;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}.z3-hbtn:active{transform:scale(.96)}' +
-      '#z3-minimap{position:absolute;top:92px;right:12px;z-index:6;pointer-events:none;background:rgba(36,54,42,.42);border:1px solid rgba(125,255,158,.42);border-radius:8px;padding:5px;box-shadow:0 4px 16px rgba(0,0,0,.35)}#z3-minimap canvas{display:block;width:104px;height:74px;border-radius:4px}#z3-minimap div{font-size:8.5px;color:#eef7f0;margin-top:3px;font-weight:800;text-shadow:0 1px 2px #000;white-space:nowrap}' +
+      '#z3-minimap{position:absolute;top:10px;right:12px;z-index:6;pointer-events:none;background:rgba(36,54,42,.42);border:1px solid rgba(125,255,158,.42);border-radius:8px;padding:5px;box-shadow:0 4px 16px rgba(0,0,0,.35)}#z3-minimap canvas{display:block;width:104px;height:74px;border-radius:4px}#z3-minimap div{display:flex;justify-content:space-between;gap:2px;font-size:7px;color:#eef7f0;margin-top:3px;font-weight:800;text-shadow:0 1px 2px #000;white-space:nowrap}' +
       '#z3-guide{display:none;position:absolute;inset:0;z-index:80;align-items:center;justify-content:center;background:rgba(4,8,5,.72);padding:16px;pointer-events:auto;overflow:auto}.z3-guide-card{background:#101a12;border:1px solid rgba(140,255,170,.28);border-radius:14px;max-width:620px;width:100%;max-height:calc(100dvh - 24px);overflow-y:auto;padding:14px 18px;box-shadow:0 18px 50px rgba(0,0,0,.65);margin:auto}.z3-guide-card h1{margin:0 0 8px;font-size:22px}.z3-guide-card p{font-size:14px;line-height:1.42;margin:8px 0;color:#d7e6da}.z3-guide-card button{position:sticky;bottom:0;width:100%;min-height:46px;border:0;border-radius:10px;background:linear-gradient(180deg,#2fbf71,#1c7a44);color:#fff;font-size:17px;font-weight:800;cursor:pointer}' +
       '#z3-paused{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:70;background:rgba(10,16,12,.9);border:1px solid rgba(140,255,170,.4);border-radius:12px;padding:14px 22px;font-size:22px;font-weight:900;pointer-events:none}' +
       '.z3-chip{flex:0 0 auto;background:rgba(10,16,12,.86);border:1px solid rgba(140,255,170,.28);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}' +
-      '.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}' +
+      '.z3-chip span{color:#57e389}.z3-threat span{color:#ffc857}.z3-threat[data-lvl="0"] span{color:#57e389}.z3-threat[data-lvl="1"] span{color:#9fc2ff}.z3-threat[data-lvl="2"] span{color:#ffc857}.z3-threat[data-lvl="3"] span{color:#ff9f43}.z3-threat[data-lvl="4"] span{color:#ff5a4e}' +
       '#z3-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:7;pointer-events:none}' +
       '#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}' +
       '#z3-stick:before{content:"MOVE";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}' +
@@ -556,11 +654,11 @@
       '#z3-mutator{right:104px;bottom:142px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}' +
       '#z3-runner{right:160px;bottom:82px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
       '#z3-infector{right:154px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
-      '.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}' +
+      '.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}#z3-grenade.on-cd,#z3-grenade.no-bio{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.25)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.locked .z3-cost{color:#ffb3ab}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55);animation:z3Pulse 1.1s infinite}@keyframes z3Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){.z3-mut.ready{animation:none}}' +
       '#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}' +
       '#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}' +
-      '@media (orientation:portrait){#z3-rotate{display:flex;top:238px}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;max-width:none;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px}#z3-minimap{top:150px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:66px}#z3-minimap div{display:none}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-left:-58px;margin-bottom:-18px}}' +
-      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:220px;min-width:0;flex-basis:220px}.z3-bar-label{width:84px;flex-basis:84px;font-size:11px;padding-left:4px}.z3-num{min-width:54px;font-size:12px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:34px;min-height:32px;padding:4px 6px;font-size:11px}#z3-stats{max-width:360px;gap:4px}#z3-minimap{top:84px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:64px}#z3-minimap div{display:none}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.88);transform-origin:bottom right;margin-bottom:-22px}}' +
+      '@media (orientation:portrait){#z3-rotate{display:flex;top:238px}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:calc(100% - 108px);min-width:0;max-width:236px;gap:4px}.z3-bar-label{width:64px;flex-basis:64px;font-size:10px}.z3-num{min-width:46px;font-size:11px}#z3-stats{margin-left:0;width:calc(100% - 108px);max-width:none;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px}#z3-minimap{top:8px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:66px}#z3-minimap div{display:flex;font-size:6.5px}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-left:-58px;margin-bottom:-18px}}' +
+      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 142px 6px 8px;gap:6px}#z3-bars{width:190px;min-width:0;flex-basis:190px}.z3-bar-label{width:70px;flex-basis:70px;font-size:11px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:4px;max-width:300px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:34px;min-height:32px;padding:4px 6px;font-size:11px}#z3-stats{max-width:300px;gap:4px}#z3-minimap{top:6px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:64px}#z3-minimap div{display:flex;font-size:6.5px}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.88);transform-origin:bottom right;margin-bottom:-22px}}' +
       '</style>' +
       '<div id="z3-hud"><div id="z3-bars">' +
       '<div class="z3-bar-row"><div class="z3-bar-label">♥ LIFE</div><div class="z3-track"><div class="z3-fill z3-life-fill" id="z3-life-fill"></div></div><div class="z3-num" id="z3-life">100%</div></div>' +
@@ -571,21 +669,21 @@
       '<button class="z3-hbtn" id="z3-view-btn" aria-label="Toggle camera view">🎥 1st Person</button>' +
       '<button class="z3-hbtn" id="z3-sound-btn" aria-label="Toggle sound">🔊</button>' +
       '<button class="z3-hbtn" id="z3-pause-btn">⏸ Pause</button></div></div>' +
-      '<div id="z3-minimap"><canvas id="z3-minimap-canvas" width="140" height="100"></canvas><div><span style="color:#ffd166">● Unarmed</span> <span style="color:#60a5fa">● MP</span> <span style="color:#86efac">● Mil</span> <span style="color:#ffd166">● Sgt</span> <span style="color:#39ff14">● Zom</span></div></div>' +
+      '<div id="z3-minimap"><canvas id="z3-minimap-canvas" width="140" height="100"></canvas><div><span style="color:#ffd166">● Unarm</span> <span style="color:#60a5fa">● MP</span> <span style="color:#86efac">● Mil</span> <span style="color:#ffd166">● Sgt</span> <span style="color:#39ff14">● Zom</span></div></div>' +
       '<div id="z3-controls"><div id="z3-stick"><div id="z3-knob"></div></div><div id="z3-actions">' +
       '<button class="z3-action z3-mut locked" id="z3-brute">BRUTE<span class="z3-cost">60</span></button>' +
       '<button class="z3-action z3-mut locked" id="z3-mutator">MUTATOR<span class="z3-cost">50</span></button>' +
       '<button class="z3-action z3-mut locked" id="z3-runner">RUNNER<span class="z3-cost">40</span></button>' +
       '<button class="z3-action z3-mut locked" id="z3-infector">INFECTOR<span class="z3-cost">20</span></button>' +
-      '<button class="z3-action" id="z3-grenade">GRENADE<span class="z3-cost">5</span></button>' +
+      '<button class="z3-action" id="z3-grenade">GRENADE<span class="z3-cost">5 BIO</span></button>' +
       '<button class="z3-action" id="z3-attack" aria-label="Infect">INFECT</button></div></div>' +
       '<div id="z3-rotate">↻ ROTATE TO LANDSCAPE<span>for full controls</span></div>' +
       '<div id="z3-paused">⏸ PAUSED</div>' +
       '<div id="z3-guide" role="dialog" aria-modal="true" aria-labelledby="z3-guide-title"><div class="z3-guide-card">' +
       '<h1 id="z3-guide-title">📖 GUIDE — MILITARY BASE</h1>' +
       '<p><b>Move</b> with the left joystick or WASD / arrow keys. The third-person camera stays in the original fixed position behind Patient Zero; use <b>1st Person</b> only if you choose it.</p>' +
-      '<p><b>INFECT</b> when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, Brute, or a grenade.</p>' +
-      '<p>Armed personnel and jeep gunners will fight back. MP SUV crews get out and chase you after an outbreak; INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat rises as the horde grows; at Critical threat, Severe conversion turns part of the unarmed personnel into soldiers.</p>' +
+      '<p><b>INFECT</b> when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, or Brute. <b>GRENADE</b> costs <b>5 Biomass</b> with a <b>4s cooldown</b>: it arcs ahead, bursts, and leaves a lingering toxic gas cloud that infects humans and vehicle crews inside it. The bubble reads <b>READY</b>, <b>5 BIO</b> when you cannot afford it, or the cooldown seconds remaining.</p>' +
+      '<p>Armed personnel and jeep gunners will fight back. MP SUV crews get out and chase you after an outbreak; INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Sergeants deploy only at Severe (40 infected), when 55% of remaining unarmed personnel convert to regular soldiers. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.</p>' +
       '<p>Eliminate or infect all 150 humans. If LIFE reaches 0%, Patient Zero is eliminated.</p>' +
       '<button id="z3-guide-close">✓ GOT IT — CLOSE GUIDE</button></div></div>' +
       '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
@@ -653,14 +751,14 @@
     var c = counts();
     function set(id, v) { var e = S.hud.querySelector(id); if (e) e.textContent = v; }
     var life = clamp(S.player.hp, 0, 100), bio = clamp(S.player.biomass, 0, LOCKED.biomassCap);
-    set('#z3-life', Math.round(life) + '%');
+    set('#z3-life', Math.ceil(life) + '%');
     set('#z3-bio', bio + ' / 100');
     var lf = S.hud.querySelector('#z3-life-fill'), bf = S.hud.querySelector('#z3-bio-fill');
     if (lf) lf.style.width = life + '%';
     if (bf) bf.style.width = bio + '%';
     set('#z3-inf', c.infected); set('#z3-hum', c.humans);
     var level = threatLevel();
-    set('#z3-threat', ['Calm', 'Low', 'Moderate', 'High', 'Critical'][level]);
+    set('#z3-threat', THREAT_LABELS[level]);
     var chips = S.hud.querySelector('.z3-threat');
     if (chips) chips.setAttribute('data-lvl', String(level));
     [['infector', 20], ['runner', 40], ['mutator', 50], ['brute', 60]].forEach(function (p) {
@@ -673,9 +771,15 @@
     });
     var grenade = S.hud.querySelector('#z3-grenade');
     if (grenade) {
-      grenade.classList.toggle('locked', bio < LEG.grenadeCost || S.player.grenadeCd > 0);
+      var gOnCd = S.player.grenadeCd > 0;
+      var gNoBio = !gOnCd && bio < LEG.grenadeCost;
+      grenade.classList.remove('locked');
+      grenade.classList.toggle('on-cd', gOnCd);
+      grenade.classList.toggle('no-bio', gNoBio);
+      grenade.setAttribute('aria-disabled', gOnCd || gNoBio ? 'true' : 'false');
       var cost = grenade.querySelector('.z3-cost');
-      if (cost) cost.textContent = S.player.grenadeCd > 0 ? 'COOLDOWN' : '5';
+      if (cost) cost.textContent = gOnCd ? S.player.grenadeCd.toFixed(1) + 's' :
+        (gNoBio ? LEG.grenadeCost + ' BIO' : 'READY');
     }
     var viewBtn = S.hud.querySelector('#z3-view-btn');
     if (viewBtn) viewBtn.textContent = S.viewMode === 'fp' ? '🎥 3rd Person' : '🎥 1st Person';
@@ -880,24 +984,93 @@
     });
     return n;
   }
+  function burstParticles(x, z, color, n) {
+    // Zones 1/2 burst(): 0.11 spheres, speed 40-170 units, vz 2.2-4.7,
+    // life 0.5-0.9s, global cap 72. Convert horizontal speed once by 0.045.
+    if (!S.parts) S.parts = [];
+    for (var i = 0; i < n; i++) {
+      var a = rng() * Math.PI * 2, sp = (40 + rng() * 130) * 0.045;
+      var mesh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 5, 4),
+        new THREE.MeshBasicMaterial({ color: color }));
+      mesh.position.set(x, 1 + rng() * 0.6, z);
+      S.ctx.scene.add(mesh);
+      if (S.parts.length >= 72) {
+        var old = S.parts.shift();
+        S.ctx.scene.remove(old.mesh); old.mesh.geometry.dispose(); old.mesh.material.dispose();
+      }
+      S.parts.push({ x: x, z: z, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp,
+        vy: 2.2 + rng() * 2.5, life: 0.5 + rng() * 0.4, mesh: mesh });
+    }
+  }
   function landGrenade(tx, tz, elite) {
-    var cloud = { x: tx, z: tz, t: 0, dur: 4.5, tick: 0, elite: elite };
-    var disc = new THREE.Mesh(new THREE.CircleGeometry(LEG.grenadeRadius, 28),
-      new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: 0.28,
-        depthWrite: false, side: THREE.DoubleSide }));
-    disc.rotation.x = -Math.PI / 2; disc.position.set(tx, 0.12, tz);
-    disc.renderOrder = 3; S.ctx.scene.add(disc); cloud.mesh = disc;
-    S.gasClouds.push(cloud); gasTick(cloud, elite);
+    // Exact Zones 1/2 detonation + spawnGasCloud presentation. The old
+    // Zone 3 version was only a flat green disc ("green spot"), which Aaron
+    // rejected against his Zone 1 screenshots.
+    burstParticles(tx, tz, 0xa8ff6b, 16);
+    burstParticles(tx, tz, 0x8ee63f, 10);
     sfx('explosion', false);
+    var detRing = new THREE.Mesh(
+      new THREE.RingGeometry(LEG.grenadeRadius * 0.90, LEG.grenadeRadius, 36),
+      new THREE.MeshBasicMaterial({ color: 0x8ee63f, transparent: true, opacity: 0.9,
+        side: THREE.DoubleSide, depthWrite: false }));
+    detRing.rotation.x = -Math.PI / 2; detRing.position.set(tx, 0.13, tz);
+    detRing.renderOrder = 3; S.ctx.scene.add(detRing);
+    var detFill = new THREE.Mesh(
+      new THREE.CircleGeometry(LEG.grenadeRadius * 0.90, 32),
+      new THREE.MeshBasicMaterial({ color: 0x8ee63f, transparent: true, opacity: 0.24,
+        side: THREE.DoubleSide, depthWrite: false }));
+    detFill.rotation.x = -Math.PI / 2; detFill.position.set(tx, 0.11, tz);
+    detFill.renderOrder = 3; S.ctx.scene.add(detFill);
+    S.smashes.push({ x: tx, z: tz, t: 0, dur: 0.55, mesh: detRing, fill: detFill,
+      grenadeDetonation: true });
+    gasTick({ x: tx, z: tz }, elite);
+    var grp = new THREE.Group(); grp.position.set(tx, 0, tz); S.ctx.scene.add(grp);
+    var mats = [];
+    var discMat = new THREE.MeshBasicMaterial({ color: 0x7dff66, transparent: true,
+      opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }); mats.push(discMat);
+    var disc = new THREE.Mesh(new THREE.CircleGeometry(LEG.grenadeRadius, 28), discMat);
+    disc.rotation.x = -Math.PI / 2; disc.position.y = 0.09; disc.renderOrder = 3; grp.add(disc);
+    var ringMat = new THREE.MeshBasicMaterial({ color: 0xa8ff6b, transparent: true,
+      opacity: 0.72, side: THREE.DoubleSide, depthWrite: false }); mats.push(ringMat);
+    var ring = new THREE.Mesh(
+      new THREE.RingGeometry(LEG.grenadeRadius * 0.90, LEG.grenadeRadius, 32), ringMat);
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.11; ring.renderOrder = 3; grp.add(ring);
+    var activePuffs = 0;
+    S.gasClouds.forEach(function (c) { activePuffs += c.puffs.length; });
+    var puffCount = Math.min(6, Math.max(2, 28 - activePuffs));
+    var puffRadius = LEG.grenadeRadius * 0.56, puffs = [];
+    for (var i = 0; i < puffCount; i++) {
+      var ang = (i / puffCount) * Math.PI * 2 + rng() * 0.35;
+      var rad = i === 0 ? 0.15 : puffRadius * (0.45 + (i % 2) * 0.45);
+      var pmat = new THREE.MeshBasicMaterial({ color: i % 2 ? 0x8ee63f : 0x57e389,
+        transparent: true, opacity: 0.46, depthWrite: false }); mats.push(pmat);
+      var pm = new THREE.Mesh(new THREE.SphereGeometry(1, 7, 5), pmat);
+      var bx = Math.cos(ang) * rad, bz = Math.sin(ang) * rad;
+      var baseScale = 1.15 + (i % 3) * 0.28;
+      pm.position.set(bx, 0.72 + (i % 2) * 0.25, bz);
+      pm.scale.set(baseScale, baseScale * 0.72, baseScale);
+      pm.renderOrder = 4; grp.add(pm);
+      puffs.push({ mesh: pm, mat: pmat, bx: bx, bz: bz, by: pm.position.y,
+        ang: ang, baseScale: baseScale, phase: i * 1.15 });
+    }
+    S.gasClouds.push({ x: tx, z: tz, t: 0, dur: 4.5, elite: elite, mesh: grp,
+      discMat: discMat, ringMat: ringMat, puffs: puffs, mats: mats });
   }
   function throwGrenade(x, z, tx, tz, elite) {
-    tx = clamp(tx, -102, 102); tz = clamp(tz, -72, 72);
-    var mesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8),
-      new THREE.MeshStandardMaterial({ color: 0x62b83a, emissive: 0x1d4d12,
-        emissiveIntensity: 0.7, roughness: 0.55 }));
-    mesh.position.set(x, 1.35, z); S.ctx.scene.add(mesh);
+    // Zones 1/2 clamp target 40 units (1.8m) inside world bounds.
+    tx = clamp(tx, -105.75 + 40 * 0.045, 105.75 - 40 * 0.045);
+    tz = clamp(tz, -75.825 + 40 * 0.045, 75.825 - 40 * 0.045);
+    var mesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xa8ff6b }));
+    mesh.position.set(x, 1.4, z); S.ctx.scene.add(mesh);
+    var ring = new THREE.Mesh(
+      new THREE.RingGeometry(LEG.grenadeRadius * 0.88, LEG.grenadeRadius, 32),
+      new THREE.MeshBasicMaterial({ color: 0xa8ff6b, transparent: true, opacity: 0.65,
+        side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(tx, 0.12, tz);
+    ring.renderOrder = 3; S.ctx.scene.add(ring);
     S.grenades.push({ x: x, z: z, tx: tx, tz: tz, elite: elite,
-      t: 0, dur: 0.55, mesh: mesh });
+      t: 0, dur: 0.85, mesh: mesh, ring: ring });
     sfx('grenadeLaunch');
   }
   function setZombieClass(r, kind) {
@@ -910,7 +1083,7 @@
     if (!S || S.over || S.paused || S.guideOpen) return { ok: false, reason: 'paused' };
     if (kind === 'grenade') {
       if (S.player.grenadeCd > 0 || S.player.biomass < LEG.grenadeCost) {
-        sfx('deny'); flashDenied('grenade');
+        sfx('deny');
         return { ok: false, reason: S.player.grenadeCd > 0 ? 'cooldown' : 'biomass' };
       }
       S.player.biomass -= LEG.grenadeCost; S.player.grenadeCd = 4;
@@ -1788,14 +1961,10 @@
       }
     });
     S.legacyZombies = active;
-    var m4 = new THREE.Matrix4(), q = new THREE.Quaternion()
-      .setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
-    var pos = new THREE.Vector3(), scale = new THREE.Vector3(1, 1, 1), n = 0;
-    infected.forEach(function (r) {
-      pos.set(r.x, 0.15, r.z); m4.compose(pos, q, scale);
-      S.infRing.setMatrixAt(n++, m4);
-    });
-    S.infRing.count = n; S.infRing.instanceMatrix.needsUpdate = true;
+    var m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+    var pos = new THREE.Vector3();
+    // Zones 1/2 have no permanent infected-person ground rings.
+    S.infRing.count = 0; S.infRing.visible = false;
     var bodyN = 0;
     infected.forEach(function (r) {
       if (r.legacyMesh) return;
@@ -1809,24 +1978,81 @@
     S.farZombies.count = bodyN; S.farZombies.instanceMatrix.needsUpdate = true;
     S.farZombieCount = bodyN;
   }
-  function playerOccludedByBuilding() {
-    if (!S || S.viewMode === 'fp' || S.player.overview) return false;
-    // Throttled exact environment raycast: colliders alone miss gate
-    // canopies/awnings/roofs that visually hide the player. YOU label is
-    // depth-test-off as in Zones 1/2; this drives the body ghost.
-    var now = S.simT || 0;
-    if (S.occlusionCheckT !== undefined && now - S.occlusionCheckT < 0.1)
-      return !!S.playerOccluded;
-    S.occlusionCheckT = now;
-    if (!S.occlusionRaycaster) S.occlusionRaycaster = new THREE.Raycaster();
-    var cam = S.ctx.camera.position, p = S.player;
-    var target = new THREE.Vector3(p.x, 1.0, p.z);
-    var dir = target.clone().sub(cam);
-    var distance = dir.length();
-    S.occlusionRaycaster.set(cam, dir.normalize());
-    S.occlusionRaycaster.far = Math.max(0, distance - 0.55);
-    var hits = S.occlusionRaycaster.intersectObject(S.environment, true);
-    return hits.length > 0;
+  function segmentHitsBuildingBox(x1, y1, z1, x2, y2, z2, c) {
+    var dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
+    var t0 = 0, t1 = 1;
+    function slab(start, delta, lo, hi) {
+      if (Math.abs(delta) < 1e-9) return start >= lo && start <= hi;
+      var ta = (lo - start) / delta, tb = (hi - start) / delta;
+      if (ta > tb) { var tmp = ta; ta = tb; tb = tmp; }
+      t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+      return t0 <= t1;
+    }
+    return slab(x1, dx, c.cx - c.hx - 0.15, c.cx + c.hx + 0.15) &&
+      slab(y1, dy, 0, c.height) &&
+      slab(z1, dz, c.cz - c.hz - 0.15, c.cz + c.hz + 0.15) && t1 > 0 && t0 < 0.97;
+  }
+  function updateBuildingFade(dt) {
+    if (!S || !S.buildingFadeColliders) return false;
+    var p = S.player, cam = S.ctx.camera.position;
+    var occluded = false;
+    S.buildingFadeColliders.forEach(function (c) {
+      c.target = 1;
+      if (p.overview) return;
+      var ndx = Math.max(Math.abs(p.x - c.cx) - c.hx, 0);
+      var ndz = Math.max(Math.abs(p.z - c.cz) - c.hz, 0);
+      var nd = Math.hypot(ndx, ndz);
+      // Exact Zones 1/2 proximity fade: 45 units -> .20, 115 units -> .42.
+      if (nd < 45 * 0.045) c.target = Math.min(c.target, 0.20);
+      else if (nd < 115 * 0.045) c.target = Math.min(c.target, 0.42);
+      if (S.viewMode === 'fp') {
+        var fx = p.x + Math.sin(p.yaw) * 260 * 0.045;
+        var fz = p.z + Math.cos(p.yaw) * 260 * 0.045;
+        if (segmentHitsBuildingBox(p.x, 1.7, p.z, fx, 1.7, fz, c)) {
+          c.target = Math.min(c.target, 0.15); occluded = true;
+        }
+      } else {
+        // Exact Zones 1/2 third-person occlusion strengths/heights.
+        if (segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 1.1, p.z, c) ||
+            segmentHitsBuildingBox(cam.x, cam.y, cam.z, p.x, 2.1, p.z, c)) {
+          c.target = Math.min(c.target, 0.10); occluded = true;
+        }
+      }
+    });
+    var alpha = dt ? 1 - Math.pow(0.65, Math.min(dt, 0.05) * 60) : 1;
+    S.buildingFadeColliders.forEach(function (c) {
+      c.opacity += (c.target - c.opacity) * alpha;
+      if (Math.abs(c.target - c.opacity) < 0.01) c.opacity = c.target;
+    });
+    var active = S.buildingFadeColliders.filter(function (c) {
+      return c.opacity < 0.999;
+    }).sort(function (a, b) { return a.opacity - b.opacity; }).slice(0, 6);
+    if (S.buildingFadeUniforms) {
+      for (var i = 0; i < 6; i++) {
+        var c2 = active[i];
+        if (c2) {
+          S.buildingFadeUniforms.boxes.value[i].set(c2.cx, c2.cz, c2.hx + 0.35, c2.hz + 0.35);
+          S.buildingFadeUniforms.meta.value[i].set(c2.opacity, c2.height + 0.35);
+        } else {
+          S.buildingFadeUniforms.boxes.value[i].set(0, 0, -1, -1);
+          S.buildingFadeUniforms.meta.value[i].set(1, 0);
+        }
+      }
+    }
+    var fadeActive = active.length > 0;
+    if (S.buildingEnvironment && S.buildingFadeActive !== fadeActive) {
+      S.buildingFadeActive = fadeActive;
+      S.buildingEnvironment.traverse(function (o) {
+        if (!o.isMesh) return;
+        o.renderOrder = fadeActive ? 5 : 0;
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(function (m) { if (m) m.depthWrite = !fadeActive; });
+      });
+    }
+    S.fadedBuildings = active.map(function (c) {
+      return { id: c.id, opacity: +c.opacity.toFixed(3), target: c.target };
+    });
+    return occluded;
   }
   function stepWorld(dt, skipInput) {
     if (!S || S.over) return;
@@ -1869,33 +2095,68 @@
       var gr = S.grenades[gri]; gr.t += dt;
       var gk = Math.min(1, gr.t / gr.dur);
       gr.mesh.position.set(gr.x + (gr.tx - gr.x) * gk,
-        1.35 + Math.sin(gk * Math.PI) * 2.2, gr.z + (gr.tz - gr.z) * gk);
-      if (gk >= 1) {
+        0.7 + Math.sin(gk * Math.PI) * 4.2, gr.z + (gr.tz - gr.z) * gk);
+      if (gr.t >= gr.dur) {
         S.ctx.scene.remove(gr.mesh);
         gr.mesh.geometry.dispose(); gr.mesh.material.dispose();
+        if (gr.ring) { S.ctx.scene.remove(gr.ring);
+          gr.ring.geometry.dispose(); gr.ring.material.dispose(); }
         S.grenades.splice(gri, 1);
         landGrenade(gr.tx, gr.tz, gr.elite);
       }
     }
     for (var smi = S.smashes.length - 1; smi >= 0; smi--) {
       var sm = S.smashes[smi]; sm.t += dt;
-      var sk = Math.min(1, sm.t / sm.dur), ssc = 0.18 + 0.82 * sk;
-      sm.mesh.scale.set(ssc, ssc, 1);
-      sm.mesh.material.opacity = 0.9 * (1 - sk);
+      var sk = Math.min(1, sm.t / sm.dur);
+      if (sm.grenadeDetonation) {
+        // Zones 1/2 smash-ring update shared by grenade detonation.
+        var gsc = 0.18 + 0.82 * sk;
+        sm.mesh.scale.set(gsc, gsc, 1);
+        sm.mesh.material.opacity = 0.9 * (1 - sk);
+        if (sm.fill) { sm.fill.scale.set(gsc, gsc, 1);
+          sm.fill.material.opacity = 0.22 * (1 - sk); }
+      } else {
+        var ssc = 0.18 + 0.82 * sk;
+        sm.mesh.scale.set(ssc, ssc, 1);
+        sm.mesh.material.opacity = 0.9 * (1 - sk);
+      }
       if (sk >= 1) {
         S.ctx.scene.remove(sm.mesh);
         sm.mesh.geometry.dispose(); sm.mesh.material.dispose();
+        if (sm.fill) { S.ctx.scene.remove(sm.fill);
+          sm.fill.geometry.dispose(); sm.fill.material.dispose(); }
         S.smashes.splice(smi, 1);
       }
     }
     for (var gi = S.gasClouds.length - 1; gi >= 0; gi--) {
-      var gc = S.gasClouds[gi]; gc.t += dt; gc.tick -= dt;
-      if (gc.tick <= 0) { gc.tick = 0.5; gasTick(gc, gc.elite); }
-      if (gc.mesh) gc.mesh.material.opacity = 0.28 * Math.max(0, 1 - gc.t / gc.dur);
-      if (gc.t >= gc.dur) {
-        S.ctx.scene.remove(gc.mesh); gc.mesh.geometry.dispose(); gc.mesh.material.dispose();
+      var gc = S.gasClouds[gi]; gc.t += dt;
+      var gck = Math.min(1, gc.t / gc.dur);
+      gasTick(gc, gc.elite); // Zones 1/2 infect every update, not 0.5s ticks.
+      var fade = gck < 0.72 ? 1 : Math.max(0, 1 - (gck - 0.72) / 0.28);
+      if (gc.discMat) gc.discMat.opacity = 0.28 * fade;
+      if (gc.ringMat) gc.ringMat.opacity = (0.65 + 0.15 * Math.sin(gc.t * 4.5)) * fade;
+      gc.puffs.forEach(function (pf) {
+        var swirl = pf.ang + gc.t * 0.45;
+        var sc = pf.baseScale * (0.95 + 0.18 * Math.sin(gc.t * 2.2 + pf.phase) + gck * 0.25);
+        pf.mesh.position.set(pf.bx + Math.cos(swirl) * 0.35,
+          pf.by + Math.sin(gc.t * 2.0 + pf.phase) * 0.14 + gck * 0.25,
+          pf.bz + Math.sin(swirl) * 0.35);
+        pf.mesh.scale.set(sc, sc * 0.72, sc);
+        pf.mat.opacity = 0.44 * fade;
+      });
+      if (gck >= 1) {
+        S.ctx.scene.remove(gc.mesh); disposeObject(gc.mesh);
         S.gasClouds.splice(gi, 1);
       }
+    }
+    for (var pti = (S.parts || []).length - 1; pti >= 0; pti--) {
+      var pt = S.parts[pti];
+      pt.x += pt.vx * dt; pt.z += pt.vz * dt; pt.vy -= 6 * dt;
+      pt.mesh.position.x = pt.x; pt.mesh.position.z = pt.z;
+      pt.mesh.position.y = Math.max(0.15, pt.mesh.position.y + pt.vy * dt);
+      pt.life -= dt;
+      if (pt.life <= 0) { S.ctx.scene.remove(pt.mesh);
+        pt.mesh.geometry.dispose(); pt.mesh.material.dispose(); S.parts.splice(pti, 1); }
     }
     applySevereConversion();
     S.records.forEach(function (r) {
@@ -1945,9 +2206,9 @@
       S.playerRoot.userData.parts.armR.rotation.x = parmRot;
     }
     S.playerRoot.visible = S.viewMode !== 'fp';
-    S.playerOccluded = playerOccludedByBuilding();
+    S.playerOccluded = updateBuildingFade(dt);
     if (S.playerGhost) {
-      S.playerGhost.visible = S.playerOccluded && S.viewMode !== 'fp';
+      S.playerGhost.visible = false; // building itself fades, Zones 1/2 style
       S.playerGhost.position.set(p.x, 0, p.z);
       S.playerGhost.rotation.y = p.yaw;
       window.PZLegacy.animatePerson(S.playerGhost, p.walk || 0, p.moving ? 1 : 0.12);
@@ -1960,23 +2221,21 @@
       S.sergeantLabel.visible = S.sergeantsDeployed && !!leader && leader.state === 'human' && !p.overview;
       if (leader) S.sergeantLabel.position.set(leader.x, 2.75, leader.z);
     }
-    S.playerRing.position.set(p.x, 0.16, p.z);
-    if (S.playerRingOutline) S.playerRingOutline.position.set(p.x, 0.155, p.z);
-    var ringInReach = S.records.some(function (r) {
-      return r.state === 'human' && !isReservedSergeant(r) &&
-        dist(r, p) <= LOCKED.infectRange + 11 * 0.045;
-    }) || S.vehicles.some(function (v) {
-      return !v.wrecked && vehicleCrew(v).length &&
-        dist(v, p) <= Math.max(92, 72 + 28) * 0.045;
-    });
-    S.playerRing.visible = S.viewMode !== 'fp';
-    if (S.playerRingOutline) S.playerRingOutline.visible = S.playerRing.visible;
-    S.playerRing.material.color.setHex(p.ringMissT > 0 ? 0xff7b6b : 0x57e389);
-    S.playerRing.material.opacity = p.attackCd > 0 ? 0.28 :
-      p.ringMissT > 0 ? 0.98 : ringInReach ? 0.95 : 0.78;
-    var ringScale = p.ringMissT > 0 ? 1 + (0.45 - p.ringMissT) * 0.35 : 1;
-    S.playerRing.scale.set(ringScale, ringScale, 1);
-    if (S.playerRingOutline) S.playerRingOutline.scale.set(ringScale, ringScale, 1);
+    // Exact Zones 1/2 infection ring: y .14, opacity .55, depth-tested,
+    // hidden during cooldown; miss is a red pulse, no dark outline.
+    S.playerRing.position.set(p.x, 0.14, p.z);
+    S.playerRing.visible = S.viewMode !== 'fp' && p.attackCd <= 0;
+    if (p.ringMissT > 0) {
+      var mk = p.ringMissT / 0.45;
+      var msc = 1 + 0.14 * Math.sin((1 - mk) * Math.PI * 2);
+      S.playerRing.scale.set(msc, msc, 1);
+      S.playerRing.material.color.setHex(0xff5a4e);
+      S.playerRing.material.opacity = 0.85 * mk;
+    } else {
+      S.playerRing.scale.set(1, 1, 1);
+      S.playerRing.material.color.setHex(0x57e389);
+      S.playerRing.material.opacity = 0.55;
+    }
     syncPersonnel(dt);
     syncZombies(dt);
     if (S.sun) {
@@ -2066,15 +2325,22 @@
     if (S.hud && S.hud.parentNode) S.hud.parentNode.removeChild(S.hud);
     S.records.forEach(function (r) { removeDetailed(r); removeLegacyZombie(r); });
     S.gasClouds.forEach(function (gc) {
-      S.ctx.scene.remove(gc.mesh); gc.mesh.geometry.dispose(); gc.mesh.material.dispose();
+      S.ctx.scene.remove(gc.mesh); disposeObject(gc.mesh);
     });
     (S.grenades || []).forEach(function (gr) {
       S.ctx.scene.remove(gr.mesh); gr.mesh.geometry.dispose(); gr.mesh.material.dispose();
+      if (gr.ring) { S.ctx.scene.remove(gr.ring);
+        gr.ring.geometry.dispose(); gr.ring.material.dispose(); }
     });
     (S.smashes || []).forEach(function (sm) {
       S.ctx.scene.remove(sm.mesh); sm.mesh.geometry.dispose(); sm.mesh.material.dispose();
+      if (sm.fill) { S.ctx.scene.remove(sm.fill);
+        sm.fill.geometry.dispose(); sm.fill.material.dispose(); }
     });
-    [S.environment, S.playerRoot, S.playerGhost, S.sergeantLabel, S.playerRing, S.playerRingOutline, S.infRing, S.farZombies, S.blobShadows, S.vehicleShadows, S.tracers].concat(Object.values(S.farByRole || {})).forEach(function (o) {
+    (S.parts || []).forEach(function (pt) {
+      S.ctx.scene.remove(pt.mesh); pt.mesh.geometry.dispose(); pt.mesh.material.dispose();
+    });
+    [S.environment, S.playerRoot, S.playerGhost, S.sergeantLabel, S.playerRing, S.infRing, S.farZombies, S.blobShadows, S.vehicleShadows, S.tracers].concat(Object.values(S.farByRole || {})).forEach(function (o) {
       if (!o) return; S.ctx.scene.remove(o); disposeObject(o);
     });
     S.vehicles.forEach(function (v) { S.ctx.scene.remove(v.root); });
@@ -2145,11 +2411,30 @@
 
             var exportedEnvironment = models[0].scene;
             harmonizeEnvironment(exportedEnvironment);
+            var treeCount = restyleExportedTrees(exportedEnvironment);
             var derivedColliders = []
               .concat(clusterColliders(exportedEnvironment, 'Props_TreeTrunks', 0.42, 3.2, 'tree'))
               .concat(clusterColliders(exportedEnvironment, 'Props_StreetlightPoles', 0.28, 4.5, 'streetlight'))
               .concat(clusterColliders(exportedEnvironment, 'Props_FuelAndSupplyBarrels', 0.55, 1.1, 'barrel'));
-            var environment = mergeStaticRoot(exportedEnvironment, 'Zone3EnvironmentMerged');
+            // Split exact exported geometry so only building/fence batches
+            // carry the Zones 1/2 fade shader; terrain/props stay opaque.
+            var terrainNode = findNamedNode(exportedEnvironment, 'Zone3_TerrainAndRoads');
+            var buildingNode = findNamedNode(exportedEnvironment, 'Zone3_BuildingsAndFences');
+            if (terrainNode && terrainNode.parent) terrainNode.parent.remove(terrainNode);
+            if (buildingNode && buildingNode.parent) buildingNode.parent.remove(buildingNode);
+            var buildingFadeUniforms = makeBuildingFadeUniforms();
+            var buildingEnvironment = buildingNode ?
+              mergeStaticRoot(buildingNode, 'Zone3BuildingsMerged') : new THREE.Group();
+            buildingEnvironment.traverse(function (o) {
+              if (!o.isMesh || !o.material) return;
+              var mats = Array.isArray(o.material) ? o.material : [o.material];
+              mats.forEach(function (m) { patchBuildingFadeMaterial(m, buildingFadeUniforms); });
+            });
+            var environment = new THREE.Group();
+            environment.name = 'Zone3EnvironmentMerged';
+            if (terrainNode) environment.add(mergeStaticRoot(terrainNode, 'Zone3TerrainMerged'));
+            environment.add(mergeStaticRoot(exportedEnvironment, 'Zone3PropsMerged'));
+            environment.add(buildingEnvironment);
             scene.add(environment);
 
             var templates = {};
@@ -2283,24 +2568,17 @@
             sergeantLabel.renderOrder = 998;
             sergeantLabel.scale.multiplyScalar(1.65);
             scene.add(sergeantLabel);
-            var playerRingOutline = new THREE.Mesh(
-              new THREE.RingGeometry(LOCKED.infectRange * 0.885, LOCKED.infectRange * 1.025, 48),
-              new THREE.MeshBasicMaterial({ color: 0x062b16, transparent: true, opacity: 0.88,
-                side: THREE.DoubleSide, depthWrite: false, depthTest: false }));
-            playerRingOutline.rotation.x = -Math.PI / 2;
-            playerRingOutline.renderOrder = 996;
-            scene.add(playerRingOutline);
             var playerRing = new THREE.Mesh(
               new THREE.RingGeometry(LOCKED.infectRange * 0.92, LOCKED.infectRange, 40),
-              new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: 0.78,
-                side: THREE.DoubleSide, depthWrite: false, depthTest: false }));
-            playerRing.rotation.x = -Math.PI / 2; playerRing.renderOrder = 997;
+              new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: 0.55,
+                side: THREE.DoubleSide, depthWrite: false, depthTest: true }));
+            playerRing.rotation.x = -Math.PI / 2; playerRing.renderOrder = 4;
             scene.add(playerRing);
             var infRing = new THREE.InstancedMesh(
               new THREE.RingGeometry(0.42, 0.58, 32),
-              new THREE.MeshBasicMaterial({ color: 0x7cfc00, side: THREE.DoubleSide,
-                transparent: true, opacity: 0.92, depthWrite: false, depthTest: false }), 160);
-            infRing.count = 0; infRing.frustumCulled = false; infRing.renderOrder = 994;
+              new THREE.MeshBasicMaterial({ color: 0x57e389, side: THREE.DoubleSide,
+                transparent: true, opacity: 0.55, depthWrite: false, depthTest: true }), 160);
+            infRing.count = 0; infRing.visible = false; infRing.frustumCulled = false; infRing.renderOrder = 4;
             infRing.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
             scene.add(infRing);
             var farMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
@@ -2338,7 +2616,17 @@
 
             var hud = makeHud(ctx);
             S = { ctx: ctx, manifest: manifest, layout: layout, districts: layout.districts,
-              environment: environment, templates: templates, records: records,
+              environment: environment, buildingEnvironment: buildingEnvironment,
+              buildingFadeUniforms: buildingFadeUniforms, buildingFadeActive: false,
+              fadedBuildings: [], treeCount: treeCount,
+              buildingFadeColliders: colliders.colliders.filter(function (c) {
+                return c.kind === 'building';
+              }).map(function (c) {
+                return { id: c.id, cx: c.center[0], cz: c.center[2],
+                  hx: c.size[0] / 2, hz: c.size[2] / 2, height: c.size[1],
+                  opacity: 1, target: 1 };
+              }),
+              templates: templates, records: records,
               vehicles: vehicles, colliders: colliders.colliders
                 .filter(function (c) { return c.id !== 'col_fuel_canopy'; })
                 .map(function (c) {
@@ -2354,9 +2642,9 @@
                 .concat(derivedColliders),
               playerRoot: playerRoot, playerGhost: playerGhost, playerOccluded: false,
               sergeantLabel: sergeantLabel, playerRing: playerRing,
-              playerRingOutline: playerRingOutline, infRing: infRing,
+              infRing: infRing,
               farByRole: farByRole, farZombies: farZombies, blobShadows: blobShadows, vehicleShadows: vehicleShadows, tracers: tracers, tracerPositions: tracerPositions, tracerLife: new Float32Array(48), tracerCursor: 0, hud: hud, lights: [hemi, sun, fill], sun: sun, fill: fill,
-              listeners: [], gasClouds: [], grenades: [], smashes: [], frame: 0, simT: 0, fps: 0, fpsT: 0, fpsFrames: 0,
+              listeners: [], gasClouds: [], grenades: [], smashes: [], parts: [], frame: 0, simT: 0, fps: 0, fpsT: 0, fpsFrames: 0,
               paused: false, guideOpen: false, viewMode: 'third', camX: 0, camZ: 56,
               outbreakStarted: false, lastThreat: 0,
               frozen: false, over: false, disposed: false, view: 'spawn',
@@ -2580,11 +2868,25 @@
                 distanceFromPlayer: +dist(leader, S.player).toFixed(2) } : null;
             })(),
             playerOccluded: !!S.playerOccluded,
+            threatLabel: threatLabel(), fadedBuildings: S.fadedBuildings || [],
+            treeCount: S.treeCount || 0,
             playerGhostVisible: !!(S.playerGhost && S.playerGhost.visible),
+            grenades: S.grenades.map(function (g) { return { t: +g.t.toFixed(3), dur: g.dur,
+              x: +g.mesh.position.x.toFixed(2), y: +g.mesh.position.y.toFixed(2),
+              z: +g.mesh.position.z.toFixed(2), tx: +g.tx.toFixed(2), tz: +g.tz.toFixed(2),
+              targetRing: !!g.ring }; }),
+            gasClouds: S.gasClouds.map(function (g) { return { t: +g.t.toFixed(3), dur: g.dur,
+              x: +g.x.toFixed(2), z: +g.z.toFixed(2), puffs: g.puffs.length,
+              discOpacity: +g.discMat.opacity.toFixed(3),
+              ringOpacity: +g.ringMat.opacity.toFixed(3) }; }),
+            parts: (S.parts || []).length,
             playerRing: { visible: !!S.playerRing.visible,
               y: +S.playerRing.position.y.toFixed(3),
               depthTest: S.playerRing.material.depthTest,
               renderOrder: S.playerRing.renderOrder,
+              color: S.playerRing.material.color.getHexString(),
+              innerRadius: +(LOCKED.infectRange * 0.92).toFixed(4),
+              outerRadius: +LOCKED.infectRange.toFixed(4),
               opacity: +S.playerRing.material.opacity.toFixed(2) },
             vehicles: S.vehicles.map(function (v) {
               return { id: v.id, type: v.type, x: +v.x.toFixed(1), z: +v.z.toFixed(1),
