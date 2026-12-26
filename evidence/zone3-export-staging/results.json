@@ -1,0 +1,3024 @@
+{
+  "viewport": {
+    "width": 788,
+    "height": 354,
+    "dpr": 1
+  },
+  "screenshots": [
+    {
+      "name": "01-spawn-gate",
+      "file": "evidence/zone3-export-staging/01-spawn-gate.png",
+      "result": {
+        "zone": "military-export",
+        "diag": {
+          "zone": "military-export",
+          "demo": true,
+          "active": true,
+          "over": false,
+          "dead": false,
+          "totalHumans": 150,
+          "infected": 0,
+          "threat": 0,
+          "playerHp": 100,
+          "biomass": 0,
+          "fps": 0,
+          "detailed": 10,
+          "legacyZombies": 0
+        },
+        "state": {
+          "zone": "military-export",
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 25,
+            "sergeant": 10,
+            "humans": 150,
+            "infected": 0,
+            "dead": 0
+          },
+          "threat": 0,
+          "severeConverted": false,
+          "severeConvertedCount": 0,
+          "locked": {
+            "population": 150,
+            "biomassCap": 100,
+            "infectRange": 3.2399999999999998,
+            "mutationRange": 3.2399999999999998,
+            "costs": {
+              "infector": 20,
+              "runner": 40,
+              "mutator": 50,
+              "brute": 60
+            },
+            "threat": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "severeConversion": 0.55,
+            "sergeantSevereConversion": 0.0825,
+            "damage": {
+              "mp": 3,
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            },
+            "burst": {
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            }
+          },
+          "colliders": 42,
+          "player": {
+            "x": 0,
+            "z": 56,
+            "hp": 100,
+            "dead": false,
+            "biomass": 0
+          },
+          "squad": [
+            {
+              "role": "sergeant",
+              "squadRole": "leader",
+              "state": "human",
+              "x": -21.65,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -21.65,
+              "z": 18.15,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 18.15,
+              "poseMode": "idle"
+            }
+          ],
+          "vehicles": [
+            {
+              "id": "veh_mpsuv_gate",
+              "type": "mp_suv",
+              "x": -5.2,
+              "z": 59.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_1",
+              "type": "jeep",
+              "x": -14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_2",
+              "type": "jeep",
+              "x": 14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mpsuv_med",
+              "type": "mp_suv",
+              "x": -46,
+              "z": 58,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_fuel",
+              "type": "jeep",
+              "x": 52,
+              "z": 62.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_1",
+              "type": "mp_suv",
+              "x": 54,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_2",
+              "type": "mp_suv",
+              "x": 69,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            }
+          ],
+          "detailed": 10,
+          "legacyZombies": 0,
+          "shotsFired": 0,
+          "shotsHit": 0,
+          "infections": 0,
+          "mutations": 0,
+          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0South Gate & Checkpoint · 0 FPS · DC 0 · 0k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+        },
+        "render": {
+          "calls": 115,
+          "triangles": 66246,
+          "geometries": 83,
+          "textures": 23,
+          "pixelRatio": 1,
+          "view": "spawn",
+          "detailed": 10
+        }
+      }
+    },
+    {
+      "name": "02-parade-squad",
+      "file": "evidence/zone3-export-staging/02-parade-squad.png",
+      "result": {
+        "zone": "military-export",
+        "diag": {
+          "zone": "military-export",
+          "demo": true,
+          "active": true,
+          "over": false,
+          "dead": false,
+          "totalHumans": 150,
+          "infected": 0,
+          "threat": 0,
+          "playerHp": 100,
+          "biomass": 0,
+          "fps": 21,
+          "detailed": 10,
+          "legacyZombies": 0
+        },
+        "state": {
+          "zone": "military-export",
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 25,
+            "sergeant": 10,
+            "humans": 150,
+            "infected": 0,
+            "dead": 0
+          },
+          "threat": 0,
+          "severeConverted": false,
+          "severeConvertedCount": 0,
+          "locked": {
+            "population": 150,
+            "biomassCap": 100,
+            "infectRange": 3.2399999999999998,
+            "mutationRange": 3.2399999999999998,
+            "costs": {
+              "infector": 20,
+              "runner": 40,
+              "mutator": 50,
+              "brute": 60
+            },
+            "threat": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "severeConversion": 0.55,
+            "sergeantSevereConversion": 0.0825,
+            "damage": {
+              "mp": 3,
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            },
+            "burst": {
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            }
+          },
+          "colliders": 42,
+          "player": {
+            "x": -21,
+            "z": 31,
+            "hp": 100,
+            "dead": false,
+            "biomass": 0
+          },
+          "squad": [
+            {
+              "role": "sergeant",
+              "squadRole": "leader",
+              "state": "human",
+              "x": -21.65,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -21.65,
+              "z": 18.15,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 18.15,
+              "poseMode": "idle"
+            }
+          ],
+          "vehicles": [
+            {
+              "id": "veh_mpsuv_gate",
+              "type": "mp_suv",
+              "x": -5.2,
+              "z": 59.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_1",
+              "type": "jeep",
+              "x": -14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_2",
+              "type": "jeep",
+              "x": 14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mpsuv_med",
+              "type": "mp_suv",
+              "x": -46,
+              "z": 58,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_fuel",
+              "type": "jeep",
+              "x": 52,
+              "z": 62.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_1",
+              "type": "mp_suv",
+              "x": 54,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_2",
+              "type": "mp_suv",
+              "x": 69,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            }
+          ],
+          "detailed": 10,
+          "legacyZombies": 0,
+          "shotsFired": 0,
+          "shotsHit": 0,
+          "infections": 0,
+          "mutations": 0,
+          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0Central Parade Ground · 21 FPS · DC 128 · 64k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+        },
+        "render": {
+          "calls": 128,
+          "triangles": 64310,
+          "geometries": 86,
+          "textures": 43,
+          "pixelRatio": 1,
+          "view": "parade",
+          "detailed": 10
+        }
+      }
+    },
+    {
+      "name": "03-headquarters",
+      "file": "evidence/zone3-export-staging/03-headquarters.png",
+      "result": {
+        "zone": "military-export",
+        "diag": {
+          "zone": "military-export",
+          "demo": true,
+          "active": true,
+          "over": false,
+          "dead": false,
+          "totalHumans": 150,
+          "infected": 0,
+          "threat": 0,
+          "playerHp": 100,
+          "biomass": 0,
+          "fps": 21,
+          "detailed": 10,
+          "legacyZombies": 0
+        },
+        "state": {
+          "zone": "military-export",
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 25,
+            "sergeant": 10,
+            "humans": 150,
+            "infected": 0,
+            "dead": 0
+          },
+          "threat": 0,
+          "severeConverted": false,
+          "severeConvertedCount": 0,
+          "locked": {
+            "population": 150,
+            "biomassCap": 100,
+            "infectRange": 3.2399999999999998,
+            "mutationRange": 3.2399999999999998,
+            "costs": {
+              "infector": 20,
+              "runner": 40,
+              "mutator": 50,
+              "brute": 60
+            },
+            "threat": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "severeConversion": 0.55,
+            "sergeantSevereConversion": 0.0825,
+            "damage": {
+              "mp": 3,
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            },
+            "burst": {
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            }
+          },
+          "colliders": 42,
+          "player": {
+            "x": 0,
+            "z": -2,
+            "hp": 100,
+            "dead": false,
+            "biomass": 0
+          },
+          "squad": [
+            {
+              "role": "sergeant",
+              "squadRole": "leader",
+              "state": "human",
+              "x": -21.65,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -21.65,
+              "z": 18.15,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 18.15,
+              "poseMode": "idle"
+            }
+          ],
+          "vehicles": [
+            {
+              "id": "veh_mpsuv_gate",
+              "type": "mp_suv",
+              "x": -5.2,
+              "z": 59.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_1",
+              "type": "jeep",
+              "x": -14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_2",
+              "type": "jeep",
+              "x": 14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mpsuv_med",
+              "type": "mp_suv",
+              "x": -46,
+              "z": 58,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_fuel",
+              "type": "jeep",
+              "x": 52,
+              "z": 62.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_1",
+              "type": "mp_suv",
+              "x": 54,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_2",
+              "type": "mp_suv",
+              "x": 69,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            }
+          ],
+          "detailed": 10,
+          "legacyZombies": 0,
+          "shotsFired": 0,
+          "shotsHit": 0,
+          "infections": 0,
+          "mutations": 0,
+          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0Military Base · 21 FPS · DC 128 · 64k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+        },
+        "render": {
+          "calls": 105,
+          "triangles": 63968,
+          "geometries": 91,
+          "textures": 62,
+          "pixelRatio": 1,
+          "view": "hq",
+          "detailed": 10
+        }
+      }
+    },
+    {
+      "name": "04-motor-pool",
+      "file": "evidence/zone3-export-staging/04-motor-pool.png",
+      "result": {
+        "zone": "military-export",
+        "diag": {
+          "zone": "military-export",
+          "demo": true,
+          "active": true,
+          "over": false,
+          "dead": false,
+          "totalHumans": 150,
+          "infected": 0,
+          "threat": 0,
+          "playerHp": 100,
+          "biomass": 0,
+          "fps": 20,
+          "detailed": 10,
+          "legacyZombies": 0
+        },
+        "state": {
+          "zone": "military-export",
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 25,
+            "sergeant": 10,
+            "humans": 150,
+            "infected": 0,
+            "dead": 0
+          },
+          "threat": 0,
+          "severeConverted": false,
+          "severeConvertedCount": 0,
+          "locked": {
+            "population": 150,
+            "biomassCap": 100,
+            "infectRange": 3.2399999999999998,
+            "mutationRange": 3.2399999999999998,
+            "costs": {
+              "infector": 20,
+              "runner": 40,
+              "mutator": 50,
+              "brute": 60
+            },
+            "threat": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "severeConversion": 0.55,
+            "sergeantSevereConversion": 0.0825,
+            "damage": {
+              "mp": 3,
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            },
+            "burst": {
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            }
+          },
+          "colliders": 42,
+          "player": {
+            "x": 62,
+            "z": 38,
+            "hp": 100,
+            "dead": false,
+            "biomass": 0
+          },
+          "squad": [
+            {
+              "role": "sergeant",
+              "squadRole": "leader",
+              "state": "human",
+              "x": -21.65,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -21.65,
+              "z": 18.15,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 18.15,
+              "poseMode": "idle"
+            }
+          ],
+          "vehicles": [
+            {
+              "id": "veh_mpsuv_gate",
+              "type": "mp_suv",
+              "x": -5.2,
+              "z": 59.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_1",
+              "type": "jeep",
+              "x": -14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_2",
+              "type": "jeep",
+              "x": 14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mpsuv_med",
+              "type": "mp_suv",
+              "x": -46,
+              "z": 58,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_fuel",
+              "type": "jeep",
+              "x": 52,
+              "z": 62.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_1",
+              "type": "mp_suv",
+              "x": 54,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_2",
+              "type": "mp_suv",
+              "x": 69,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            }
+          ],
+          "detailed": 10,
+          "legacyZombies": 0,
+          "shotsFired": 0,
+          "shotsHit": 0,
+          "infections": 0,
+          "mutations": 0,
+          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0East Motor Pool · 20 FPS · DC 105 · 64k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+        },
+        "render": {
+          "calls": 128,
+          "triangles": 78630,
+          "geometries": 91,
+          "textures": 78,
+          "pixelRatio": 1,
+          "view": "motorpool",
+          "detailed": 10
+        }
+      }
+    },
+    {
+      "name": "05-helipad",
+      "file": "evidence/zone3-export-staging/05-helipad.png",
+      "result": {
+        "zone": "military-export",
+        "diag": {
+          "zone": "military-export",
+          "demo": true,
+          "active": true,
+          "over": false,
+          "dead": false,
+          "totalHumans": 150,
+          "infected": 0,
+          "threat": 0,
+          "playerHp": 100,
+          "biomass": 0,
+          "fps": 20,
+          "detailed": 10,
+          "legacyZombies": 0
+        },
+        "state": {
+          "zone": "military-export",
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 25,
+            "sergeant": 10,
+            "humans": 150,
+            "infected": 0,
+            "dead": 0
+          },
+          "threat": 0,
+          "severeConverted": false,
+          "severeConvertedCount": 0,
+          "locked": {
+            "population": 150,
+            "biomassCap": 100,
+            "infectRange": 3.2399999999999998,
+            "mutationRange": 3.2399999999999998,
+            "costs": {
+              "infector": 20,
+              "runner": 40,
+              "mutator": 50,
+              "brute": 60
+            },
+            "threat": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "severeConversion": 0.55,
+            "sergeantSevereConversion": 0.0825,
+            "damage": {
+              "mp": 3,
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            },
+            "burst": {
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            }
+          },
+          "colliders": 42,
+          "player": {
+            "x": 78,
+            "z": -43,
+            "hp": 100,
+            "dead": false,
+            "biomass": 0
+          },
+          "squad": [
+            {
+              "role": "sergeant",
+              "squadRole": "leader",
+              "state": "human",
+              "x": -21.65,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -21.65,
+              "z": 18.15,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 18.15,
+              "poseMode": "idle"
+            }
+          ],
+          "vehicles": [
+            {
+              "id": "veh_mpsuv_gate",
+              "type": "mp_suv",
+              "x": -5.2,
+              "z": 59.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_1",
+              "type": "jeep",
+              "x": -14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_2",
+              "type": "jeep",
+              "x": 14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mpsuv_med",
+              "type": "mp_suv",
+              "x": -46,
+              "z": 58,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_fuel",
+              "type": "jeep",
+              "x": 52,
+              "z": 62.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_1",
+              "type": "mp_suv",
+              "x": 54,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_2",
+              "type": "mp_suv",
+              "x": 69,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            }
+          ],
+          "detailed": 10,
+          "legacyZombies": 0,
+          "shotsFired": 0,
+          "shotsHit": 0,
+          "infections": 0,
+          "mutations": 0,
+          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0Military Base · 20 FPS · DC 128 · 79k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+        },
+        "render": {
+          "calls": 92,
+          "triangles": 64070,
+          "geometries": 91,
+          "textures": 95,
+          "pixelRatio": 1,
+          "view": "helipad",
+          "detailed": 10
+        }
+      }
+    },
+    {
+      "name": "06-overview",
+      "file": "evidence/zone3-export-staging/06-overview.png",
+      "result": {
+        "zone": "military-export",
+        "diag": {
+          "zone": "military-export",
+          "demo": true,
+          "active": true,
+          "over": false,
+          "dead": false,
+          "totalHumans": 150,
+          "infected": 0,
+          "threat": 0,
+          "playerHp": 100,
+          "biomass": 0,
+          "fps": 20,
+          "detailed": 0,
+          "legacyZombies": 0
+        },
+        "state": {
+          "zone": "military-export",
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 25,
+            "sergeant": 10,
+            "humans": 150,
+            "infected": 0,
+            "dead": 0
+          },
+          "threat": 0,
+          "severeConverted": false,
+          "severeConvertedCount": 0,
+          "locked": {
+            "population": 150,
+            "biomassCap": 100,
+            "infectRange": 3.2399999999999998,
+            "mutationRange": 3.2399999999999998,
+            "costs": {
+              "infector": 20,
+              "runner": 40,
+              "mutator": 50,
+              "brute": 60
+            },
+            "threat": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "severeConversion": 0.55,
+            "sergeantSevereConversion": 0.0825,
+            "damage": {
+              "mp": 3,
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            },
+            "burst": {
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            }
+          },
+          "colliders": 42,
+          "player": {
+            "x": 78,
+            "z": -43,
+            "hp": 100,
+            "dead": false,
+            "biomass": 0
+          },
+          "squad": [
+            {
+              "role": "sergeant",
+              "squadRole": "leader",
+              "state": "human",
+              "x": -21.65,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 16.85,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -21.65,
+              "z": 18.15,
+              "poseMode": "idle"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "human",
+              "x": -20.35,
+              "z": 18.15,
+              "poseMode": "idle"
+            }
+          ],
+          "vehicles": [
+            {
+              "id": "veh_mpsuv_gate",
+              "type": "mp_suv",
+              "x": -5.2,
+              "z": 59.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_1",
+              "type": "jeep",
+              "x": -14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_2",
+              "type": "jeep",
+              "x": 14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mpsuv_med",
+              "type": "mp_suv",
+              "x": -46,
+              "z": 58,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_fuel",
+              "type": "jeep",
+              "x": 52,
+              "z": 62.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_1",
+              "type": "mp_suv",
+              "x": 54,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_2",
+              "type": "mp_suv",
+              "x": 69,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            }
+          ],
+          "detailed": 0,
+          "legacyZombies": 0,
+          "shotsFired": 0,
+          "shotsHit": 0,
+          "infections": 0,
+          "mutations": 0,
+          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 0/100 · INF 0 · HUM 150 · THREAT 0Military Base · 20 FPS · DC 92 · 64k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+        },
+        "render": {
+          "calls": 124,
+          "triangles": 77830,
+          "geometries": 93,
+          "textures": 96,
+          "pixelRatio": 1,
+          "view": "overview",
+          "detailed": 0
+        }
+      }
+    },
+    {
+      "name": "07-squad-infected",
+      "file": "evidence/zone3-export-staging/07-squad-infected.png",
+      "result": {
+        "zone": "military-export",
+        "diag": {
+          "zone": "military-export",
+          "demo": true,
+          "active": true,
+          "over": false,
+          "dead": false,
+          "totalHumans": 146,
+          "infected": 4,
+          "threat": 0,
+          "playerHp": 100,
+          "biomass": 24,
+          "fps": 20,
+          "detailed": 10,
+          "legacyZombies": 4
+        },
+        "state": {
+          "zone": "military-export",
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 22,
+            "sergeant": 9,
+            "humans": 146,
+            "infected": 4,
+            "dead": 0
+          },
+          "threat": 0,
+          "severeConverted": false,
+          "severeConvertedCount": 0,
+          "locked": {
+            "population": 150,
+            "biomassCap": 100,
+            "infectRange": 3.2399999999999998,
+            "mutationRange": 3.2399999999999998,
+            "costs": {
+              "infector": 20,
+              "runner": 40,
+              "mutator": 50,
+              "brute": 60
+            },
+            "threat": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "severeConversion": 0.55,
+            "sergeantSevereConversion": 0.0825,
+            "damage": {
+              "mp": 3,
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            },
+            "burst": {
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            }
+          },
+          "colliders": 42,
+          "player": {
+            "x": -13.65,
+            "z": 19.33,
+            "hp": 100,
+            "dead": false,
+            "biomass": 24
+          },
+          "squad": [
+            {
+              "role": "sergeant",
+              "squadRole": "leader",
+              "state": "infected",
+              "x": -14.18,
+              "z": 18.77,
+              "poseMode": "walk"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "infected",
+              "x": -12.92,
+              "z": 18.7,
+              "poseMode": "walk"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "infected",
+              "x": -14.25,
+              "z": 19.96,
+              "poseMode": "walk"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "infected",
+              "x": -12.98,
+              "z": 19.89,
+              "poseMode": "walk"
+            }
+          ],
+          "vehicles": [
+            {
+              "id": "veh_mpsuv_gate",
+              "type": "mp_suv",
+              "x": -4.6,
+              "z": 59.8,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_1",
+              "type": "jeep",
+              "x": -14,
+              "z": -2.4,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_2",
+              "type": "jeep",
+              "x": 14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mpsuv_med",
+              "type": "mp_suv",
+              "x": -46.8,
+              "z": 57.3,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_fuel",
+              "type": "jeep",
+              "x": 53,
+              "z": 60.2,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_1",
+              "type": "jeep",
+              "x": 54.6,
+              "z": 16.3,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_1",
+              "type": "mp_suv",
+              "x": 47.2,
+              "z": 41.2,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_2",
+              "type": "mp_suv",
+              "x": 69,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            }
+          ],
+          "detailed": 10,
+          "legacyZombies": 4,
+          "shotsFired": 0,
+          "shotsHit": 0,
+          "infections": 4,
+          "mutations": 0,
+          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 24/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 124 · 78k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+        },
+        "render": {
+          "calls": 190,
+          "triangles": 72684,
+          "geometries": 104,
+          "textures": 115,
+          "pixelRatio": 1,
+          "view": "parade",
+          "detailed": 10
+        }
+      }
+    },
+    {
+      "name": "08-specials",
+      "file": "evidence/zone3-export-staging/08-specials.png",
+      "result": {
+        "zone": "military-export",
+        "diag": {
+          "zone": "military-export",
+          "demo": true,
+          "active": true,
+          "over": false,
+          "dead": false,
+          "totalHumans": 146,
+          "infected": 4,
+          "threat": 0,
+          "playerHp": 100,
+          "biomass": 40,
+          "fps": 20,
+          "detailed": 10,
+          "legacyZombies": 4
+        },
+        "state": {
+          "zone": "military-export",
+          "counts": {
+            "unarmed": 90,
+            "mp": 25,
+            "soldier": 22,
+            "sergeant": 9,
+            "humans": 146,
+            "infected": 4,
+            "dead": 0
+          },
+          "threat": 0,
+          "severeConverted": false,
+          "severeConvertedCount": 0,
+          "locked": {
+            "population": 150,
+            "biomassCap": 100,
+            "infectRange": 3.2399999999999998,
+            "mutationRange": 3.2399999999999998,
+            "costs": {
+              "infector": 20,
+              "runner": 40,
+              "mutator": 50,
+              "brute": 60
+            },
+            "threat": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "severeConversion": 0.55,
+            "sergeantSevereConversion": 0.0825,
+            "damage": {
+              "mp": 3,
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            },
+            "burst": {
+              "soldier": 5,
+              "sergeant": 5,
+              "jeep": 6
+            }
+          },
+          "colliders": 42,
+          "player": {
+            "x": -15.23,
+            "z": 19.6,
+            "hp": 100,
+            "dead": false,
+            "biomass": 40
+          },
+          "squad": [
+            {
+              "role": "sergeant",
+              "squadRole": "leader",
+              "state": "infected",
+              "x": -15.46,
+              "z": 19.79,
+              "poseMode": "walk"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "infected",
+              "x": -14.93,
+              "z": 19.9,
+              "poseMode": "walk"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "infected",
+              "x": -15.48,
+              "z": 20.73,
+              "poseMode": "walk"
+            },
+            {
+              "role": "soldier",
+              "squadRole": "follower",
+              "state": "infected",
+              "x": -14.42,
+              "z": 20.59,
+              "poseMode": "walk"
+            }
+          ],
+          "vehicles": [
+            {
+              "id": "veh_mpsuv_gate",
+              "type": "mp_suv",
+              "x": -3.8,
+              "z": 59.8,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_1",
+              "type": "jeep",
+              "x": -14,
+              "z": -1.2,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_hq_2",
+              "type": "jeep",
+              "x": 14,
+              "z": -10.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mpsuv_med",
+              "type": "mp_suv",
+              "x": -47,
+              "z": 56.4,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_jeep_fuel",
+              "type": "jeep",
+              "x": 52.4,
+              "z": 58.9,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_1",
+              "type": "jeep",
+              "x": 54.6,
+              "z": 16.3,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row1_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 9.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_0",
+              "type": "jeep",
+              "x": 53,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_1",
+              "type": "jeep",
+              "x": 62,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_jeep_row2_2",
+              "type": "jeep",
+              "x": 71,
+              "z": 22,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_1",
+              "type": "mp_suv",
+              "x": 47.2,
+              "z": 41.3,
+              "state": "drive",
+              "activePatrol": true,
+              "wrecked": false
+            },
+            {
+              "id": "veh_mp_suv_pool_2",
+              "type": "mp_suv",
+              "x": 69,
+              "z": 32.5,
+              "state": "parked",
+              "activePatrol": false,
+              "wrecked": false
+            }
+          ],
+          "detailed": 10,
+          "legacyZombies": 4,
+          "shotsFired": 0,
+          "shotsHit": 0,
+          "infections": 4,
+          "mutations": 4,
+          "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 40/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 191 · 73k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+        },
+        "render": {
+          "calls": 335,
+          "triangles": 78094,
+          "geometries": 235,
+          "textures": 133,
+          "pixelRatio": 1,
+          "view": "parade",
+          "detailed": 10
+        }
+      }
+    }
+  ],
+  "sim": {
+    "seconds": 5,
+    "movedRecords": 62,
+    "maxDisplacement": 8.12,
+    "counts": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 25,
+      "sergeant": 10,
+      "humans": 150,
+      "infected": 0,
+      "dead": 0
+    }
+  },
+  "squadAttack": {
+    "before": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 25,
+      "sergeant": 10,
+      "humans": 150,
+      "infected": 0,
+      "dead": 0
+    },
+    "attack": {
+      "ok": true,
+      "role": "soldier",
+      "converted": 4,
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 22,
+        "sergeant": 9,
+        "humans": 146,
+        "infected": 4,
+        "dead": 0
+      },
+      "biomass": 24
+    },
+    "after": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 22,
+      "sergeant": 9,
+      "humans": 146,
+      "infected": 4,
+      "dead": 0
+    },
+    "squad": [
+      {
+        "role": "sergeant",
+        "squadRole": "leader",
+        "state": "infected",
+        "x": -13.65,
+        "z": 18.36,
+        "poseMode": "walk"
+      },
+      {
+        "role": "soldier",
+        "squadRole": "follower",
+        "state": "infected",
+        "x": -12.35,
+        "z": 18.36,
+        "poseMode": "walk"
+      },
+      {
+        "role": "soldier",
+        "squadRole": "follower",
+        "state": "infected",
+        "x": -13.65,
+        "z": 19.66,
+        "poseMode": "walk"
+      },
+      {
+        "role": "soldier",
+        "squadRole": "follower",
+        "state": "infected",
+        "x": -12.35,
+        "z": 19.66,
+        "poseMode": "walk"
+      }
+    ],
+    "zombies": [
+      {
+        "cls": "standard",
+        "role": "sergeant",
+        "x": -13.65,
+        "z": 18.36,
+        "hp": 20,
+        "legacy": false
+      },
+      {
+        "cls": "standard",
+        "role": "soldier",
+        "x": -12.35,
+        "z": 18.36,
+        "hp": 20,
+        "legacy": false
+      },
+      {
+        "cls": "standard",
+        "role": "soldier",
+        "x": -13.65,
+        "z": 19.66,
+        "hp": 20,
+        "legacy": false
+      },
+      {
+        "cls": "standard",
+        "role": "soldier",
+        "x": -12.35,
+        "z": 19.66,
+        "hp": 20,
+        "legacy": false
+      }
+    ]
+  },
+  "mutations": {
+    "out": {
+      "infector": {
+        "ok": true,
+        "kind": "infector",
+        "biomass": 80
+      },
+      "runner": {
+        "ok": true,
+        "kind": "runner",
+        "biomass": 60
+      },
+      "mutator": {
+        "ok": true,
+        "kind": "mutator",
+        "biomass": 50
+      },
+      "brute": {
+        "ok": true,
+        "kind": "brute",
+        "biomass": 40
+      }
+    },
+    "state": {
+      "zone": "military-export",
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 22,
+        "sergeant": 9,
+        "humans": 146,
+        "infected": 4,
+        "dead": 0
+      },
+      "threat": 0,
+      "severeConverted": false,
+      "severeConvertedCount": 0,
+      "locked": {
+        "population": 150,
+        "biomassCap": 100,
+        "infectRange": 3.2399999999999998,
+        "mutationRange": 3.2399999999999998,
+        "costs": {
+          "infector": 20,
+          "runner": 40,
+          "mutator": 50,
+          "brute": 60
+        },
+        "threat": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "severeConversion": 0.55,
+        "sergeantSevereConversion": 0.0825,
+        "damage": {
+          "mp": 3,
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        },
+        "burst": {
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        }
+      },
+      "colliders": 42,
+      "player": {
+        "x": -15.23,
+        "z": 19.6,
+        "hp": 100,
+        "dead": false,
+        "biomass": 40
+      },
+      "squad": [
+        {
+          "role": "sergeant",
+          "squadRole": "leader",
+          "state": "infected",
+          "x": -15.31,
+          "z": 19.67,
+          "poseMode": "walk"
+        },
+        {
+          "role": "soldier",
+          "squadRole": "follower",
+          "state": "infected",
+          "x": -14.16,
+          "z": 19.46,
+          "poseMode": "walk"
+        },
+        {
+          "role": "soldier",
+          "squadRole": "follower",
+          "state": "infected",
+          "x": -15.48,
+          "z": 20.73,
+          "poseMode": "walk"
+        },
+        {
+          "role": "soldier",
+          "squadRole": "follower",
+          "state": "infected",
+          "x": -14.28,
+          "z": 20.52,
+          "poseMode": "walk"
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "veh_mpsuv_gate",
+          "type": "mp_suv",
+          "x": -4,
+          "z": 59.8,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_jeep_hq_1",
+          "type": "jeep",
+          "x": -14,
+          "z": -1.5,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_jeep_hq_2",
+          "type": "jeep",
+          "x": 14,
+          "z": -10.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mpsuv_med",
+          "type": "mp_suv",
+          "x": -47,
+          "z": 56.6,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_jeep_fuel",
+          "type": "jeep",
+          "x": 52.6,
+          "z": 59.2,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row1_0",
+          "type": "jeep",
+          "x": 53,
+          "z": 9.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row1_1",
+          "type": "jeep",
+          "x": 54.6,
+          "z": 16.3,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row1_2",
+          "type": "jeep",
+          "x": 71,
+          "z": 9.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row2_0",
+          "type": "jeep",
+          "x": 53,
+          "z": 22,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row2_1",
+          "type": "jeep",
+          "x": 62,
+          "z": 22,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row2_2",
+          "type": "jeep",
+          "x": 71,
+          "z": 22,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_suv_pool_1",
+          "type": "mp_suv",
+          "x": 47.2,
+          "z": 41.3,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_suv_pool_2",
+          "type": "mp_suv",
+          "x": 69,
+          "z": 32.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        }
+      ],
+      "detailed": 10,
+      "legacyZombies": 4,
+      "shotsFired": 0,
+      "shotsHit": 0,
+      "infections": 4,
+      "mutations": 4,
+      "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 40/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 191 · 73k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+    },
+    "zombies": [
+      {
+        "cls": "infector",
+        "role": "sergeant",
+        "x": -15.31,
+        "z": 19.67,
+        "hp": 30,
+        "legacy": false
+      },
+      {
+        "cls": "runner",
+        "role": "soldier",
+        "x": -14.16,
+        "z": 19.46,
+        "hp": 30,
+        "legacy": false
+      },
+      {
+        "cls": "mutator",
+        "role": "soldier",
+        "x": -15.48,
+        "z": 20.73,
+        "hp": 50,
+        "legacy": false
+      },
+      {
+        "cls": "brute",
+        "role": "soldier",
+        "x": -14.28,
+        "z": 20.52,
+        "hp": 60,
+        "legacy": false
+      }
+    ]
+  },
+  "beforeDeath": {
+    "zone": "military-export",
+    "counts": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 22,
+      "sergeant": 9,
+      "humans": 146,
+      "infected": 4,
+      "dead": 0
+    },
+    "threat": 0,
+    "severeConverted": false,
+    "severeConvertedCount": 0,
+    "locked": {
+      "population": 150,
+      "biomassCap": 100,
+      "infectRange": 3.2399999999999998,
+      "mutationRange": 3.2399999999999998,
+      "costs": {
+        "infector": 20,
+        "runner": 40,
+        "mutator": 50,
+        "brute": 60
+      },
+      "threat": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "severeConversion": 0.55,
+      "sergeantSevereConversion": 0.0825,
+      "damage": {
+        "mp": 3,
+        "soldier": 5,
+        "sergeant": 5,
+        "jeep": 6
+      },
+      "burst": {
+        "soldier": 5,
+        "sergeant": 5,
+        "jeep": 6
+      }
+    },
+    "colliders": 42,
+    "player": {
+      "x": -15.23,
+      "z": 19.6,
+      "hp": 100,
+      "dead": false,
+      "biomass": 40
+    },
+    "squad": [
+      {
+        "role": "sergeant",
+        "squadRole": "leader",
+        "state": "infected",
+        "x": -16.15,
+        "z": 20.05,
+        "poseMode": "walk"
+      },
+      {
+        "role": "soldier",
+        "squadRole": "follower",
+        "state": "infected",
+        "x": -17.21,
+        "z": 21.27,
+        "poseMode": "walk"
+      },
+      {
+        "role": "soldier",
+        "squadRole": "follower",
+        "state": "infected",
+        "x": -15.48,
+        "z": 20.73,
+        "poseMode": "walk"
+      },
+      {
+        "role": "soldier",
+        "squadRole": "follower",
+        "state": "infected",
+        "x": -14.97,
+        "z": 20.84,
+        "poseMode": "walk"
+      }
+    ],
+    "vehicles": [
+      {
+        "id": "veh_mpsuv_gate",
+        "type": "mp_suv",
+        "x": -3.1,
+        "z": 59.5,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_jeep_hq_1",
+        "type": "jeep",
+        "x": -14,
+        "z": -0.2,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_jeep_hq_2",
+        "type": "jeep",
+        "x": 14,
+        "z": -10.5,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mpsuv_med",
+        "type": "mp_suv",
+        "x": -46.9,
+        "z": 55.5,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_jeep_fuel",
+        "type": "jeep",
+        "x": 51.8,
+        "z": 57.9,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row1_0",
+        "type": "jeep",
+        "x": 53,
+        "z": 9.5,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row1_1",
+        "type": "jeep",
+        "x": 54.6,
+        "z": 16.3,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row1_2",
+        "type": "jeep",
+        "x": 71,
+        "z": 9.5,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row2_0",
+        "type": "jeep",
+        "x": 53,
+        "z": 22,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row2_1",
+        "type": "jeep",
+        "x": 62,
+        "z": 22,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row2_2",
+        "type": "jeep",
+        "x": 71,
+        "z": 22,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_suv_pool_1",
+        "type": "mp_suv",
+        "x": 47,
+        "z": 41.4,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_suv_pool_2",
+        "type": "mp_suv",
+        "x": 69,
+        "z": 32.5,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      }
+    ],
+    "detailed": 10,
+    "legacyZombies": 4,
+    "shotsFired": 0,
+    "shotsHit": 0,
+    "infections": 4,
+    "mutations": 4,
+    "hudText": "ZONE 3 · MILITARY BASELIFE 100% · BIOMASS 40/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 191 · 73k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+  },
+  "lethal": {
+    "hp": 0,
+    "dead": true,
+    "frozen": true
+  },
+  "death": {
+    "state": {
+      "zone": "military-export",
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 22,
+        "sergeant": 9,
+        "humans": 146,
+        "infected": 4,
+        "dead": 0
+      },
+      "threat": 0,
+      "severeConverted": false,
+      "severeConvertedCount": 0,
+      "locked": {
+        "population": 150,
+        "biomassCap": 100,
+        "infectRange": 3.2399999999999998,
+        "mutationRange": 3.2399999999999998,
+        "costs": {
+          "infector": 20,
+          "runner": 40,
+          "mutator": 50,
+          "brute": 60
+        },
+        "threat": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "severeConversion": 0.55,
+        "sergeantSevereConversion": 0.0825,
+        "damage": {
+          "mp": 3,
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        },
+        "burst": {
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        }
+      },
+      "colliders": 42,
+      "player": {
+        "x": -15.23,
+        "z": 19.6,
+        "hp": 0,
+        "dead": true,
+        "biomass": 40
+      },
+      "squad": [
+        {
+          "role": "sergeant",
+          "squadRole": "leader",
+          "state": "infected",
+          "x": -16.3,
+          "z": 20.16,
+          "poseMode": "walk"
+        },
+        {
+          "role": "soldier",
+          "squadRole": "follower",
+          "state": "infected",
+          "x": -17.21,
+          "z": 21.27,
+          "poseMode": "walk"
+        },
+        {
+          "role": "soldier",
+          "squadRole": "follower",
+          "state": "infected",
+          "x": -15.48,
+          "z": 20.73,
+          "poseMode": "walk"
+        },
+        {
+          "role": "soldier",
+          "squadRole": "follower",
+          "state": "infected",
+          "x": -15.09,
+          "z": 20.94,
+          "poseMode": "walk"
+        }
+      ],
+      "vehicles": [
+        {
+          "id": "veh_mpsuv_gate",
+          "type": "mp_suv",
+          "x": -2.9,
+          "z": 59.4,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_jeep_hq_1",
+          "type": "jeep",
+          "x": -14,
+          "z": 0,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_jeep_hq_2",
+          "type": "jeep",
+          "x": 14,
+          "z": -10.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mpsuv_med",
+          "type": "mp_suv",
+          "x": -46.8,
+          "z": 55.3,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_jeep_fuel",
+          "type": "jeep",
+          "x": 51.6,
+          "z": 57.6,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row1_0",
+          "type": "jeep",
+          "x": 53,
+          "z": 9.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row1_1",
+          "type": "jeep",
+          "x": 54.6,
+          "z": 16.3,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row1_2",
+          "type": "jeep",
+          "x": 71,
+          "z": 9.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row2_0",
+          "type": "jeep",
+          "x": 53,
+          "z": 22,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row2_1",
+          "type": "jeep",
+          "x": 62,
+          "z": 22,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_jeep_row2_2",
+          "type": "jeep",
+          "x": 71,
+          "z": 22,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_suv_pool_1",
+          "type": "mp_suv",
+          "x": 46.9,
+          "z": 41.4,
+          "state": "drive",
+          "activePatrol": true,
+          "wrecked": false
+        },
+        {
+          "id": "veh_mp_suv_pool_2",
+          "type": "mp_suv",
+          "x": 69,
+          "z": 32.5,
+          "state": "parked",
+          "activePatrol": false,
+          "wrecked": false
+        }
+      ],
+      "detailed": 10,
+      "legacyZombies": 4,
+      "shotsFired": 0,
+      "shotsHit": 0,
+      "infections": 4,
+      "mutations": 4,
+      "hudText": "ZONE 3 · MILITARY BASELIFE 0% · BIOMASS 40/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 335 · 78k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+    },
+    "overlay": "flex"
+  },
+  "afterDeathStep": {
+    "seconds": 3,
+    "movedRecords": 0,
+    "maxDisplacement": 0,
+    "counts": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 22,
+      "sergeant": 9,
+      "humans": 146,
+      "infected": 4,
+      "dead": 0
+    }
+  },
+  "afterDeath": {
+    "zone": "military-export",
+    "counts": {
+      "unarmed": 90,
+      "mp": 25,
+      "soldier": 22,
+      "sergeant": 9,
+      "humans": 146,
+      "infected": 4,
+      "dead": 0
+    },
+    "threat": 0,
+    "severeConverted": false,
+    "severeConvertedCount": 0,
+    "locked": {
+      "population": 150,
+      "biomassCap": 100,
+      "infectRange": 3.2399999999999998,
+      "mutationRange": 3.2399999999999998,
+      "costs": {
+        "infector": 20,
+        "runner": 40,
+        "mutator": 50,
+        "brute": 60
+      },
+      "threat": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "severeConversion": 0.55,
+      "sergeantSevereConversion": 0.0825,
+      "damage": {
+        "mp": 3,
+        "soldier": 5,
+        "sergeant": 5,
+        "jeep": 6
+      },
+      "burst": {
+        "soldier": 5,
+        "sergeant": 5,
+        "jeep": 6
+      }
+    },
+    "colliders": 42,
+    "player": {
+      "x": -15.23,
+      "z": 19.6,
+      "hp": 0,
+      "dead": true,
+      "biomass": 40
+    },
+    "squad": [
+      {
+        "role": "sergeant",
+        "squadRole": "leader",
+        "state": "infected",
+        "x": -16.3,
+        "z": 20.16,
+        "poseMode": "walk"
+      },
+      {
+        "role": "soldier",
+        "squadRole": "follower",
+        "state": "infected",
+        "x": -17.21,
+        "z": 21.27,
+        "poseMode": "walk"
+      },
+      {
+        "role": "soldier",
+        "squadRole": "follower",
+        "state": "infected",
+        "x": -15.48,
+        "z": 20.73,
+        "poseMode": "walk"
+      },
+      {
+        "role": "soldier",
+        "squadRole": "follower",
+        "state": "infected",
+        "x": -15.09,
+        "z": 20.94,
+        "poseMode": "walk"
+      }
+    ],
+    "vehicles": [
+      {
+        "id": "veh_mpsuv_gate",
+        "type": "mp_suv",
+        "x": -2.9,
+        "z": 59.4,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_jeep_hq_1",
+        "type": "jeep",
+        "x": -14,
+        "z": 0,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_jeep_hq_2",
+        "type": "jeep",
+        "x": 14,
+        "z": -10.5,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mpsuv_med",
+        "type": "mp_suv",
+        "x": -46.8,
+        "z": 55.3,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_jeep_fuel",
+        "type": "jeep",
+        "x": 51.6,
+        "z": 57.6,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row1_0",
+        "type": "jeep",
+        "x": 53,
+        "z": 9.5,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row1_1",
+        "type": "jeep",
+        "x": 54.6,
+        "z": 16.3,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row1_2",
+        "type": "jeep",
+        "x": 71,
+        "z": 9.5,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row2_0",
+        "type": "jeep",
+        "x": 53,
+        "z": 22,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row2_1",
+        "type": "jeep",
+        "x": 62,
+        "z": 22,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_jeep_row2_2",
+        "type": "jeep",
+        "x": 71,
+        "z": 22,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_suv_pool_1",
+        "type": "mp_suv",
+        "x": 46.9,
+        "z": 41.4,
+        "state": "drive",
+        "activePatrol": true,
+        "wrecked": false
+      },
+      {
+        "id": "veh_mp_suv_pool_2",
+        "type": "mp_suv",
+        "x": 69,
+        "z": 32.5,
+        "state": "parked",
+        "activePatrol": false,
+        "wrecked": false
+      }
+    ],
+    "detailed": 10,
+    "legacyZombies": 4,
+    "shotsFired": 0,
+    "shotsHit": 0,
+    "infections": 4,
+    "mutations": 4,
+    "hudText": "ZONE 3 · MILITARY BASELIFE 0% · BIOMASS 40/100 · INF 4 · HUM 146 · THREAT 0Central Parade Ground · 20 FPS · DC 335 · 78k trisMenuView: spawnHideControlsATTACK / INFECTINFECTOR 20RUNNER 40MUTATOR 50BRUTE 60GRENADE 5YOU WERE ELIMINATEDThe military neutralized Patient Zero.RETURN TO MENUStart"
+  },
+  "pageErrors": [],
+  "note": "Desktop headless Chromium/SwiftShader only. WP36 manual validation not performed."
+}
