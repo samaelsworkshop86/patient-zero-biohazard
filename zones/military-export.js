@@ -546,21 +546,21 @@
       '#z3-stick{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.3);touch-action:none}' +
       '#z3-stick:before{content:"MOVE";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.6)}' +
       '#z3-knob{position:absolute;left:37px;top:37px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6b5e,#2c3830);border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.5)}' +
-      '#z3-actions{pointer-events:none;position:relative;width:232px;height:226px}' +
+      '#z3-actions{pointer-events:none;position:relative;width:312px;height:300px}' +
       '.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}' +
-      '.z3-action:active{transform:scale(.94)}.z3-action.denied{animation:z3Deny .32s ease;border-color:#ff5a4e!important;box-shadow:0 0 12px rgba(255,90,78,.65)!important}@keyframes z3Deny{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}.z3-cost{font-size:10.5px;font-weight:800}.z3-mut{width:58px;height:58px;font-size:8.5px;letter-spacing:0;padding:2px}' +
-      '#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:15px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
-      '#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:8px;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
-      '#z3-grenade .z3-cost{font-size:8px;margin-top:2px;color:#d9ffb8}' +
-      '#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}' +
-      '#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}' +
-      '#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
-      '#z3-infector{right:122px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
+      '.z3-action:active{transform:scale(.94)}.z3-action.denied{animation:z3Deny .32s ease;border-color:#ff5a4e!important;box-shadow:0 0 12px rgba(255,90,78,.65)!important}@keyframes z3Deny{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}.z3-cost{font-size:14px;font-weight:900;text-shadow:0 1px 3px #000}.z3-mut{width:74px;height:74px;font-size:11.5px;letter-spacing:0;padding:3px;text-shadow:0 1px 3px #000}' +
+      '#z3-attack{right:4px;bottom:4px;width:112px;height:112px;font-size:19px;text-shadow:0 1px 3px #000;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
+      '#z3-grenade{right:86px;bottom:224px;width:70px;height:70px;font-size:11px;text-shadow:0 1px 3px #000;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
+      '#z3-grenade .z3-cost{font-size:11px;margin-top:2px;color:#d9ffb8}' +
+      '#z3-brute{right:24px;bottom:160px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}' +
+      '#z3-mutator{right:104px;bottom:142px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}' +
+      '#z3-runner{right:160px;bottom:82px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
+      '#z3-infector{right:154px;bottom:4px;background:radial-gradient(circle at 35% 30%,#86a04a,#44591c)}' +
       '.z3-action.locked{filter:grayscale(.85) brightness(.65);border-color:rgba(255,255,255,.2)}.z3-mut.locked{filter:grayscale(1) brightness(.55);border-color:rgba(255,255,255,.2)}.z3-mut.ready{border-color:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.35),0 0 18px rgba(87,227,137,.55)}' +
       '#z3-rotate{display:none;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:6;align-items:center;justify-content:center;background:rgba(10,16,12,.72);border:1px solid rgba(140,255,170,.35);border-radius:999px;color:#eef7f0;text-align:center;padding:6px 12px;font-weight:800;font-size:12px;pointer-events:none;white-space:nowrap}' +
       '#z3-rotate span{display:inline;color:#57e389;font-size:11px;font-weight:600;margin-left:6px}' +
-      '@media (orientation:portrait){#z3-rotate{display:flex;top:238px}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;max-width:none;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px}#z3-minimap{top:150px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:66px}#z3-minimap div{display:none}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.72);transform-origin:bottom right;margin-left:-58px;margin-bottom:-8px}}' +
-      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:220px;min-width:0;flex-basis:220px}.z3-bar-label{width:84px;flex-basis:84px;font-size:11px;padding-left:4px}.z3-num{min-width:54px;font-size:12px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:34px;min-height:32px;padding:4px 6px;font-size:11px}#z3-stats{max-width:360px;gap:4px}#z3-minimap{top:84px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:64px}#z3-minimap div{display:none}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-bottom:-10px}}' +
+      '@media (orientation:portrait){#z3-rotate{display:flex;top:238px}#z3-hud{padding:6px 8px;gap:6px;flex-wrap:wrap}#z3-bars{width:100%;min-width:0;max-width:236px;gap:4px}#z3-stats{margin-left:0;width:100%;max-width:none;justify-content:flex-start;gap:4px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:36px;min-height:34px;padding:4px 7px;font-size:11px}#z3-minimap{top:150px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:66px}#z3-minimap div{display:none}#z3-controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.78);transform-origin:bottom right;margin-left:-58px;margin-bottom:-18px}}' +
+      '@media (max-width:900px) and (max-height:560px) and (orientation:landscape){#z3-hud{padding:6px 8px;gap:6px}#z3-bars{width:220px;min-width:0;flex-basis:220px}.z3-bar-label{width:84px;flex-basis:84px;font-size:11px;padding-left:4px}.z3-num{min-width:54px;font-size:12px}.z3-num{min-width:48px;font-size:12px}#z3-stats{gap:5px}.z3-chip{padding:4px 6px;font-size:11px}.z3-hbtn{min-width:34px;min-height:32px;padding:4px 6px;font-size:11px}#z3-stats{max-width:360px;gap:4px}#z3-minimap{top:84px;right:8px;padding:4px}#z3-minimap canvas{width:92px;height:64px}#z3-minimap div{display:none}#z3-controls{padding:0 10px calc(6px + env(safe-area-inset-bottom))}#z3-stick{width:104px;height:104px}#z3-knob{width:46px;height:46px;left:29px;top:29px}#z3-actions{transform:scale(.88);transform-origin:bottom right;margin-bottom:-22px}}' +
       '</style>' +
       '<div id="z3-hud"><div id="z3-bars">' +
       '<div class="z3-bar-row"><div class="z3-bar-label">♥ LIFE</div><div class="z3-track"><div class="z3-fill z3-life-fill" id="z3-life-fill"></div></div><div class="z3-num" id="z3-life">100%</div></div>' +
@@ -571,7 +571,7 @@
       '<button class="z3-hbtn" id="z3-view-btn" aria-label="Toggle camera view">🎥 1st Person</button>' +
       '<button class="z3-hbtn" id="z3-sound-btn" aria-label="Toggle sound">🔊</button>' +
       '<button class="z3-hbtn" id="z3-pause-btn">⏸ Pause</button></div></div>' +
-      '<div id="z3-minimap"><canvas id="z3-minimap-canvas" width="140" height="100"></canvas><div><span style="color:#ffd166">● Unarmed</span> <span style="color:#60a5fa">● MP</span> <span style="color:#86efac">● Mil</span> <span style="color:#39ff14">● Zom</span></div></div>' +
+      '<div id="z3-minimap"><canvas id="z3-minimap-canvas" width="140" height="100"></canvas><div><span style="color:#ffd166">● Unarmed</span> <span style="color:#60a5fa">● MP</span> <span style="color:#86efac">● Mil</span> <span style="color:#ffd166">● Sgt</span> <span style="color:#39ff14">● Zom</span></div></div>' +
       '<div id="z3-controls"><div id="z3-stick"><div id="z3-knob"></div></div><div id="z3-actions">' +
       '<button class="z3-action z3-mut locked" id="z3-brute">BRUTE<span class="z3-cost">60</span></button>' +
       '<button class="z3-action z3-mut locked" id="z3-mutator">MUTATOR<span class="z3-cost">50</span></button>' +
@@ -585,7 +585,7 @@
       '<h1 id="z3-guide-title">📖 GUIDE — MILITARY BASE</h1>' +
       '<p><b>Move</b> with the left joystick or WASD / arrow keys. The third-person camera stays in the original fixed position behind Patient Zero; use <b>1st Person</b> only if you choose it.</p>' +
       '<p><b>INFECT</b> when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, Brute, or a grenade.</p>' +
-      '<p>Armed personnel and jeep gunners will fight back. Threat rises as the horde grows; at Critical threat, Severe conversion turns part of the unarmed personnel into soldiers.</p>' +
+      '<p>Armed personnel and jeep gunners will fight back. MP SUV crews get out and chase you after an outbreak; INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat rises as the horde grows; at Critical threat, Severe conversion turns part of the unarmed personnel into soldiers.</p>' +
       '<p>Eliminate or infect all 150 humans. If LIFE reaches 0%, Patient Zero is eliminated.</p>' +
       '<button id="z3-guide-close">✓ GOT IT — CLOSE GUIDE</button></div></div>' +
       '<div id="z3-end" style="display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:20px;pointer-events:auto;text-align:center">' +
@@ -612,14 +612,20 @@
       var py = (z + 75.825) / 151.65 * h;
       g.beginPath(); g.moveTo(0, py); g.lineTo(w, py); g.stroke();
     });
+    S.vehicles.forEach(function (v) {
+      g.fillStyle = v.type === 'mp_suv' ? '#dbeafe' : '#a3b18a';
+      g.fillRect((v.x + 105.75) / 211.5 * w - 2, (v.z + 75.825) / 151.65 * h - 2, 4, 4);
+    });
     S.records.forEach(function (r) {
-      if (r.state === 'dead') return;
-      g.fillStyle = r.state === 'infected' ? '#39ff14' :
+      if (r.state === 'dead' || r.inVehicle || isReservedSergeant(r)) return;
+      var isSquadLeader = r.squadRole === 'leader' && r.state === 'human';
+      g.fillStyle = isSquadLeader ? '#ffd166' : r.state === 'infected' ? '#39ff14' :
         r.role === 'unarmed' ? '#ffd166' : r.role === 'mp' ? '#60a5fa' : '#86efac';
       g.beginPath();
       g.arc((r.x + 105.75) / 211.5 * w, (r.z + 75.825) / 151.65 * h,
-        r.state === 'infected' ? 2.1 : 1.7, 0, Math.PI * 2);
+        isSquadLeader ? 3.4 : r.state === 'infected' ? 2.1 : 1.7, 0, Math.PI * 2);
       g.fill();
+      if (isSquadLeader) { g.strokeStyle = '#fff7cc'; g.lineWidth = 1.4; g.stroke(); }
     });
     g.fillStyle = '#ffffff'; g.strokeStyle = '#57e389'; g.lineWidth = 2;
     g.beginPath();
@@ -719,8 +725,82 @@
     });
     r.legacyMesh = null;
   }
+
+  function vehicleById(id) {
+    return S.vehicles.find(function (v) { return v.id === id; }) || null;
+  }
+  function vehicleCrew(v) {
+    return S.records.filter(function (r) {
+      return r.vehicleId === v.id && r.inVehicle && r.state === 'human';
+    });
+  }
+  function seatPosition(v, crewRole) {
+    var local = v.type === 'jeep' ?
+      (crewRole === 'gunner' ? { x: 0, z: -0.72 } : { x: -0.38, z: 0.28 }) :
+      (crewRole === 'passenger' ? { x: 0.42, z: 0.35 } : { x: -0.42, z: 0.35 });
+    var sin = Math.sin(v.yaw), cos = Math.cos(v.yaw);
+    return { x: v.x + local.x * cos + local.z * sin,
+      z: v.z - local.x * sin + local.z * cos };
+  }
+  function syncVehicleCrew(v) {
+    vehicleCrew(v).forEach(function (r) {
+      var seat = seatPosition(v, r.crewRole);
+      r.x = seat.x; r.z = seat.z; r.yaw = v.yaw;
+      r.moving = false; r.poseMode = 'idle';
+    });
+  }
+  function doorPosition(v, side, along) {
+    var sin = Math.sin(v.yaw), cos = Math.cos(v.yaw);
+    var localX = side * 1.48, localZ = along || 0.25;
+    var x = v.x + localX * cos + localZ * sin;
+    var z = v.z - localX * sin + localZ * cos;
+    // Zones 1/2 crewDoors/freeNear equivalent: first unblocked door-side
+    // point, searching outward/along the vehicle rather than spawning in it.
+    var tries = [[0, 0], [0, 0.8], [0, -0.8], [side * 0.7, 0], [0, 1.6], [0, -1.6]];
+    for (var i = 0; i < tries.length; i++) {
+      var tx = x + (tries[i][0] * cos + tries[i][1] * sin);
+      var tz = z + (-tries[i][0] * sin + tries[i][1] * cos);
+      if (!blocked(tx, tz, 0.35)) return { x: tx, z: tz };
+    }
+    return { x: clamp(x, -102, 102), z: clamp(z, -72, 72) };
+  }
+  function disableVehicle(v, state) {
+    v.state = state || 'disabled'; v.speed = 0; v.activePatrol = false;
+    v.deploying = false; v.deployT = 0; v.burstLeft = 0; v.acquireT = 0;
+    if (v.crewMesh) v.crewMesh.visible = false;
+  }
+  function exitVehicleCrew(v, infected, elite) {
+    var crew = vehicleCrew(v);
+    if (!crew.length) return 0;
+    disableVehicle(v, infected ? 'crew-infected' : 'crew-deployed');
+    crew.forEach(function (r, i) {
+      var door = doorPosition(v, i % 2 ? 1 : -1, r.crewRole === 'gunner' ? -0.72 : 0.3);
+      r.inVehicle = false; r.lastVehicleId = v.id; r.vehicleId = null;
+      r.x = door.x; r.z = door.z;
+      r.yaw = Math.atan2(S.player.x - r.x, S.player.z - r.z);
+      r.route = null; r.home = null; r.moving = false;
+      r.poseMode = infected ? 'walk' : 'aim';
+      r.deployedChase = !infected;
+      r.acquireT = 0; r.burstLeft = 0; r.fireT = 0.2 + i * 0.15;
+      removeDetailed(r);
+      if (infected) infect(r, elite);
+    });
+    if (!infected) sfx('deploy', v.type === 'jeep' ? 'mil' : 'police');
+    refreshHud();
+    return crew.length;
+  }
+  function infectVehicleCrew(v, elite) {
+    if (!v || v.wrecked || !vehicleCrew(v).length) return 0;
+    sfx('infect');
+    return exitVehicleCrew(v, true, elite !== false);
+  }
+  function deployVehicleCrew(v) {
+    if (!v || v.wrecked || !vehicleCrew(v).length) return 0;
+    return exitVehicleCrew(v, false, false);
+  }
   function infect(r, elite) {
     if (r.state !== 'human') return false;
+    if (r.inVehicle) return infectVehicleCrew(vehicleById(r.vehicleId), elite) > 0;
     r.state = 'infected'; r.mutation = 'standard'; r.poseMode = 'walk';
     r.hp = LEG.hp.standard; r.maxhp = LEG.hp.standard;
     r.atkCd = 0; r.lungeCd = 0; r.lungeT = 0; r.throwAnimT = 0; r.lungeAnimT = 0; r.walk = rng() * 6; r.chasing = true;
@@ -739,12 +819,33 @@
       return { ok: false, reason: S && S.over ? 'over' : 'paused' };
     if (S.player.attackCd > 0) return { ok: false, reason: 'cooldown' };
     // Zones 1/2: INFECT_RANGE 72 + human radius 11 = 83 units = 3.735 m.
-    var best = null, bd = LOCKED.infectRange + 11 * 0.045;
+    var best = null, bd = LOCKED.infectRange + 11 * 0.045, bestEdge = 1e9;
     S.records.forEach(function (r) {
-      if (r.state !== 'human') return;
+      if (r.state !== 'human' || r.inVehicle || isReservedSergeant(r)) return;
       var d = dist(r, S.player);
-      if (d <= bd) { bd = d; best = r; }
+      if (d <= bd && d - 11 * 0.045 < bestEdge) {
+        bd = d; bestEdge = d - 11 * 0.045; best = r;
+      }
     });
+    // Zones 1/2 doInfect vehicle reach: max(92, 72 + vehicle radius) units.
+    var bestVehicle = null, vehicleEdge = 1e9;
+    S.vehicles.forEach(function (v) {
+      if (v.wrecked || !vehicleCrew(v).length) return;
+      var radius = 28 * 0.045;
+      var reach = Math.max(92, 72 + 28) * 0.045;
+      var d = dist(v, S.player);
+      if (d <= reach && d - radius < vehicleEdge) {
+        vehicleEdge = d - radius; bestVehicle = v;
+      }
+    });
+    if (bestVehicle && vehicleEdge < bestEdge) {
+      S.player.attackCd = LEG.attackCd;
+      var convertedCrew = infectVehicleCrew(bestVehicle, true);
+      refreshHud();
+      return { ok: convertedCrew > 0, vehicle: bestVehicle.id,
+        vehicleType: bestVehicle.type, converted: convertedCrew,
+        counts: counts(), biomass: S.player.biomass };
+    }
     if (!best) {
       S.player.ringMissT = 0.45;
       sfx('infectWhiff');
@@ -764,8 +865,13 @@
   }
   function gasTick(cloud, elite) {
     var n = 0;
+    S.vehicles.slice().forEach(function (v) {
+      if (!v.wrecked && vehicleCrew(v).length &&
+          dist(v, cloud) <= LEG.grenadeRadius + 28 * 0.045)
+        n += infectVehicleCrew(v, elite);
+    });
     S.records.slice().forEach(function (r) {
-      if (r.state === 'human' && dist(r, cloud) <= LEG.grenadeRadius) {
+      if (r.state === 'human' && !r.inVehicle && !isReservedSergeant(r) && dist(r, cloud) <= LEG.grenadeRadius) {
         if (r.squadId) {
           S.records.filter(function (x) { return x.squadId === r.squadId && x.state === 'human'; })
             .forEach(function (x) { if (infect(x, elite)) n++; });
@@ -836,7 +942,7 @@
   function nearestHuman(x, z) {
     var best = null, bd = 1e9;
     S.records.forEach(function (r) {
-      if (r.state !== 'human') return;
+      if (r.state !== 'human' || r.inVehicle || isReservedSergeant(r)) return;
       var d = Math.hypot(r.x - x, r.z - z);
       if (d < bd) { bd = d; best = r; }
     });
@@ -859,7 +965,7 @@
   function chooseMutatorClass(r) {
     var bd = { soldier: 1e9, mp: 1e9, unarmed: 1e9 };
     S.records.forEach(function (h) {
-      if (h.state !== 'human') return;
+      if (h.state !== 'human' || h.inVehicle || isReservedSergeant(h)) return;
       var d = dist(h, r), k = h.role === 'soldier' || h.role === 'sergeant' ? 'soldier' :
         h.role === 'mp' ? 'mp' : 'unarmed';
       if (d < bd[k]) bd[k] = d;
@@ -890,14 +996,17 @@
     S.vehicles.forEach(function (v) {
       if (v.wrecked || dist(v, r) > radius + 1.2) return;
       v.hp -= 130;
-      if (v.hp <= 0) {
+      if (v.hp <= 0 && !v.wrecked) {
         v.wrecked = true; v.state = 'wrecked'; v.speed = 0;
         sfx('explosion', true);
         S.player.biomass = Math.min(LOCKED.biomassCap, S.player.biomass + 10);
+        // Zones 1/2 wreckVehicleByBrute: crew climbs out turned.
+        exitVehicleCrew(v, true, true);
+        v.wrecked = true; v.state = 'wrecked'; v.activePatrol = false;
       }
     });
     S.records.slice().forEach(function (h) {
-      if (h.state !== 'human' || dist(h, r) > radius + 11 * 0.045) return;
+      if (h.state !== 'human' || h.inVehicle || isReservedSergeant(h) || dist(h, r) > radius + 11 * 0.045) return;
       var dx = h.x - r.x, dz = h.z - r.z, d = Math.hypot(dx, dz) || 1;
       var nx = h.x + dx / d * 30 * 0.045, nz = h.z + dz / d * 30 * 0.045;
       if (!blocked(nx, nz, 0.35)) { h.x = nx; h.z = nz; }
@@ -991,7 +1100,34 @@
         return;
       }
     }
-    var tgt = nearestHuman(r.x, r.z);
+    // Occupied vehicles are valid zombie targets. Infector contact turns
+    // the whole crew (Zones 1/2); other classes batter the vehicle.
+    var occupiedVehicle = null, ovd = 1e9;
+    S.vehicles.forEach(function (v) {
+      if (v.wrecked || !vehicleCrew(v).length) return;
+      var d = dist(v, r);
+      if (d < ovd) { ovd = d; occupiedVehicle = v; }
+    });
+    var footTarget = nearestHuman(r.x, r.z);
+    if (occupiedVehicle && ovd < footTarget.d && cls !== 'mutator') {
+      if (ovd > 2.05) {
+        moveZombie(r, occupiedVehicle.x, occupiedVehicle.z, LEG.speed[cls], dt);
+      } else if (cls === 'infector') {
+        r.lungeAnimT = 0.35; infectVehicleCrew(occupiedVehicle, false);
+      } else if (r.atkCd <= 0) {
+        r.atkCd = 0.8;
+        occupiedVehicle.hp -= cls === 'brute' ? 34 : 12;
+        if (occupiedVehicle.hp <= 0 && !occupiedVehicle.wrecked) {
+          occupiedVehicle.wrecked = true; occupiedVehicle.state = 'wrecked';
+          sfx('explosion', true);
+          S.player.biomass = Math.min(LOCKED.biomassCap, S.player.biomass + 10);
+          exitVehicleCrew(occupiedVehicle, true, true);
+          occupiedVehicle.wrecked = true; occupiedVehicle.state = 'wrecked';
+        }
+      }
+      return;
+    }
+    var tgt = footTarget;
     if (!tgt.h) {
       if (dist(S.player, r) > 120 * 0.045)
         moveZombie(r, S.player.x, S.player.z, LEG.speed[cls] * 0.8, dt);
@@ -1037,26 +1173,74 @@
       }
     }
   }
+  function isReservedSergeant(r) {
+    return !S.sergeantsDeployed && (r.role === 'sergeant' || !!r.squadId);
+  }
+  function deploySergeants(reason) {
+    if (S.sergeantsDeployed) return 0;
+    S.sergeantsDeployed = true;
+    S.sergeantDeployReason = reason || 'severe';
+    var deployed = 0;
+    S.records.forEach(function (r) {
+      if (r.state !== 'human' || !(r.role === 'sergeant' || r.squadId)) return;
+      deployed++;
+      r.reservedUntilSevere = false;
+      r.poseMode = r.squadId ? 'idle' : (r.route ? 'march' : 'idle');
+      r.moving = false; r.acquireT = 0; r.burstLeft = 0;
+      removeDetailed(r);
+    });
+    S.squadT = 0; S.squadX = -21; S.squadZ = 17.5; S.squadYaw = 0;
+    S.squadDist = nearestArcDist(S.squadArc, S.squadX, S.squadZ);
+    sfx('deploy', 'mil');
+    refreshHud();
+    return deployed;
+  }
   function applySevereConversion() {
-    if (S.severeConverted || threatLevel() < 4) return;
+    if (S.severeConverted) return;
+    var deployableHumans = S.records.some(function (r) {
+      return r.state === 'human' && !isReservedSergeant(r);
+    });
+    if (threatLevel() < 4 && deployableHumans) return;
+    deploySergeants(threatLevel() >= 4 ? 'severe' : 'no-deployable-humans');
     S.severeConverted = true;
     sfx('severe');
     var eligible = S.records.filter(function (r) {
-      return r.state === 'human' && r.role === 'unarmed';
+      return r.state === 'human' && r.role === 'unarmed' && !r.inVehicle && !r.squadId;
     });
     var n = Math.floor(eligible.length * LOCKED.severeConversion);
+    S.severeEligibleUnarmed = eligible.length;
+    S.severeConversionTarget = n;
+    S.severeConvertedIds = [];
     // Deterministic spread; converted personnel use the exact soldier GLB.
     eligible.sort(function (a, b) { return a.id - b.id; });
     for (var i = 0; i < n; i++) {
       var r = eligible[Math.floor(i * eligible.length / Math.max(1, n))];
       if (!r || r.role !== 'unarmed') continue;
-      removeDetailed(r); r.role = 'soldier'; r.hp = 85; r.maxhp = 85; r.speed = Math.max(r.speed || 0, 1.35);
-      r.poseMode = 'walk'; S.severeConvertedCount++;
+      removeDetailed(r); r.role = 'soldier'; r.severeConverted = true;
+      r.hp = 85; r.maxhp = 85; r.speed = Math.max(r.speed || 0, 104 * 0.045);
+      r.poseMode = 'march'; r.acquireT = 0; r.burstLeft = 0; r.fireT = 0.2;
+      S.severeConvertedCount++; S.severeConvertedIds.push(r.id);
     }
   }
   function stepHuman(r, dt) {
-    if (r.state !== 'human') return;
+    if (r.state !== 'human' || r.inVehicle || isReservedSergeant(r)) return;
     if (r.squadId) return; // squad handled as one grouped tactical unit
+    if (r.deployedChase && counts().infected > 0) {
+      var target = S.player, td = dist(S.player, r);
+      S.records.forEach(function (z) {
+        if (z.state !== 'infected') return;
+        var zd = dist(z, r);
+        if (zd < td) { td = zd; target = z; }
+      });
+      var combatRange = (r.role === 'mp' ? 180 : 195) * 0.045;
+      r.yaw = turnToward(r.yaw, Math.atan2(target.x - r.x, target.z - r.z), dt * 5);
+      if (td > combatRange * 0.82 || !losClear(r.x, r.z, target.x, target.z)) {
+        moveEntity(r, (target.x - r.x) / (td || 1), (target.z - r.z) / (td || 1),
+          r.role === 'mp' ? 96 * 0.045 : 104 * 0.045, dt, 0.35);
+        r.moving = true; r.poseMode = 'walk';
+      } else { r.moving = false; r.poseMode = 'aim'; }
+      return;
+    }
     if (r.role === 'unarmed' && counts().infected > 0) {
       var threat = null, td = 210 * 0.045;
       S.records.forEach(function (z) {
@@ -1100,6 +1284,7 @@
     r.poseMode = r.role === 'soldier' || r.role === 'sergeant' ? 'march' : 'walk';
   }
   function stepSquad(dt) {
+    if (!S.sergeantsDeployed) return;
     var squad = S.records.filter(function (r) { return r.squadId; });
     var leader = squad.find(function (r) { return r.squadRole === 'leader'; });
     if (!leader || leader.state !== 'human') return;
@@ -1153,7 +1338,7 @@
     }
     var candidates = [];
     S.records.forEach(function (r) {
-      if (r.state !== 'human' || r.role === 'unarmed') return;
+      if (r.state !== 'human' || r.role === 'unarmed' || r.inVehicle || isReservedSergeant(r)) return;
       var range = (r.role === 'mp' ? 180 : 195) * 0.045;
       var target = S.player, td = dist(S.player, r);
       S.records.forEach(function (z) {
@@ -1166,7 +1351,9 @@
       }
       candidates.push({ r: r, target: target, d: td, range: range });
     });
-    candidates.sort(function (a, b) { return a.d - b.d; });
+    candidates.sort(function (a, b) {
+      return ((b.r.deployedChase ? 1 : 0) - (a.r.deployedChase ? 1 : 0)) || a.d - b.d;
+    });
     var cap = Math.min(8, 3 + threat);
     candidates.forEach(function (c, idx) {
       var r = c.r;
@@ -1197,7 +1384,7 @@
       }
     });
     S.vehicles.forEach(function (v) {
-      if (v.type !== 'jeep' || v.wrecked || threat < 2) return;
+      if (v.type !== 'jeep' || v.wrecked || !vehicleCrew(v).length) return;
       var target = S.player, d = dist(S.player, v);
       S.records.forEach(function (z) {
         if (z.state !== 'infected') return;
@@ -1239,7 +1426,46 @@
   }
   function stepVehicles(dt) {
     S.vehicles.forEach(function (v) {
-      if (v.wrecked || !v.activePatrol) return;
+      syncVehicleCrew(v);
+      if (v.wrecked || v.state === 'disabled' || v.state === 'crew-deployed' ||
+          v.state === 'crew-infected') { v.speed = 0; return; }
+      // Zones 1/2 squad-car behavior adapted to MP SUV: after outbreak,
+      // pull up/stop and put both live MP occupants out to chase/fight.
+      // 155 units = 6.975 m original deploy distance; parked Zone 3 SUVs
+      // use 12 m so a nearby outbreak does not leave occupants sitting.
+      if (v.type === 'mp_suv' && vehicleCrew(v).length && counts().infected > 0) {
+        var target = S.player, td = dist(S.player, v);
+        S.records.forEach(function (z) {
+          if (z.state !== 'infected') return;
+          var zd = dist(z, v);
+          if (zd < td) { td = zd; target = z; }
+        });
+        var deployRange = v.activePatrol ? 155 * 0.045 : 12;
+        if (v.deploying) {
+          v.speed = 0; v.deployT -= dt;
+          if (v.deployT <= 0) deployVehicleCrew(v);
+          return;
+        }
+        if (td <= deployRange) {
+          v.deploying = true; v.deployT = 1.4; v.speed = 0;
+          v.yaw = turnToward(v.yaw, Math.atan2(target.x - v.x, target.z - v.z), dt * 2);
+          return;
+        }
+        if (v.activePatrol && td <= 30 && losClear(v.x, v.z, target.x, target.z)) {
+          var desired = Math.atan2(target.x - v.x, target.z - v.z);
+          v.yaw = turnToward(v.yaw, desired, dt * 1.5);
+          var nx2 = v.x + Math.sin(v.yaw) * 6.5 * dt;
+          var nz2 = v.z + Math.cos(v.yaw) * 6.5 * dt;
+          var hit2 = S.colliders.some(function (c) {
+            return c.height > 1.2 && Math.abs(nx2 - c.cx) < c.hx + 0.8 &&
+              Math.abs(nz2 - c.cz) < c.hz + 1.2;
+          });
+          if (!hit2) { v.x = nx2; v.z = nz2; v.speed = 6.5; syncVehicleCrew(v); }
+          else v.speed = 0;
+          return;
+        }
+      }
+      if (!v.activePatrol) return;
       v.stateT -= dt;
       if (v.state === 'parked') {
         v.speed = 0;
@@ -1270,7 +1496,7 @@
         if (forward > 0 && forward < 6 && lateral < 2.2) blockedAhead = true;
       });
       S.records.forEach(function (r) {
-        if (r.state === 'dead') return;
+        if (r.state === 'dead' || r.inVehicle) return;
         var ox = r.x - v.x, oz = r.z - v.z;
         var forward = ox * aheadX + oz * aheadZ;
         var lateral = Math.abs(ox * aheadZ - oz * aheadX);
@@ -1337,15 +1563,22 @@
     r.detailed = { root: root, mixer: mixer, actions: actions, current: null, meshes: meshes };
   }
   function syncPersonnel(dt) {
-    var humans = S.records.filter(function (r) { return r.state === 'human'; })
-      .sort(function (a, b) { return dist(a, S.player) - dist(b, S.player); });
+    var humans = S.records.filter(function (r) {
+      return r.state === 'human' && !r.inVehicle && !isReservedSergeant(r);
+    }).sort(function (a, b) {
+      // Designated Sergeant squad stays detailed/distinct at gameplay range.
+      return ((b.squadId ? 2 : b.severeConverted ? 1 : 0) -
+        (a.squadId ? 2 : a.severeConverted ? 1 : 0)) ||
+        dist(a, S.player) - dist(b, S.player);
+    });
     var infectedCount = counts().infected;
     var detailedCap = infectedCount > 40 ? 8 : infectedCount > 0 ? 10 : 15;
     var detailedRange = infectedCount > 40 ? 36 : 40;
     var detailedCount = 0;
     humans.forEach(function (r) {
       var d = dist(r, S.player);
-      var want = S.player.overview ? false : d <= detailedRange && detailedCount < detailedCap;
+      var want = S.player.overview ? false :
+        (r.squadId ? d <= 64 : d <= detailedRange) && detailedCount < detailedCap;
       if (want) {
         ensureDetailed(r); detailedCount++;
         r.detailed.root.visible = true;
@@ -1373,7 +1606,7 @@
       pos = new THREE.Vector3(), scale = new THREE.Vector3(1, 1, 1);
     var farCounts = { unarmed: 0, mp: 0, soldier: 0, sergeant: 0 };
     S.records.forEach(function (r) {
-      if (r.state !== 'human') return;
+      if (r.state !== 'human' || r.inVehicle || isReservedSergeant(r)) return;
       if (r.detailed && r.detailed.root.visible) return;
       if (!S.player.overview && dist(r, S.player) > 64) return;
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw);
@@ -1559,7 +1792,7 @@
       .setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
     var pos = new THREE.Vector3(), scale = new THREE.Vector3(1, 1, 1), n = 0;
     infected.forEach(function (r) {
-      pos.set(r.x, 0.06, r.z); m4.compose(pos, q, scale);
+      pos.set(r.x, 0.15, r.z); m4.compose(pos, q, scale);
       S.infRing.setMatrixAt(n++, m4);
     });
     S.infRing.count = n; S.infRing.instanceMatrix.needsUpdate = true;
@@ -1575,6 +1808,25 @@
     });
     S.farZombies.count = bodyN; S.farZombies.instanceMatrix.needsUpdate = true;
     S.farZombieCount = bodyN;
+  }
+  function playerOccludedByBuilding() {
+    if (!S || S.viewMode === 'fp' || S.player.overview) return false;
+    // Throttled exact environment raycast: colliders alone miss gate
+    // canopies/awnings/roofs that visually hide the player. YOU label is
+    // depth-test-off as in Zones 1/2; this drives the body ghost.
+    var now = S.simT || 0;
+    if (S.occlusionCheckT !== undefined && now - S.occlusionCheckT < 0.1)
+      return !!S.playerOccluded;
+    S.occlusionCheckT = now;
+    if (!S.occlusionRaycaster) S.occlusionRaycaster = new THREE.Raycaster();
+    var cam = S.ctx.camera.position, p = S.player;
+    var target = new THREE.Vector3(p.x, 1.0, p.z);
+    var dir = target.clone().sub(cam);
+    var distance = dir.length();
+    S.occlusionRaycaster.set(cam, dir.normalize());
+    S.occlusionRaycaster.far = Math.max(0, distance - 0.55);
+    var hits = S.occlusionRaycaster.intersectObject(S.environment, true);
+    return hits.length > 0;
   }
   function stepWorld(dt, skipInput) {
     if (!S || S.over) return;
@@ -1665,7 +1917,7 @@
       bp.set(S.player.x, 0.045, S.player.z); bm.compose(bp, bq, bs);
       S.blobShadows.setMatrixAt(bn++, bm);
       S.records.forEach(function (r) {
-        if (r.state === 'dead') return;
+        if (r.state === 'dead' || r.inVehicle || isReservedSergeant(r)) return;
         var sc = r.mutation === 'brute' ? 1.5 : 1;
         bp.set(r.x, 0.045, r.z); bm.compose(bp, bq, new THREE.Vector3(sc, sc, sc));
         S.blobShadows.setMatrixAt(bn++, bm);
@@ -1693,17 +1945,38 @@
       S.playerRoot.userData.parts.armR.rotation.x = parmRot;
     }
     S.playerRoot.visible = S.viewMode !== 'fp';
-    S.playerRing.position.set(p.x, 0.08, p.z);
+    S.playerOccluded = playerOccludedByBuilding();
+    if (S.playerGhost) {
+      S.playerGhost.visible = S.playerOccluded && S.viewMode !== 'fp';
+      S.playerGhost.position.set(p.x, 0, p.z);
+      S.playerGhost.rotation.y = p.yaw;
+      window.PZLegacy.animatePerson(S.playerGhost, p.walk || 0, p.moving ? 1 : 0.12);
+      if (p.throwAnimT > 0 && S.playerGhost.userData.parts)
+        S.playerGhost.userData.parts.armR.rotation.x =
+          S.playerRoot.userData.parts.armR.rotation.x;
+    }
+    if (S.sergeantLabel) {
+      var leader = S.records.find(function (r) { return r.squadRole === 'leader'; });
+      S.sergeantLabel.visible = S.sergeantsDeployed && !!leader && leader.state === 'human' && !p.overview;
+      if (leader) S.sergeantLabel.position.set(leader.x, 2.75, leader.z);
+    }
+    S.playerRing.position.set(p.x, 0.16, p.z);
+    if (S.playerRingOutline) S.playerRingOutline.position.set(p.x, 0.155, p.z);
     var ringInReach = S.records.some(function (r) {
-      return r.state === 'human' &&
+      return r.state === 'human' && !isReservedSergeant(r) &&
         dist(r, p) <= LOCKED.infectRange + 11 * 0.045;
+    }) || S.vehicles.some(function (v) {
+      return !v.wrecked && vehicleCrew(v).length &&
+        dist(v, p) <= Math.max(92, 72 + 28) * 0.045;
     });
-    S.playerRing.visible = S.viewMode !== 'fp' && p.attackCd <= 0;
+    S.playerRing.visible = S.viewMode !== 'fp';
+    if (S.playerRingOutline) S.playerRingOutline.visible = S.playerRing.visible;
     S.playerRing.material.color.setHex(p.ringMissT > 0 ? 0xff7b6b : 0x57e389);
-    S.playerRing.material.opacity = p.ringMissT > 0 ? 0.95 :
-      ringInReach ? 0.85 : 0.45;
+    S.playerRing.material.opacity = p.attackCd > 0 ? 0.28 :
+      p.ringMissT > 0 ? 0.98 : ringInReach ? 0.95 : 0.78;
     var ringScale = p.ringMissT > 0 ? 1 + (0.45 - p.ringMissT) * 0.35 : 1;
     S.playerRing.scale.set(ringScale, ringScale, 1);
+    if (S.playerRingOutline) S.playerRingOutline.scale.set(ringScale, ringScale, 1);
     syncPersonnel(dt);
     syncZombies(dt);
     if (S.sun) {
@@ -1801,7 +2074,7 @@
     (S.smashes || []).forEach(function (sm) {
       S.ctx.scene.remove(sm.mesh); sm.mesh.geometry.dispose(); sm.mesh.material.dispose();
     });
-    [S.environment, S.playerRoot, S.playerRing, S.infRing, S.farZombies, S.blobShadows, S.vehicleShadows, S.tracers].concat(Object.values(S.farByRole || {})).forEach(function (o) {
+    [S.environment, S.playerRoot, S.playerGhost, S.sergeantLabel, S.playerRing, S.playerRingOutline, S.infRing, S.farZombies, S.blobShadows, S.vehicleShadows, S.tracers].concat(Object.values(S.farByRole || {})).forEach(function (o) {
       if (!o) return; S.ctx.scene.remove(o); disposeObject(o);
     });
     S.vehicles.forEach(function (v) { S.ctx.scene.remove(v.root); });
@@ -1899,6 +2172,7 @@
                 maxhp: role === 'unarmed' ? 20 : role === 'mp' ? 45 : 85,
                 poseMode: spawn.defaultAnim || 'idle', moving: false,
                 squadId: spawn.squadId || null, squadRole: spawn.squadRole || null,
+                reservedUntilSevere: role === 'sergeant' || !!spawn.squadId,
                 fireT: rng() * 0.5, burstLeft: 0, acquireT: 0, idleT: rng() * 5 };
             });
             var roleCounts = { unarmed: 0, mp: 0, soldier: 0, sergeant: 0 };
@@ -1914,20 +2188,52 @@
               return v.type !== 'static_helicopter'; // exact heli already in environment GLB
             }).map(function (v) {
               var cloned = window.PZGLB.clone(vehicleTemplates[v.type]);
+              var crewNode = null;
+              cloned.traverse(function (o) { if (o.name === 'Jeep_Crew') crewNode = o; });
+              if (crewNode && crewNode.parent) crewNode.parent.remove(crewNode);
               var root = mergeStaticRoot(cloned, v.id, 0, true);
+              var crewMesh = crewNode ? mergeStaticRoot(crewNode, v.id + '_crew', 0, true) : null;
+              if (crewMesh) root.add(crewMesh);
               root.position.set(v.position[0], 0, v.position[2]);
               root.rotation.y = v.rotationY || 0;
               scene.add(root);
               var vehicle = { id: v.id, type: v.type, districtId: v.districtId,
                 x: v.position[0], z: v.position[2], yaw: v.rotationY || 0,
                 home: { x: v.position[0], z: v.position[2], yaw: v.rotationY || 0 },
-                root: root, hp: v.type === 'jeep' ? 390 : 320, wrecked: false,
+                root: root, crewMesh: crewMesh, hp: v.type === 'jeep' ? 390 : 320, wrecked: false,
+                deploying: false, deployT: 0,
                 activePatrol: activeIds.indexOf(v.id) >= 0,
                 state: 'parked', stateT: 2 + rng() * 6, wpIdx: 1, speed: 0,
                 fireT: 0, burstLeft: 0, acquireT: 0 };
               vehicle.route = vehicleRoute(vehicle);
               return vehicle;
             });
+
+            // Vehicle crew are existing population records, never extras:
+            // 9 jeeps x driver+gunner soldiers + 4 MP SUVs x 2 MP = 26 of
+            // the locked 150. Nearest eligible non-squad record by district
+            // preference is assigned; role totals and Sergeant squad remain.
+            vehicles.forEach(function (v) {
+              var wantedRole = v.type === 'jeep' ? 'soldier' : 'mp';
+              var crewRoles = v.type === 'jeep' ? ['driver', 'gunner'] : ['driver', 'passenger'];
+              crewRoles.forEach(function (crewRole) {
+                var candidates = records.filter(function (r) {
+                  return r.role === wantedRole && !r.squadId && !r.vehicleId;
+                }).sort(function (a, b) {
+                  var ad = a.districtId === v.districtId ? 0 : 1;
+                  var bd = b.districtId === v.districtId ? 0 : 1;
+                  return ad - bd || Math.hypot(a.x - v.x, a.z - v.z) -
+                    Math.hypot(b.x - v.x, b.z - v.z);
+                });
+                var crew = candidates[0];
+                if (!crew) throw new Error('Zone3 vehicle crew population missing for ' + v.id);
+                crew.vehicleId = v.id; crew.crewRole = crewRole; crew.inVehicle = true;
+                crew.route = null; crew.home = null; crew.deployedChase = false;
+              });
+            });
+            var assignedCrew = records.filter(function (r) { return r.inVehicle; }).length;
+            if (assignedCrew !== 26)
+              throw new Error('Zone3 vehicle crew count mismatch ' + assignedCrew);
 
             window.PZLegacy.init(renderer);
             var playerRoot = mergeRigMeshes(window.PZLegacy.makePlayer());
@@ -1953,17 +2259,48 @@
             you.position.y = 2.6; you.material.depthTest = false; you.renderOrder = 999;
             playerRoot.add(you);
             scene.add(playerRoot);
+            // Exact player builder again as an occlusion-only ghost. It is
+            // invisible normally; behind a building it renders through with
+            // depthTest off so Aaron can always see the main character.
+            var playerGhost = mergeRigMeshes(window.PZLegacy.makePlayer());
+            playerGhost.traverse(function (o) {
+              if (!o.isMesh || !o.material) return;
+              var ghostMat = function (m) {
+                var c = m.clone();
+                c.transparent = true; c.opacity = 0.58;
+                c.depthTest = false; c.depthWrite = false;
+                if (c.emissive) { c.emissive.setHex(0x1f7a3d); c.emissiveIntensity = 0.85; }
+                return c;
+              };
+              o.material = Array.isArray(o.material) ? o.material.map(ghostMat) : ghostMat(o.material);
+              o.renderOrder = 995; o.castShadow = false; o.receiveShadow = false;
+            });
+            playerGhost.visible = false; playerGhost.renderOrder = 995;
+            scene.add(playerGhost);
+            var sergeantLabel = window.PZLegacy.makeLabel('SERGEANT', '#ffd166');
+            sergeantLabel.material.depthTest = false;
+            sergeantLabel.material.depthWrite = false;
+            sergeantLabel.renderOrder = 998;
+            sergeantLabel.scale.multiplyScalar(1.65);
+            scene.add(sergeantLabel);
+            var playerRingOutline = new THREE.Mesh(
+              new THREE.RingGeometry(LOCKED.infectRange * 0.885, LOCKED.infectRange * 1.025, 48),
+              new THREE.MeshBasicMaterial({ color: 0x062b16, transparent: true, opacity: 0.88,
+                side: THREE.DoubleSide, depthWrite: false, depthTest: false }));
+            playerRingOutline.rotation.x = -Math.PI / 2;
+            playerRingOutline.renderOrder = 996;
+            scene.add(playerRingOutline);
             var playerRing = new THREE.Mesh(
               new THREE.RingGeometry(LOCKED.infectRange * 0.92, LOCKED.infectRange, 40),
-              new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: 0.55,
-                side: THREE.DoubleSide, depthWrite: false }));
-            playerRing.rotation.x = -Math.PI / 2; playerRing.renderOrder = 4;
+              new THREE.MeshBasicMaterial({ color: 0x57e389, transparent: true, opacity: 0.78,
+                side: THREE.DoubleSide, depthWrite: false, depthTest: false }));
+            playerRing.rotation.x = -Math.PI / 2; playerRing.renderOrder = 997;
             scene.add(playerRing);
             var infRing = new THREE.InstancedMesh(
               new THREE.RingGeometry(0.42, 0.58, 32),
               new THREE.MeshBasicMaterial({ color: 0x7cfc00, side: THREE.DoubleSide,
-                transparent: true, opacity: 0.85 }), 160);
-            infRing.count = 0; infRing.frustumCulled = false;
+                transparent: true, opacity: 0.92, depthWrite: false, depthTest: false }), 160);
+            infRing.count = 0; infRing.frustumCulled = false; infRing.renderOrder = 994;
             infRing.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
             scene.add(infRing);
             var farMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
@@ -2015,14 +2352,18 @@
                   { id: 'fuel_canopy_post_ne', kind: 'prop', cx: 60.4, cz: 64.9, hx: 0.35, hz: 0.35, height: 5.4 }
                 ])
                 .concat(derivedColliders),
-              playerRoot: playerRoot, playerRing: playerRing, infRing: infRing,
+              playerRoot: playerRoot, playerGhost: playerGhost, playerOccluded: false,
+              sergeantLabel: sergeantLabel, playerRing: playerRing,
+              playerRingOutline: playerRingOutline, infRing: infRing,
               farByRole: farByRole, farZombies: farZombies, blobShadows: blobShadows, vehicleShadows: vehicleShadows, tracers: tracers, tracerPositions: tracerPositions, tracerLife: new Float32Array(48), tracerCursor: 0, hud: hud, lights: [hemi, sun, fill], sun: sun, fill: fill,
               listeners: [], gasClouds: [], grenades: [], smashes: [], frame: 0, simT: 0, fps: 0, fpsT: 0, fpsFrames: 0,
               paused: false, guideOpen: false, viewMode: 'third', camX: 0, camZ: 56,
               outbreakStarted: false, lastThreat: 0,
               frozen: false, over: false, disposed: false, view: 'spawn',
               shotsFired: 0, shotsHit: 0, zombieDeaths: 0, infections: 0, mutations: 0,
-              severeConverted: false, severeConvertedCount: 0,
+              severeConverted: false, severeConvertedCount: 0, severeEligibleUnarmed: 0,
+              severeConversionTarget: 0, severeConvertedIds: [],
+              sergeantsDeployed: false, sergeantDeployReason: null,
               squadT: 0, squadDist: 0, squadX: -21, squadZ: 17.5, squadYaw: 0,
               squadArc: routeArc([{ x: -21, z: 8 }, { x: -13, z: 8 },
                 { x: -13, z: 31 }, { x: -29, z: 31 }, { x: -29, z: 8 }]),
@@ -2202,6 +2543,14 @@
           var c = counts();
           return { zone: 'military-export', counts: c, threat: threatLevel(),
             severeConverted: S.severeConverted, severeConvertedCount: S.severeConvertedCount,
+            severeEligibleUnarmed: S.severeEligibleUnarmed,
+            severeConversionTarget: S.severeConversionTarget,
+            severeConvertedIds: S.severeConvertedIds.slice(),
+            sergeantsDeployed: !!S.sergeantsDeployed,
+            sergeantDeployReason: S.sergeantDeployReason,
+            reservedSergeants: S.records.filter(function (r) {
+              return r.state === 'human' && isReservedSergeant(r);
+            }).length,
             locked: LOCKED, colliders: S.colliders.length,
             player: { x: +S.player.x.toFixed(2), z: +S.player.z.toFixed(2),
               yaw: +S.player.yaw.toFixed(3),
@@ -2219,12 +2568,46 @@
               stats: window.PZLegacyAudio.stats() } : null,
             squad: S.records.filter(function (r) { return r.squadId; }).map(function (r) {
               return { role: r.role, squadRole: r.squadRole, state: r.state,
-                x: +r.x.toFixed(2), z: +r.z.toFixed(2), poseMode: r.poseMode };
+                x: +r.x.toFixed(2), z: +r.z.toFixed(2), poseMode: r.poseMode,
+                detailed: !!(r.detailed && r.detailed.root.visible) };
             }),
+            sergeant: (function () {
+              var leader = S.records.find(function (r) { return r.squadRole === 'leader'; });
+              return leader ? { x: +leader.x.toFixed(2), z: +leader.z.toFixed(2),
+                districtId: leader.districtId, state: leader.state,
+                labelVisible: !!(S.sergeantLabel && S.sergeantLabel.visible),
+                deployed: !!S.sergeantsDeployed, reserved: isReservedSergeant(leader),
+                distanceFromPlayer: +dist(leader, S.player).toFixed(2) } : null;
+            })(),
+            playerOccluded: !!S.playerOccluded,
+            playerGhostVisible: !!(S.playerGhost && S.playerGhost.visible),
+            playerRing: { visible: !!S.playerRing.visible,
+              y: +S.playerRing.position.y.toFixed(3),
+              depthTest: S.playerRing.material.depthTest,
+              renderOrder: S.playerRing.renderOrder,
+              opacity: +S.playerRing.material.opacity.toFixed(2) },
             vehicles: S.vehicles.map(function (v) {
               return { id: v.id, type: v.type, x: +v.x.toFixed(1), z: +v.z.toFixed(1),
-                state: v.state, activePatrol: v.activePatrol, wrecked: v.wrecked };
+                yaw: +v.yaw.toFixed(3), state: v.state, activePatrol: v.activePatrol,
+                wrecked: v.wrecked, deploying: !!v.deploying,
+                crewMeshVisible: v.crewMesh ? v.crewMesh.visible : null,
+                crew: S.records.filter(function (r) {
+                  return r.vehicleId === v.id || r.lastVehicleId === v.id;
+                }).map(function (r) {
+                  return { id: r.id, role: r.role, crewRole: r.crewRole,
+                    state: r.state, inVehicle: !!r.inVehicle,
+                    deployedChase: !!r.deployedChase,
+                    x: +r.x.toFixed(2), z: +r.z.toFixed(2), poseMode: r.poseMode };
+                }) };
             }),
+            records: S.records.map(function (r) {
+              return { id: r.id, role: r.role, state: r.state,
+                x: +r.x.toFixed(2), z: +r.z.toFixed(2),
+                inVehicle: !!r.inVehicle, reserved: isReservedSergeant(r),
+                severeConverted: !!r.severeConverted, poseMode: r.poseMode,
+                detailed: !!(r.detailed && r.detailed.root.visible) };
+            }),
+            vehicleCrewInVehicles: S.records.filter(function (r) { return r.inVehicle; }).length,
             detailed: S.detailedCount, detailedCap: S.detailedCap, detailedRange: S.detailedRange, farHumans: S.farHumanCount, farZombies: S.farZombieCount, legacyZombies: S.legacyZombies,
             shotsFired: S.shotsFired, shotsHit: S.shotsHit,
             infections: S.infections, mutations: S.mutations,
@@ -2340,7 +2723,7 @@
           for (var i = 0; i < Math.round(seconds / dt) && !S.over; i++) {
             var best = null, bd = 1e9;
             S.records.forEach(function (r) {
-              if (r.state !== 'human') return;
+              if (r.state !== 'human' || r.inVehicle || isReservedSergeant(r)) return;
               var d = dist(r, S.player); if (d < bd) { bd = d; best = r; }
             });
             if (best) {
