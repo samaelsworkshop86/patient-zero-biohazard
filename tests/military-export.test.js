@@ -1,0 +1,68 @@
+// [JOHNNY FIVE] Zone 3 exact-export staging guard.
+// Run: node tests/military-export.test.js
+'use strict';
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const pkg = path.join(root, 'assets/zone3-export-2026-12-26');
+const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+const json = p => JSON.parse(fs.readFileSync(path.join(pkg, p), 'utf8'));
+
+const manifest = json('manifest.json');
+const spawns = json('spawns.json');
+const layout = json('layout.json');
+const colliders = json('colliders.json');
+const vehicles = json('vehicle_placements.json');
+assert.equal(manifest.packageId, 'patient_zero_zone_3');
+assert.equal(manifest.checksum, 'z3-b6ff83b1');
+assert.deepEqual(manifest.validation.populationBreakdown,
+  { unarmed_personnel: 90, mp_officer: 25, regular_soldier: 25, sergeant: 10, total: 150 });
+assert.equal(spawns.total, 150);
+assert.equal(spawns.sergeantSquadNote.individualCount, 4);
+assert.equal(spawns.sergeantSquadNote.mutationYieldsZombies, 4);
+assert.equal(spawns.sergeantSquadNote.sergeantSevereConversionPct, 8.25);
+assert.equal(layout.footprintMeters.width, 211.5);
+assert.equal(layout.footprintMeters.depth, 151.65);
+assert.equal(colliders.count, 42);
+assert.equal(vehicles.vehicles.filter(v => v.type === 'static_helicopter').length, 1);
+for (const file of manifest.files) {
+  const full = path.join(pkg, file);
+  assert.ok(fs.existsSync(full), 'missing export file ' + file);
+  if (file.endsWith('.glb')) {
+    const b = fs.readFileSync(full);
+    assert.equal(b.subarray(0, 4).toString(), 'glTF', file + ' GLB magic');
+  }
+}
+
+const shell = read('engine/shell.js');
+assert.ok(shell.includes("'military-export':'zones/military-export.js'"));
+assert.ok(shell.includes("'military-export':'MilitaryExportZone'"));
+assert.ok(shell.indexOf('military-export|military') >= 0,
+  'military-export must precede military in boot regex');
+assert.ok(!shell.includes("v.push('military-export')"),
+  'hidden staging route must stay out of campaign visibility');
+
+const zone = read('zones/military-export.js');
+for (const literal of [
+  "id: 'military-export'", 'population: 150', 'biomassCap: 100',
+  'infectRange: 72 * 0.045', 'mutationRange: 72 * 0.045',
+  'infector: 20', 'runner: 40', 'mutator: 50', 'brute: 60',
+  'severeConversion: 0.55', 'sergeantSevereConversion: 0.0825',
+  'damage: { mp: 3, soldier: 5, sergeant: 5, jeep: 6 }',
+  'burst: { soldier: 5, sergeant: 5, jeep: 6 }',
+  'window.PZLegacy.makePlayer()', 'window.PZLegacy.makeZombie',
+  'zone3_environment.glb', 'character_unarmed_personnel.glb',
+  'character_mp_officer.glb', 'character_regular_soldier.glb',
+  'character_sergeant.glb', 'vehicle_military_jeep.glb', 'vehicle_mp_suv.glb'
+]) assert.ok(zone.includes(literal), 'missing literal ' + literal);
+
+const loader = read('engine/glb-loader.js');
+assert.ok(loader.includes('global.PZGLB'), 'GLB loader global');
+assert.ok(loader.includes('EXT_mesh_gpu_instancing'), 'instancing support');
+
+console.log('military-export staging guard PASS');
+console.log('package files', manifest.files.length,
+  'sha256-manifest', crypto.createHash('sha256')
+    .update(fs.readFileSync(path.join(pkg, 'manifest.json'))).digest('hex'));
