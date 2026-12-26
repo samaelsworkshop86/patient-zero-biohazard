@@ -39,6 +39,8 @@ try {
     /damage: \{ mp: 4, soldier: 6, sergeant: 7, jeep: 8 \}/);
   checkExactlyOnce('zone3-military', 'Zone3 bursts soldier/Sergeant5 jeep6', z3,
     /burst: \{ soldier: 5, sergeant: 5, jeep: 6 \}/);
+  checkExactlyOnce('zone3-military', 'Zone3 conversion 25/45/65/80', z3,
+    /var cumulative = \[0, 0\.25, 0\.45, 0\.65, LOCKED\.severeConversion\]\[level\];/);
 } catch (e) { console.log('FAIL missing Zone3 military-export', e.message); fail++; }
 console.log(fail ? `GUARD FAIL (${fail})` : 'GUARD PASS');
 process.exit(fail ? 1 : 0);
