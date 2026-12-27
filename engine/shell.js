@@ -194,7 +194,7 @@
     if(statusEl)statusEl.textContent='Loading '+id+'...';
     zoneLoading[id]=new Promise(function(resolve,reject){
       var sc=document.createElement('script');
-      sc.src=zoneScripts[id]+'?v=20261226v20';
+      sc.src=zoneScripts[id]+'?v=20261226v21';
       function drop(){delete zoneLoading[id];if(sc.parentNode&&sc.parentNode.removeChild)sc.parentNode.removeChild(sc);}
       sc.onload=function(){if(window[zoneGlobals[id]])resolve(window[zoneGlobals[id]]);else{drop();reject(new Error(id+' script loaded but zone missing'));}};
       sc.onerror=function(){drop();reject(new Error(id+' script failed to load — check connection and retry'));};
@@ -267,6 +267,60 @@
   var camp={city:false,residential:false,military:false};
   try{var saved=JSON.parse(window.localStorage.getItem(CAMP_KEY)||'null');if(saved){camp.city=!!saved.city;camp.residential=!!saved.residential;camp.military=!!saved.military;}}catch(e){}
   function campSave(){try{window.localStorage.setItem(CAMP_KEY,JSON.stringify(camp));}catch(e){}}
+  // [JOHNNY FIVE] Comic viewer v2.1 (Aaron Dec 26): tap-through panel
+  // sequences with game-text captions, SKIP, progress dots, STORY replay.
+  // Plays once before first Zone 1 entry; panels load only when opened.
+  var COMIC_KEY='pz_comic_v21';
+  var comicSeen={};
+  try{comicSeen=JSON.parse(window.localStorage.getItem(COMIC_KEY)||'{}')||{};}catch(e){comicSeen={};}
+  function comicSave(){try{window.localStorage.setItem(COMIC_KEY,JSON.stringify(comicSeen));}catch(e){}}
+  var COMICS={
+    opening:{title:'PATIENT ZERO: BIOHAZARD \u2014 THE BEGINNING',panels:[
+      {img:'comic/opening-01-lab-awakening.webp',cap:'They made him in a lab. They called him Patient Zero.'},
+      {img:'comic/opening-02-escape.webp',cap:'The cure failed. The weapon worked.'},
+      {img:'comic/opening-03-army-rises.webp',cap:"He didn't escape alone. He brought an army with him."},
+      {img:'comic/opening-04-live-city.webp',cap:'He came out hunting the ones who made him. The city was in the way.'},
+      {img:'comic/opening-05-city-alive.webp',cap:'A living city. Thousands of people. Every one of them his to take.'},
+      {img:'comic/opening-06-title.webp',cap:'Infect. Mutate. Take the city.',big:true}]},
+    city:{title:'ZONE 1 \u2014 THE CITY',panels:[
+      {img:'comic/zone1-01-normal-day.webp',cap:'Zone 1 \u2014 The City. It started here.'},
+      {img:'comic/zone1-02-first-clash.webp',cap:'They thought it was a riot.'},
+      {img:'comic/zone1-03-rooftop.webp',cap:"It wasn't. Start the outbreak."}]}
+  };
+  var comicQueue=null,comicSeq=null,comicIdx=0,comicDone=null;
+  function comicRender(){
+    var p=comicSeq.panels[comicIdx];
+    campEl('comicTitle').textContent=comicSeq.title;
+    campEl('comicImg').src=p.img;
+    campEl('comicCaption').textContent=p.cap;
+    campEl('comicBigTitle').style.display=p.big?'block':'none';
+    campEl('comicCount').textContent='PANEL '+(comicIdx+1)+' OF '+comicSeq.panels.length;
+    var dots='';for(var i=0;i<comicSeq.panels.length;i++)dots+='<span class="cdot'+(i===comicIdx?' on':'')+'"></span>';
+    campEl('comicDots').innerHTML=dots;
+    var nxt=comicSeq.panels[comicIdx+1];if(nxt){var im=new Image();im.src=nxt.img;}
+  }
+  function comicEnd(){
+    campEl('comicOverlay').classList.add('hidden');
+    comicQueue=null;comicSeq=null;
+    var d=comicDone;comicDone=null;if(d)d();
+  }
+  function comicNextSeq(){
+    if(!comicQueue||!comicQueue.length){comicEnd();return;}
+    comicSeq=COMICS[comicQueue.shift()];comicIdx=0;comicRender();
+  }
+  function comicAdvance(){
+    if(!comicSeq)return;
+    if(comicIdx<comicSeq.panels.length-1){comicIdx++;comicRender();}
+    else comicNextSeq();
+  }
+  function playComic(seqKeys,done){
+    comicQueue=seqKeys.slice();comicDone=done||null;
+    campEl('comicOverlay').classList.remove('hidden');
+    comicNextSeq();
+  }
+  bind('comicFrame',function(){comicAdvance();});
+  bind('comicSkip',function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();comicEnd();});
+  bind('camp-story',function(){playComic(['opening','city'],null);});
   function campEl(id){return document.getElementById(id);}
   function campRender(msg){
     var menu=campEl('campaign'); if(!menu) return;
@@ -292,7 +346,7 @@
     if(cs) cs.textContent=camp.city?'Completed — play again':'Start the outbreak';
     if(rs) rs.textContent=camp.residential?'Completed — play again':(camp.city?'Unlocked — continue the outbreak':'Locked — complete Zone 1');
     if(ms) ms.textContent=camp.military?'Completed — play again':(camp.residential?'Unlocked — breach the base':'Locked — complete Zone 2');
-    if(st) st.textContent=msg||(camp.military?'Campaign v2.0 — Zones 1-3 complete.':camp.residential?'Campaign v2.0 — Zone 3 Military unlocked.':'Campaign v2.0');
+    if(st) st.textContent=msg||(camp.military?'Campaign v2.1 — Zones 1-3 complete.':camp.residential?'Campaign v2.1 — Zone 3 Military unlocked.':'Campaign v2.1');
   }
   function campCard(){var m=campEl('campaign');return m&&m.querySelector?m.querySelector('.camp-card'):null;}
   function campShow(msg){var m=campEl('campaign');if(m&&m.classList)m.classList.remove('hidden');var c=campCard();if(c&&c.classList)c.classList.remove('win-mode');campRender(msg);}
@@ -315,7 +369,7 @@
       if(nsub)nsub.textContent='Zone 3 — Military Base'; if(asub)asub.textContent='Replay Zone 2 — Residential';
     } else if(zid==='military'||zid==='military-export'){
       if(title)title.textContent='ZONE 3 COMPLETE!';
-      if(msg)msg.textContent='The base has fallen. Campaign v2.0 complete.';
+      if(msg)msg.textContent='The base has fallen. Campaign v2.1 complete.';
       if(next)next.classList.add('hidden');
       if(asub)asub.textContent='Replay Zone 3 — Military Base';
     } else if(zid==='city'){
@@ -326,11 +380,11 @@
       if(asub)asub.textContent='Replay Zone 1 — City';
     }else{
       if(title)title.textContent='CAMPAIGN COMPLETE';
-      if(msg)msg.textContent='Zone 2 has fallen. The outbreak is total — campaign v2.0 complete.';
+      if(msg)msg.textContent='Zone 2 has fallen. The outbreak is total — campaign v2.1 complete.';
       if(next&&next.classList)next.classList.add('hidden');
       if(asub)asub.textContent='Replay Zone 2 — Residential';
     }
-    campRender(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':zid==='residential'?'Zone 2 complete — Zone 3 Military unlocked!':'Zone 3 complete — campaign v2.0 complete.');
+    campRender(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':zid==='residential'?'Zone 2 complete — Zone 3 Military unlocked!':'Zone 3 complete — campaign v2.1 complete.');
   }
   var campWinShown={};
   function campComplete(zoneId){
@@ -353,7 +407,7 @@
     setTimeout(function(){ campShowWin(zid); },2500);
   }
   function campStartId(id){if(zoneSelecting)return;campWinShown[id]=false;startZone(id);}
-  bind('camp-city',function(){campStartId('city');});
+  bind('camp-city',function(){if(!comicSeen.cityIntro){comicSeen.cityIntro=true;comicSave();playComic(['opening','city'],function(){campStartId('city');});}else campStartId('city');});
   bind('camp-residential',function(){if(devMode||camp.city)campStartId('residential');});
   bind('camp-military',function(){if(camp.residential)campStartId('military-export');else if(devMode)campStartId('military');});
   bind('camp-zone3c',function(){if(devMode)campStartId('procedural-zone3-mixed');}); // Mixed staging dev entry
@@ -368,7 +422,7 @@
   });
   bind('camp-again',function(){campStartId(campWinZone||'city');});
   bind('camp-menu',function(){if(!zoneSelecting)campShow();});
-  bind('campReset',function(){if(zoneSelecting)return;camp={city:false,residential:false,military:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v2.0');});
+  bind('campReset',function(){if(zoneSelecting)return;camp={city:false,residential:false,military:false};campWinZone=null;campSave();comicSeen={};comicSave();campShow('Progress reset — Campaign v2.1');});
 
 
   // Item 26: one keyboard listener + one pointer listener for shell lifetime;
