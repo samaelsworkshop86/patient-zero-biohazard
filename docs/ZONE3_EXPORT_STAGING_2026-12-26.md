@@ -376,3 +376,20 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   Gameplay render 58-68 calls / 53,694-59,294 triangles; overview
   60 / 75,406 remains above 60k ceiling and disclosed. Headless only;
   Aaron WP36 color/readability/FPS verdict governs.
+
+## Mutator hitch + campaign staging — 2026-12-26 (Aaron)
+- Aaron: start remaining list; Mutator tap froze ~0.25-0.5s.
+- Root cause: Mutator model built + rig-merged + shader-compiled on the
+  tap frame. Fix: pooled pre-built merged mesh per zombie class at load,
+  warm-rendered underground 2 frames, reused on mutate/remove, disposed
+  on cleanup. Proof: prewarmed 5, builtDuringTap 0, reused 1, mutate
+  1.9ms, max next-6-frame 7.6ms headless; WP36 verdict governs.
+- Campaign integration staging only behind ?campaign3=1: Zone 3 menu
+  unlock after Zone 2, start, ZONE 3 COMPLETE win, PLAY AGAIN, back to
+  menu, progress saved. No flag = public unchanged, Zone 3 hidden
+  (verified). Fixed diagnostics demo:true blocking campaign win check.
+- Orin packet: docs/ORIN_ZONE3_REVIEW_PACKET_2026-12-26.md. No merge,
+  publish, or public unlock without Aaron's separate approval.
+- Proof: tools/run-zone3-mutator-campaign-chromium.mjs,
+  evidence/mutator-campaign-2026-12-26/ — all checks pass, zero page
+  errors, render 48 calls / 46,178 triangles in Mutator shot.
