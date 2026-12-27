@@ -1,0 +1,941 @@
+{
+  "generatedAt": "2026-12-27T00:41:29.164Z",
+  "checks": {
+    "pageErrors": true,
+    "population150": true,
+    "hud44": true,
+    "suvCrewVisible": true,
+    "hqTransparentNotInvisible": true,
+    "playerNotGhost": true,
+    "hedgeTops": true,
+    "projectileTravels": true,
+    "projectileHitsAndArc": true,
+    "fpArc": true,
+    "wallBlocks": true,
+    "trafficMoves": true,
+    "trafficNoPermanentBlock": true,
+    "perfBudgets": true,
+    "detailedFarther": true,
+    "cleanupSeed12": true,
+    "cleanupMarkers": true,
+    "cleanupDeploysCrews": true,
+    "cleanupNoReserved": true,
+    "cleanupWin": true,
+    "lose": true
+  },
+  "pageErrors": [],
+  "hudButtons": [
+    {
+      "id": "z3-guide-btn",
+      "w": 74.3125,
+      "h": 44,
+      "text": "📖 Guide"
+    },
+    {
+      "id": "z3-view-btn",
+      "w": 101.671875,
+      "h": 44,
+      "text": "🎥 1st Person"
+    },
+    {
+      "id": "z3-sound-btn",
+      "w": 44,
+      "h": 44,
+      "text": "🔊"
+    },
+    {
+      "id": "z3-pause-btn",
+      "w": 71.625,
+      "h": 44,
+      "text": "⏸ Pause"
+    }
+  ],
+  "initialCounts": {
+    "unarmed": 90,
+    "mp": 25,
+    "soldier": 25,
+    "sergeant": 10,
+    "humans": 150,
+    "infected": 0,
+    "dead": 0
+  },
+  "suv": {
+    "before": {
+      "id": "veh_mp_suv_pool_1",
+      "type": "mp_suv",
+      "x": 54,
+      "z": 32.5,
+      "yaw": 1.571,
+      "state": "parked",
+      "activePatrol": true,
+      "wpIdx": 1,
+      "blockedT": 0,
+      "blockerInfo": null,
+      "speed": 0,
+      "route": [
+        {
+          "x": 54,
+          "z": 32.5
+        },
+        {
+          "x": 54,
+          "z": 32.5
+        },
+        {
+          "x": 44.6,
+          "z": 32.5
+        },
+        {
+          "x": 44.6,
+          "z": 42.4
+        },
+        {
+          "x": -44.6,
+          "z": 42.4
+        },
+        {
+          "x": -44.6,
+          "z": -42.4
+        },
+        {
+          "x": 44.6,
+          "z": -42.4
+        },
+        {
+          "x": 44.6,
+          "z": 32.5
+        },
+        {
+          "x": 54,
+          "z": 32.5
+        },
+        {
+          "x": 54,
+          "z": 32.5
+        }
+      ],
+      "wrecked": false,
+      "deploying": false,
+      "hp": 300,
+      "maxhp": 300,
+      "hpBar": {
+        "visible": false,
+        "y": 2.1,
+        "w": 1.9,
+        "fgScaleX": 1.9,
+        "color": "57e389"
+      },
+      "wreckFx": false,
+      "wreckFxVisible": false,
+      "rootScaleY": 1,
+      "rootTiltZ": 0,
+      "crewMeshVisible": true,
+      "glass": {
+        "visible": true,
+        "opacity": 0.04,
+        "transparent": true,
+        "depthWrite": false,
+        "renderOrder": 7
+      },
+      "crewTriangles": 676,
+      "crew": [
+        {
+          "id": 56,
+          "role": "mp",
+          "crewRole": "passenger",
+          "state": "human",
+          "inVehicle": true,
+          "deployedChase": false,
+          "x": 54.35,
+          "z": 32.08,
+          "poseMode": "idle"
+        },
+        {
+          "id": 58,
+          "role": "mp",
+          "crewRole": "driver",
+          "state": "human",
+          "inVehicle": true,
+          "deployedChase": false,
+          "x": 54.35,
+          "z": 32.92,
+          "poseMode": "idle"
+        }
+      ]
+    },
+    "state": {
+      "id": "veh_mp_suv_pool_1",
+      "type": "mp_suv",
+      "x": 54,
+      "z": 32.5,
+      "yaw": 1.571,
+      "state": "parked",
+      "activePatrol": true,
+      "wpIdx": 1,
+      "blockedT": 0,
+      "blockerInfo": null,
+      "speed": 0,
+      "route": [
+        {
+          "x": 54,
+          "z": 32.5
+        },
+        {
+          "x": 54,
+          "z": 32.5
+        },
+        {
+          "x": 44.6,
+          "z": 32.5
+        },
+        {
+          "x": 44.6,
+          "z": 42.4
+        },
+        {
+          "x": -44.6,
+          "z": 42.4
+        },
+        {
+          "x": -44.6,
+          "z": -42.4
+        },
+        {
+          "x": 44.6,
+          "z": -42.4
+        },
+        {
+          "x": 44.6,
+          "z": 32.5
+        },
+        {
+          "x": 54,
+          "z": 32.5
+        },
+        {
+          "x": 54,
+          "z": 32.5
+        }
+      ],
+      "wrecked": false,
+      "deploying": false,
+      "hp": 300,
+      "maxhp": 300,
+      "hpBar": {
+        "visible": false,
+        "y": 2.1,
+        "w": 1.9,
+        "fgScaleX": 1.9,
+        "color": "57e389"
+      },
+      "wreckFx": false,
+      "wreckFxVisible": false,
+      "rootScaleY": 1,
+      "rootTiltZ": 0,
+      "crewMeshVisible": true,
+      "glass": {
+        "visible": true,
+        "opacity": 0.04,
+        "transparent": true,
+        "depthWrite": false,
+        "renderOrder": 7
+      },
+      "crewTriangles": 676,
+      "crew": [
+        {
+          "id": 56,
+          "role": "mp",
+          "crewRole": "passenger",
+          "state": "human",
+          "inVehicle": true,
+          "deployedChase": false,
+          "x": 54.35,
+          "z": 32.08,
+          "poseMode": "idle"
+        },
+        {
+          "id": 58,
+          "role": "mp",
+          "crewRole": "driver",
+          "state": "human",
+          "inVehicle": true,
+          "deployedChase": false,
+          "x": 54.35,
+          "z": 32.92,
+          "poseMode": "idle"
+        }
+      ]
+    }
+  },
+  "hq": {
+    "faded": [
+      {
+        "id": "col_hq_main",
+        "opacity": 0.16,
+        "target": 0.16
+      },
+      {
+        "id": "col_hq_annex_west",
+        "opacity": 0.16,
+        "target": 0.16
+      },
+      {
+        "id": "col_hq_annex_east",
+        "opacity": 0.16,
+        "target": 0.16
+      },
+      {
+        "id": "col_hq_forecourt_details",
+        "opacity": 0.16,
+        "target": 0.16
+      }
+    ],
+    "playerOccluded": true,
+    "ghost": false
+  },
+  "parade": {
+    "detailed": 15,
+    "cap": 15,
+    "range": 52,
+    "hedgeTops": 24
+  },
+  "projectile": {
+    "start": {
+      "kind": "mil",
+      "wall": false,
+      "hp": 100,
+      "shot": {
+        "x": 0,
+        "z": 23,
+        "vx": 1.3777276490407724e-15,
+        "vz": 22.5,
+        "life": 0.85,
+        "y": 1.15
+      },
+      "stats": {
+        "spawned": 1,
+        "impacts": 0,
+        "wallHits": 0
+      }
+    },
+    "mid": {
+      "projectiles": [
+        {
+          "kind": "mil",
+          "x": 0,
+          "z": 27.88,
+          "dmg": 6,
+          "life": 0.633
+        }
+      ],
+      "hp": 100,
+      "stats": {
+        "spawned": 1,
+        "impacts": 0,
+        "wallHits": 0
+      }
+    },
+    "hit": {
+      "hp": 96,
+      "stats": {
+        "spawned": 1,
+        "impacts": 1,
+        "wallHits": 0
+      },
+      "arc": {
+        "t": 0.22,
+        "fromX": 0,
+        "fromZ": 23,
+        "opacity": 0.611,
+        "screen": {
+          "x": 0,
+          "y": -124.8,
+          "rotation": 0
+        },
+        "domOpacity": "0.611",
+        "transform": "translate(0px, -124.8px) rotate(0rad)"
+      }
+    },
+    "fpArc": {
+      "t": 0.62,
+      "fromX": 12,
+      "fromZ": 31,
+      "opacity": 1,
+      "screen": {
+        "x": 240,
+        "y": 0,
+        "rotation": 1.571
+      },
+      "domOpacity": "1",
+      "transform": "translate(240px, 0px) rotate(1.571rad)"
+    },
+    "wall": {
+      "start": {
+        "kind": "police",
+        "wall": true,
+        "hp": 100,
+        "shot": {
+          "x": 0,
+          "z": -2,
+          "vx": 1.184845778175064e-15,
+          "vz": -19.349999999999998,
+          "life": 0.85,
+          "y": 1.15
+        },
+        "stats": {
+          "spawned": 2,
+          "impacts": 1,
+          "wallHits": 0
+        }
+      },
+      "hp": 100,
+      "stats": {
+        "spawned": 2,
+        "impacts": 2,
+        "wallHits": 1
+      }
+    }
+  },
+  "traffic": {
+    "moved": 5,
+    "maxBlocked": 0,
+    "sim": {
+      "seconds": 180,
+      "movedRecords": 57,
+      "maxDisplacement": 75.54,
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 25,
+        "sergeant": 10,
+        "humans": 150,
+        "infected": 0,
+        "dead": 0
+      }
+    },
+    "vehicles": [
+      {
+        "id": "veh_mpsuv_gate",
+        "state": "drive",
+        "x": -21.4,
+        "z": 42.8,
+        "speed": 6.5,
+        "blockedT": 0,
+        "blockerInfo": null
+      },
+      {
+        "id": "veh_jeep_hq_1",
+        "state": "drive",
+        "x": -3.6,
+        "z": -42,
+        "speed": 2.8,
+        "blockedT": 0,
+        "blockerInfo": "vehicle:veh_jeep_fuel"
+      },
+      {
+        "id": "veh_jeep_hq_2",
+        "state": "parked",
+        "x": 14,
+        "z": -10.5,
+        "speed": 0,
+        "blockedT": 0,
+        "blockerInfo": null
+      },
+      {
+        "id": "veh_mpsuv_med",
+        "state": "drive",
+        "x": -43.9,
+        "z": 57.8,
+        "speed": 4.6,
+        "blockedT": 0,
+        "blockerInfo": null
+      },
+      {
+        "id": "veh_jeep_fuel",
+        "state": "drive",
+        "x": 44.4,
+        "z": 11,
+        "speed": 6.5,
+        "blockedT": 0,
+        "blockerInfo": null
+      },
+      {
+        "id": "veh_mp_jeep_row1_0",
+        "state": "parked",
+        "x": 53,
+        "z": 9.5,
+        "speed": 0,
+        "blockedT": 0,
+        "blockerInfo": null
+      },
+      {
+        "id": "veh_mp_jeep_row1_1",
+        "state": "drive",
+        "x": 26.6,
+        "z": -42.3,
+        "speed": 6.5,
+        "blockedT": 0,
+        "blockerInfo": "vehicle:veh_mp_suv_pool_1"
+      },
+      {
+        "id": "veh_mp_jeep_row1_2",
+        "state": "parked",
+        "x": 71,
+        "z": 9.5,
+        "speed": 0,
+        "blockedT": 0,
+        "blockerInfo": null
+      },
+      {
+        "id": "veh_mp_jeep_row2_0",
+        "state": "parked",
+        "x": 53,
+        "z": 22,
+        "speed": 0,
+        "blockedT": 0,
+        "blockerInfo": null
+      },
+      {
+        "id": "veh_mp_jeep_row2_1",
+        "state": "parked",
+        "x": 62,
+        "z": 22,
+        "speed": 0,
+        "blockedT": 0,
+        "blockerInfo": null
+      },
+      {
+        "id": "veh_mp_jeep_row2_2",
+        "state": "parked",
+        "x": 71,
+        "z": 22,
+        "speed": 0,
+        "blockedT": 0,
+        "blockerInfo": null
+      },
+      {
+        "id": "veh_mp_suv_pool_1",
+        "state": "drive",
+        "x": 43.6,
+        "z": -42.4,
+        "speed": 0.2,
+        "blockedT": 0,
+        "blockerInfo": "vehicle:veh_mp_jeep_row1_1"
+      },
+      {
+        "id": "veh_mp_suv_pool_2",
+        "state": "parked",
+        "x": 69,
+        "z": 32.5,
+        "speed": 0,
+        "blockedT": 0,
+        "blockerInfo": null
+      }
+    ]
+  },
+  "perf": [
+    {
+      "infected": 100,
+      "simMs": 1601.6,
+      "msPerFrame": 5.34,
+      "counts": {
+        "unarmed": 9,
+        "mp": 0,
+        "soldier": 27,
+        "sergeant": 0,
+        "humans": 36,
+        "infected": 92,
+        "dead": 22
+      },
+      "detailed": 0,
+      "detailedCap": 5,
+      "detailedRange": 42,
+      "farHumans": 0,
+      "farZombies": 9,
+      "legacyZombies": 1,
+      "minZombiePair": 0.375,
+      "closePairs": 1,
+      "render": {
+        "calls": 32,
+        "triangles": 39414,
+        "geometries": 37,
+        "textures": 42,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 0
+      },
+      "breakdown": {
+        "environment": {
+          "meshes": 16,
+          "triangles": 30854
+        },
+        "player": {
+          "meshes": 5,
+          "triangles": 4080
+        },
+        "detailedHumans": {
+          "meshes": 0,
+          "triangles": 0
+        },
+        "legacyZombies": {
+          "meshes": 2,
+          "triangles": 1806
+        },
+        "vehicles": {
+          "meshes": 0,
+          "triangles": 0
+        },
+        "farHumans": {
+          "meshes": 0,
+          "instances": 0
+        },
+        "farZombies": {
+          "meshes": 1,
+          "instances": 8
+        },
+        "instancedFx": {
+          "meshes": 4
+        }
+      }
+    },
+    {
+      "infected": 120,
+      "simMs": 979.6,
+      "msPerFrame": 3.27,
+      "counts": {
+        "unarmed": 7,
+        "mp": 0,
+        "soldier": 8,
+        "sergeant": 0,
+        "humans": 15,
+        "infected": 125,
+        "dead": 10
+      },
+      "detailed": 0,
+      "detailedCap": 10,
+      "detailedRange": 52,
+      "farHumans": 0,
+      "farZombies": 20,
+      "legacyZombies": 1,
+      "minZombiePair": 0.598,
+      "closePairs": 0,
+      "render": {
+        "calls": 38,
+        "triangles": 45947,
+        "geometries": 39,
+        "textures": 45,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 0
+      },
+      "breakdown": {
+        "environment": {
+          "meshes": 16,
+          "triangles": 30854
+        },
+        "player": {
+          "meshes": 5,
+          "triangles": 4080
+        },
+        "detailedHumans": {
+          "meshes": 0,
+          "triangles": 0
+        },
+        "legacyZombies": {
+          "meshes": 4,
+          "triangles": 2854
+        },
+        "vehicles": {
+          "meshes": 6,
+          "triangles": 2947
+        },
+        "farHumans": {
+          "meshes": 0,
+          "instances": 0
+        },
+        "farZombies": {
+          "meshes": 1,
+          "instances": 20
+        },
+        "instancedFx": {
+          "meshes": 4
+        }
+      }
+    },
+    {
+      "infected": 140,
+      "simMs": 1050.2,
+      "msPerFrame": 3.5,
+      "counts": {
+        "unarmed": 8,
+        "mp": 0,
+        "soldier": 0,
+        "sergeant": 0,
+        "humans": 8,
+        "infected": 142,
+        "dead": 0
+      },
+      "detailed": 0,
+      "detailedCap": 10,
+      "detailedRange": 52,
+      "farHumans": 0,
+      "farZombies": 27,
+      "legacyZombies": 1,
+      "minZombiePair": 0.379,
+      "closePairs": 2,
+      "render": {
+        "calls": 37,
+        "triangles": 45785,
+        "geometries": 41,
+        "textures": 50,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 0
+      },
+      "breakdown": {
+        "environment": {
+          "meshes": 16,
+          "triangles": 30854
+        },
+        "player": {
+          "meshes": 5,
+          "triangles": 4080
+        },
+        "detailedHumans": {
+          "meshes": 0,
+          "triangles": 0
+        },
+        "legacyZombies": {
+          "meshes": 4,
+          "triangles": 2470
+        },
+        "vehicles": {
+          "meshes": 6,
+          "triangles": 2947
+        },
+        "farHumans": {
+          "meshes": 0,
+          "instances": 0
+        },
+        "farZombies": {
+          "meshes": 1,
+          "instances": 27
+        },
+        "instancedFx": {
+          "meshes": 4
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "seed": {
+      "counts": {
+        "unarmed": 0,
+        "mp": 2,
+        "soldier": 9,
+        "sergeant": 1,
+        "humans": 12,
+        "infected": 138,
+        "dead": 0
+      },
+      "keepIds": [
+        0,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        35,
+        36
+      ],
+      "suv": "veh_mp_suv_pool_1",
+      "jeep": "veh_jeep_hq_1"
+    },
+    "start": {
+      "active": true,
+      "startedAt": 211.6467000000053,
+      "deployedVehicles": 0,
+      "markerCount": 12,
+      "occupiedVehicles": 2,
+      "footHumans": 8,
+      "vehicleHumans": 4,
+      "reservedHumans": 0
+    },
+    "seconds": 10,
+    "end": {
+      "active": false,
+      "startedAt": 211.6467000000053,
+      "deployedVehicles": 1,
+      "markerCount": 0,
+      "occupiedVehicles": 0,
+      "footHumans": 0,
+      "vehicleHumans": 0,
+      "reservedHumans": 0
+    },
+    "counts": {
+      "unarmed": 0,
+      "mp": 0,
+      "soldier": 0,
+      "sergeant": 0,
+      "humans": 0,
+      "infected": 147,
+      "dead": 3
+    }
+  },
+  "lose": {
+    "hp": 0,
+    "dead": true,
+    "frozen": true
+  },
+  "screenshots": {
+    "startShot": {
+      "file": "evidence/priority-2026-12-26/01-start-hud-44px.png",
+      "render": {
+        "calls": 68,
+        "triangles": 56329,
+        "geometries": 56,
+        "textures": 32,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      }
+    },
+    "suvShot": {
+      "file": "evidence/priority-2026-12-26/02-mp-suv-crew-clean.png",
+      "render": {
+        "calls": 72,
+        "triangles": 62888,
+        "geometries": 63,
+        "textures": 43,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      }
+    },
+    "hqShot": {
+      "file": "evidence/priority-2026-12-26/03-hq-transparent-player-color.png",
+      "render": {
+        "calls": 67,
+        "triangles": 58902,
+        "geometries": 64,
+        "textures": 67,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      }
+    },
+    "paradeShot": {
+      "file": "evidence/priority-2026-12-26/04-parade-detailed-hedges.png",
+      "render": {
+        "calls": 64,
+        "triangles": 55524,
+        "geometries": 73,
+        "textures": 78,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      }
+    },
+    "projShot": {
+      "file": "evidence/priority-2026-12-26/05-projectile-in-flight.png",
+      "render": {
+        "calls": 66,
+        "triangles": 55734,
+        "geometries": 84,
+        "textures": 81,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      }
+    },
+    "dmgShot": {
+      "file": "evidence/priority-2026-12-26/06-damage-direction-third.png",
+      "render": {
+        "calls": 65,
+        "triangles": 55554,
+        "geometries": 84,
+        "textures": 81,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      }
+    },
+    "fpShot": {
+      "file": "evidence/priority-2026-12-26/07-damage-direction-first.png",
+      "render": {
+        "calls": 59,
+        "triangles": 51434,
+        "geometries": 84,
+        "textures": 81,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      }
+    },
+    "trafficShot": {
+      "file": "evidence/priority-2026-12-26/08-traffic-after-180s.png",
+      "render": {
+        "calls": 65,
+        "triangles": 54432,
+        "geometries": 59,
+        "textures": 38,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      }
+    },
+    "endgameShot": {
+      "file": "evidence/priority-2026-12-26/09-endgame-140-detailed.png",
+      "render": {
+        "calls": 38,
+        "triangles": 46333,
+        "geometries": 41,
+        "textures": 50,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 0
+      }
+    },
+    "cleanupShot0": {
+      "file": "evidence/priority-2026-12-26/10-cleanup-start-markers.png",
+      "render": {
+        "calls": 60,
+        "triangles": 72647,
+        "geometries": 62,
+        "textures": 60,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 8
+      }
+    },
+    "cleanupShot": {
+      "file": "evidence/priority-2026-12-26/11-cleanup-win.png",
+      "render": {
+        "calls": 38,
+        "triangles": 54935,
+        "geometries": 49,
+        "textures": 63,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 0
+      }
+    },
+    "loseShot": {
+      "file": "evidence/priority-2026-12-26/12-lose-eliminated.png",
+      "render": {
+        "calls": 68,
+        "triangles": 56329,
+        "geometries": 56,
+        "textures": 32,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 15
+      }
+    }
+  },
+  "caveat": "Headless SwiftShader supporting proof only; Aaron WP36 phone verdict governs FPS/heat/touch/sound/visual acceptance. No campaign/publish/unlock."
+}
