@@ -1,5 +1,8 @@
 # [JOHNNY FIVE] Zone 1/2 vs Zone 3 gameplay parity audit — 2026-12-26
 
+> **Dec 27, 2026 correction [JOHNNY FIVE]:** Orin's audit (Issue #4) found this document's early sections still stating the superseded staged-conversion values (15/30/45/55, Severe 55%). The active runtime (zones/military-export.js) and its tests run Aaron's staged response at 25% Moderate / 45% High / 65% Moderately High / 80% Severe, cumulative, unarmed to soldier. The stale passages below were corrected to match the runtime. No gameplay values were changed.
+
+
 Method requested by Aaron: play/inspect Zone 1 and Zone 2, take notes, compare
 Zone 3, fix mismatches. Sources: Aaron screenshots
 `1000003793_41_0aib.png`, `1000003794_42_k3o9.png`,
@@ -25,7 +28,7 @@ Headless evidence does not replace Aaron's WP36 verdict.
 | Trees/props | Zone 1 rounded icosahedron crown, Lambert `#538446`, trunk `#6b523b` | All 24 exported placements/scales preserved; instanced props expanded; crown/trunk presentation corrected and disclosed |
 | Vehicles/crew | Crew infectable, deploy/chase, no reboard; traffic right side/yield | 9 jeeps + 4 MP SUVs carry 26 of locked 150; whole crew turns/exits; MP SUV deploys/chases; patrol/yield retained |
 | Threat | Calm 0-9, Moderate 10, High 20, Moderately High 30, Severe 40; exact colors | Matched in HUD and Guide |
-| Sergeant/Severe | Severe conversion 55%; Zone 3 Sergeant lock | Sergeants reserved before Severe; deploy at 40; 55% remaining unarmed convert to soldiers; squad 4 individual people |
+| Sergeant/Severe | Staged conversion to 80% at Severe; Zone 3 Sergeant lock | Sergeants reserved before Severe; deploy at 40; unarmed convert to soldiers cumulatively 25/45/65/80% by threat stage; squad 4 individual people |
 | Specials | Infector/Runner/Mutator/Brute legacy builders, forward arms, abilities | Legacy builders/poses retained; Infector grenades use same gas system; Runner leap, Mutator channel, Brute smash retained |
 | Sound | Legacy procedural WebAudio | Exact legacy audio module wired to infect/grenade/explosion/mutate/combat/threat/win/lose/UI/ambient |
 | Combat/AI | Locked bursts/damage, armed response, panic/chase | MP/soldier/Sergeant/jeep locked values; tracers/LOS; see remaining projectile limit below |
@@ -84,7 +87,7 @@ No merge, publish, unlock, Zones 1/2 change, or public-game change.
 - HQ occlusion fade target 0.03 including roof/prop details; restore opaque.
 - Armed foot personnel hunt from outbreak by threat radius; jeep/MP SUV crews
   deploy and hunt within 14 m. Staged unarmed→soldier conversion is cumulative
-  15% Moderate, 30% High, 45% Moderately High, 55% Severe of conversion
+  25% Moderate, 45% High, 65% Moderately High, 80% Severe of conversion
   baseline; Sergeants remain Severe-only; population remains 150.
 - Zone 3-only damage: MP 4, soldier 6, Sergeant 7, jeep 8 per hit.
   Bursts unchanged: soldier/Sergeant 5, jeep 6. Zones 1/2 unchanged.

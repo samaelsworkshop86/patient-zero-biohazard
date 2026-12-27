@@ -1,5 +1,8 @@
 # [JOHNNY FIVE] Zone 3 exact-export staging integration — 2026-12-26
 
+> **Dec 27, 2026 correction [JOHNNY FIVE]:** Orin's audit (Issue #4) found this document's early sections still stating the superseded staged-conversion values (15/30/45/55, Severe 55%). The active runtime (zones/military-export.js) and its tests run Aaron's staged response at 25% Moderate / 45% High / 65% Moderately High / 80% Severe, cumulative, unarmed to soldier. The stale passages below were corrected to match the runtime. No gameplay values were changed.
+
+
 Aaron authorized staging integration after approving processing/running/testing
 the cloned source repository and Zone 3 export despite the execution-risk
 warning.
@@ -42,7 +45,7 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   idle/walk/march, leader stationary behind the front group in move-out/aim;
   infection converts four individuals exactly once.
 - Locked values: Biomass 100; costs 20/40/50/60; infection/mutation range
-  72 units × 0.045; threat 10/20/30/40; Severe conversion 55%;
+  72 units × 0.045; threat 10/20/30/40; Severe conversion 80%;
   Sergeant Severe rate 8.25% recorded in manifest/locked data;
   Zone 3-only MP damage 4; soldier 5-round bursts × 6 damage;
   Sergeant 5-round bursts × 7 damage; jeep 6-round bursts × 8 damage; LIFE 0 terminal.
@@ -55,7 +58,7 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
 - Aaron next-fix round: aligned ability cluster; closed solid south gate and
   district fences with openings; A* navigation around walls/fences/buildings;
   HQ occlusion discard/full transparency; armed hunting and vehicle-crew
-  deployment; staged conversion cumulative 15/30/45/55% by threat stage.
+  deployment; staged conversion cumulative 25/45/65/80% by threat stage.
 - Six placed vehicles patrol and return to parking; other placed vehicles
   remain parked. Traffic uses right-side road lanes, intersection stop/yield,
   and vehicle/person avoidance.
@@ -84,7 +87,7 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
 - Combat uses central-engine hitscan/LOS approximations adapted from the prior
   Zone 3 staging candidate; projectile-by-projectile legacy parity is not
   claimed.
-- Severe conversion currently converts 55% of remaining unarmed personnel to
+- Severe conversion currently converts 80% of baseline unarmed personnel (cumulative staged total) to
   regular soldiers at Threat 4. Sergeant-specific Severe behavior beyond the
   locked 8.25% rate/accounting was not defined, so no Sergeant auto-conversion
   or special ability was invented.
@@ -175,7 +178,7 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   the designated squad deploys on the central parade ground and the other
   nine Sergeants deploy at their posts. A no-deployable-humans failsafe
   prevents an invisible-reserve soft-lock if all other humans are gone first.
-- Severe conversion remains exactly `floor(55% of remaining human unarmed
+- Severe conversion target is exactly `floor(80% of conversion-baseline human unarmed
   personnel)` to regular soldiers only; MP do not convert. Converted records
   keep identity/position, switch to the exact regular-soldier GLB/MP6,
   soldier HP/speed, march/aim/shooting AI, and locked soldier burst/damage.
@@ -208,7 +211,7 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   smoothed and restored to opaque. The player ghost no longer displays.
 - Threat markings match Zones 1/2 exactly: Calm 0-9 infected, Moderate 10,
   High 20, Moderately High 30, Severe 40, with Zone 1/2 label colors and
-  Guide text. Sergeant deployment and 55% unarmed-to-soldier conversion are
+  Guide text. Sergeant deployment and the staged unarmed-to-soldier conversion (80% cumulative at Severe) are
   verified at Severe/40.
 - HUD/minimap audit fixes: minimap returns to top-right with visible legend,
   landscape/portrait stats no longer run under it, grenade reads `5 BIO`.

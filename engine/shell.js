@@ -352,7 +352,7 @@
   function campShow(msg){var m=campEl('campaign');if(m&&m.classList)m.classList.remove('hidden');var c=campCard();if(c&&c.classList)c.classList.remove('win-mode');campRender(msg);}
   function campHide(){var m=campEl('campaign');if(m&&m.classList)m.classList.add('hidden');}
   // [JOHNNY FIVE] Win flow (Aaron Dec 17): end of every zone offers
-  // CONTINUE — NEXT ZONE and PLAY AGAIN. Zone 3 is the v2.0 end:
+  // CONTINUE — NEXT ZONE and PLAY AGAIN. Zone 3 is the v2.1 end:
   // CAMPAIGN COMPLETE + PLAY AGAIN + BACK TO MENU (no next zone yet;
   // unbuilt zones stay hidden from players).
   var campWinZone=null;
@@ -556,7 +556,7 @@
     })();
     return shutdownPromise;
   }
-  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential,military:camp.military};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '2.0', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode||camp.residential)v.push('military');if(devMode)v.push('biocorp');return v;} }; // staging candidates load only by explicit direct zone route; never appear in campaign progression
+  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential,military:camp.military};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '2.1', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode||camp.residential)v.push('military');if(devMode)v.push('biocorp');return v;} }; // staging candidates load only by explicit direct zone route; never appear in campaign progression
   window.PatientZeroShell = { engine: engine, queue: queue, load: load, loadZoneById: loadZoneById, scene: scene,
     renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },
