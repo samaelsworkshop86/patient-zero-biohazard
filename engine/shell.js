@@ -260,6 +260,11 @@
   // may show all zones for testing.
   var bootSearch = (window.location && window.location.search) || '';
   var devMode = /[?&]dev=1\b/.test(bootSearch);
+  // [JOHNNY FIVE] Zone 3 campaign STAGING (Aaron Dec 26): ?campaign3=1
+  // wires Zone 3 into menu/start/unlock/win-restart for staging proof.
+  // Without the flag public behavior is unchanged: Zone 3 stays hidden,
+  // no unlock, no publish. Public unlock needs Aaron's separate approval.
+  var campaign3 = /[?&]campaign3=1\b/.test(bootSearch);
   var CAMP_KEY='pz_campaign_v15';
   var camp={city:false,residential:false,military:false};
   try{var saved=JSON.parse(window.localStorage.getItem(CAMP_KEY)||'null');if(saved){camp.city=!!saved.city;camp.residential=!!saved.residential;camp.military=!!saved.military;}}catch(e){}
@@ -274,7 +279,7 @@
     // ?dev=1 test mode shows all. City is always visible.
     campVis(city, true);
     campVis(res, devMode || camp.city);
-    campVis(mil, devMode); // Zone3C staging: Zone 3 hidden unless ?dev=1 (live rule)
+    campVis(mil, devMode || (campaign3 && camp.residential)); // public: hidden; staging flag: unlock after Zone 2
     campVis(bio, devMode);
     campVis(z3c, devMode); // Zone3C staging dev entry only
     if(z3c) z3c.disabled=!!zoneSelecting||!devMode;
@@ -282,7 +287,7 @@
     // campRender mid-load (win timer, completion) cannot re-enable taps.
     if(city) city.disabled=!!zoneSelecting;
     if(res) res.disabled=!!zoneSelecting||!(devMode||camp.city);
-    if(mil) mil.disabled=!!zoneSelecting||!devMode; // Zone3C staging
+    if(mil) mil.disabled=!!zoneSelecting||!(devMode||(campaign3&&camp.residential));
     ['camp-next','camp-again','camp-menu','campReset'].forEach(function(bid){
       var b=campEl(bid); if(b) b.disabled=!!zoneSelecting;
     });
@@ -310,10 +315,11 @@
       if(msg)msg.textContent='The neighborhood has fallen. Ahead: a fortified military base.';
       if(next){next.classList.remove('hidden');}
       if(nsub)nsub.textContent='Zone 3 — Military Base'; if(asub)asub.textContent='Replay Zone 2 — Residential';
-    } else if(zid==='military'){
+    } else if(zid==='military'||zid==='military-export'){
       if(title)title.textContent='ZONE 3 COMPLETE!';
       if(msg)msg.textContent='The base has fallen. Campaign v1.8 complete.';
       if(next)next.classList.add('hidden');
+      if(asub)asub.textContent='Replay Zone 3 — Military Base';
     } else if(zid==='city'){
       if(title)title.textContent='ZONE 1 COMPLETE!';
       if(msg)msg.textContent='The City has fallen. The outbreak spreads to the next zone.';
@@ -332,7 +338,7 @@
   function campComplete(zoneId){
     if(zoneId==='city') camp.city=true;
     if(zoneId==='residential') camp.residential=true;
-    if(zoneId==='military') camp.military=true;
+    if(zoneId==='military'||zoneId==='military-export') camp.military=true;
     campSave(); campRender();
     return camp;
   }
@@ -351,7 +357,7 @@
   function campStartId(id){if(zoneSelecting)return;campWinShown[id]=false;startZone(id);}
   bind('camp-city',function(){campStartId('city');});
   bind('camp-residential',function(){if(devMode||camp.city)campStartId('residential');});
-  bind('camp-military',function(){if(devMode)campStartId('military');}); // Zone3C staging: dev only
+  bind('camp-military',function(){if(campaign3&&camp.residential)campStartId('military-export');else if(devMode)campStartId('military');});
   bind('camp-zone3c',function(){if(devMode)campStartId('procedural-zone3-mixed');}); // Mixed staging dev entry
   bind('camp-next',function(){
     // Proof A follow-up STAGING ONLY: ?proofaContinue=procedural-test routes
@@ -360,7 +366,7 @@
     if(campWinZone==='residential'&&camp.residential&&/[?&]proofaContinue=procedural-test\b/.test(bootSearch))campStartId('procedural-test');
     else if(campWinZone==='residential'&&camp.residential&&/[?&]zone3cContinue=procedural-zone3-c\b/.test(bootSearch))campStartId('procedural-zone3-c'); // Zone3C staging CONTINUE override
     else if(campWinZone==='city'&&camp.city)campStartId('residential');
-    else if(campWinZone==='residential'&&camp.residential)campStartId('military');
+    else if(campWinZone==='residential'&&camp.residential)campStartId(campaign3?'military-export':'military');
   });
   bind('camp-again',function(){campStartId(campWinZone||'city');});
   bind('camp-menu',function(){if(!zoneSelecting)campShow();});
@@ -498,7 +504,7 @@
     })();
     return shutdownPromise;
   }
-  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential,military:camp.military};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.8', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode)v.push('military');if(devMode)v.push('biocorp');return v;} }; // staging candidates load only by explicit direct zone route; never appear in campaign progression
+  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential,military:camp.military};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.8', devMode: devMode, campaign3: campaign3, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode||(campaign3&&camp.residential))v.push('military');if(devMode)v.push('biocorp');return v;} }; // staging candidates load only by explicit direct zone route; never appear in campaign progression
   window.PatientZeroShell = { engine: engine, queue: queue, load: load, loadZoneById: loadZoneById, scene: scene,
     renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },
