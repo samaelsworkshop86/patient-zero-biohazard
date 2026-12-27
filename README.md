@@ -1,8 +1,11 @@
-# Patient Zero: Biohazard — Campaign v1.8
+# Patient Zero: Biohazard — Campaign v1.9
 
 Play free in your browser: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/
 
-You are Patient Zero. Infect the City, build your horde, earn Biomass, and mutate your infected (Infector 20 / Runner 40 / Mutator 50 / Brute 60). Zone 1 City first; completing it unlocks Zone 2 Residential. 150 humans per zone, no respawns, threat thresholds 10/20/30/40.
+You are Patient Zero. Infect the City, build your horde, earn Biomass, and mutate your infected (Infector 20 / Runner 40 / Mutator 50 / Brute 60). Zone 1 City first; completing it unlocks Zone 2 Residential; completing Zone 2 unlocks Zone 3 Military Base. 150 humans per zone, no respawns, threat thresholds 10/20/30/40.
+
+## v1.9 (2026-12-26)
+Aaron approved merge, publish, and unlock. Chronological campaign Zone 1 City → Zone 2 Residential → Zone 3 Military Base, no campaign flag. Includes Zone 3 military base, Sergeant squad at Severe, staged conversion, vehicle health/Brute wrecking, endgame cleanup in all zones, Mutator hitch fix, BIOGRENADE label, darker player/environment. Cache `20261226z3r`. Public: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/?v=20261226z3r
 
 ## v1.8 (2026-12-23)
 Aaron version bump 1.6 to 1.8. Includes Dec 23 rebalance (Severe 55%, jeep 6-round/6 damage, soldier 5-round/5 damage), bug fixes, and same-height adults (1.00; Zone 2 kids stay 0.74, Brute larger). Notes: `docs/VERSION_1.8_NOTES_2026-12-23.md`.
@@ -10,7 +13,7 @@ Aaron version bump 1.6 to 1.8. Includes Dec 23 rebalance (Severe 55%, jeep 6-rou
 ## v1.6 (2026-12-20)
 Signed-off models now in Zone 1/2: army brownish-green military jeep (white star hood, driver + standing turret gunner, spinning wheels), full-camo regular soldier with MP6, Military Police officer replacing police, Sergeant beret/chevrons on every 5th soldier. Gun-pose fix: weapons aim horizontally forward two-handed. Social preview updated to Campaign v1.6. Full notes: `docs/VERSION_1.6_NOTES_2026-12-20.md`.
 
-Zone 3 Military assets (signed off, gameplay not yet integrated) live in `assets/zone3/`: MP vehicle, MP officer, Sergeant + squad, unarmed personnel, regular soldier, military jeep.
+Zone 3 exact export assets live in `assets/zone3-export-2026-12-26/`.
 
 Source repo working branch: `engine/phase2-foundation`. Public game repo: `samaelsworkshop86/patient-zero-biohazard-game` (GitHub Pages). Plain JavaScript + Three.js, no build step.
 
