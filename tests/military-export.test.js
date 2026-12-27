@@ -61,8 +61,8 @@ for (const literal of [
 for (const literal of [
   'mergeCharacterRoot', 'mergeRigMeshes', 'mergeStaticRoot',
   'renderer.shadowMap.enabled = false', 'blobShadows',
-  'detailedCap = infectedCount >= 80 ? 4 : infectedCount > 40 ? 6 : infectedCount > 0 ? 7 : 15',
-  'zombieCap = counts().infected >= 80 ? 7 : counts().infected > 40 ? 10 : 8',
+  'detailedCap = cleanupHumans ? 10 : infectedCount >= 80 ? 5',
+  'zombieCap = counts().infected >= 80 ? 1 : counts().infected > 40 ? 4 : 6',
   'clusterColliders', 'addTracer'
 ]) assert.ok(zone.includes(literal), 'missing visual parity literal ' + literal);
 assert.ok(!zone.includes('groundDetailTexture is not defined'));
@@ -94,7 +94,7 @@ for (const literal of [
   'restyleExportedTrees', 'SphereGeometry(1.0, 20, 14)',
   'crown.scale(1, 1.15, 1)', 'color: 0x4f7d3a', 'color: 0x6b523b',
   'mesh.isInstancedMesh', 'patchBuildingFadeMaterial',
-  'segmentHitsBuildingBox', 'c.target = Math.min(c.target, 0.10)',
+  'segmentHitsBuildingBox', 'c.target = Math.min(c.target, 0.16)',
   'nd < 45 * 0.045', 'nd < 115 * 0.045',
   'S.playerGhost.visible = false; // building itself fades'
 ]) assert.ok(zone.includes(literal), 'missing screenshot parity literal ' + literal);
@@ -157,14 +157,14 @@ for (const literal of [
   'ONE-WAY loop in right-hand lanes', 'blockedByVehicle',
   'col_hq_forecourt_details',
   'o.userData.z3Fade', 'm.depthWrite = !fadeActive',
-  'o.renderOrder = S.playerOccluded ? 6 : 0'
+  'o.renderOrder = S.playerOccluded ? 12 : 6'
 ]) assert.ok(zone.includes(literal), 'missing HQ/tree/fence literal ' + literal);
 assert.ok(!zone.includes("'motorpool_south','east_motor_pool'") &&
   !zone.includes('PT yard entrance') && !zone.includes('environment.add(makeGatePaths())'),
   'all internal district fencing, gate posts and aprons must stay removed');
 
 assert.ok(!zone.includes('ROTATE TO LANDSCAPE') && !zone.includes('z3-rotate'), 'rotate indication must stay removed');
-assert.ok(zone.includes('depthWrite: true, side: THREE.FrontSide') && zone.includes('suvGlass.renderOrder = 7'), 'SUV crew/glass depth order');
+assert.ok(zone.includes('depthWrite: true, side: THREE.DoubleSide') && zone.includes('suvGlass.renderOrder = 7'), 'SUV crew/glass depth order');
 
 for (const literal of [
   'INTERNAL_FENCE_LINES', 'isInternalFenceTriangle',
@@ -177,7 +177,7 @@ for (const literal of [
   'forEachSpatialNeighbor', 'S.targetClaims', 'S.footHumans', 'S.infectedList',
   'huntRefreshT', 'combatRefreshT', 'threatRefreshT', 'crewRecords',
   'partMesh', 'InstancedMesh', 'seedEndgame',
-  'infectedCount >= 80 ? 4', 'counts().infected >= 80 ? 7',
+  'infectedCount >= 80 ? 5', 'counts().infected >= 80 ? 2',
   'Endgame stagger', 'Minimap: every refresh normally'
 ]) assert.ok(zone.includes(literal), 'missing fence-remnant/endgame literal ' + literal);
 
@@ -194,3 +194,18 @@ for (const literal of [
 ]) assert.ok(zone.includes(literal), 'missing vehicle health literal ' + literal);
 assert.ok(!zone.includes("hp: v.type === 'jeep' ? 390 : 320"),
   'old MP SUV 320 HP must stay removed');
+
+for (const literal of [
+  'function spawnProjectile', 'function updateProjectiles',
+  'function updateDamageDirection', 'function endgameCleanup',
+  'function syncLastHumanMarkers', 'S.endgameActive = c.humans > 0 && c.humans <= 15',
+  "deploySergeants('endgame-cleanup')", 'deployVehicleCrew(v)',
+  'SphereGeometry(0.15, 8, 6)', 'BoxGeometry(0.42, 0.08, 0.08)',
+  'BoxGeometry(0.50, 0.08, 0.08)', '0xffe27a', '0xffb347', '0xff9f38',
+  'min-width:44px;min-height:44px', '#z3-dmg-dir', '#z3-dmg-arrow',
+  'crew.position.set(0, 0.16, 0)', 'suvGlass.material.opacity = 0.04',
+  'renderOrder 12 draws exact colors after faded HQ',
+  'hedgeTopMesh', 'seedCleanupEndgame', 'projectileProof'
+]) assert.ok(zone.includes(literal), 'missing priority literal ' + literal);
+assert.ok(!zone.includes('min-height:32px') && !zone.includes('min-height:34px'),
+  'top HUD buttons must stay 44px touch targets');
