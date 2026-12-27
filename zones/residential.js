@@ -10798,6 +10798,60 @@ function hiddenPeopleCount(){
   return n;
 }
 function totalHumans(){ if (!S) return 0; return S.humans.length + hiddenPeopleCount(); }
+/* Endgame cleanup (Aaron 2026-12-26): at 15 or fewer humans nobody may
+   stay hidden in a vehicle. Traffic drivers abandon, squad/SWAT crews
+   deploy, and jeep/remaining van crew get out on foot, so every last
+   human is reachable and marked. Population count never changes. */
+function deployRemainingVehicleCrew(v){
+  var idx = S.vehicles.indexOf(v); if (idx < 0) return 0;
+  var count = v.crewCount !== undefined ? v.crewCount : 2;
+  if (count <= 0) return 0;
+  var kind = v.kind === 'squad' ? 'police' : v.kind === 'swatvan' ? 'swat' : 'mil';
+  v.crewCount = 0; v.officersInside = 0; v.deploying = false; v.speed = 0;
+  S.vehicles.splice(idx, 1);
+  leaveHusk(v);
+  var doors = crewDoors(v);
+  for (var i = 0; i < count; i++){
+    var pt = doors[i % doors.length];
+    spawnHuman(kind, { x: pt.x, y: pt.y, foot: true });
+  }
+  burst(v.x, v.y, 0xffd166, 8);
+  playDeploySound(kind === 'mil' ? 'mil' : kind);
+  return count;
+}
+function endgameCleanup(dt){
+  if (!S || S.demo || S.over) return;
+  var total = totalHumans();
+  S.endgameActive = total > 0 && total <= 15;
+  if (!S.endgameActive) return;
+  if (!S.endgameStartedAt) S.endgameStartedAt = S.t;
+  if (S.traffic) for (var i = 0; i < S.traffic.length; i++){
+    var c = S.traffic[i];
+    if (c.driverGone || (c.state !== 'drive' && c.state !== 'abandoning')) continue;
+    c.flee = false;
+    if (!c.turn && c.state === 'drive') c.state = 'abandoning';
+  }
+  if (S.vehicles) for (var j = S.vehicles.length - 1; j >= 0; j--){
+    var v = S.vehicles[j];
+    var crew = v.crewCount !== undefined ? v.crewCount : 2;
+    if (crew <= 0) continue;
+    if (v.kind === 'squad'){
+      if (!v.deploying){ v.deploying = true; v.deployT = 0.6 + j * 0.2; }
+      else v.deployT = Math.min(v.deployT, 0.6 + j * 0.2);
+    } else if (v.kind === 'swatvan' && !v.deployed){
+      if (!v.deploying){ v.deploying = true; v.deployT = 0.6 + j * 0.2; v.doorsOpen = true; }
+      else v.deployT = Math.min(v.deployT, 0.6 + j * 0.2);
+    } else {
+      if (v.endgameDeployT === undefined) v.endgameDeployT = 0.8 + j * 0.35;
+      v.endgameDeployT -= dt;
+      v.speed = 0;
+      if (v.endgameDeployT <= 0){
+        S.endgameDeployedVehicles = (S.endgameDeployedVehicles || 0) + 1;
+        deployRemainingVehicleCrew(v);
+      }
+    }
+  }
+}
 var _hudCache = {};
 var GRENADE_COST = 5, GRENADE_RADIUS = 96, GRENADE_THROW_DIST = 230, GAS_CLOUD_DUR = 4.5;
 function updateHUD(){
@@ -12673,6 +12727,7 @@ function update(dt){
   if (p.grenadeCd > 0) p.grenadeCd = Math.max(0, p.grenadeCd - dt);
   if (!S.parkToast && (isInPark(p.x, p.y, 0) || isInPark2(p.x, p.y, 0))){ S.parkToast = true; }
   rebuildEntityGrids();
+  endgameCleanup(dt);
   updateHumans(dt); updateZombies(dt); updateVehicles(dt); updateProjectiles(dt); updateGasClouds(dt); updateSmashes(dt); updateInfectBursts(dt); updateExplosions(dt); updateWrecks(dt); updateTraffic(dt);
   resolveCharVehicleOverlaps();
   S.spawnTimer -= dt;
@@ -13411,6 +13466,25 @@ function updateMinimap(){
     }
   }
 
+  if (S.endgameActive){
+    minimapCtx.strokeStyle = '#ffd166'; minimapCtx.lineWidth = 1.6;
+    var markLast = function(x, y){
+      minimapCtx.beginPath();
+      minimapCtx.arc(x * sx, y * sy, 4.2, 0, Math.PI * 2);
+      minimapCtx.stroke();
+    };
+    if (S.humans) for (var li = 0; li < S.humans.length; li++)
+      markLast(S.humans[li].x, S.humans[li].y);
+    if (S.traffic) for (var lt = 0; lt < S.traffic.length; lt++){
+      var tc = S.traffic[lt];
+      if (!tc.driverGone && (tc.state === 'drive' || tc.state === 'abandoning'))
+        markLast(tc.x, tc.y);
+    }
+    if (S.vehicles) for (var lv = 0; lv < S.vehicles.length; lv++){
+      var vv = S.vehicles[lv];
+      if ((vv.crewCount === undefined ? 2 : vv.crewCount) > 0) markLast(vv.x, vv.y);
+    }
+  }
   // Player arrow (white with crisp dark outline)
   var px = S.player.x * sx, py = S.player.y * sy;
   minimapCtx.save();
@@ -13586,6 +13660,11 @@ requestAnimationFrame(frame);
           policeTotal: S ? (kinds.police || 0) + S.traffic.filter(function (c) { return c.kind === 'squad' && !c.driverGone; }).length : 0,
           mutateHighlights: S ? S.zombies.filter(function (z) { return !!z.mutateHighlightRing; }).length : 0,
           trafficBlockedMax: S ? S.traffic.reduce(function (m, c) { return Math.max(m, c.blockedT || 0); }, 0) : 0,
+          endgameActive: S ? !!S.endgameActive : false,
+          hiddenPeople: S ? hiddenPeopleCount() : 0,
+          vehicleCrew: S ? (S.vehicles || []).reduce(function (n, v) {
+            return n + (v.crewCount === undefined ? 2 : v.crewCount); }, 0) : 0,
+          endgameDeployedVehicles: S ? (S.endgameDeployedVehicles || 0) : 0,
           grenades: S ? S.grenades.length : 0,
           gasClouds: S ? S.gasClouds.length : 0,
           shots: S ? S.shots.length : 0,
@@ -13716,6 +13795,74 @@ requestAnimationFrame(frame);
           if (!S) return null;
           S.player.hp = hp;
           return S.player.hp;
+        },
+        seedCleanupEndgame: function () {
+          if (!S) return null;
+          S.demo = false; S.over = false; S.paused = false;
+          S.endgameActive = false; S.endgameStartedAt = 0; S.endgameDeployedVehicles = 0;
+          triggerOutbreak(S.player.x, S.player.y);
+          var car = null;
+          for (var ti = S.traffic.length - 1; ti >= 0; ti--){
+            var tc = S.traffic[ti];
+            if (!car && tc.kind !== 'squad'){ car = tc; continue; }
+            removeMesh(tc); S.traffic.splice(ti, 1);
+          }
+          if (!car && S.traffic.length) car = S.traffic[0];
+          if (!car) return null;
+          car.state = 'drive'; car.driverGone = false; car.flee = true; car.turn = null;
+          S.player.x = Math.max(120, Math.min(WORLD.w - 120, car.x + 150));
+          S.player.y = Math.max(120, Math.min(WORLD.h - 120, car.y + 120));
+          S.player.hp = S.player.maxhp;
+          var kept = 0;
+          for (var hi = S.humans.length - 1; hi >= 0; hi--){
+            var h = S.humans[hi];
+            if (kept < 6){
+              kept++;
+              var pt = freeNear(S.player.x + (kept - 2.5) * 90, S.player.y - 180, 18);
+              h.x = pt.x; h.y = pt.y; h.holdX = undefined; h.holdY = undefined;
+              h.panicT = 6; h.shotCd = Math.max(h.shotCd || 0, 1);
+            } else { removeMesh(h); S.humans.splice(hi, 1); }
+          }
+          for (var vi = S.vehicles.length - 1; vi >= 0; vi--){
+            removeMesh(S.vehicles[vi]); S.vehicles.splice(vi, 1);
+          }
+          var squad = spawnVehicle('squad',
+            freeNear(car.x - 220, car.y + 180, 20), { crewCount: 2, officersInside: 2, silent: true });
+          var van = spawnVehicle('swatvan',
+            freeNear(car.x + 260, car.y - 200, 20), { crewCount: 1, officersInside: 0, silent: true });
+          van.deployed = true; van.parked = true; van.doorsOpen = true; van.speed = 0;
+          var jeep = spawnVehicle('jeep',
+            freeNear(car.x - 280, car.y - 220, 20), { crewCount: 2, officersInside: 2, silent: true });
+          for (var zi = S.zombies.length - 1; zi >= 0; zi--){
+            removeMesh(S.zombies[zi]); S.zombies.splice(zi, 1);
+          }
+          for (var zn = 0; zn < 34; zn++){
+            var cls = zn < 24 ? 'standard' : zn < 30 ? 'infector' : zn < 32 ? 'runner' : 'brutal';
+            var ang = zn / 34 * Math.PI * 2;
+            var zp = freeNear(S.player.x + Math.cos(ang) * 260,
+              S.player.y + Math.sin(ang) * 260, 18);
+            S.zombies.push(makeZombie(cls, zp.x, zp.y));
+          }
+          S.infected = 138; S.threat = 4; S.biomass = BIO_MAX;
+          S.spawnTimer = 999;
+          endgameCleanup(0.016);
+          updateHUD();
+          return { totalHumans: totalHumans(), onFoot: S.humans.length,
+            drivers: S.traffic.filter(function (c) { return !c.driverGone; }).length,
+            vehicleCrew: hiddenPeopleCount() -
+              S.traffic.filter(function (c) { return !c.driverGone && (c.state === 'drive' || c.state === 'abandoning'); }).length,
+            endgameActive: !!S.endgameActive, infected: S.infected };
+        },
+        stepSim: function (seconds) {
+          if (!S) return null;
+          var steps = Math.max(1, Math.round((seconds || 1) * 30));
+          for (var i = 0; i < steps && !S.over; i++){
+            S.player.hp = S.player.maxhp;
+            update(1 / 30);
+          }
+          return { totalHumans: totalHumans(), onFoot: S.humans.length,
+            hidden: hiddenPeopleCount(), over: !!S.over,
+            endgameActive: !!S.endgameActive, infected: S.infected };
         }
       }
     };
