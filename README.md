@@ -1,8 +1,11 @@
-# Patient Zero: Biohazard — Campaign v1.9
+# Patient Zero: Biohazard — Campaign v2.0
 
-Play free in your browser: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/
+Play free in your browser: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/?v=20261226v20
 
 You are Patient Zero. Infect the City, build your horde, earn Biomass, and mutate your infected (Infector 20 / Runner 40 / Mutator 50 / Brute 60). Zone 1 City first; completing it unlocks Zone 2 Residential; completing Zone 2 unlocks Zone 3 Military Base. 150 humans per zone, no respawns, threat thresholds 10/20/30/40.
+
+## v2.0 (2026-12-26)
+Aaron moved the game to v2.0 everywhere: title, menu/campaign, face card/social preview, OG/Twitter metadata, in-game version labels, and cache `20261226v20`. Public: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/?v=20261226v20
 
 ## v1.9 (2026-12-26)
 Aaron approved merge, publish, and unlock. Chronological campaign Zone 1 City → Zone 2 Residential → Zone 3 Military Base, no campaign flag. Includes Zone 3 military base, Sergeant squad at Severe, staged conversion, vehicle health/Brute wrecking, endgame cleanup in all zones, Mutator hitch fix, BIOGRENADE label, darker player/environment. Cache `20261226z3r`. Public: https://samaelsworkshop86.github.io/patient-zero-biohazard-game/?v=20261226z3r
