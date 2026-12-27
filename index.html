@@ -8,20 +8,20 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patient Zero: Biohazard v1.9</title>
-<meta name="description" content="You are Patient Zero. Infect the City, build your horde, and mutate your infected. Campaign v1.9 — play free in your browser.">
+<title>Patient Zero: Biohazard v2.0</title>
+<meta name="description" content="You are Patient Zero. Infect the City, build your horde, and mutate your infected. Campaign v2.0 — play free in your browser.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Patient Zero: Biohazard — Campaign v1.9">
+<meta property="og:title" content="Patient Zero: Biohazard — Campaign v2.0">
 <meta property="og:description" content="You are Patient Zero. Infect the City, build your horde, and mutate your infected. Play free in your browser.">
 <meta property="og:url" content="https://samaelsworkshop86.github.io/patient-zero-biohazard-game/">
-<meta property="og:image" content="https://samaelsworkshop86.github.io/patient-zero-biohazard-game/og-image.jpg?v=20261226z3r">
+<meta property="og:image" content="https://samaelsworkshop86.github.io/patient-zero-biohazard-game/og-image.jpg?v=20261226v20">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Patient Zero infecting humans — Patient Zero: Biohazard Campaign v1.9">
+<meta property="og:image:alt" content="Patient Zero infecting humans — Patient Zero: Biohazard Campaign v2.0">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Patient Zero: Biohazard — Campaign v1.9">
+<meta name="twitter:title" content="Patient Zero: Biohazard — Campaign v2.0">
 <meta name="twitter:description" content="You are Patient Zero. Infect the City, build your horde, and mutate your infected. Play free in your browser.">
-<meta name="twitter:image" content="https://samaelsworkshop86.github.io/patient-zero-biohazard-game/og-image.jpg?v=20261226z3r">
+<meta name="twitter:image" content="https://samaelsworkshop86.github.io/patient-zero-biohazard-game/og-image.jpg?v=20261226v20">
 <style>
   html,body{margin:0;padding:0;background:#0b0f0c;color:#e8f5e9;font-family:system-ui,sans-serif;overflow-x:hidden}
   #c{display:block;width:100vw;height:100vh;touch-action:none}
@@ -91,26 +91,26 @@
     <button class="zone-btn hidden" id="camp-military" data-zone="military" type="button">Zone 3 — Military Base<small id="camp-military-sub">Locked — complete Zone 2</small></button>
     <button class="zone-btn hidden" id="camp-biocorp" type="button" disabled>Zone 4 — Bio Corporation<small>Locked — coming soon</small></button>
     <button class="zone-btn hidden" id="camp-zone3c" data-zone="procedural-zone3-c" type="button">DEV — Zone 3 C Candidate (staging)<small>Canonical map + 25 MP Variant C only — not full 150</small></button>
-    <div class="camp-ver" id="camp-status">Campaign v1.9</div>
+    <div class="camp-ver" id="camp-status">Campaign v2.0</div>
     <button id="campReset" type="button">Reset campaign progress</button>
   </div>
 </div>
 <div id="zoneMount"></div>
 <canvas id="c"></canvas>
-<script src="engine/core.js?v=20261226z3r"></script>
-<script src="zones/mock.js?v=20261226z3r"></script>
-<script src="zones/city.js?v=20261226z3r"></script>
-<script src="zones/residential.js?v=20261226z3r"></script>
-<script src="zones/military.js?v=20261226z3r"></script>
-<script src="engine/asset-registry.js?v=20261226z3r"></script>
-<script src="engine/asset-loader.js?v=20261226z3r"></script>
-<script src="engine/entity-factory.js?v=20261226z3r"></script>
-<script src="zones/procedural-test.js?v=20261226z3r"></script>
-<script src="zones/procedural-mp-test.js?v=20261226z3r"></script>
-<script src="engine/mp-variant-c.js?v=20261226z3r"></script>
-<script src="zones/procedural-zone3-c.js?v=20261226z3r"></script>
-<script src="zones/procedural-zone3-mixed.js?v=20261226z3r"></script>
-<script src="engine/shell.js?v=20261226z3r"></script>
+<script src="engine/core.js?v=20261226v20"></script>
+<script src="zones/mock.js?v=20261226v20"></script>
+<script src="zones/city.js?v=20261226v20"></script>
+<script src="zones/residential.js?v=20261226v20"></script>
+<script src="zones/military.js?v=20261226v20"></script>
+<script src="engine/asset-registry.js?v=20261226v20"></script>
+<script src="engine/asset-loader.js?v=20261226v20"></script>
+<script src="engine/entity-factory.js?v=20261226v20"></script>
+<script src="zones/procedural-test.js?v=20261226v20"></script>
+<script src="zones/procedural-mp-test.js?v=20261226v20"></script>
+<script src="engine/mp-variant-c.js?v=20261226v20"></script>
+<script src="zones/procedural-zone3-c.js?v=20261226v20"></script>
+<script src="zones/procedural-zone3-mixed.js?v=20261226v20"></script>
+<script src="engine/shell.js?v=20261226v20"></script>
 <script>
 // Visible boot failure: if shell.js (or a script it needs) failed, the
 // player still sees why instead of a dead menu. #status is dev-only.
