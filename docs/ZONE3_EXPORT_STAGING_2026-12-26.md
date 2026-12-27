@@ -340,3 +340,19 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   Fixture holds crew deployment to isolate wreck crew outcome; normal
   play may deploy crew first (they remain human records, no duplicates).
   Headless only; Aaron WP36 verdict governs bar readability/wreck/FPS.
+
+## Main character darker — 2026-12-26 (Aaron)
+- Aaron: main character colors more darker, not washed out.
+- Comparison: exact player suit 0x2f3338 roughness .80, trim 0x23262b,
+  skin 0x5b6150, mask 0x2c313a, hair 0x191b20, eyes 0x6dff8c, veins
+  0x34f560/0x22e34d and 0x8cff9f/0x52ff78. Zone 3 lighting is close to
+  Zone 1 (ACES 1.30 vs 1.35, same hemi/fill, sun 3.25 vs 3.4); Zone 2 is
+  warm sunset. Washout root cause was Zone 3-only emissive lift plus
+  roughness cap on merged player materials.
+- Fix removes lift/cap, preserves exact legacy materials and vein emissive.
+  HQ fade still transparent 0.16, player dark charcoal, no gray wash/ghost.
+- Proof: tools/run-zone3-player-dark-chromium.mjs,
+  evidence/player-dark-2026-12-26/ — Zone1/Zone2/Zone3-before/Zone3-after
+  side-by-side inspected, torso luminance 123.04 -> 103.89, materials
+  emissive 000000 roughness .80, veins preserved, zero page errors.
+  Headless only; Aaron WP36 color verdict governs.
