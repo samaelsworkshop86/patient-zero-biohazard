@@ -1,0 +1,238 @@
+{
+  "packageVersion": "3.0.0-wp36",
+  "provenance": "Patient Zero Zone 3 Approved Reference Models (6 Reference Views + Wider-Rectangle Layout)",
+  "viewerHudStripped": true,
+  "environmentStaticTriangles": 18352,
+  "characters": [
+    {
+      "id": "character_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "placedCount": 90,
+      "triangleCountLod0": 1204,
+      "drawCallsLod0": 2,
+      "measuredHeightMeters": 1.799,
+      "targetHeightMeters": 1.8,
+      "forwardDirection": "+Z",
+      "faceSpec": "round_flat_no_facial_features",
+      "visibleHandsVerified": true,
+      "camoAsFlatTextureOnly": true,
+      "animations": [
+        "idle",
+        "walk"
+      ],
+      "boneHierarchy": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Chest",
+        "Neck",
+        "Head",
+        "LeftShoulder",
+        "LeftUpperArm",
+        "LeftForeArm",
+        "LeftHand",
+        "RightShoulder",
+        "RightUpperArm",
+        "RightForeArm",
+        "RightHand",
+        "LeftUpLeg",
+        "LeftLeg",
+        "LeftFoot",
+        "RightUpLeg",
+        "RightLeg",
+        "RightFoot"
+      ],
+      "glbFile": "models/character_unarmed_personnel.glb"
+    },
+    {
+      "id": "character_mp_officer",
+      "role": "mp_officer",
+      "placedCount": 25,
+      "triangleCountLod0": 1256,
+      "drawCallsLod0": 1,
+      "measuredHeightMeters": 1.8027,
+      "targetHeightMeters": 1.8,
+      "forwardDirection": "+Z",
+      "faceSpec": "round_flat_no_facial_features",
+      "visibleHandsVerified": true,
+      "camoAsFlatTextureOnly": true,
+      "animations": [
+        "idle",
+        "walk",
+        "aim",
+        "shooting"
+      ],
+      "boneHierarchy": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Chest",
+        "Neck",
+        "Head",
+        "LeftShoulder",
+        "LeftUpperArm",
+        "LeftForeArm",
+        "LeftHand",
+        "RightShoulder",
+        "RightUpperArm",
+        "RightForeArm",
+        "RightHand",
+        "LeftUpLeg",
+        "LeftLeg",
+        "LeftFoot",
+        "RightUpLeg",
+        "RightLeg",
+        "RightFoot"
+      ],
+      "glbFile": "models/character_mp_officer.glb"
+    },
+    {
+      "id": "character_regular_soldier",
+      "role": "regular_soldier",
+      "placedCount": 25,
+      "triangleCountLod0": 1216,
+      "drawCallsLod0": 2,
+      "measuredHeightMeters": 1.799,
+      "targetHeightMeters": 1.8,
+      "forwardDirection": "+Z",
+      "faceSpec": "round_flat_no_facial_features",
+      "visibleHandsVerified": true,
+      "camoAsFlatTextureOnly": true,
+      "animations": [
+        "idle",
+        "walk",
+        "march",
+        "move_out",
+        "aim",
+        "shooting",
+        "attack"
+      ],
+      "boneHierarchy": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Chest",
+        "Neck",
+        "Head",
+        "LeftShoulder",
+        "LeftUpperArm",
+        "LeftForeArm",
+        "LeftHand",
+        "RightShoulder",
+        "RightUpperArm",
+        "RightForeArm",
+        "RightHand",
+        "LeftUpLeg",
+        "LeftLeg",
+        "LeftFoot",
+        "RightUpLeg",
+        "RightLeg",
+        "RightFoot"
+      ],
+      "glbFile": "models/character_regular_soldier.glb"
+    },
+    {
+      "id": "character_sergeant",
+      "role": "sergeant",
+      "placedCount": 10,
+      "triangleCountLod0": 1332,
+      "drawCallsLod0": 2,
+      "measuredHeightMeters": 1.8008,
+      "targetHeightMeters": 1.8,
+      "forwardDirection": "+Z",
+      "faceSpec": "round_flat_no_facial_features",
+      "visibleHandsVerified": true,
+      "camoAsFlatTextureOnly": true,
+      "animations": [
+        "idle",
+        "walk",
+        "march",
+        "move_out",
+        "aim",
+        "shooting",
+        "attack"
+      ],
+      "boneHierarchy": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Chest",
+        "Neck",
+        "Head",
+        "LeftShoulder",
+        "LeftUpperArm",
+        "LeftForeArm",
+        "LeftHand",
+        "RightShoulder",
+        "RightUpperArm",
+        "RightForeArm",
+        "RightHand",
+        "LeftUpLeg",
+        "LeftLeg",
+        "LeftFoot",
+        "RightUpLeg",
+        "RightLeg",
+        "RightFoot"
+      ],
+      "glbFile": "models/character_sergeant.glb"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "vehicle_military_jeep",
+      "type": "jeep",
+      "placedCount": 9,
+      "triangleCount": 1702,
+      "measuredDimensionsMeters": {
+        "length": 2.9075,
+        "width": 1.75,
+        "height": 2.1625
+      },
+      "targetDimensionsMeters": {
+        "length": 2.9,
+        "width": 1.74,
+        "height": 1.5
+      },
+      "glbFile": "models/vehicle_military_jeep.glb"
+    },
+    {
+      "id": "vehicle_mp_suv",
+      "type": "mp_suv",
+      "placedCount": 4,
+      "triangleCount": 2046,
+      "measuredDimensionsMeters": {
+        "length": 4.11,
+        "width": 2.0156,
+        "height": 1.72
+      },
+      "targetDimensionsMeters": {
+        "length": 4.1,
+        "width": 1.85,
+        "height": 1.72
+      },
+      "glbFile": "models/vehicle_mp_suv.glb"
+    },
+    {
+      "id": "prop_static_helicopter",
+      "type": "static_helicopter",
+      "placedCount": 1,
+      "staticDecorationOnly": true,
+      "triangleCount": 536,
+      "measuredDimensionsMeters": {
+        "length": 11.8005,
+        "width": 7.5627,
+        "height": 3.3288
+      },
+      "targetDimensionsMeters": {
+        "length": 11.2,
+        "width": 2.75,
+        "height": 3.35,
+        "rotorDiameter": 9.6
+      },
+      "glbFile": "models/prop_static_helicopter.glb"
+    }
+  ],
+  "materialsCount": 67,
+  "proceduralTexturesCount": 9,
+  "externalDependencies": 0
+}

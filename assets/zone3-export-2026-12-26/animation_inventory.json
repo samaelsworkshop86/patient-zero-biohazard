@@ -1,0 +1,141 @@
+{
+  "skeletonRootOrientation": "Y-up, +Z forward",
+  "rootMotionMode": "in_place_engine_controlled_movement",
+  "boneHierarchy": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightForeArm",
+    "RightHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+  ],
+  "roleClips": {
+    "unarmed_personnel": [
+      "idle",
+      "walk"
+    ],
+    "mp_officer": [
+      "idle",
+      "walk",
+      "aim",
+      "shooting"
+    ],
+    "regular_soldier": [
+      "idle",
+      "walk",
+      "march",
+      "move_out",
+      "aim",
+      "shooting",
+      "attack"
+    ],
+    "sergeant": [
+      "idle",
+      "walk",
+      "march",
+      "move_out",
+      "aim",
+      "shooting",
+      "attack"
+    ]
+  },
+  "clips": [
+    {
+      "name": "idle",
+      "durationSec": 2,
+      "loop": true,
+      "inPlace": true,
+      "tracksCount": 17,
+      "roles": [
+        "unarmed_personnel",
+        "mp_officer",
+        "regular_soldier",
+        "sergeant"
+      ]
+    },
+    {
+      "name": "walk",
+      "durationSec": 1,
+      "loop": true,
+      "inPlace": true,
+      "tracksCount": 17,
+      "roles": [
+        "unarmed_personnel",
+        "mp_officer",
+        "regular_soldier",
+        "sergeant"
+      ]
+    },
+    {
+      "name": "march",
+      "durationSec": 0.8,
+      "loop": true,
+      "inPlace": true,
+      "tracksCount": 17,
+      "roles": [
+        "regular_soldier",
+        "sergeant"
+      ]
+    },
+    {
+      "name": "move_out",
+      "durationSec": 1.6,
+      "loop": true,
+      "inPlace": true,
+      "tracksCount": 17,
+      "roles": [
+        "regular_soldier",
+        "sergeant"
+      ]
+    },
+    {
+      "name": "aim",
+      "durationSec": 1.4,
+      "loop": true,
+      "inPlace": true,
+      "tracksCount": 17,
+      "roles": [
+        "mp_officer",
+        "regular_soldier",
+        "sergeant"
+      ]
+    },
+    {
+      "name": "shooting",
+      "durationSec": 0.42,
+      "loop": true,
+      "inPlace": true,
+      "tracksCount": 17,
+      "roles": [
+        "mp_officer",
+        "regular_soldier",
+        "sergeant"
+      ]
+    },
+    {
+      "name": "attack",
+      "durationSec": 0.7,
+      "loop": true,
+      "inPlace": true,
+      "tracksCount": 17,
+      "roles": [
+        "regular_soldier",
+        "sergeant"
+      ]
+    }
+  ]
+}

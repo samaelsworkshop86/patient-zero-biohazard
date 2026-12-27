@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2026-12-27T01:09:06.449Z",
+  "checks": {
+    "pageErrors": true,
+    "population150": true,
+    "gradeExact": true,
+    "darkerThanBefore": true,
+    "saturationNotLower": true,
+    "playerDarkPreserved": true,
+    "hqTransparentNotInvisible": true,
+    "playerNotGhost": true,
+    "readableNotBlack": true
+  },
+  "pageErrors": [],
+  "pixelStats": {
+    "ZONE 1 CITY": {
+      "meanLuminance": 144.98,
+      "meanSaturation": 0.1384
+    },
+    "ZONE 2 RESIDENTIAL": {
+      "meanLuminance": 87.36,
+      "meanSaturation": 0.47
+    },
+    "ZONE 3 BEFORE": {
+      "meanLuminance": 140.69,
+      "meanSaturation": 0.1725
+    },
+    "ZONE 3 AFTER": {
+      "meanLuminance": 118.29,
+      "meanSaturation": 0.1852
+    }
+  },
+  "environmentGrade": {
+    "exposure": 1.18,
+    "hemi": 1.45,
+    "sun": 3.05,
+    "fill": 0.72,
+    "sky": 8832750,
+    "fogNear": 105,
+    "fogFar": 240,
+    "materialLightness": 0.86,
+    "materialSaturation": 1.18
+  },
+  "lightingComparison": {
+    "zone1": "ACES 1.35 calm, hemi 1.85, sun 3.4, fill 1.15, fog 0x9ed7f7 90-210, darker saturated authored palette",
+    "zone2": "ACES 1.24, warm hemi 1.55, sun 3.55, fill 0.85, fog 95-225",
+    "zone3Before": "ACES 1.30, hemi 1.85, sun 3.25, fill 1.15, fog 0x9ed7f7 90-210, pale exported palette",
+    "zone3After": "ACES 1.18, hemi 1.45, sun 3.05, fill 0.72, fog/sky 0x86c6ee 105-240, environment materials lightness x0.86 saturation x1.18; exact geometry/design/player preserved"
+  },
+  "render": {
+    "spawn": {
+      "calls": 68,
+      "triangles": 56329,
+      "geometries": 56,
+      "textures": 32,
+      "pixelRatio": 1,
+      "view": "spawn",
+      "detailed": 15
+    },
+    "parade": {
+      "calls": 63,
+      "triangles": 55434,
+      "geometries": 61,
+      "textures": 45,
+      "pixelRatio": 1,
+      "view": "parade",
+      "detailed": 15
+    },
+    "hq": {
+      "calls": 67,
+      "triangles": 58632,
+      "geometries": 65,
+      "textures": 61,
+      "pixelRatio": 1,
+      "view": "hq",
+      "detailed": 15
+    },
+    "motorpool": {
+      "calls": 66,
+      "triangles": 59294,
+      "geometries": 63,
+      "textures": 74,
+      "pixelRatio": 1,
+      "view": "motorpool",
+      "detailed": 12
+    },
+    "helipad": {
+      "calls": 58,
+      "triangles": 53694,
+      "geometries": 57,
+      "textures": 101,
+      "pixelRatio": 1,
+      "view": "helipad",
+      "detailed": 15
+    },
+    "overview": {
+      "calls": 60,
+      "triangles": 75406,
+      "geometries": 57,
+      "textures": 101,
+      "pixelRatio": 1,
+      "view": "overview",
+      "detailed": 0
+    },
+    "hqFade": null
+  },
+  "hqFade": {
+    "faded": [
+      {
+        "id": "col_hq_main",
+        "opacity": 0.16,
+        "target": 0.16
+      },
+      {
+        "id": "col_hq_annex_west",
+        "opacity": 0.16,
+        "target": 0.16
+      },
+      {
+        "id": "col_hq_annex_east",
+        "opacity": 0.16,
+        "target": 0.16
+      },
+      {
+        "id": "col_hq_forecourt_details",
+        "opacity": 0.16,
+        "target": 0.16
+      }
+    ],
+    "ghost": false
+  },
+  "screenshots": {
+    "city": "evidence/environment-dark-2026-12-26/01-zone1-environment.png",
+    "residential": "evidence/environment-dark-2026-12-26/02-zone2-environment.png",
+    "spawn": "evidence/environment-dark-2026-12-26/zone3-spawn-after.png",
+    "parade": "evidence/environment-dark-2026-12-26/zone3-parade-after.png",
+    "hq": "evidence/environment-dark-2026-12-26/zone3-hq-after.png",
+    "motorpool": "evidence/environment-dark-2026-12-26/zone3-motorpool-after.png",
+    "helipad": "evidence/environment-dark-2026-12-26/zone3-helipad-after.png",
+    "overview": "evidence/environment-dark-2026-12-26/zone3-overview-after.png",
+    "hqFade": "evidence/environment-dark-2026-12-26/zone3-hq-fade-player-dark.png",
+    "sideBySide": "evidence/environment-dark-2026-12-26/03-environment-side-by-side.png",
+    "districts": "evidence/environment-dark-2026-12-26/04-zone3-districts-after.png"
+  },
+  "caveat": "Headless SwiftShader supporting proof only; Aaron WP36 verdict governs phone color/readability/FPS. No Zones1/2/public/publish/unlock changes."
+}

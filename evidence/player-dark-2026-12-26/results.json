@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-12-27T01:05:36.368Z",
+  "checks": {
+    "pageErrors": true,
+    "population150": true,
+    "noEmissiveLift": true,
+    "exactRoughnessPreserved": true,
+    "veinEmissivePreserved": true,
+    "darkerThanBefore": true,
+    "hqTransparentNotInvisible": true,
+    "playerNotGhost": true
+  },
+  "pageErrors": [],
+  "pixelStats": {
+    "ZONE 1 CITY": {
+      "torsoMeanLuminance": 180.83,
+      "size": [
+        1688,
+        780
+      ]
+    },
+    "ZONE 2 RESIDENTIAL": {
+      "torsoMeanLuminance": 88.36,
+      "size": [
+        1688,
+        780
+      ]
+    },
+    "ZONE 3 BEFORE": {
+      "torsoMeanLuminance": 123.04,
+      "size": [
+        1688,
+        780
+      ]
+    },
+    "ZONE 3 AFTER": {
+      "torsoMeanLuminance": 103.89,
+      "size": [
+        1688,
+        780
+      ]
+    }
+  },
+  "playerMaterials": [
+    {
+      "type": "MeshStandardMaterial",
+      "color": "ffffff",
+      "emissive": "000000",
+      "emissiveIntensity": 1,
+      "roughness": 0.8,
+      "metalness": 0.04,
+      "vertexColors": true,
+      "transparent": false,
+      "opacity": 1
+    },
+    {
+      "type": "MeshBasicMaterial",
+      "color": "ffffff",
+      "emissive": null,
+      "vertexColors": true,
+      "transparent": false,
+      "opacity": 1
+    },
+    {
+      "type": "MeshStandardMaterial",
+      "color": "34f560",
+      "emissive": "22e34d",
+      "emissiveIntensity": 1.55,
+      "roughness": 0.24,
+      "metalness": 0,
+      "vertexColors": true,
+      "transparent": false,
+      "opacity": 1
+    },
+    {
+      "type": "MeshStandardMaterial",
+      "color": "8cff9f",
+      "emissive": "52ff78",
+      "emissiveIntensity": 2.3,
+      "roughness": 0.18,
+      "metalness": 0,
+      "vertexColors": true,
+      "transparent": false,
+      "opacity": 1
+    }
+  ],
+  "lightingComparison": {
+    "zone1": "ACES 1.35 calm, hemi 0xeef7ff/0x8fa088 1.85, sun 0xfff8e6 3.4, fill 0xbad8ff 1.15",
+    "zone2": "ACES 1.24, hemi 0xffcda3/0x5c4f3d 1.55, sun 0xff9b48 3.55, fill 0xa385bd 0.85",
+    "zone3": "ACES 1.30, hemi 0xeef7ff/0x8fa088 1.85, sun 0xfff8e6 3.25, fill 0xbad8ff 1.15",
+    "exactPlayerColors": "suit 0x2f3338 rough .80, trim 0x23262b, skin 0x5b6150, mask 0x2c313a, hair 0x191b20, eyes 0x6dff8c, veins 0x34f560/0x22e34d and 0x8cff9f/0x52ff78",
+    "rootCause": "Zone 3-only emissive lift plus roughness cap washed charcoal suit green-gray; removed, exact legacy materials preserved."
+  },
+  "hq": {
+    "faded": [
+      {
+        "id": "col_hq_main",
+        "opacity": 0.16,
+        "target": 0.16
+      },
+      {
+        "id": "col_hq_annex_west",
+        "opacity": 0.16,
+        "target": 0.16
+      },
+      {
+        "id": "col_hq_annex_east",
+        "opacity": 0.16,
+        "target": 0.16
+      },
+      {
+        "id": "col_hq_forecourt_details",
+        "opacity": 0.16,
+        "target": 0.16
+      }
+    ],
+    "playerOccluded": true,
+    "ghost": false
+  },
+  "screenshots": {
+    "city": "evidence/player-dark-2026-12-26/01-zone1-player.png",
+    "residential": "evidence/player-dark-2026-12-26/02-zone2-player.png",
+    "military-export": "evidence/player-dark-2026-12-26/04-zone3-player-after.png",
+    "hq": "evidence/player-dark-2026-12-26/05-zone3-hq-fade-player-dark.png",
+    "sideBySide": "evidence/player-dark-2026-12-26/03-player-side-by-side.png"
+  },
+  "caveat": "Headless SwiftShader supporting proof only; Aaron WP36 verdict governs phone color/FPS. No Zones1/2/public/publish/unlock changes."
+}

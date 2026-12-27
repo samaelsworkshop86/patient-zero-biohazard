@@ -1,0 +1,1269 @@
+{
+  "suvAngles": [
+    {
+      "label": "00a-suv-close-front",
+      "vehicle": {
+        "id": "veh_mp_suv_pool_1",
+        "type": "mp_suv",
+        "x": 54,
+        "z": 32.5,
+        "yaw": 1.571,
+        "state": "parked",
+        "activePatrol": true,
+        "wrecked": false,
+        "deploying": false,
+        "crewMeshVisible": true,
+        "crewTriangles": 676,
+        "crew": [
+          {
+            "id": 56,
+            "role": "mp",
+            "crewRole": "passenger",
+            "state": "human",
+            "inVehicle": true,
+            "deployedChase": false,
+            "x": 54.35,
+            "z": 32.08,
+            "poseMode": "idle"
+          },
+          {
+            "id": 58,
+            "role": "mp",
+            "crewRole": "driver",
+            "state": "human",
+            "inVehicle": true,
+            "deployedChase": false,
+            "x": 54.35,
+            "z": 32.92,
+            "poseMode": "idle"
+          }
+        ]
+      },
+      "file": "evidence/conversion-kills-2026-12-26/00a-suv-close-front.png",
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 25,
+        "sergeant": 10,
+        "humans": 150,
+        "infected": 0,
+        "dead": 0
+      },
+      "threat": "Calm",
+      "player": {
+        "x": 57.2,
+        "z": 36.7,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "conversionBaseline": 0,
+      "conversionCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "severeConvertedCount": 0,
+      "sergeantsDeployed": false,
+      "reservedSergeants": 13,
+      "shotsFired": 0,
+      "shotsHit": 0,
+      "zombieDeaths": 0,
+      "locked": {
+        "population": 150,
+        "biomassCap": 100,
+        "infectRange": 3.2399999999999998,
+        "mutationRange": 3.2399999999999998,
+        "costs": {
+          "infector": 20,
+          "runner": 40,
+          "mutator": 50,
+          "brute": 60
+        },
+        "threat": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "severeConversion": 0.8,
+        "sergeantSevereConversion": 0.0825,
+        "damage": {
+          "mp": 4,
+          "soldier": 6,
+          "sergeant": 7,
+          "jeep": 8
+        },
+        "burst": {
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        }
+      },
+      "render": {
+        "calls": 63,
+        "triangles": 57768,
+        "geometries": 57,
+        "textures": 35,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 10
+      },
+      "breakdown": {
+        "environment": {
+          "meshes": 16,
+          "triangles": 31488
+        },
+        "player": {
+          "meshes": 5,
+          "triangles": 4080
+        },
+        "detailedHumans": {
+          "meshes": 24,
+          "triangles": 12400
+        },
+        "legacyZombies": {
+          "meshes": 0,
+          "triangles": 0
+        },
+        "vehicles": {
+          "meshes": 12,
+          "triangles": 9198
+        },
+        "farHumans": {
+          "meshes": 2,
+          "instances": 6
+        },
+        "farZombies": {
+          "meshes": 0,
+          "instances": 0
+        },
+        "instancedFx": {
+          "meshes": 4
+        }
+      }
+    },
+    {
+      "label": "00b-suv-close-side",
+      "vehicle": {
+        "id": "veh_mp_suv_pool_1",
+        "type": "mp_suv",
+        "x": 54,
+        "z": 32.5,
+        "yaw": 1.571,
+        "state": "parked",
+        "activePatrol": true,
+        "wrecked": false,
+        "deploying": false,
+        "crewMeshVisible": true,
+        "crewTriangles": 676,
+        "crew": [
+          {
+            "id": 56,
+            "role": "mp",
+            "crewRole": "passenger",
+            "state": "human",
+            "inVehicle": true,
+            "deployedChase": false,
+            "x": 54.35,
+            "z": 32.08,
+            "poseMode": "idle"
+          },
+          {
+            "id": 58,
+            "role": "mp",
+            "crewRole": "driver",
+            "state": "human",
+            "inVehicle": true,
+            "deployedChase": false,
+            "x": 54.35,
+            "z": 32.92,
+            "poseMode": "idle"
+          }
+        ]
+      },
+      "file": "evidence/conversion-kills-2026-12-26/00b-suv-close-side.png",
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 25,
+        "sergeant": 10,
+        "humans": 150,
+        "infected": 0,
+        "dead": 0
+      },
+      "threat": "Calm",
+      "player": {
+        "x": 59.2,
+        "z": 32.9,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "conversionBaseline": 0,
+      "conversionCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "severeConvertedCount": 0,
+      "sergeantsDeployed": false,
+      "reservedSergeants": 13,
+      "shotsFired": 0,
+      "shotsHit": 0,
+      "zombieDeaths": 0,
+      "locked": {
+        "population": 150,
+        "biomassCap": 100,
+        "infectRange": 3.2399999999999998,
+        "mutationRange": 3.2399999999999998,
+        "costs": {
+          "infector": 20,
+          "runner": 40,
+          "mutator": 50,
+          "brute": 60
+        },
+        "threat": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "severeConversion": 0.8,
+        "sergeantSevereConversion": 0.0825,
+        "damage": {
+          "mp": 4,
+          "soldier": 6,
+          "sergeant": 7,
+          "jeep": 8
+        },
+        "burst": {
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        }
+      },
+      "render": {
+        "calls": 65,
+        "triangles": 59670,
+        "geometries": 59,
+        "textures": 35,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 10
+      },
+      "breakdown": {
+        "environment": {
+          "meshes": 16,
+          "triangles": 31488
+        },
+        "player": {
+          "meshes": 5,
+          "triangles": 4080
+        },
+        "detailedHumans": {
+          "meshes": 24,
+          "triangles": 12400
+        },
+        "legacyZombies": {
+          "meshes": 0,
+          "triangles": 0
+        },
+        "vehicles": {
+          "meshes": 14,
+          "triangles": 10900
+        },
+        "farHumans": {
+          "meshes": 2,
+          "instances": 9
+        },
+        "farZombies": {
+          "meshes": 0,
+          "instances": 0
+        },
+        "instancedFx": {
+          "meshes": 4
+        }
+      }
+    },
+    {
+      "label": "00c-suv-close-rear",
+      "vehicle": {
+        "id": "veh_mp_suv_pool_1",
+        "type": "mp_suv",
+        "x": 54,
+        "z": 32.5,
+        "yaw": 1.571,
+        "state": "parked",
+        "activePatrol": true,
+        "wrecked": false,
+        "deploying": false,
+        "crewMeshVisible": true,
+        "crewTriangles": 676,
+        "crew": [
+          {
+            "id": 56,
+            "role": "mp",
+            "crewRole": "passenger",
+            "state": "human",
+            "inVehicle": true,
+            "deployedChase": false,
+            "x": 54.35,
+            "z": 32.08,
+            "poseMode": "idle"
+          },
+          {
+            "id": 58,
+            "role": "mp",
+            "crewRole": "driver",
+            "state": "human",
+            "inVehicle": true,
+            "deployedChase": false,
+            "x": 54.35,
+            "z": 32.92,
+            "poseMode": "idle"
+          }
+        ]
+      },
+      "file": "evidence/conversion-kills-2026-12-26/00c-suv-close-rear.png",
+      "counts": {
+        "unarmed": 90,
+        "mp": 25,
+        "soldier": 25,
+        "sergeant": 10,
+        "humans": 150,
+        "infected": 0,
+        "dead": 0
+      },
+      "threat": "Calm",
+      "player": {
+        "x": 50.6,
+        "z": 28.1,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 0,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "conversionBaseline": 0,
+      "conversionCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "severeConvertedCount": 0,
+      "sergeantsDeployed": false,
+      "reservedSergeants": 13,
+      "shotsFired": 0,
+      "shotsHit": 0,
+      "zombieDeaths": 0,
+      "locked": {
+        "population": 150,
+        "biomassCap": 100,
+        "infectRange": 3.2399999999999998,
+        "mutationRange": 3.2399999999999998,
+        "costs": {
+          "infector": 20,
+          "runner": 40,
+          "mutator": 50,
+          "brute": 60
+        },
+        "threat": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "severeConversion": 0.8,
+        "sergeantSevereConversion": 0.0825,
+        "damage": {
+          "mp": 4,
+          "soldier": 6,
+          "sergeant": 7,
+          "jeep": 8
+        },
+        "burst": {
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        }
+      },
+      "render": {
+        "calls": 65,
+        "triangles": 60458,
+        "geometries": 61,
+        "textures": 35,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 9
+      },
+      "breakdown": {
+        "environment": {
+          "meshes": 16,
+          "triangles": 31488
+        },
+        "player": {
+          "meshes": 5,
+          "triangles": 4080
+        },
+        "detailedHumans": {
+          "meshes": 22,
+          "triangles": 11196
+        },
+        "legacyZombies": {
+          "meshes": 0,
+          "triangles": 0
+        },
+        "vehicles": {
+          "meshes": 16,
+          "triangles": 12602
+        },
+        "farHumans": {
+          "meshes": 2,
+          "instances": 13
+        },
+        "farZombies": {
+          "meshes": 0,
+          "instances": 0
+        },
+        "instancedFx": {
+          "meshes": 4
+        }
+      }
+    }
+  ],
+  "rotateText": false,
+  "stages": [
+    {
+      "target": 10,
+      "file": "evidence/conversion-kills-2026-12-26/01-moderate-25-conversion.png",
+      "counts": {
+        "unarmed": 59,
+        "mp": 25,
+        "soldier": 44,
+        "sergeant": 10,
+        "humans": 138,
+        "infected": 9,
+        "dead": 3
+      },
+      "threat": "Calm",
+      "player": {
+        "x": -75.5,
+        "z": -18.4,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 21,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "conversionBaseline": 78,
+      "conversionCounts": [
+        0,
+        19,
+        0,
+        0,
+        0
+      ],
+      "severeConvertedCount": 19,
+      "sergeantsDeployed": false,
+      "reservedSergeants": 13,
+      "shotsFired": 15,
+      "shotsHit": 12,
+      "zombieDeaths": 3,
+      "locked": {
+        "population": 150,
+        "biomassCap": 100,
+        "infectRange": 3.2399999999999998,
+        "mutationRange": 3.2399999999999998,
+        "costs": {
+          "infector": 20,
+          "runner": 40,
+          "mutator": 50,
+          "brute": 60
+        },
+        "threat": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "severeConversion": 0.8,
+        "sergeantSevereConversion": 0.0825,
+        "damage": {
+          "mp": 4,
+          "soldier": 6,
+          "sergeant": 7,
+          "jeep": 8
+        },
+        "burst": {
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        }
+      },
+      "render": {
+        "calls": 67,
+        "triangles": 62028,
+        "geometries": 74,
+        "textures": 97,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 7
+      },
+      "breakdown": {
+        "environment": {
+          "meshes": 16,
+          "triangles": 31488
+        },
+        "player": {
+          "meshes": 5,
+          "triangles": 4080
+        },
+        "detailedHumans": {
+          "meshes": 14,
+          "triangles": 9284
+        },
+        "legacyZombies": {
+          "meshes": 18,
+          "triangles": 14452
+        },
+        "vehicles": {
+          "meshes": 0,
+          "triangles": 0
+        },
+        "farHumans": {
+          "meshes": 3,
+          "instances": 28
+        },
+        "farZombies": {
+          "meshes": 0,
+          "instances": 0
+        },
+        "instancedFx": {
+          "meshes": 4
+        }
+      }
+    },
+    {
+      "target": 20,
+      "file": "evidence/conversion-kills-2026-12-26/02-high-45-conversion.png",
+      "counts": {
+        "unarmed": 31,
+        "mp": 24,
+        "soldier": 53,
+        "sergeant": 10,
+        "humans": 118,
+        "infected": 21,
+        "dead": 11
+      },
+      "threat": "High",
+      "player": {
+        "x": -65.28,
+        "z": 15.85,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 82,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "conversionBaseline": 78,
+      "conversionCounts": [
+        0,
+        19,
+        16,
+        0,
+        0
+      ],
+      "severeConvertedCount": 35,
+      "sergeantsDeployed": false,
+      "reservedSergeants": 13,
+      "shotsFired": 60,
+      "shotsHit": 41,
+      "zombieDeaths": 11,
+      "locked": {
+        "population": 150,
+        "biomassCap": 100,
+        "infectRange": 3.2399999999999998,
+        "mutationRange": 3.2399999999999998,
+        "costs": {
+          "infector": 20,
+          "runner": 40,
+          "mutator": 50,
+          "brute": 60
+        },
+        "threat": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "severeConversion": 0.8,
+        "sergeantSevereConversion": 0.0825,
+        "damage": {
+          "mp": 4,
+          "soldier": 6,
+          "sergeant": 7,
+          "jeep": 8
+        },
+        "burst": {
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        }
+      },
+      "render": {
+        "calls": 59,
+        "triangles": 61076,
+        "geometries": 85,
+        "textures": 157,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 7
+      },
+      "breakdown": {
+        "environment": {
+          "meshes": 16,
+          "triangles": 31488
+        },
+        "player": {
+          "meshes": 5,
+          "triangles": 4080
+        },
+        "detailedHumans": {
+          "meshes": 15,
+          "triangles": 9802
+        },
+        "legacyZombies": {
+          "meshes": 20,
+          "triangles": 14456
+        },
+        "vehicles": {
+          "meshes": 0,
+          "triangles": 0
+        },
+        "farHumans": {
+          "meshes": 3,
+          "instances": 8
+        },
+        "farZombies": {
+          "meshes": 1,
+          "instances": 4
+        },
+        "instancedFx": {
+          "meshes": 4
+        }
+      }
+    },
+    {
+      "target": 30,
+      "file": "evidence/conversion-kills-2026-12-26/03-moderately-high-65-conversion.png",
+      "counts": {
+        "unarmed": 10,
+        "mp": 21,
+        "soldier": 61,
+        "sergeant": 10,
+        "humans": 102,
+        "infected": 32,
+        "dead": 16
+      },
+      "threat": "Moderately High",
+      "player": {
+        "x": -61.49,
+        "z": -67.59,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 100,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "conversionBaseline": 78,
+      "conversionCounts": [
+        0,
+        19,
+        16,
+        15,
+        0
+      ],
+      "severeConvertedCount": 50,
+      "sergeantsDeployed": false,
+      "reservedSergeants": 13,
+      "shotsFired": 103,
+      "shotsHit": 64,
+      "zombieDeaths": 16,
+      "locked": {
+        "population": 150,
+        "biomassCap": 100,
+        "infectRange": 3.2399999999999998,
+        "mutationRange": 3.2399999999999998,
+        "costs": {
+          "infector": 20,
+          "runner": 40,
+          "mutator": 50,
+          "brute": 60
+        },
+        "threat": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "severeConversion": 0.8,
+        "sergeantSevereConversion": 0.0825,
+        "damage": {
+          "mp": 4,
+          "soldier": 6,
+          "sergeant": 7,
+          "jeep": 8
+        },
+        "burst": {
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        }
+      },
+      "render": {
+        "calls": 56,
+        "triangles": 57618,
+        "geometries": 78,
+        "textures": 187,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 5
+      },
+      "breakdown": {
+        "environment": {
+          "meshes": 16,
+          "triangles": 31488
+        },
+        "player": {
+          "meshes": 5,
+          "triangles": 4080
+        },
+        "detailedHumans": {
+          "meshes": 10,
+          "triangles": 6876
+        },
+        "legacyZombies": {
+          "meshes": 22,
+          "triangles": 14460
+        },
+        "vehicles": {
+          "meshes": 0,
+          "triangles": 0
+        },
+        "farHumans": {
+          "meshes": 1,
+          "instances": 1
+        },
+        "farZombies": {
+          "meshes": 1,
+          "instances": 5
+        },
+        "instancedFx": {
+          "meshes": 4
+        }
+      }
+    },
+    {
+      "target": 40,
+      "file": "evidence/conversion-kills-2026-12-26/04-severe-80-conversion-sergeants.png",
+      "counts": {
+        "unarmed": 0,
+        "mp": 16,
+        "soldier": 56,
+        "sergeant": 10,
+        "humans": 82,
+        "infected": 41,
+        "dead": 27
+      },
+      "threat": "Severe",
+      "player": {
+        "x": -41.14,
+        "z": 44.3,
+        "yaw": 3.142,
+        "hp": 100,
+        "dead": false,
+        "biomass": 100,
+        "attackCd": 0,
+        "grenadeCd": 0
+      },
+      "conversionBaseline": 78,
+      "conversionCounts": [
+        0,
+        19,
+        16,
+        15,
+        9
+      ],
+      "severeConvertedCount": 59,
+      "sergeantsDeployed": true,
+      "reservedSergeants": 0,
+      "shotsFired": 163,
+      "shotsHit": 99,
+      "zombieDeaths": 27,
+      "locked": {
+        "population": 150,
+        "biomassCap": 100,
+        "infectRange": 3.2399999999999998,
+        "mutationRange": 3.2399999999999998,
+        "costs": {
+          "infector": 20,
+          "runner": 40,
+          "mutator": 50,
+          "brute": 60
+        },
+        "threat": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "severeConversion": 0.8,
+        "sergeantSevereConversion": 0.0825,
+        "damage": {
+          "mp": 4,
+          "soldier": 6,
+          "sergeant": 7,
+          "jeep": 8
+        },
+        "burst": {
+          "soldier": 5,
+          "sergeant": 5,
+          "jeep": 6
+        }
+      },
+      "render": {
+        "calls": 77,
+        "triangles": 62354,
+        "geometries": 86,
+        "textures": 210,
+        "pixelRatio": 1,
+        "view": "spawn",
+        "detailed": 6
+      },
+      "breakdown": {
+        "environment": {
+          "meshes": 16,
+          "triangles": 31488
+        },
+        "player": {
+          "meshes": 5,
+          "triangles": 4080
+        },
+        "detailedHumans": {
+          "meshes": 14,
+          "triangles": 8376
+        },
+        "legacyZombies": {
+          "meshes": 22,
+          "triangles": 12658
+        },
+        "vehicles": {
+          "meshes": 5,
+          "triangles": 4194
+        },
+        "farHumans": {
+          "meshes": 2,
+          "instances": 4
+        },
+        "farZombies": {
+          "meshes": 1,
+          "instances": 6
+        },
+        "instancedFx": {
+          "meshes": 4
+        }
+      }
+    }
+  ],
+  "dense": {
+    "file": "evidence/conversion-kills-2026-12-26/05-dense-severe-render.png",
+    "counts": {
+      "unarmed": 0,
+      "mp": 16,
+      "soldier": 52,
+      "sergeant": 9,
+      "humans": 77,
+      "infected": 43,
+      "dead": 30
+    },
+    "threat": "Severe",
+    "player": {
+      "x": -21,
+      "z": 31,
+      "yaw": 3.142,
+      "hp": 100,
+      "dead": false,
+      "biomass": 100,
+      "attackCd": 0,
+      "grenadeCd": 0
+    },
+    "conversionBaseline": 78,
+    "conversionCounts": [
+      0,
+      19,
+      16,
+      15,
+      9
+    ],
+    "severeConvertedCount": 59,
+    "sergeantsDeployed": true,
+    "reservedSergeants": 0,
+    "shotsFired": 183,
+    "shotsHit": 106,
+    "zombieDeaths": 30,
+    "locked": {
+      "population": 150,
+      "biomassCap": 100,
+      "infectRange": 3.2399999999999998,
+      "mutationRange": 3.2399999999999998,
+      "costs": {
+        "infector": 20,
+        "runner": 40,
+        "mutator": 50,
+        "brute": 60
+      },
+      "threat": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "severeConversion": 0.8,
+      "sergeantSevereConversion": 0.0825,
+      "damage": {
+        "mp": 4,
+        "soldier": 6,
+        "sergeant": 7,
+        "jeep": 8
+      },
+      "burst": {
+        "soldier": 5,
+        "sergeant": 5,
+        "jeep": 6
+      }
+    },
+    "render": {
+      "calls": 47,
+      "triangles": 52176,
+      "geometries": 79,
+      "textures": 215,
+      "pixelRatio": 1,
+      "view": "parade",
+      "detailed": 6
+    },
+    "breakdown": {
+      "environment": {
+        "meshes": 16,
+        "triangles": 31488
+      },
+      "player": {
+        "meshes": 5,
+        "triangles": 4080
+      },
+      "detailedHumans": {
+        "meshes": 12,
+        "triangles": 8624
+      },
+      "legacyZombies": {
+        "meshes": 2,
+        "triangles": 1806
+      },
+      "vehicles": {
+        "meshes": 1,
+        "triangles": 1454
+      },
+      "farHumans": {
+        "meshes": 3,
+        "instances": 17
+      },
+      "farZombies": {
+        "meshes": 1,
+        "instances": 16
+      },
+      "instancedFx": {
+        "meshes": 4
+      }
+    }
+  },
+  "spread": {
+    "infected": 42,
+    "avgNearest": 2.28227729123992,
+    "minNearest": 0.7716216689544201,
+    "clumped": 0
+  },
+  "spreadShot": {
+    "file": "evidence/conversion-kills-2026-12-26/05b-dense-zombie-spread-overview.png",
+    "counts": {
+      "unarmed": 0,
+      "mp": 16,
+      "soldier": 52,
+      "sergeant": 8,
+      "humans": 76,
+      "infected": 42,
+      "dead": 32
+    },
+    "threat": "Severe",
+    "player": {
+      "x": -21,
+      "z": 31,
+      "yaw": 3.142,
+      "hp": 100,
+      "dead": false,
+      "biomass": 100,
+      "attackCd": 0,
+      "grenadeCd": 0
+    },
+    "conversionBaseline": 78,
+    "conversionCounts": [
+      0,
+      19,
+      16,
+      15,
+      9
+    ],
+    "severeConvertedCount": 59,
+    "sergeantsDeployed": true,
+    "reservedSergeants": 0,
+    "shotsFired": 202,
+    "shotsHit": 117,
+    "zombieDeaths": 32,
+    "locked": {
+      "population": 150,
+      "biomassCap": 100,
+      "infectRange": 3.2399999999999998,
+      "mutationRange": 3.2399999999999998,
+      "costs": {
+        "infector": 20,
+        "runner": 40,
+        "mutator": 50,
+        "brute": 60
+      },
+      "threat": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "severeConversion": 0.8,
+      "sergeantSevereConversion": 0.0825,
+      "damage": {
+        "mp": 4,
+        "soldier": 6,
+        "sergeant": 7,
+        "jeep": 8
+      },
+      "burst": {
+        "soldier": 5,
+        "sergeant": 5,
+        "jeep": 6
+      }
+    },
+    "render": {
+      "calls": 81,
+      "triangles": 66748,
+      "geometries": 58,
+      "textures": 215,
+      "pixelRatio": 1,
+      "view": "overview",
+      "detailed": 0
+    },
+    "breakdown": {
+      "environment": {
+        "meshes": 16,
+        "triangles": 31488
+      },
+      "player": {
+        "meshes": 5,
+        "triangles": 4080
+      },
+      "detailedHumans": {
+        "meshes": 0,
+        "triangles": 0
+      },
+      "legacyZombies": {
+        "meshes": 0,
+        "triangles": 0
+      },
+      "vehicles": {
+        "meshes": 26,
+        "triangles": 21226
+      },
+      "farHumans": {
+        "meshes": 3,
+        "instances": 58
+      },
+      "farZombies": {
+        "meshes": 1,
+        "instances": 42
+      },
+      "instancedFx": {
+        "meshes": 4
+      }
+    }
+  },
+  "combat": {
+    "seconds": 20,
+    "counts": {
+      "unarmed": 0,
+      "mp": 2,
+      "soldier": 11,
+      "sergeant": 5,
+      "humans": 18,
+      "infected": 43,
+      "dead": 89
+    },
+    "threat": 4,
+    "playerHp": 100,
+    "hpMin": 100,
+    "biomass": 100,
+    "shotsFired": 533,
+    "shotsHit": 305,
+    "infections": 132,
+    "mutations": 0
+  },
+  "after": {
+    "file": "evidence/conversion-kills-2026-12-26/06-after-combat-zombie-kills.png",
+    "counts": {
+      "unarmed": 0,
+      "mp": 2,
+      "soldier": 9,
+      "sergeant": 5,
+      "humans": 16,
+      "infected": 44,
+      "dead": 90
+    },
+    "threat": "Severe",
+    "player": {
+      "x": 53.7,
+      "z": -47.44,
+      "yaw": -3.082,
+      "hp": 100,
+      "dead": false,
+      "biomass": 100,
+      "attackCd": 0,
+      "grenadeCd": 0
+    },
+    "conversionBaseline": 78,
+    "conversionCounts": [
+      0,
+      19,
+      16,
+      15,
+      9
+    ],
+    "severeConvertedCount": 59,
+    "sergeantsDeployed": true,
+    "reservedSergeants": 0,
+    "shotsFired": 544,
+    "shotsHit": 310,
+    "zombieDeaths": 90,
+    "locked": {
+      "population": 150,
+      "biomassCap": 100,
+      "infectRange": 3.2399999999999998,
+      "mutationRange": 3.2399999999999998,
+      "costs": {
+        "infector": 20,
+        "runner": 40,
+        "mutator": 50,
+        "brute": 60
+      },
+      "threat": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "severeConversion": 0.8,
+      "sergeantSevereConversion": 0.0825,
+      "damage": {
+        "mp": 4,
+        "soldier": 6,
+        "sergeant": 7,
+        "jeep": 8
+      },
+      "burst": {
+        "soldier": 5,
+        "sergeant": 5,
+        "jeep": 6
+      }
+    },
+    "render": {
+      "calls": 43,
+      "triangles": 45022,
+      "geometries": 73,
+      "textures": 232,
+      "pixelRatio": 1,
+      "view": "parade",
+      "detailed": 5
+    },
+    "breakdown": {
+      "environment": {
+        "meshes": 16,
+        "triangles": 31488
+      },
+      "player": {
+        "meshes": 5,
+        "triangles": 4080
+      },
+      "detailedHumans": {
+        "meshes": 10,
+        "triangles": 7322
+      },
+      "legacyZombies": {
+        "meshes": 0,
+        "triangles": 0
+      },
+      "vehicles": {
+        "meshes": 0,
+        "triangles": 0
+      },
+      "farHumans": {
+        "meshes": 0,
+        "instances": 0
+      },
+      "farZombies": {
+        "meshes": 0,
+        "instances": 0
+      },
+      "instancedFx": {
+        "meshes": 4
+      }
+    }
+  },
+  "guide": "📖 GUIDE — MILITARY BASEMove with the left joystick or WASD / arrow keys. The third-person camera stays in the original fixed position behind Patient Zero; use 1st Person only if you choose it.INFECT when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, or Brute. GRENADE costs 5 Biomass with a 4s cooldown: it arcs ahead, bursts, and leaves a lingering toxic gas cloud that infects humans and vehicle crews inside it. The bubble reads READY, 5 BIO when you cannot afford it, or the cooldown seconds remaining.Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. Against zombies only, focused fire deals 1.15× damage (MP 5, soldier 7, Sergeant 8, jeep 9); damage to Patient Zero is unchanged. INFECT beside a jeep or MP SUV turns its whole crew. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40). Unarmed personnel convert to soldiers in stages — cumulative 25% at Moderate, 45% at High, 65% at Moderately High, and 80% at Severe, based on the unarmed count when conversion begins. Gates and fences are solid; use the openings. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2.Eliminate or infect all 150 humans. If LIFE reaches 0%, Patient Zero is eliminated.✓ GOT IT — CLOSE GUIDE",
+  "pageErrors": [],
+  "note": "Headless Chromium/SwiftShader only; Aaron WP36 verdict governs FPS/heat/balance.",
+  "checks": {
+    "pageErrors": true,
+    "population150": true,
+    "conversionIncreasing": true,
+    "conversion80": true,
+    "sergeantSevere": true,
+    "zombieKills": true,
+    "shots": true,
+    "playerNotInstaKilled": true,
+    "denseBudget": true,
+    "spread": true,
+    "rotateRemoved": true,
+    "suvCrewVisible": true,
+    "guide": true
+  }
+}

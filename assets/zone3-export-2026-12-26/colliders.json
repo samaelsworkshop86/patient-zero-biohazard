@@ -1,0 +1,636 @@
+{
+  "separateFromVisualMeshes": true,
+  "count": 42,
+  "colliders": [
+    {
+      "id": "col_hq_main",
+      "kind": "building",
+      "districtId": "headquarters",
+      "center": [
+        0,
+        5.5,
+        -22.5
+      ],
+      "size": [
+        36,
+        11,
+        16.5
+      ]
+    },
+    {
+      "id": "col_hq_annex_west",
+      "kind": "building",
+      "districtId": "headquarters",
+      "center": [
+        -27.5,
+        2.7,
+        -22.5
+      ],
+      "size": [
+        12,
+        5.4,
+        12
+      ]
+    },
+    {
+      "id": "col_hq_annex_east",
+      "kind": "building",
+      "districtId": "headquarters",
+      "center": [
+        27.5,
+        2.7,
+        -22.5
+      ],
+      "size": [
+        12,
+        5.4,
+        12
+      ]
+    },
+    {
+      "id": "col_barracks_north",
+      "kind": "building",
+      "districtId": "west_barracks",
+      "center": [
+        -70,
+        2.4,
+        -33.5
+      ],
+      "size": [
+        28,
+        4.8,
+        7.2
+      ]
+    },
+    {
+      "id": "col_barracks_mid",
+      "kind": "building",
+      "districtId": "west_barracks",
+      "center": [
+        -70,
+        2.4,
+        -24
+      ],
+      "size": [
+        28,
+        4.8,
+        7.2
+      ]
+    },
+    {
+      "id": "col_barracks_south",
+      "kind": "building",
+      "districtId": "west_barracks",
+      "center": [
+        -70,
+        2.4,
+        -14.5
+      ],
+      "size": [
+        28,
+        4.8,
+        7.2
+      ]
+    },
+    {
+      "id": "col_tent_r0_c0",
+      "kind": "building",
+      "districtId": "west_tents",
+      "center": [
+        -77,
+        1.9,
+        8
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ]
+    },
+    {
+      "id": "col_tent_r0_c1",
+      "kind": "building",
+      "districtId": "west_tents",
+      "center": [
+        -60.5,
+        1.9,
+        8
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ]
+    },
+    {
+      "id": "col_tent_r1_c0",
+      "kind": "building",
+      "districtId": "west_tents",
+      "center": [
+        -77,
+        1.9,
+        20
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ]
+    },
+    {
+      "id": "col_tent_r1_c1",
+      "kind": "building",
+      "districtId": "west_tents",
+      "center": [
+        -60.5,
+        1.9,
+        20
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ]
+    },
+    {
+      "id": "col_tent_r2_c0",
+      "kind": "building",
+      "districtId": "west_tents",
+      "center": [
+        -77,
+        1.9,
+        32
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ]
+    },
+    {
+      "id": "col_tent_r2_c1",
+      "kind": "building",
+      "districtId": "west_tents",
+      "center": [
+        -60.5,
+        1.9,
+        32
+      ],
+      "size": [
+        10.6,
+        3.8,
+        8.2
+      ]
+    },
+    {
+      "id": "col_medical_clinic",
+      "kind": "building",
+      "districtId": "medical_facility",
+      "center": [
+        -74,
+        2.9,
+        60
+      ],
+      "size": [
+        28,
+        5.8,
+        15
+      ]
+    },
+    {
+      "id": "col_gate_booth_west",
+      "kind": "building",
+      "districtId": "south_gate",
+      "center": [
+        -8.6,
+        1.8,
+        70
+      ],
+      "size": [
+        4.8,
+        3.6,
+        4.6
+      ]
+    },
+    {
+      "id": "col_gate_booth_east",
+      "kind": "building",
+      "districtId": "south_gate",
+      "center": [
+        8.6,
+        1.8,
+        70
+      ],
+      "size": [
+        4.8,
+        3.6,
+        4.6
+      ]
+    },
+    {
+      "id": "col_roadblock_south_inner_w",
+      "kind": "prop",
+      "districtId": "south_gate",
+      "center": [
+        -15,
+        0.575,
+        55
+      ],
+      "size": [
+        4.6,
+        1.15,
+        1.3
+      ]
+    },
+    {
+      "id": "col_roadblock_south_inner_e",
+      "kind": "prop",
+      "districtId": "south_gate",
+      "center": [
+        15,
+        0.575,
+        55
+      ],
+      "size": [
+        4.6,
+        1.15,
+        1.3
+      ]
+    },
+    {
+      "id": "col_tower_nw",
+      "kind": "building",
+      "districtId": "northwest_obstacle_pt",
+      "center": [
+        -100.5,
+        4.4,
+        -70.5
+      ],
+      "size": [
+        3.6,
+        8.8,
+        3.6
+      ]
+    },
+    {
+      "id": "col_tower_ne",
+      "kind": "building",
+      "districtId": "northeast_helipad",
+      "center": [
+        100.5,
+        4.4,
+        -70.5
+      ],
+      "size": [
+        3.6,
+        8.8,
+        3.6
+      ]
+    },
+    {
+      "id": "col_tower_sw",
+      "kind": "building",
+      "districtId": "medical_facility",
+      "center": [
+        -100.5,
+        4.4,
+        70.5
+      ],
+      "size": [
+        3.6,
+        8.8,
+        3.6
+      ]
+    },
+    {
+      "id": "col_tower_se",
+      "kind": "building",
+      "districtId": "fuel_depot",
+      "center": [
+        100.5,
+        4.4,
+        70.5
+      ],
+      "size": [
+        3.6,
+        8.8,
+        3.6
+      ]
+    },
+    {
+      "id": "col_comms_tower_main",
+      "kind": "building",
+      "districtId": "communications_towers",
+      "center": [
+        56,
+        11.5,
+        -25
+      ],
+      "size": [
+        5.2,
+        23,
+        5.2
+      ]
+    },
+    {
+      "id": "col_comms_tower_relay",
+      "kind": "building",
+      "districtId": "communications_towers",
+      "center": [
+        52,
+        7.5,
+        -14.5
+      ],
+      "size": [
+        3.4,
+        15,
+        3.4
+      ]
+    },
+    {
+      "id": "col_comms_shelter",
+      "kind": "building",
+      "districtId": "communications_towers",
+      "center": [
+        75,
+        2.5,
+        -24
+      ],
+      "size": [
+        18,
+        5,
+        14
+      ]
+    },
+    {
+      "id": "col_motorpool_shed",
+      "kind": "building",
+      "districtId": "east_motor_pool",
+      "center": [
+        80,
+        2.3,
+        20
+      ],
+      "size": [
+        9,
+        4.6,
+        26
+      ]
+    },
+    {
+      "id": "col_fuel_canopy",
+      "kind": "building",
+      "districtId": "fuel_depot",
+      "center": [
+        52,
+        2.7,
+        59.5
+      ],
+      "size": [
+        18,
+        5.4,
+        12
+      ]
+    },
+    {
+      "id": "col_fuel_tank_1",
+      "kind": "building",
+      "districtId": "fuel_depot",
+      "center": [
+        78,
+        1.8,
+        54
+      ],
+      "size": [
+        10,
+        3.6,
+        3.6
+      ]
+    },
+    {
+      "id": "col_fuel_tank_2",
+      "kind": "building",
+      "districtId": "fuel_depot",
+      "center": [
+        78,
+        1.8,
+        62.5
+      ],
+      "size": [
+        10,
+        3.6,
+        3.6
+      ]
+    },
+    {
+      "id": "col_supply_container_1",
+      "kind": "building",
+      "districtId": "northeast_supply",
+      "center": [
+        14,
+        1.6,
+        -61.5
+      ],
+      "size": [
+        8,
+        3.2,
+        3.4
+      ]
+    },
+    {
+      "id": "col_supply_container_2",
+      "kind": "building",
+      "districtId": "northeast_supply",
+      "center": [
+        24.5,
+        1.6,
+        -61.5
+      ],
+      "size": [
+        8,
+        3.2,
+        3.4
+      ]
+    },
+    {
+      "id": "col_supply_container_3",
+      "kind": "building",
+      "districtId": "northeast_supply",
+      "center": [
+        35,
+        1.6,
+        -61.5
+      ],
+      "size": [
+        8,
+        3.2,
+        3.4
+      ]
+    },
+    {
+      "id": "col_supply_container_4",
+      "kind": "building",
+      "districtId": "northeast_supply",
+      "center": [
+        45.5,
+        1.6,
+        -61.5
+      ],
+      "size": [
+        8,
+        3.2,
+        3.4
+      ]
+    },
+    {
+      "id": "col_firing_shelter",
+      "kind": "building",
+      "districtId": "northwest_firing_range",
+      "center": [
+        -22.5,
+        1.75,
+        -53
+      ],
+      "size": [
+        38,
+        3.5,
+        4.4
+      ]
+    },
+    {
+      "id": "col_firing_berm",
+      "kind": "berm",
+      "districtId": "northwest_firing_range",
+      "center": [
+        -22.5,
+        1.7,
+        -68.4
+      ],
+      "size": [
+        46,
+        3.4,
+        3.6
+      ]
+    },
+    {
+      "id": "col_pt_climb_wall",
+      "kind": "prop",
+      "districtId": "northwest_obstacle_pt",
+      "center": [
+        -89,
+        1.7,
+        -61
+      ],
+      "size": [
+        7.2,
+        3.4,
+        1.4
+      ]
+    },
+    {
+      "id": "col_pt_monkey_bars",
+      "kind": "prop",
+      "districtId": "northwest_obstacle_pt",
+      "center": [
+        -76,
+        1.45,
+        -60
+      ],
+      "size": [
+        9.5,
+        2.9,
+        2.6
+      ]
+    },
+    {
+      "id": "col_pt_hurdles",
+      "kind": "prop",
+      "districtId": "northwest_obstacle_pt",
+      "center": [
+        -62,
+        0.85,
+        -60
+      ],
+      "size": [
+        8.5,
+        1.7,
+        5
+      ]
+    },
+    {
+      "id": "col_fence_north",
+      "kind": "fence",
+      "districtId": "perimeter",
+      "center": [
+        0,
+        1.6,
+        -73
+      ],
+      "size": [
+        206,
+        3.2,
+        0.6
+      ]
+    },
+    {
+      "id": "col_fence_west",
+      "kind": "fence",
+      "districtId": "perimeter",
+      "center": [
+        -103,
+        1.6,
+        0
+      ],
+      "size": [
+        0.6,
+        3.2,
+        145
+      ]
+    },
+    {
+      "id": "col_fence_east",
+      "kind": "fence",
+      "districtId": "perimeter",
+      "center": [
+        103,
+        1.6,
+        0
+      ],
+      "size": [
+        0.6,
+        3.2,
+        145
+      ]
+    },
+    {
+      "id": "col_fence_south_w",
+      "kind": "fence",
+      "districtId": "perimeter",
+      "center": [
+        -55,
+        1.6,
+        73
+      ],
+      "size": [
+        96,
+        3.2,
+        0.6
+      ]
+    },
+    {
+      "id": "col_fence_south_e",
+      "kind": "fence",
+      "districtId": "perimeter",
+      "center": [
+        55,
+        1.6,
+        73
+      ],
+      "size": [
+        96,
+        3.2,
+        0.6
+      ]
+    }
+  ]
+}

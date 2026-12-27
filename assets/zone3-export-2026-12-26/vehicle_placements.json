@@ -1,0 +1,173 @@
+{
+  "count": 14,
+  "vehicles": [
+    {
+      "id": "veh_heli_01",
+      "type": "static_helicopter",
+      "districtId": "northeast_helipad",
+      "position": [
+        78,
+        0,
+        -60
+      ],
+      "rotationY": -0.7853981633974483,
+      "staticOnly": true
+    },
+    {
+      "id": "veh_mpsuv_gate",
+      "type": "mp_suv",
+      "districtId": "south_gate",
+      "position": [
+        -5.2,
+        0,
+        59.5
+      ],
+      "rotationY": 0.5026548245743669,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_jeep_hq_1",
+      "type": "jeep",
+      "districtId": "headquarters",
+      "position": [
+        -14,
+        0,
+        -10.5
+      ],
+      "rotationY": 0,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_jeep_hq_2",
+      "type": "jeep",
+      "districtId": "headquarters",
+      "position": [
+        14,
+        0,
+        -10.5
+      ],
+      "rotationY": 3.141592653589793,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_mpsuv_med",
+      "type": "mp_suv",
+      "districtId": "medical_facility",
+      "position": [
+        -46,
+        0,
+        58
+      ],
+      "rotationY": -1.5707963267948966,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_jeep_fuel",
+      "type": "jeep",
+      "districtId": "fuel_depot",
+      "position": [
+        52,
+        0,
+        62.5
+      ],
+      "rotationY": 1.5707963267948966,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_mp_jeep_row1_0",
+      "type": "jeep",
+      "districtId": "east_motor_pool",
+      "position": [
+        53,
+        0,
+        9.5
+      ],
+      "rotationY": 3.141592653589793,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_mp_jeep_row1_1",
+      "type": "jeep",
+      "districtId": "east_motor_pool",
+      "position": [
+        62,
+        0,
+        9.5
+      ],
+      "rotationY": 3.141592653589793,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_mp_jeep_row1_2",
+      "type": "jeep",
+      "districtId": "east_motor_pool",
+      "position": [
+        71,
+        0,
+        9.5
+      ],
+      "rotationY": 3.141592653589793,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_mp_jeep_row2_0",
+      "type": "jeep",
+      "districtId": "east_motor_pool",
+      "position": [
+        53,
+        0,
+        22
+      ],
+      "rotationY": 0,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_mp_jeep_row2_1",
+      "type": "jeep",
+      "districtId": "east_motor_pool",
+      "position": [
+        62,
+        0,
+        22
+      ],
+      "rotationY": 0,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_mp_jeep_row2_2",
+      "type": "jeep",
+      "districtId": "east_motor_pool",
+      "position": [
+        71,
+        0,
+        22
+      ],
+      "rotationY": 0,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_mp_suv_pool_1",
+      "type": "mp_suv",
+      "districtId": "east_motor_pool",
+      "position": [
+        54,
+        0,
+        32.5
+      ],
+      "rotationY": 1.5707963267948966,
+      "staticOnly": false
+    },
+    {
+      "id": "veh_mp_suv_pool_2",
+      "type": "mp_suv",
+      "districtId": "east_motor_pool",
+      "position": [
+        69,
+        0,
+        32.5
+      ],
+      "rotationY": -1.5707963267948966,
+      "staticOnly": false
+    }
+  ]
+}

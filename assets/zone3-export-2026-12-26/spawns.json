@@ -1,0 +1,1892 @@
+{
+  "total": 150,
+  "counts": {
+    "unarmed_personnel": 90,
+    "mp_officer": 25,
+    "regular_soldier": 25,
+    "sergeant": 10,
+    "total": 150
+  },
+  "sergeantSquadNote": {
+    "squadId": "sergeant_squad_alpha",
+    "districtId": "central_parade_ground",
+    "tacticalUnitCount": 1,
+    "individualCount": 4,
+    "leaderRole": "sergeant",
+    "followerRole": "regular_soldier",
+    "followerCount": 3,
+    "followersAllocatedFromExistingSoldiers": true,
+    "otherSergeantsIndividual": 9,
+    "dataNotesOnly": true,
+    "mutationYieldsZombies": 4,
+    "sergeantSevereConversionPct": 8.25
+  },
+  "spawns": [
+    {
+      "id": "spawn_001_sergeant",
+      "role": "sergeant",
+      "districtId": "central_parade_ground",
+      "position": [
+        -21,
+        0,
+        17.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle",
+      "squadId": "sergeant_squad_alpha",
+      "squadRole": "leader"
+    },
+    {
+      "id": "spawn_002_sergeant",
+      "role": "sergeant",
+      "districtId": "headquarters",
+      "position": [
+        -6,
+        0,
+        -9.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_003_sergeant",
+      "role": "sergeant",
+      "districtId": "headquarters",
+      "position": [
+        38.2,
+        0,
+        18
+      ],
+      "rotationY": 0,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_east_hq_flank"
+    },
+    {
+      "id": "spawn_004_sergeant",
+      "role": "sergeant",
+      "districtId": "west_barracks",
+      "position": [
+        -52.5,
+        0,
+        -24
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_005_sergeant",
+      "role": "sergeant",
+      "districtId": "west_barracks",
+      "position": [
+        -48,
+        0,
+        -12
+      ],
+      "rotationY": 0,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_west_barracks_lane"
+    },
+    {
+      "id": "spawn_006_sergeant",
+      "role": "sergeant",
+      "districtId": "northwest_firing_range",
+      "position": [
+        -22.5,
+        0,
+        -50.2
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_007_sergeant",
+      "role": "sergeant",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -76,
+        0,
+        -52.5
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_008_sergeant",
+      "role": "sergeant",
+      "districtId": "east_motor_pool",
+      "position": [
+        48,
+        0,
+        16
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_009_sergeant",
+      "role": "sergeant",
+      "districtId": "northeast_supply",
+      "position": [
+        30,
+        0,
+        -48.6
+      ],
+      "rotationY": -1.571,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_north_avenue"
+    },
+    {
+      "id": "spawn_010_sergeant",
+      "role": "sergeant",
+      "districtId": "northeast_supply",
+      "position": [
+        -12,
+        0,
+        -48.6
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_north_avenue"
+    },
+    {
+      "id": "spawn_011_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -21,
+        0,
+        16.3
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle",
+      "squadId": "sergeant_squad_alpha",
+      "squadRole": "follower"
+    },
+    {
+      "id": "spawn_012_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -21,
+        0,
+        15.1
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle",
+      "squadId": "sergeant_squad_alpha",
+      "squadRole": "follower"
+    },
+    {
+      "id": "spawn_013_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -21,
+        0,
+        13.9
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle",
+      "squadId": "sergeant_squad_alpha",
+      "squadRole": "follower"
+    },
+    {
+      "id": "spawn_014_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -24,
+        0,
+        21.8
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_015_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -21,
+        0,
+        21.8
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_016_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -18,
+        0,
+        21.8
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_017_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -24,
+        0,
+        25
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_018_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -21,
+        0,
+        25
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_019_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -18,
+        0,
+        25
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_020_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -24,
+        0,
+        28.2
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_021_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -21,
+        0,
+        28.2
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_022_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "central_parade_ground",
+      "position": [
+        -18,
+        0,
+        28.2
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_023_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "northwest_firing_range",
+      "position": [
+        -34,
+        0,
+        -56.2
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_024_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "northwest_firing_range",
+      "position": [
+        -26.5,
+        0,
+        -56.2
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_025_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "northwest_firing_range",
+      "position": [
+        -19,
+        0,
+        -56.2
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_026_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "northwest_firing_range",
+      "position": [
+        -11.5,
+        0,
+        -56.2
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_027_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -96.2,
+        0,
+        -28
+      ],
+      "rotationY": 0,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_outer_west_east"
+    },
+    {
+      "id": "spawn_028_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "northeast_helipad",
+      "position": [
+        96.2,
+        0,
+        -20
+      ],
+      "rotationY": 0,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_east_motorpool_loop"
+    },
+    {
+      "id": "spawn_029_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "northeast_supply",
+      "position": [
+        10,
+        0,
+        -48.6
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_north_avenue"
+    },
+    {
+      "id": "spawn_030_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "communications_towers",
+      "position": [
+        39,
+        0,
+        12
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_east_hq_flank"
+    },
+    {
+      "id": "spawn_031_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "west_barracks",
+      "position": [
+        -48,
+        0,
+        -28
+      ],
+      "rotationY": 0,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_west_barracks_lane"
+    },
+    {
+      "id": "spawn_032_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "west_barracks",
+      "position": [
+        -47.2,
+        0,
+        10
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_west_barracks_lane"
+    },
+    {
+      "id": "spawn_033_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "east_motor_pool",
+      "position": [
+        96.2,
+        0,
+        4
+      ],
+      "rotationY": 0,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_east_motorpool_loop"
+    },
+    {
+      "id": "spawn_034_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "east_motor_pool",
+      "position": [
+        96.2,
+        0,
+        16
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_east_motorpool_loop"
+    },
+    {
+      "id": "spawn_035_regular_soldier",
+      "role": "regular_soldier",
+      "districtId": "east_motor_pool",
+      "position": [
+        97.2,
+        0,
+        32
+      ],
+      "rotationY": 0,
+      "defaultAnim": "march",
+      "patrolRouteId": "patrol_east_motorpool_loop"
+    },
+    {
+      "id": "spawn_036_mp_officer",
+      "role": "mp_officer",
+      "districtId": "south_gate",
+      "position": [
+        -3.8,
+        0,
+        68.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_037_mp_officer",
+      "role": "mp_officer",
+      "districtId": "south_gate",
+      "position": [
+        3.8,
+        0,
+        68.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_038_mp_officer",
+      "role": "mp_officer",
+      "districtId": "south_gate",
+      "position": [
+        -9.2,
+        0,
+        63.5
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_039_mp_officer",
+      "role": "mp_officer",
+      "districtId": "south_gate",
+      "position": [
+        9.2,
+        0,
+        63.5
+      ],
+      "rotationY": -1.571,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_040_mp_officer",
+      "role": "mp_officer",
+      "districtId": "south_gate",
+      "position": [
+        -22,
+        0,
+        49
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_south_gate_line"
+    },
+    {
+      "id": "spawn_041_mp_officer",
+      "role": "mp_officer",
+      "districtId": "south_gate",
+      "position": [
+        22,
+        0,
+        48.4
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_south_avenue_mp"
+    },
+    {
+      "id": "spawn_042_mp_officer",
+      "role": "mp_officer",
+      "districtId": "south_gate",
+      "position": [
+        -14,
+        0,
+        49
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_south_gate_line"
+    },
+    {
+      "id": "spawn_043_mp_officer",
+      "role": "mp_officer",
+      "districtId": "south_gate",
+      "position": [
+        42,
+        0,
+        48.4
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_south_avenue_mp"
+    },
+    {
+      "id": "spawn_044_mp_officer",
+      "role": "mp_officer",
+      "districtId": "headquarters",
+      "position": [
+        -19.5,
+        0,
+        -11.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_045_mp_officer",
+      "role": "mp_officer",
+      "districtId": "headquarters",
+      "position": [
+        19.5,
+        0,
+        -11.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_046_mp_officer",
+      "role": "mp_officer",
+      "districtId": "headquarters",
+      "position": [
+        -20,
+        0,
+        0.5
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_central_boulevard"
+    },
+    {
+      "id": "spawn_047_mp_officer",
+      "role": "mp_officer",
+      "districtId": "headquarters",
+      "position": [
+        -8,
+        0,
+        0.5
+      ],
+      "rotationY": -1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_central_boulevard"
+    },
+    {
+      "id": "spawn_048_mp_officer",
+      "role": "mp_officer",
+      "districtId": "headquarters",
+      "position": [
+        -5.5,
+        0,
+        20
+      ],
+      "rotationY": 0,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_central_boulevard"
+    },
+    {
+      "id": "spawn_049_mp_officer",
+      "role": "mp_officer",
+      "districtId": "fuel_depot",
+      "position": [
+        60,
+        0,
+        48.4
+      ],
+      "rotationY": -1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_south_avenue_mp"
+    },
+    {
+      "id": "spawn_050_mp_officer",
+      "role": "mp_officer",
+      "districtId": "fuel_depot",
+      "position": [
+        38,
+        0,
+        64
+      ],
+      "rotationY": -1.571,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_051_mp_officer",
+      "role": "mp_officer",
+      "districtId": "fuel_depot",
+      "position": [
+        68,
+        0,
+        53
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_052_mp_officer",
+      "role": "mp_officer",
+      "districtId": "communications_towers",
+      "position": [
+        62,
+        0,
+        -14.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_053_mp_officer",
+      "role": "mp_officer",
+      "districtId": "communications_towers",
+      "position": [
+        62,
+        0,
+        -34
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_054_mp_officer",
+      "role": "mp_officer",
+      "districtId": "northeast_helipad",
+      "position": [
+        64,
+        0,
+        -48.6
+      ],
+      "rotationY": -1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_north_avenue"
+    },
+    {
+      "id": "spawn_055_mp_officer",
+      "role": "mp_officer",
+      "districtId": "medical_facility",
+      "position": [
+        -26,
+        0,
+        64
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_south_gate_line"
+    },
+    {
+      "id": "spawn_056_mp_officer",
+      "role": "mp_officer",
+      "districtId": "medical_facility",
+      "position": [
+        -36,
+        0,
+        56
+      ],
+      "rotationY": -1.571,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_057_mp_officer",
+      "role": "mp_officer",
+      "districtId": "east_motor_pool",
+      "position": [
+        48,
+        0,
+        5
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_058_mp_officer",
+      "role": "mp_officer",
+      "districtId": "east_motor_pool",
+      "position": [
+        74.5,
+        0,
+        5
+      ],
+      "rotationY": -1.571,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_059_mp_officer",
+      "role": "mp_officer",
+      "districtId": "east_motor_pool",
+      "position": [
+        74.5,
+        0,
+        35
+      ],
+      "rotationY": -1.571,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_060_mp_officer",
+      "role": "mp_officer",
+      "districtId": "central_parade_ground",
+      "position": [
+        -38.5,
+        0,
+        22
+      ],
+      "rotationY": 0,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_central_boulevard"
+    },
+    {
+      "id": "spawn_061_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -86,
+        0,
+        -9.2
+      ],
+      "rotationY": 0,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_barracks_walk"
+    },
+    {
+      "id": "spawn_062_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -69,
+        0,
+        -9.2
+      ],
+      "rotationY": 1,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_barracks_walk"
+    },
+    {
+      "id": "spawn_063_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -54.5,
+        0,
+        -9.2
+      ],
+      "rotationY": 2,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_barracks_walk"
+    },
+    {
+      "id": "spawn_064_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -54.5,
+        0,
+        -24
+      ],
+      "rotationY": 3,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_barracks_walk"
+    },
+    {
+      "id": "spawn_065_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -54.5,
+        0,
+        -38.8
+      ],
+      "rotationY": 4,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_barracks_walk"
+    },
+    {
+      "id": "spawn_066_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -74,
+        0,
+        -38.8
+      ],
+      "rotationY": 5,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_barracks_walk"
+    },
+    {
+      "id": "spawn_067_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -84,
+        0,
+        -19.2
+      ],
+      "rotationY": 5.4,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_068_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -84,
+        0,
+        -28.8
+      ],
+      "rotationY": 0.017,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_069_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -75.5,
+        0,
+        -19.2
+      ],
+      "rotationY": 0.917,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_070_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -75.5,
+        0,
+        -28.8
+      ],
+      "rotationY": 1.817,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_071_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -67,
+        0,
+        -19.2
+      ],
+      "rotationY": 2.717,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_072_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -67,
+        0,
+        -28.8
+      ],
+      "rotationY": 3.617,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_073_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -58.5,
+        0,
+        -19.2
+      ],
+      "rotationY": 4.517,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_074_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_barracks",
+      "position": [
+        -58.5,
+        0,
+        -28.8
+      ],
+      "rotationY": 5.417,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_075_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -69,
+        0,
+        5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_west_spine"
+    },
+    {
+      "id": "spawn_076_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -69,
+        0,
+        10.6
+      ],
+      "rotationY": 0,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_west_spine"
+    },
+    {
+      "id": "spawn_077_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -69,
+        0,
+        16.2
+      ],
+      "rotationY": 0,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_west_spine"
+    },
+    {
+      "id": "spawn_078_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -69,
+        0,
+        21.8
+      ],
+      "rotationY": 0,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_west_spine"
+    },
+    {
+      "id": "spawn_079_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -69,
+        0,
+        27.4
+      ],
+      "rotationY": 0,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_west_spine"
+    },
+    {
+      "id": "spawn_080_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -69,
+        0,
+        33
+      ],
+      "rotationY": 0,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_west_spine"
+    },
+    {
+      "id": "spawn_081_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -84.5,
+        0,
+        8
+      ],
+      "rotationY": 5.4,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_082_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -84.5,
+        0,
+        20
+      ],
+      "rotationY": 0.017,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_083_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -84.5,
+        0,
+        32
+      ],
+      "rotationY": 0.917,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_084_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -53,
+        0,
+        8
+      ],
+      "rotationY": 1.817,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_085_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -53,
+        0,
+        20
+      ],
+      "rotationY": 2.717,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_086_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -53,
+        0,
+        32
+      ],
+      "rotationY": 3.617,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_087_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -60.5,
+        0,
+        14
+      ],
+      "rotationY": 4.517,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_088_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -77,
+        0,
+        14
+      ],
+      "rotationY": 5.417,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_089_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -60.5,
+        0,
+        26
+      ],
+      "rotationY": 0.034,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_090_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "west_tents",
+      "position": [
+        -77,
+        0,
+        26
+      ],
+      "rotationY": 0.934,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_091_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -92,
+        0,
+        -53
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_pt_loop"
+    },
+    {
+      "id": "spawn_092_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -84.8,
+        0,
+        -53
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_pt_loop"
+    },
+    {
+      "id": "spawn_093_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -77.6,
+        0,
+        -53
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_pt_loop"
+    },
+    {
+      "id": "spawn_094_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -70.4,
+        0,
+        -53
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_pt_loop"
+    },
+    {
+      "id": "spawn_095_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -63.2,
+        0,
+        -53
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_pt_loop"
+    },
+    {
+      "id": "spawn_096_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -56,
+        0,
+        -53
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_pt_loop"
+    },
+    {
+      "id": "spawn_097_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -93,
+        0,
+        -65.5
+      ],
+      "rotationY": 4.2,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_098_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -87.6,
+        0,
+        -65.5
+      ],
+      "rotationY": 4.9,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_099_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -82.2,
+        0,
+        -65.5
+      ],
+      "rotationY": 5.6,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_100_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -76.8,
+        0,
+        -65.5
+      ],
+      "rotationY": 0.017,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_101_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -71.4,
+        0,
+        -65.5
+      ],
+      "rotationY": 0.717,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_102_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -66,
+        0,
+        -65.5
+      ],
+      "rotationY": 1.417,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_103_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -60.6,
+        0,
+        -65.5
+      ],
+      "rotationY": 2.117,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_104_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northwest_obstacle_pt",
+      "position": [
+        -55.2,
+        0,
+        -65.5
+      ],
+      "rotationY": 2.817,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_105_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        12,
+        0,
+        -52
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_north_supply"
+    },
+    {
+      "id": "spawn_106_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        19.8,
+        0,
+        -52
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_north_supply"
+    },
+    {
+      "id": "spawn_107_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        27.6,
+        0,
+        -52
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_north_supply"
+    },
+    {
+      "id": "spawn_108_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        35.4,
+        0,
+        -52
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_north_supply"
+    },
+    {
+      "id": "spawn_109_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        43.2,
+        0,
+        -52
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_north_supply"
+    },
+    {
+      "id": "spawn_110_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        51,
+        0,
+        -52
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_north_supply"
+    },
+    {
+      "id": "spawn_111_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        13,
+        0,
+        -66.5
+      ],
+      "rotationY": 4.8,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_112_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        20.2,
+        0,
+        -66.5
+      ],
+      "rotationY": 5.6,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_113_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        27.4,
+        0,
+        -66.5
+      ],
+      "rotationY": 0.117,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_114_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        34.6,
+        0,
+        -66.5
+      ],
+      "rotationY": 0.917,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_115_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        41.8,
+        0,
+        -66.5
+      ],
+      "rotationY": 1.717,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_116_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "northeast_supply",
+      "position": [
+        49,
+        0,
+        -66.5
+      ],
+      "rotationY": 2.517,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_117_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "medical_facility",
+      "position": [
+        -89.5,
+        0,
+        50.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_118_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "medical_facility",
+      "position": [
+        -85.5,
+        0,
+        50.5
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_119_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "medical_facility",
+      "position": [
+        -81.5,
+        0,
+        50.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_120_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "medical_facility",
+      "position": [
+        -77.5,
+        0,
+        50.5
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_121_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "medical_facility",
+      "position": [
+        -73.5,
+        0,
+        50.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_122_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "medical_facility",
+      "position": [
+        -69.5,
+        0,
+        50.5
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_123_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "medical_facility",
+      "position": [
+        -65.5,
+        0,
+        50.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_124_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "medical_facility",
+      "position": [
+        -61.5,
+        0,
+        50.5
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_125_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "headquarters",
+      "position": [
+        -9,
+        0,
+        -8.5
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_hq_south"
+    },
+    {
+      "id": "spawn_126_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "headquarters",
+      "position": [
+        -5.4,
+        0,
+        -8.5
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_hq_south"
+    },
+    {
+      "id": "spawn_127_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "headquarters",
+      "position": [
+        -1.8,
+        0,
+        -8.5
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_hq_south"
+    },
+    {
+      "id": "spawn_128_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "headquarters",
+      "position": [
+        1.8,
+        0,
+        -8.5
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_hq_south"
+    },
+    {
+      "id": "spawn_129_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "headquarters",
+      "position": [
+        5.4,
+        0,
+        -8.5
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_hq_south"
+    },
+    {
+      "id": "spawn_130_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "headquarters",
+      "position": [
+        9,
+        0,
+        -8.5
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_hq_south"
+    },
+    {
+      "id": "spawn_131_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "headquarters",
+      "position": [
+        -35.8,
+        0,
+        -15.5
+      ],
+      "rotationY": -0.785,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_132_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "headquarters",
+      "position": [
+        -19.8,
+        0,
+        -15
+      ],
+      "rotationY": -0.785,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_133_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "headquarters",
+      "position": [
+        19.8,
+        0,
+        -15
+      ],
+      "rotationY": 0.785,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_134_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "headquarters",
+      "position": [
+        35.8,
+        0,
+        -15.5
+      ],
+      "rotationY": 0.785,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_135_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "east_central_courtyard",
+      "position": [
+        10,
+        0,
+        8
+      ],
+      "rotationY": 0,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_east_garden"
+    },
+    {
+      "id": "spawn_136_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "east_central_courtyard",
+      "position": [
+        33,
+        0,
+        8
+      ],
+      "rotationY": 1.571,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_east_garden"
+    },
+    {
+      "id": "spawn_137_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "east_central_courtyard",
+      "position": [
+        33,
+        0,
+        32
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_east_garden"
+    },
+    {
+      "id": "spawn_138_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "east_central_courtyard",
+      "position": [
+        10,
+        0,
+        32
+      ],
+      "rotationY": 4.712,
+      "defaultAnim": "walk",
+      "patrolRouteId": "patrol_unarmed_east_garden"
+    },
+    {
+      "id": "spawn_139_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "east_central_courtyard",
+      "position": [
+        9.5,
+        0,
+        15.5
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_140_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "east_central_courtyard",
+      "position": [
+        11.5,
+        0,
+        24.5
+      ],
+      "rotationY": 1.1,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_141_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "east_central_courtyard",
+      "position": [
+        31.5,
+        0,
+        15.5
+      ],
+      "rotationY": 2.2,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_142_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "east_central_courtyard",
+      "position": [
+        33.5,
+        0,
+        24.5
+      ],
+      "rotationY": 3.3,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_143_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "communications_towers",
+      "position": [
+        66.5,
+        0,
+        -14
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_144_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "communications_towers",
+      "position": [
+        71.3,
+        0,
+        -14
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_145_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "communications_towers",
+      "position": [
+        76.1,
+        0,
+        -14
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_146_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "communications_towers",
+      "position": [
+        80.9,
+        0,
+        -14
+      ],
+      "rotationY": 0,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_147_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "fuel_depot",
+      "position": [
+        72,
+        0,
+        68
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_148_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "fuel_depot",
+      "position": [
+        77.2,
+        0,
+        68
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_149_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "fuel_depot",
+      "position": [
+        82.4,
+        0,
+        68
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    },
+    {
+      "id": "spawn_150_unarmed_personnel",
+      "role": "unarmed_personnel",
+      "districtId": "fuel_depot",
+      "position": [
+        87.6,
+        0,
+        68
+      ],
+      "rotationY": 3.142,
+      "defaultAnim": "idle"
+    }
+  ]
+}

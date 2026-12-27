@@ -1,0 +1,158 @@
+{
+  "checks": {
+    "cityStart150": true,
+    "citySeed12": true,
+    "citySeedHidden": true,
+    "cityAllDeploy": true,
+    "cityWin": true,
+    "cityLose": true,
+    "cityRestart150": true,
+    "residentialStart150": true,
+    "residentialSeed12": true,
+    "residentialSeedHidden": true,
+    "residentialAllDeploy": true,
+    "residentialWin": true,
+    "residentialLose": true,
+    "residentialRestart150": true,
+    "pageErrors": true
+  },
+  "results": {
+    "city": {
+      "start": {
+        "totalHumans": 150,
+        "onFoot": 130,
+        "drivers": 20,
+        "demo": false
+      },
+      "seed": {
+        "totalHumans": 12,
+        "onFoot": 6,
+        "drivers": 1,
+        "vehicleCrew": 5,
+        "endgameActive": true,
+        "infected": 138
+      },
+      "seedDiag": {
+        "totalHumans": 11,
+        "onFoot": 5,
+        "hiddenPeople": 6,
+        "vehicleCrew": 5,
+        "endgameActive": true,
+        "infected": 139
+      },
+      "deployed": {
+        "seconds": 2,
+        "totalHumans": 3,
+        "onFoot": 3,
+        "hiddenPeople": 0,
+        "vehicleCrew": 0,
+        "endgameActive": true
+      },
+      "seconds": 4,
+      "last": {
+        "totalHumans": 0,
+        "onFoot": 0,
+        "hidden": 0,
+        "over": true,
+        "endgameActive": true,
+        "infected": 149
+      },
+      "end": {
+        "totalHumans": 0,
+        "onFoot": 0,
+        "hiddenPeople": 0,
+        "vehicleCrew": 0,
+        "over": true,
+        "infected": 149,
+        "endgameDeployedVehicles": 1
+      },
+      "winHud": false,
+      "hudExcerpt": "   :host{\n    --bg:#0b0f0c; --panel:rgba(10,16,12,.86); --line:rgba(140,255,170,.28);\n    --green:#57e389; --red:#ff5a4e; --amber:#ffc857;\n    --text:#eef7f0;\n  }\n  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}\n  :host{display:block;position:fixed;inset:0;margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);\n    font-family:\"Segoe UI\",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;\n    touch-action:none; overscroll-behavior:none; user-select",
+      "lose": {
+        "playerHp": -899,
+        "over": true,
+        "hud": false
+      },
+      "restart": {
+        "totalHumans": 150,
+        "over": false,
+        "playerHp": 100
+      },
+      "screenshots": {
+        "startShot": "evidence/zones12-endgame-2026-12-26/city-01-start-150.png",
+        "seedShot": "evidence/zones12-endgame-2026-12-26/city-02-cleanup-seed-markers.png",
+        "winShot": "evidence/zones12-endgame-2026-12-26/city-03-cleanup-win.png",
+        "loseShot": "evidence/zones12-endgame-2026-12-26/city-04-lose.png"
+      }
+    },
+    "residential": {
+      "start": {
+        "totalHumans": 150,
+        "onFoot": 130,
+        "drivers": 20,
+        "demo": false
+      },
+      "seed": {
+        "totalHumans": 12,
+        "onFoot": 6,
+        "drivers": 1,
+        "vehicleCrew": 5,
+        "endgameActive": true,
+        "infected": 138
+      },
+      "seedDiag": {
+        "totalHumans": 10,
+        "onFoot": 4,
+        "hiddenPeople": 6,
+        "vehicleCrew": 5,
+        "endgameActive": true,
+        "infected": 140
+      },
+      "deployed": {
+        "seconds": 2,
+        "totalHumans": 2,
+        "onFoot": 2,
+        "hiddenPeople": 0,
+        "vehicleCrew": 0,
+        "endgameActive": true
+      },
+      "seconds": 6,
+      "last": {
+        "totalHumans": 0,
+        "onFoot": 0,
+        "hidden": 0,
+        "over": true,
+        "endgameActive": true,
+        "infected": 150
+      },
+      "end": {
+        "totalHumans": 0,
+        "onFoot": 0,
+        "hiddenPeople": 0,
+        "vehicleCrew": 0,
+        "over": true,
+        "infected": 150,
+        "endgameDeployedVehicles": 1
+      },
+      "winHud": false,
+      "hudExcerpt": "   :host{\n    --bg:#0b0f0c; --panel:rgba(10,16,12,.86); --line:rgba(140,255,170,.28);\n    --green:#57e389; --red:#ff5a4e; --amber:#ffc857;\n    --text:#eef7f0;\n  }\n  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}\n  :host{display:block;position:fixed;inset:0;margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);\n    font-family:\"Segoe UI\",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;\n    touch-action:none; overscroll-behavior:none; user-select",
+      "lose": {
+        "playerHp": -899,
+        "over": true,
+        "hud": false
+      },
+      "restart": {
+        "totalHumans": 150,
+        "over": false,
+        "playerHp": 100
+      },
+      "screenshots": {
+        "startShot": "evidence/zones12-endgame-2026-12-26/residential-01-start-150.png",
+        "seedShot": "evidence/zones12-endgame-2026-12-26/residential-02-cleanup-seed-markers.png",
+        "winShot": "evidence/zones12-endgame-2026-12-26/residential-03-cleanup-win.png",
+        "loseShot": "evidence/zones12-endgame-2026-12-26/residential-04-lose.png"
+      }
+    }
+  },
+  "pageErrors": []
+}
