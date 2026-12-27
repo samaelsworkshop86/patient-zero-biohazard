@@ -1610,17 +1610,64 @@
     });
     r.detailed = null;
   }
+  // [JOHNNY FIVE] Mutator hitch fix (Aaron Dec 26): tapping Mutator froze
+  // ~0.25-0.5s because the Mutator model was built + rig-merged + shader-
+  // compiled on that frame (setZombieClass removed the standard mesh, next
+  // syncZombies built makeZombie('mutator') from scratch). Fix: pre-build
+  // one pooled merged mesh per zombie class at zone load, warm-render them
+  // underground for 2 frames so shaders compile before gameplay, and reuse
+  // pooled meshes on mutate/remove instead of build/dispose churn.
+  function buildLegacyZombieMesh(cls) {
+    var mesh = mergeRigMeshes(window.PZLegacy.makeZombie(cls));
+    mesh.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    var hb = window.PZLegacy.makeHpBar(cls === 'brute' ? 2.4 : 1.2);
+    hb.position.y = cls === 'brute' ? 3.2 : 2.2; hb.visible = false;
+    mesh.add(hb); mesh.userData.hpBar = hb; mesh.userData.poolClass = cls;
+    return mesh;
+  }
+  function acquireLegacyZombie(cls) {
+    var pool = S.zombiePool && S.zombiePool[cls];
+    if (pool && pool.length) {
+      var mesh = pool.pop();
+      mesh.visible = true;
+      if (!mesh.parent) S.ctx.scene.add(mesh);
+      S.poolStats.reused++;
+      return mesh;
+    }
+    S.poolStats.built++;
+    var built = buildLegacyZombieMesh(cls);
+    S.ctx.scene.add(built);
+    return built;
+  }
+  function prewarmZombiePool() {
+    S.zombiePool = {}; S.poolStats = { built: 0, reused: 0, prewarmed: 0 };
+    ['standard', 'infector', 'runner', 'mutator', 'brute'].forEach(function (cls) {
+      var mesh = buildLegacyZombieMesh(cls);
+      mesh.position.set(0, -60, 0); mesh.visible = true; // compile shaders underground
+      S.ctx.scene.add(mesh);
+      (S.zombiePool[cls] = S.zombiePool[cls] || []).push(mesh);
+      S.poolStats.prewarmed++;
+    });
+    S.poolWarmFrames = 2;
+  }
   function removeLegacyZombie(r) {
     if (!r.legacyMesh) return;
-    S.ctx.scene.remove(r.legacyMesh);
-    if (r.legacyMesh.userData.mutatorCtrl) r.legacyMesh.userData.mutatorCtrl.dispose();
-    r.legacyMesh.traverse(function (o) {
+    var mesh = r.legacyMesh, cls = mesh.userData.poolClass;
+    r.legacyMesh = null; r.hpBar = null;
+    if (cls && S.zombiePool && !S.disposed) {
+      mesh.visible = false; mesh.position.set(0, -60, 0);
+      if (mesh.userData.hpBar) mesh.userData.hpBar.visible = false;
+      (S.zombiePool[cls] = S.zombiePool[cls] || []).push(mesh);
+      return;
+    }
+    S.ctx.scene.remove(mesh);
+    if (mesh.userData.mutatorCtrl) mesh.userData.mutatorCtrl.dispose();
+    mesh.traverse(function (o) {
       if (!o.isMesh) return;
       if (o.geometry) o.geometry.dispose();
       var mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach(function (m) { if (m) m.dispose(); });
     });
-    r.legacyMesh = null;
   }
 
   function vehicleById(id) {
@@ -3186,6 +3233,10 @@
     }
   }
   function syncZombies(dt) {
+    if (S.poolWarmFrames > 0 && --S.poolWarmFrames === 0 && S.zombiePool)
+      Object.keys(S.zombiePool).forEach(function (cls) {
+        S.zombiePool[cls].forEach(function (m) { m.visible = false; });
+      });
     var infected = S.records.filter(function (r) {
       if (r.state !== 'infected') return false;
       r._pd = dist(r, S.player); return true;
@@ -3196,12 +3247,8 @@
       var zombieCap = counts().infected >= 80 ? 1 : counts().infected > 40 ? 4 : 6;
       var want = !S.player.overview && d <= 42 && active < zombieCap;
       if (want && !r.legacyMesh) {
-        r.legacyMesh = mergeRigMeshes(window.PZLegacy.makeZombie(r.mutation || 'standard'));
-        r.legacyMesh.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-        var hb = window.PZLegacy.makeHpBar(r.mutation === 'brute' ? 2.4 : 1.2);
-        hb.position.y = r.mutation === 'brute' ? 3.2 : 2.2;
-        r.legacyMesh.add(hb); r.hpBar = hb;
-        S.ctx.scene.add(r.legacyMesh);
+        r.legacyMesh = acquireLegacyZombie(r.mutation || 'standard');
+        r.hpBar = r.legacyMesh.userData.hpBar;
       }
       if (!want && r.legacyMesh && (d > 54 || S.player.overview)) removeLegacyZombie(r);
       if (r.legacyMesh) {
@@ -3657,6 +3704,13 @@
     S.listeners.forEach(function (l) { l.target.removeEventListener(l.type, l.fn, l.opts); });
     if (S.hud && S.hud.parentNode) S.hud.parentNode.removeChild(S.hud);
     S.records.forEach(function (r) { removeDetailed(r); removeLegacyZombie(r); });
+    if (S.zombiePool) Object.keys(S.zombiePool).forEach(function (cls) {
+      S.zombiePool[cls].forEach(function (m) {
+        S.ctx.scene.remove(m);
+        if (m.userData.mutatorCtrl) m.userData.mutatorCtrl.dispose();
+        disposeObject(m);
+      });
+    });
     S.gasClouds.forEach(function (gc) {
       S.ctx.scene.remove(gc.mesh); disposeObject(gc.mesh);
     });
@@ -4265,6 +4319,7 @@
               unlockAudio(); sfx('uiClick'); refreshHud();
             });
             ctx.registerResource(function () { disposeState(); }, 'zone3 exact export');
+            prewarmZombiePool();
             setView('spawn'); refreshHud();
           });
         });
@@ -4284,7 +4339,7 @@
     diagnostics: function () {
       if (!S) return { zone: 'military-export', demo: true, active: false, totalHumans: 150 };
       var c = counts();
-      return { zone: 'military-export', demo: true, active: true, over: S.over,
+      return { zone: 'military-export', demo: false, active: true, over: S.over,
         dead: !!S.player.dead, totalHumans: c.humans, infected: c.infected,
         threat: threatLevel(), playerHp: S.player.hp, biomass: S.player.biomass,
         fps: S.fps, detailed: S.detailedCount, detailedCap: S.detailedCap,
@@ -4354,6 +4409,7 @@
                 distanceFromPlayer: +dist(leader, S.player).toFixed(2) } : null;
             })(),
             playerOccluded: !!S.playerOccluded,
+            zombiePool: S.poolStats ? { built: S.poolStats.built, reused: S.poolStats.reused, prewarmed: S.poolStats.prewarmed, pooled: S.zombiePool ? Object.keys(S.zombiePool).reduce(function (a, k) { return a + S.zombiePool[k].length; }, 0) : 0 } : null,
             environmentGrade: ENVIRONMENT_GRADE,
             playerMaterials: (S.playerMats || []).map(function (m) {
               return { type: m.type,
