@@ -1427,8 +1427,8 @@
       '.z3-action{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.45);touch-action:manipulation}' +
       '.z3-action:active{transform:scale(.94)}.z3-action.denied{animation:z3Deny .32s ease;border-color:#ff5a4e!important;box-shadow:0 0 12px rgba(255,90,78,.65)!important}@keyframes z3Deny{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}.z3-cost{font-size:10.5px;font-weight:900;text-shadow:0 1px 3px #000}.z3-mut{width:56px;height:56px;font-size:9px;letter-spacing:0;padding:2px;text-shadow:0 1px 3px #000}' +
       '#z3-attack{right:4px;bottom:4px;width:92px;height:92px;font-size:15px;text-shadow:0 1px 3px #000;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#3fae62,#14532d);border-color:#8dffb0}' +
-      '#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;font-size:9px;text-shadow:0 1px 3px #000;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
-      '#z3-grenade .z3-cost{font-size:8.5px;margin-top:2px;color:#d9ffb8}' +
+      '#z3-grenade{right:61px;bottom:168px;width:54px;height:54px;padding:1px 0;font-size:7.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-shadow:0 1px 3px #000;background:radial-gradient(circle at 35% 30%,#62b83a,#245914);border-color:#a8ff6b}' +
+      '#z3-grenade .z3-cost{font-size:9px;margin-top:2px;color:#d9ffb8}' +
       '#z3-brute{right:18px;bottom:124px;background:radial-gradient(circle at 35% 30%,#b0402f,#6e1d12)}' +
       '#z3-mutator{right:76px;bottom:109px;background:radial-gradient(circle at 35% 30%,#27a87a,#0e4f4c)}' +
       '#z3-runner{right:115px;bottom:63px;background:radial-gradient(circle at 35% 30%,#c98a2d,#7a4d12)}' +
@@ -1453,13 +1453,13 @@
       '<button class="z3-action z3-mut locked" id="z3-mutator">MUTATOR<span class="z3-cost">50</span></button>' +
       '<button class="z3-action z3-mut locked" id="z3-runner">RUNNER<span class="z3-cost">40</span></button>' +
       '<button class="z3-action z3-mut locked" id="z3-infector">INFECTOR<span class="z3-cost">20</span></button>' +
-      '<button class="z3-action" id="z3-grenade">GRENADE<span class="z3-cost">5 BIO</span></button>' +
+      '<button class="z3-action" id="z3-grenade" aria-label="Biogrenade, cost 5 Biomass">BIOGRENADE<span class="z3-cost">5</span></button>' +
       '<button class="z3-action" id="z3-attack" aria-label="Infect">INFECT</button></div></div>' +
       '<div id="z3-paused">⏸ PAUSED</div>' +
       '<div id="z3-guide" role="dialog" aria-modal="true" aria-labelledby="z3-guide-title"><div class="z3-guide-card">' +
       '<h1 id="z3-guide-title">📖 GUIDE — MILITARY BASE</h1>' +
       '<p><b>Move</b> with the left joystick or WASD / arrow keys. The third-person camera stays in the original fixed position behind Patient Zero; use <b>1st Person</b> only if you choose it.</p>' +
-      '<p><b>INFECT</b> when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, or Brute. <b>GRENADE</b> costs <b>5 Biomass</b> with a <b>4s cooldown</b>: it arcs ahead, bursts, and leaves a lingering toxic gas cloud that infects humans and vehicle crews inside it. The bubble reads <b>READY</b>, <b>5 BIO</b> when you cannot afford it, or the cooldown seconds remaining.</p>' +
+      '<p><b>INFECT</b> when a person is inside the green ring. Infections earn Biomass. Spend Biomass on Infector, Runner, Mutator, or Brute. <b>BIOGRENADE</b> costs <b>5 Biomass</b> with a <b>4s cooldown</b>: it arcs ahead, bursts, and leaves a lingering toxic gas cloud that infects humans and vehicle crews inside it. The bubble reads <b>BIOGRENADE</b> with <b>5</b> underneath when you cannot afford it, <b>READY</b> underneath when affordable, or the cooldown seconds remaining underneath.</p>' +
       '<p>Armed personnel hunt Patient Zero and zombies after an outbreak; jeep and MP SUV crews get out and chase when close. Zone 3 damage is harder: <b>MP 4, soldier 6, Sergeant 7, jeep gunner 8 per hit</b>; soldier/Sergeant bursts stay 5 rounds and jeep bursts stay 6. Against zombies only, focused fire deals 1.15× damage (MP 5, soldier 7, Sergeant 8, jeep 9); damage to Patient Zero is unchanged. INFECT beside a jeep or MP SUV turns its whole crew. Vehicles show a Zones 1/2 health bar once damaged — MP SUV 300 HP, jeep 390 HP. A Brute slam deals 130 vehicle damage, so three slams destroy either vehicle; the crew climbs out turned and the wreck burns. Sergeants do not appear until Severe threat. Then the designated Sergeant squad deploys on the central parade ground west of HQ, marked SERGEANT / gold on the minimap, with the other nine Sergeants at their posts. Threat follows Zones 1/2 exactly: <b>Calm (0–9 infected) → Moderate (10) → High (20) → Moderately High (30) → Severe (40)</b>. Unarmed personnel convert to soldiers in stages — cumulative 25% at Moderate, 45% at High, 65% at Moderately High, and 80% at Severe, based on the unarmed count when conversion begins. There is no fencing inside the base — every district is open. Only the perimeter fence and closed south gate are solid. Buildings fade automatically when they would hide Patient Zero, like Zones 1/2. A red damage arc points toward whoever shot Patient Zero. When 15 or fewer humans remain, vehicle crews deploy and the last humans are marked so the zone can always be finished.</p>' +
       '<p>Eliminate or infect all 150 humans. If LIFE reaches 0%, Patient Zero is eliminated.</p>' +
       '<button id="z3-guide-close">✓ GOT IT — CLOSE GUIDE</button></div></div>' +
@@ -1570,7 +1570,7 @@
       grenade.setAttribute('aria-disabled', gOnCd || gNoBio ? 'true' : 'false');
       var cost = grenade.querySelector('.z3-cost');
       if (cost) cost.textContent = gOnCd ? S.player.grenadeCd.toFixed(1) + 's' :
-        (gNoBio ? LEG.grenadeCost + ' BIO' : 'READY');
+        (gNoBio ? String(LEG.grenadeCost) : 'READY');
     }
     var viewBtn = hudEl('#z3-view-btn');
     if (viewBtn) viewBtn.textContent = S.viewMode === 'fp' ? '🎥 3rd Person' : '🎥 1st Person';
