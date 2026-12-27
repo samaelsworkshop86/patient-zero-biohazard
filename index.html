@@ -8,20 +8,20 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patient Zero: Biohazard v2.0</title>
-<meta name="description" content="You are Patient Zero. Infect the City, build your horde, and mutate your infected. Campaign v2.0 — play free in your browser.">
+<title>Patient Zero: Biohazard v2.1</title>
+<meta name="description" content="You are Patient Zero. Infect the City, build your horde, and mutate your infected. Campaign v2.1 — play free in your browser.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Patient Zero: Biohazard — Campaign v2.0">
+<meta property="og:title" content="Patient Zero: Biohazard — Campaign v2.1">
 <meta property="og:description" content="You are Patient Zero. Infect the City, build your horde, and mutate your infected. Play free in your browser.">
 <meta property="og:url" content="https://samaelsworkshop86.github.io/patient-zero-biohazard-game/">
-<meta property="og:image" content="https://samaelsworkshop86.github.io/patient-zero-biohazard-game/og-image.jpg?v=20261226v20">
+<meta property="og:image" content="https://samaelsworkshop86.github.io/patient-zero-biohazard-game/og-image.jpg?v=20261226v21">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Patient Zero infecting humans — Patient Zero: Biohazard Campaign v2.0">
+<meta property="og:image:alt" content="Patient Zero infecting humans — Patient Zero: Biohazard Campaign v2.1">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Patient Zero: Biohazard — Campaign v2.0">
+<meta name="twitter:title" content="Patient Zero: Biohazard — Campaign v2.1">
 <meta name="twitter:description" content="You are Patient Zero. Infect the City, build your horde, and mutate your infected. Play free in your browser.">
-<meta name="twitter:image" content="https://samaelsworkshop86.github.io/patient-zero-biohazard-game/og-image.jpg?v=20261226v20">
+<meta name="twitter:image" content="https://samaelsworkshop86.github.io/patient-zero-biohazard-game/og-image.jpg?v=20261226v21">
 <style>
   html,body{margin:0;padding:0;background:#0b0f0c;color:#e8f5e9;font-family:system-ui,sans-serif;overflow-x:hidden}
   #c{display:block;width:100vw;height:100vh;touch-action:none}
@@ -56,6 +56,23 @@
   #camp-menu{text-align:center}
   .camp-ver{margin-top:16px;font-size:15px;color:#81c784}
   #campReset{background:none;border:none;color:#81c784;font-size:14px;text-decoration:underline;padding:8px}
+
+  /* [JOHNNY FIVE] Comic viewer v2.1 */
+  #comicOverlay{position:fixed;inset:0;z-index:60;background:#050806;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+  #comicOverlay.hidden{display:none}
+  #comicTop{width:100%;max-width:calc((100dvh - 170px) * 1.7778);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  #comicTitle{font-size:17px;font-weight:800;letter-spacing:.04em;color:#eef7f0;text-shadow:0 1px 3px #000}
+  #comicSkip{flex:0 0 auto;min-width:96px;min-height:44px;border-radius:22px;border:2px solid #57e389;background:rgba(16,26,18,.9);color:#eef7f0;font-size:16px;font-weight:800;cursor:pointer}
+  #comicSkip:active{transform:scale(.96)}
+  #comicFrame{position:relative;width:100%;max-width:calc((100dvh - 170px) * 1.7778);border:3px solid #57e389;border-radius:6px;overflow:hidden;background:#000;cursor:pointer}
+  #comicImg{display:block;width:100%;height:auto}
+  #comicCaption{position:absolute;left:0;right:0;bottom:0;min-height:14%;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 18px;box-sizing:border-box;color:#fff;font-size:clamp(16px,3.2vw,30px);font-weight:800;line-height:1.3;text-shadow:0 2px 6px #000}
+  #comicBigTitle{position:absolute;top:6%;left:0;right:0;text-align:center;color:#fff;font-size:clamp(34px,8vw,84px);font-weight:900;letter-spacing:.06em;line-height:1.02;text-shadow:0 0 18px rgba(57,255,20,.55),0 4px 10px #000;display:none}
+  #comicBigTitle em{font-style:normal;color:#39ff14}
+  #comicBottom{width:100%;max-width:calc((100dvh - 170px) * 1.7778);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;color:#a0bea8;font-size:14px;font-weight:700}
+  #comicDots{display:flex;gap:9px}
+  .cdot{width:13px;height:13px;border-radius:50%;border:2px solid #8ca491;box-sizing:border-box}
+  .cdot.on{background:#57e389;border-color:#57e389}
   @media (orientation:landscape) and (max-height:500px){#campaign{justify-content:flex-start}.camp-card{max-width:470px;padding:10px 16px}.camp-card h1{font-size:24px;margin:0}.camp-sub{font-size:14px;margin:2px 0 6px}.zone-btn{margin:6px 0;padding:9px 14px;font-size:17px}.zone-btn small{font-size:13px}.camp-ver{margin-top:6px;font-size:13px}}
   body:not(.dev) #hud,body:not(.dev) #controls{display:none}
 </style>
@@ -87,30 +104,36 @@
       <button class="win-btn" id="camp-menu" type="button">BACK TO MENU</button>
     </div>
     <button class="zone-btn" id="camp-city" data-zone="city" type="button">Zone 1 — City<small id="camp-city-sub">Start the outbreak</small></button>
+    <button class="zone-btn" id="camp-story" type="button">📖 Story<small>Watch the comic — The Beginning + Zone 1</small></button>
     <button class="zone-btn hidden" id="camp-residential" data-zone="residential" type="button">Zone 2 — Residential<small id="camp-residential-sub">Locked — complete Zone 1</small></button>
     <button class="zone-btn hidden" id="camp-military" data-zone="military" type="button">Zone 3 — Military Base<small id="camp-military-sub">Locked — complete Zone 2</small></button>
     <button class="zone-btn hidden" id="camp-biocorp" type="button" disabled>Zone 4 — Bio Corporation<small>Locked — coming soon</small></button>
     <button class="zone-btn hidden" id="camp-zone3c" data-zone="procedural-zone3-c" type="button">DEV — Zone 3 C Candidate (staging)<small>Canonical map + 25 MP Variant C only — not full 150</small></button>
-    <div class="camp-ver" id="camp-status">Campaign v2.0</div>
+    <div class="camp-ver" id="camp-status">Campaign v2.1</div>
     <button id="campReset" type="button">Reset campaign progress</button>
   </div>
 </div>
+<div id="comicOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Comic story">
+  <div id="comicTop"><span id="comicTitle">PATIENT ZERO: BIOHAZARD</span><button id="comicSkip" type="button">SKIP »</button></div>
+  <div id="comicFrame"><img id="comicImg" alt="Comic panel"><div id="comicBigTitle">PATIENT <em>ZERO</em></div><div id="comicCaption"></div></div>
+  <div id="comicBottom"><span id="comicCount"></span><span id="comicDots"></span><span>TAP TO CONTINUE ▸</span></div>
+</div>
 <div id="zoneMount"></div>
 <canvas id="c"></canvas>
-<script src="engine/core.js?v=20261226v20"></script>
-<script src="zones/mock.js?v=20261226v20"></script>
-<script src="zones/city.js?v=20261226v20"></script>
-<script src="zones/residential.js?v=20261226v20"></script>
-<script src="zones/military.js?v=20261226v20"></script>
-<script src="engine/asset-registry.js?v=20261226v20"></script>
-<script src="engine/asset-loader.js?v=20261226v20"></script>
-<script src="engine/entity-factory.js?v=20261226v20"></script>
-<script src="zones/procedural-test.js?v=20261226v20"></script>
-<script src="zones/procedural-mp-test.js?v=20261226v20"></script>
-<script src="engine/mp-variant-c.js?v=20261226v20"></script>
-<script src="zones/procedural-zone3-c.js?v=20261226v20"></script>
-<script src="zones/procedural-zone3-mixed.js?v=20261226v20"></script>
-<script src="engine/shell.js?v=20261226v20"></script>
+<script src="engine/core.js?v=20261226v21"></script>
+<script src="zones/mock.js?v=20261226v21"></script>
+<script src="zones/city.js?v=20261226v21"></script>
+<script src="zones/residential.js?v=20261226v21"></script>
+<script src="zones/military.js?v=20261226v21"></script>
+<script src="engine/asset-registry.js?v=20261226v21"></script>
+<script src="engine/asset-loader.js?v=20261226v21"></script>
+<script src="engine/entity-factory.js?v=20261226v21"></script>
+<script src="zones/procedural-test.js?v=20261226v21"></script>
+<script src="zones/procedural-mp-test.js?v=20261226v21"></script>
+<script src="engine/mp-variant-c.js?v=20261226v21"></script>
+<script src="zones/procedural-zone3-c.js?v=20261226v21"></script>
+<script src="zones/procedural-zone3-mixed.js?v=20261226v21"></script>
+<script src="engine/shell.js?v=20261226v21"></script>
 <script>
 // Visible boot failure: if shell.js (or a script it needs) failed, the
 // player still sees why instead of a dead menu. #status is dev-only.
