@@ -102,7 +102,7 @@ assert.ok(!zone.includes('playerRingOutline'), 'dark ring outline must stay remo
 assert.ok(!zone.includes("'Low'") && !zone.includes('Critical threat'),
   'wrong threat labels must stay removed');
 for (const literal of [
-  "S.player.grenadeCd.toFixed(1) + 's'", "LEG.grenadeCost + ' BIO' : 'READY'",
+  "S.player.grenadeCd.toFixed(1) + 's'", "String(LEG.grenadeCost) : 'READY'",
   '#z3-grenade.on-cd,#z3-grenade.no-bio', '.z3-mut.locked .z3-cost{color:#ffb3ab}',
   'animation:z3Pulse 1.1s infinite', 'SphereGeometry(0.42, 10, 8)',
   'RingGeometry(LEG.grenadeRadius * 0.88, LEG.grenadeRadius, 32)',
@@ -113,6 +113,10 @@ for (const literal of [
   '4s cooldown', 'lingering toxic gas cloud'
 ]) assert.ok(zone.includes(literal), 'missing grenade parity literal ' + literal);
 assert.ok(!zone.includes("'COOLDOWN'"), 'grenade COOLDOWN label must stay removed');
+assert.ok(zone.includes('>BIOGRENADE<span class="z3-cost">5</span>'),
+  'grenade bubble must read BIOGRENADE with 5 underneath');
+assert.ok(!zone.includes('>GRENADE<span') && !zone.includes('5 BIO'),
+  'old GRENADE / 5 BIO bubble wording must stay removed');
 const audit = read('docs/ZONE3_PARITY_AUDIT_2026-12-26.md');
 for (const literal of ['HUD','Minimap','Grenade burst/gas','Building occlusion',
   'Studio geometry separate','Screenshot pairs','WP36'])
