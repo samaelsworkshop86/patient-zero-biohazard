@@ -73,18 +73,34 @@
     tex.anisotropy = 2;
     return tex;
   }
+  var ENVIRONMENT_GRADE = { exposure: 1.18, hemi: 1.45, sun: 3.05,
+    fill: 0.72, sky: 0x86c6ee, fogNear: 105, fogFar: 240,
+    materialLightness: 0.86, materialSaturation: 1.18 };
   function harmonizeEnvironment(root) {
-    // Preserve the exact exported palette. Orin's broad green-material pass
-    // washed roads, slab and buildings pale green; only foliage gets a
-    // saturation/roughness nudge and no replacement map is forced onto it.
+    // Aaron: entire Zone 3 environment darker, everything washed out.
+    // Preserve exact exported geometry/design and relative palette; apply
+    // one restrained environment-only grade before mergeStaticRoot bakes
+    // material color into vertex colors. Textured/vertex-colored materials
+    // start white, so their multiplier darkens texture/vertex palette too.
+    // Emissive lamps and transparent fence/glass keep authored behavior.
+    var graded = new Set();
     root.traverse(function (o) {
       if (!o.isMesh || !o.material) return;
       var mats = Array.isArray(o.material) ? o.material : [o.material];
       var meshName = String(o.name || '').toLowerCase();
       mats.forEach(function (m) {
         if (!m || !m.color) return;
+        if (!graded.has(m)) {
+          graded.add(m);
+          var emissive = m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.01;
+          if (!emissive && !m.transparent) {
+            var hsl = {}; m.color.getHSL(hsl);
+            m.color.setHSL(hsl.h,
+              clamp(hsl.s * ENVIRONMENT_GRADE.materialSaturation, 0, 1),
+              clamp(hsl.l * ENVIRONMENT_GRADE.materialLightness, 0, 1));
+          }
+        }
         if (/treecrowns|hedge|foliage|leaves/.test(meshName)) {
-          // Preserve exact exported foliage color; only smooth shading.
           m.roughness = Math.max(m.roughness || 0, 0.9);
           m.flatShading = false;
         }
@@ -419,7 +435,7 @@
         var crown = new THREE.SphereGeometry(1.0, 20, 14);
         crown.scale(1, 1.15, 1); crown.translate(0, 2.25, 0);
         o.geometry = crown;
-        o.material = new THREE.MeshLambertMaterial({ color: 0x4f7d3a });
+        o.material = new THREE.MeshLambertMaterial({ color: 0x3f6b2e });
       } else if (/Props_TreeTrunks/.test(o.name || '')) {
         trunkMesh = o;
         if (o.geometry) o.geometry.dispose();
@@ -427,7 +443,7 @@
         trunk.clearGroups(); // mergeStaticRoot skips multi-group geometry; this dropped every trunk
         trunk.translate(0, 0.725, 0);
         o.geometry = trunk;
-        o.material = new THREE.MeshLambertMaterial({ color: 0x6b523b });
+        o.material = new THREE.MeshLambertMaterial({ color: 0x59422f });
       }
     });
     var destinations = [[-24, 57], [24, 57], [-22, 64], [22, 64]], moved = 0;
@@ -3614,7 +3630,7 @@
     else if (view === 'overview') p.overview = true;
     S.camX = p.x; S.camZ = p.z;
     S.ctx.camera.far = p.overview ? 600 : 340;
-    if (S.ctx.scene.fog) { S.ctx.scene.fog.near = p.overview ? 320 : 95; S.ctx.scene.fog.far = p.overview ? 700 : 260; }
+    if (S.ctx.scene.fog) { S.ctx.scene.fog.near = p.overview ? 320 : ENVIRONMENT_GRADE.fogNear; S.ctx.scene.fog.far = p.overview ? 700 : ENVIRONMENT_GRADE.fogFar; }
     S.ctx.camera.updateProjectionMatrix();
     stepWorld(0.016, true); updateCamera(S.ctx); refreshHud();
   }
@@ -3705,21 +3721,21 @@
           return Promise.all(loads).then(function (models) {
             renderer.setPixelRatio(1);
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.3; // Zone 1 City parity (1.35 calm)
+            renderer.toneMappingExposure = ENVIRONMENT_GRADE.exposure; // darker than City 1.35 / Residential 1.24: pale export washed out
             if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
             renderer.shadowMap.enabled = false; // blob shadows: no duplicate shadow-pass draw calls
-            scene.background = new THREE.Color(0x9ed7f7);
-            scene.fog = new THREE.Fog(0x9ed7f7, 90, 210); // Zone 1 City parity
+            scene.background = new THREE.Color(ENVIRONMENT_GRADE.sky);
+            scene.fog = new THREE.Fog(ENVIRONMENT_GRADE.sky, ENVIRONMENT_GRADE.fogNear, ENVIRONMENT_GRADE.fogFar); // deeper/less pale haze
             camera.fov = 55; camera.near = 0.4; camera.far = 340; camera.updateProjectionMatrix();
 
-            var hemi = new THREE.HemisphereLight(0xeef7ff, 0x8fa088, 1.85);
-            var sun = new THREE.DirectionalLight(0xfff8e6, 3.25);
+            var hemi = new THREE.HemisphereLight(0xeef7ff, 0x71806c, ENVIRONMENT_GRADE.hemi);
+            var sun = new THREE.DirectionalLight(0xfff8e6, ENVIRONMENT_GRADE.sun);
             sun.castShadow = false;
             sun.shadow.mapSize.set(512, 512);
             sun.shadow.camera.left = -55; sun.shadow.camera.right = 55;
             sun.shadow.camera.top = 55; sun.shadow.camera.bottom = -55;
             sun.shadow.camera.near = 1; sun.shadow.camera.far = 180;
-            var fill = new THREE.DirectionalLight(0xbad8ff, 1.15); // Zone 1 fill; follows camera
+            var fill = new THREE.DirectionalLight(0xbad8ff, ENVIRONMENT_GRADE.fill); // reduced pale fill; follows camera
             fill.position.set(0, 18, 35);
             [hemi, sun, fill].forEach(function (l) { scene.add(l); });
             scene.add(sun.target); scene.add(fill.target);
@@ -3774,7 +3790,7 @@
             environment.add(propsEnvironment);
             environment.add(buildingEnvironment);
             var gateParts = [];
-            var gateMat = new THREE.MeshStandardMaterial({ color: 0x3d4a42, roughness: 0.65, metalness: 0.35 });
+            var gateMat = new THREE.MeshStandardMaterial({ color: 0x2f3b34, roughness: 0.65, metalness: 0.35 });
             function gateBar(w, h, d, x, y, z) {
               var g = bakeMaterialColor(new THREE.BoxGeometry(w, h, d), gateMat);
               g.translate(x, y, z); gateParts.push(g);
@@ -3912,14 +3928,13 @@
               var cloneMat = function (m) {
                 if (!m || !m.clone) return m;
                 var c = m.clone();
-                if (c.emissive) {
-                  // Merged rig material color is white (vertex colors carry
-                  // the suit/skin), so use a fixed dark-green lift, never
-                  // emissive copied from material.color.
-                  c.emissive.setHex(0x33473a);
-                  c.emissiveIntensity = Math.max(c.emissiveIntensity || 0, 0.62);
-                }
-                if (c.roughness !== undefined) c.roughness = Math.min(c.roughness, 0.72);
+                // Aaron 2026-12-26: main character was washed out in Zone 3.
+                // Zones 1/2 use the exact legacy player materials with no
+                // emissive lift and no roughness cap. Preserve those exact
+                // dark suit/skin/vein values here; vertex colors already
+                // carry the authored part colors after mergeRigMeshes.
+                // Do NOT add emissive or lower roughness: the old lift
+                // turned the charcoal suit green-gray and washed it out.
                 c.transparent = false; c.opacity = 1; c.depthTest = true; c.depthWrite = true;
                 return c;
               };
@@ -4045,7 +4060,7 @@
             });
             var hedgeTopMesh = new THREE.InstancedMesh(
               new THREE.BoxGeometry(1, 1, 1),
-              new THREE.MeshLambertMaterial({ color: 0x4f7d3a }),
+              new THREE.MeshLambertMaterial({ color: 0x3f6b2e }),
               Math.max(1, hedgeTops.length));
             hedgeTops.forEach(function (c, i) {
               var hm = new THREE.Matrix4().compose(
@@ -4339,6 +4354,16 @@
                 distanceFromPlayer: +dist(leader, S.player).toFixed(2) } : null;
             })(),
             playerOccluded: !!S.playerOccluded,
+            environmentGrade: ENVIRONMENT_GRADE,
+            playerMaterials: (S.playerMats || []).map(function (m) {
+              return { type: m.type,
+                color: m.color ? m.color.getHexString() : null,
+                emissive: m.emissive ? m.emissive.getHexString() : null,
+                emissiveIntensity: m.emissiveIntensity,
+                roughness: m.roughness, metalness: m.metalness,
+                vertexColors: !!m.vertexColors,
+                transparent: !!m.transparent, opacity: m.opacity };
+            }),
             buildingFadeDebug: S.buildingFadeUniforms ? {
               boxes: S.buildingFadeUniforms.boxes.value.map(function (v) { return [v.x, v.y, v.z, v.w]; }),
               meta: S.buildingFadeUniforms.meta.value.map(function (v) { return [v.x, v.y]; }),
