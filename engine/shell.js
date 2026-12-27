@@ -194,7 +194,7 @@
     if(statusEl)statusEl.textContent='Loading '+id+'...';
     zoneLoading[id]=new Promise(function(resolve,reject){
       var sc=document.createElement('script');
-      sc.src=zoneScripts[id]+'?v=20261226z3r';
+      sc.src=zoneScripts[id]+'?v=20261226v20';
       function drop(){delete zoneLoading[id];if(sc.parentNode&&sc.parentNode.removeChild)sc.parentNode.removeChild(sc);}
       sc.onload=function(){if(window[zoneGlobals[id]])resolve(window[zoneGlobals[id]]);else{drop();reject(new Error(id+' script loaded but zone missing'));}};
       sc.onerror=function(){drop();reject(new Error(id+' script failed to load — check connection and retry'));};
@@ -253,7 +253,7 @@
   bind('military', function () { startZone('military'); });
   bind('pause', function () { paused = !paused; renderDiag(); });
 
-  // [JOHNNY FIVE] Campaign v1.9 (Aaron Dec 17): GitHub engine build is
+  // [JOHNNY FIVE] Campaign v2.0 (Aaron Dec 17): GitHub engine build is
   // primary; Studio is backup. Zones locked until previous completed,
   // and locked/unbuilt zones are HIDDEN from players (Aaron Dec 17
   // 14:21) — only unlocked zones appear in the menu. ?dev=1 test mode
@@ -292,13 +292,13 @@
     if(cs) cs.textContent=camp.city?'Completed — play again':'Start the outbreak';
     if(rs) rs.textContent=camp.residential?'Completed — play again':(camp.city?'Unlocked — continue the outbreak':'Locked — complete Zone 1');
     if(ms) ms.textContent=camp.military?'Completed — play again':(camp.residential?'Unlocked — breach the base':'Locked — complete Zone 2');
-    if(st) st.textContent=msg||(camp.military?'Campaign v1.9 — Zones 1-3 complete.':camp.residential?'Campaign v1.9 — Zone 3 Military unlocked.':'Campaign v1.9');
+    if(st) st.textContent=msg||(camp.military?'Campaign v2.0 — Zones 1-3 complete.':camp.residential?'Campaign v2.0 — Zone 3 Military unlocked.':'Campaign v2.0');
   }
   function campCard(){var m=campEl('campaign');return m&&m.querySelector?m.querySelector('.camp-card'):null;}
   function campShow(msg){var m=campEl('campaign');if(m&&m.classList)m.classList.remove('hidden');var c=campCard();if(c&&c.classList)c.classList.remove('win-mode');campRender(msg);}
   function campHide(){var m=campEl('campaign');if(m&&m.classList)m.classList.add('hidden');}
   // [JOHNNY FIVE] Win flow (Aaron Dec 17): end of every zone offers
-  // CONTINUE — NEXT ZONE and PLAY AGAIN. Zone 3 is the v1.9 end:
+  // CONTINUE — NEXT ZONE and PLAY AGAIN. Zone 3 is the v2.0 end:
   // CAMPAIGN COMPLETE + PLAY AGAIN + BACK TO MENU (no next zone yet;
   // unbuilt zones stay hidden from players).
   var campWinZone=null;
@@ -315,7 +315,7 @@
       if(nsub)nsub.textContent='Zone 3 — Military Base'; if(asub)asub.textContent='Replay Zone 2 — Residential';
     } else if(zid==='military'||zid==='military-export'){
       if(title)title.textContent='ZONE 3 COMPLETE!';
-      if(msg)msg.textContent='The base has fallen. Campaign v1.9 complete.';
+      if(msg)msg.textContent='The base has fallen. Campaign v2.0 complete.';
       if(next)next.classList.add('hidden');
       if(asub)asub.textContent='Replay Zone 3 — Military Base';
     } else if(zid==='city'){
@@ -326,11 +326,11 @@
       if(asub)asub.textContent='Replay Zone 1 — City';
     }else{
       if(title)title.textContent='CAMPAIGN COMPLETE';
-      if(msg)msg.textContent='Zone 2 has fallen. The outbreak is total — campaign v1.9 complete.';
+      if(msg)msg.textContent='Zone 2 has fallen. The outbreak is total — campaign v2.0 complete.';
       if(next&&next.classList)next.classList.add('hidden');
       if(asub)asub.textContent='Replay Zone 2 — Residential';
     }
-    campRender(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':zid==='residential'?'Zone 2 complete — Zone 3 Military unlocked!':'Zone 3 complete — campaign v1.9 complete.');
+    campRender(zid==='city'?'Zone 1 complete — Zone 2 Residential unlocked!':zid==='residential'?'Zone 2 complete — Zone 3 Military unlocked!':'Zone 3 complete — campaign v2.0 complete.');
   }
   var campWinShown={};
   function campComplete(zoneId){
@@ -368,7 +368,7 @@
   });
   bind('camp-again',function(){campStartId(campWinZone||'city');});
   bind('camp-menu',function(){if(!zoneSelecting)campShow();});
-  bind('campReset',function(){if(zoneSelecting)return;camp={city:false,residential:false,military:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v1.9');});
+  bind('campReset',function(){if(zoneSelecting)return;camp={city:false,residential:false,military:false};campWinZone=null;campSave();campShow('Progress reset — Campaign v2.0');});
 
 
   // Item 26: one keyboard listener + one pointer listener for shell lifetime;
@@ -502,7 +502,7 @@
     })();
     return shutdownPromise;
   }
-  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential,military:camp.military};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '1.9', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode||camp.residential)v.push('military');if(devMode)v.push('biocorp');return v;} }; // staging candidates load only by explicit direct zone route; never appear in campaign progression
+  window.PatientZeroCampaign = { state: function(){return {city:camp.city,residential:camp.residential,military:camp.military};}, complete: campComplete, show: campShow, showWin: campShowWin, version: '2.0', devMode: devMode, visibleZones: function(){var v=['city'];if(devMode||camp.city)v.push('residential');if(devMode||camp.residential)v.push('military');if(devMode)v.push('biocorp');return v;} }; // staging candidates load only by explicit direct zone route; never appear in campaign progression
   window.PatientZeroShell = { engine: engine, queue: queue, load: load, loadZoneById: loadZoneById, scene: scene,
     renderer: renderer, camera: camera, canvas: canvas,
     currentDiagnostics: function () { return current && current.diagnostics ? current.diagnostics() : null; },
