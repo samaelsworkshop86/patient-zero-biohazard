@@ -92,7 +92,7 @@ for (const literal of [
   'RingGeometry(LOCKED.infectRange * 0.92, LOCKED.infectRange, 40)',
   'opacity: 0.55', 'depthTest: true', 'playerRing.renderOrder = 4',
   'restyleExportedTrees', 'SphereGeometry(1.0, 20, 14)',
-  'crown.scale(1, 1.15, 1)', 'color: 0x4f7d3a', 'color: 0x6b523b',
+  'crown.scale(1, 1.15, 1)', 'color: 0x3f6b2e', 'color: 0x59422f',
   'mesh.isInstancedMesh', 'patchBuildingFadeMaterial',
   'segmentHitsBuildingBox', 'c.target = Math.min(c.target, 0.16)',
   'nd < 45 * 0.045', 'nd < 115 * 0.045',
@@ -209,3 +209,22 @@ for (const literal of [
 ]) assert.ok(zone.includes(literal), 'missing priority literal ' + literal);
 assert.ok(!zone.includes('min-height:32px') && !zone.includes('min-height:34px'),
   'top HUD buttons must stay 44px touch targets');
+
+for (const literal of [
+  'main character was washed out in Zone 3',
+  'exact legacy player materials with no',
+  'emissive lift and no roughness cap',
+  'playerMaterials: (S.playerMats || [])'
+]) assert.ok(zone.includes(literal), 'missing player-dark literal ' + literal);
+assert.ok(!zone.includes('0x33473a'),
+  'Zone 3 player green-gray emissive lift must stay removed');
+assert.ok(!zone.includes('c.roughness = Math.min(c.roughness, 0.72)'),
+  'Zone 3 player roughness cap must stay removed');
+
+for (const literal of [
+  'entire Zone 3 environment darker, everything washed out',
+  'ENVIRONMENT_GRADE = { exposure: 1.18, hemi: 1.45, sun: 3.05',
+  'fill: 0.72, sky: 0x86c6ee, fogNear: 105, fogFar: 240',
+  'materialLightness: 0.86, materialSaturation: 1.18',
+  'environmentGrade: ENVIRONMENT_GRADE'
+]) assert.ok(zone.includes(literal), 'missing environment-dark literal ' + literal);
