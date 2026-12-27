@@ -393,3 +393,15 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
 - Proof: tools/run-zone3-mutator-campaign-chromium.mjs,
   evidence/mutator-campaign-2026-12-26/ — all checks pass, zero page
   errors, render 48 calls / 46,178 triangles in Mutator shot.
+
+## BIOGRENADE bubble label — 2026-12-26 (Aaron)
+- Aaron: grenade bubble must read BIOGRENADE with 5 underneath.
+- Bubble main label is now BIOGRENADE in every state; second line is 5
+  when unaffordable, READY when affordable, cooldown x.xs on cooldown.
+  Guide wording updated to match. Bubble size/position unchanged
+  (54px landscape, portrait cluster scale 0.84); label font 7.5px.
+- Proof: tools/run-zone3-biogrenade-label-chromium.mjs,
+  evidence/biogrenade-label-2026-12-26/ — portrait BIOGRENADE/5,
+  BIOGRENADE/READY, BIOGRENADE/3.8s and landscape BIOGRENADE/5
+  screenshots inspected, text inside bubble/viewport, no clipping,
+  population 150, zero page errors. Aaron WP36 readability governs.
