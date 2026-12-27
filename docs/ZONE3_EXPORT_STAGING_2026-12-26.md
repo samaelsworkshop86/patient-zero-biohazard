@@ -356,3 +356,23 @@ Package checksum `z3-b6ff83b1`, version `3.0.0-wp36`, footprint
   side-by-side inspected, torso luminance 123.04 -> 103.89, materials
   emissive 000000 roughness .80, veins preserved, zero page errors.
   Headless only; Aaron WP36 color verdict governs.
+
+## Entire environment darker — 2026-12-26 (Aaron)
+- Aaron: entire Zone 3 environment darker because everything washed out.
+- Comparison: Zone 1 ACES 1.35, hemi 1.85, sun 3.4, fill 1.15, fog
+  0x9ed7f7 90-210 with darker saturated authored palette. Zone 2 ACES
+  1.24, warm hemi 1.55, sun 3.55, fill 0.85, fog 95-225. Zone 3 before
+  ACES 1.30, hemi 1.85, sun 3.25, fill 1.15, pale fog/export palette.
+- Fix preserves exact exported geometry/design/relative palette and dark
+  player: ACES 1.18, hemi 1.45, sun 3.05, fill 0.72, sky/fog 0x86c6ee
+  105-240, environment material lightness x0.86 and saturation x1.18
+  before vertex-color bake; trees/hedges/gate darkened to match. Emissive
+  lamps and transparent fence/glass retain authored behavior.
+- Proof: tools/run-zone3-environment-dark-chromium.mjs,
+  evidence/environment-dark-2026-12-26/ — Zone1/Zone2/Zone3-before/after
+  and spawn/parade/HQ/motorpool/helipad/overview sheets inspected;
+  Zone 3 mean luminance 140.69 -> 118.29, saturation 0.1725 -> 0.1852,
+  HQ fade 0.16/player dark/no ghost, population 150, zero page errors.
+  Gameplay render 58-68 calls / 53,694-59,294 triangles; overview
+  60 / 75,406 remains above 60k ceiling and disclosed. Headless only;
+  Aaron WP36 color/readability/FPS verdict governs.
