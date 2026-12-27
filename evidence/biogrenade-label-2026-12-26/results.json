@@ -1,0 +1,171 @@
+{
+  "generatedAt": "2026-12-27T01:36:32.662Z",
+  "checks": {
+    "pageErrors": true,
+    "portraitNoBioExact": true,
+    "portraitReady": true,
+    "portraitCooldown": true,
+    "landscapeNoBioExact": true,
+    "population150": true
+  },
+  "pageErrors": [],
+  "portraitNoBio": {
+    "text": "BIOGRENADE / 5",
+    "main": "BIOGRENADE",
+    "sub": "5",
+    "aria": "Biogrenade, cost 5 Biomass",
+    "rect": {
+      "x": 279.4,
+      "y": 643.5,
+      "w": 45.4,
+      "h": 45.4,
+      "right": 324.8,
+      "bottom": 688.9
+    },
+    "textRect": {
+      "x": 281.4,
+      "w": 41.4,
+      "right": 322.8
+    },
+    "subRect": {
+      "y": 666.3,
+      "h": 8.3
+    },
+    "fontSize": "7.5px",
+    "scrollW": 50,
+    "clientW": 50,
+    "scrollH": 50,
+    "clientH": 50,
+    "insideViewport": true,
+    "textInsideBubble": true,
+    "subUnderMain": true,
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "classes": "z3-action no-bio"
+  },
+  "portraitReady": {
+    "text": "BIOGRENADE / READY",
+    "main": "BIOGRENADE",
+    "sub": "READY",
+    "aria": "Biogrenade, cost 5 Biomass",
+    "rect": {
+      "x": 279.4,
+      "y": 643.5,
+      "w": 45.4,
+      "h": 45.4,
+      "right": 324.8,
+      "bottom": 688.9
+    },
+    "textRect": {
+      "x": 281.4,
+      "w": 41.4,
+      "right": 322.8
+    },
+    "subRect": {
+      "y": 666.3,
+      "h": 8.3
+    },
+    "fontSize": "7.5px",
+    "scrollW": 50,
+    "clientW": 50,
+    "scrollH": 50,
+    "clientH": 50,
+    "insideViewport": true,
+    "textInsideBubble": true,
+    "subUnderMain": true,
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "classes": "z3-action"
+  },
+  "portraitCooldown": {
+    "text": "BIOGRENADE / 3.8s",
+    "main": "BIOGRENADE",
+    "sub": "3.8s",
+    "aria": "Biogrenade, cost 5 Biomass",
+    "rect": {
+      "x": 279.4,
+      "y": 643.5,
+      "w": 45.4,
+      "h": 45.4,
+      "right": 324.8,
+      "bottom": 688.9
+    },
+    "textRect": {
+      "x": 281.4,
+      "w": 41.4,
+      "right": 322.8
+    },
+    "subRect": {
+      "y": 666.3,
+      "h": 8.3
+    },
+    "fontSize": "7.5px",
+    "scrollW": 50,
+    "clientW": 50,
+    "scrollH": 50,
+    "clientH": 50,
+    "insideViewport": true,
+    "textInsideBubble": true,
+    "subUnderMain": true,
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "classes": "z3-action on-cd"
+  },
+  "landscapeNoBio": {
+    "text": "BIOGRENADE / 5",
+    "main": "BIOGRENADE",
+    "sub": "5",
+    "aria": "Biogrenade, cost 5 Biomass",
+    "rect": {
+      "x": 715,
+      "y": 154,
+      "w": 54,
+      "h": 54,
+      "right": 769,
+      "bottom": 208
+    },
+    "textRect": {
+      "x": 717.3,
+      "w": 49.3,
+      "right": 766.7
+    },
+    "subRect": {
+      "y": 181.2,
+      "h": 9.9
+    },
+    "fontSize": "7.5px",
+    "scrollW": 50,
+    "clientW": 50,
+    "scrollH": 50,
+    "clientH": 50,
+    "insideViewport": true,
+    "textInsideBubble": true,
+    "subUnderMain": true,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "classes": "z3-action no-bio"
+  },
+  "counts": {
+    "unarmed": 90,
+    "mp": 25,
+    "soldier": 25,
+    "sergeant": 10,
+    "humans": 150,
+    "infected": 0,
+    "dead": 0
+  },
+  "shots": {
+    "portraitShot": "evidence/biogrenade-label-2026-12-26/01-portrait-biogrenade-5.png",
+    "readyShot": "evidence/biogrenade-label-2026-12-26/02-portrait-biogrenade-ready.png",
+    "cooldownShot": "evidence/biogrenade-label-2026-12-26/03-portrait-biogrenade-cooldown.png",
+    "landscapeShot": "evidence/biogrenade-label-2026-12-26/04-landscape-biogrenade-5.png"
+  }
+}
